@@ -488,7 +488,24 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 #dp-dev button.go:hover { border-color: var(--y); background: #221; }
 #dp-dev label { display: block; margin: 4px 0; font-size: 12px; }
 #dp-dev input[type=text], #dp-dev select { width: 100%; box-sizing: border-box; background: #111; color: var(--w); border: 1px solid var(--dg); padding: 3px 5px; font-family: var(--font); font-size: 13px; }
-#dp-dev small { color: #888; display: block; margin-top: 6px; line-height: 1.4; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+#dp-dev small { color: #888; display: block; margin-top: 6px; line-height: 1.4; }
+
+/* ── 여는 장면: 쇠구슬 ── */
+.ball-stage { position: fixed; inset: 0; z-index: 80; background: #000; cursor: pointer; touch-action: none; transition: opacity 0.9s, background 0.9s; }
+.ball-stage canvas { width: 100%; height: 100%; display: block; }
+.ball-stage.out { opacity: 0; background: #fff; pointer-events: none; }
+/* ── 방송: 화면을 가득 채운다 ── */
+.bc { position: fixed; inset: 0; z-index: 70; background: #000; cursor: pointer; }
+.bc canvas { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: auto; filter: blur(0.6px) contrast(1.12) saturate(1.15); }
+.bc-osd { position: absolute; inset: 0; pointer-events: none; font-family: "VCR OSD Mono", "Courier New", monospace; font-weight: bold; color: #f4f4f4; font-size: clamp(14px, 2.4vw, 26px); letter-spacing: 2px; text-shadow: 2px 0 0 rgba(255, 0, 80, 0.55), -2px 0 0 rgba(0, 200, 255, 0.45), 0 0 4px #000; }
+.bc-osd span { position: absolute; }
+.bc-osd .a { left: 4%; top: 5%; } .bc-osd .b { right: 4%; top: 5%; } .bc-osd .c { left: 4%; bottom: 5%; }
+.bc-sub { position: absolute; left: 8%; right: 8%; bottom: 13%; margin: 0; text-align: center; color: #fff; z-index: 6;
+  font-family: var(--font); font-size: clamp(17px, 3vw, 34px); line-height: 1.5; text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+.bc-next { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
+.bc-next:hover, .bc-next:focus { background: none; color: var(--y); border: 0; outline: none; }
+@keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
+@media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1517,44 +1534,89 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     return cache[i];
   }
 
-  /* ── 세밀하게 다시 그린 그림 (64×64) ──
-     시험 기기: 받침대 위에 놓인 낡은 단말기. 초록 화면에 '시험'이라고 떠 있고 빨간 등이 켜져 있다.
-     화면과 등은 스스로 빛나서, 어두운 복도 끝에서도 보인다. 시험을 치른 뒤에는 화면이 꺼진다. */
-  function kiosk(on) {
+  /* ── 시험 기기 (64×64) ──
+     층마다 생김새가 다르다. 글자로 알려 주지 않고, 무엇을 시험하는 물건인지가 모양에서 보이게 한다.
+       1층 면담: 빈 의자와 릴 녹음기      2층 거울: 사람이 비친 전신 거울     3층 목소리: 수화기가 늘어진 벽 전화
+       4층 백 년: 종이 한 장이 놓인 책상   5층 기억: 사진이 떠 있는 수조       6층 튤립: 벌어진 커다란 꽃잎
+     빛나는 곳(glow)은 멀리서도 어두워지지 않는다. 시험을 치르면 불이 꺼진 어두운 모습이 된다. */
+  const DEVICES = {
+    1: function (c, glow) {
+      c.fillStyle = '#3a2a1c'; c.fillRect(6, 34, 40, 4); c.fillRect(9, 38, 3, 24); c.fillRect(40, 38, 3, 24);          /* 책상 */
+      c.fillStyle = '#6a6458'; c.fillRect(10, 12, 32, 22); c.fillStyle = '#8c8676'; c.fillRect(10, 12, 32, 2);          /* 녹음기 */
+      [[19, 21], [33, 21]].forEach(function (p) {
+        c.fillStyle = '#1c1c20'; c.beginPath(); c.arc(p[0], p[1], 6.5, 0, 7); c.fill();
+        c.fillStyle = '#b8b4a8'; c.beginPath(); c.arc(p[0], p[1], 2, 0, 7); c.fill();
+        c.fillStyle = '#8a5a2a'; c.beginPath(); c.arc(p[0], p[1], 4.5, 0.4, 2.2); c.lineTo(p[0], p[1]); c.fill();
+      });
+      c.fillStyle = '#ff3a2a'; c.fillRect(24, 29, 4, 3); glow(24, 29, 4, 3);
+      c.fillStyle = '#22222a'; c.fillRect(49, 30, 2, 32); c.fillRect(44, 60, 12, 2);                                    /* 마이크 */
+      c.fillStyle = '#9a9aa6'; c.beginPath(); c.ellipse(50, 26, 4, 6, 0, 0, 7); c.fill();
+      c.fillStyle = '#4a3a2c'; c.fillRect(48, 40, 14, 3); c.fillRect(48, 43, 2, 19); c.fillRect(60, 43, 2, 19); c.fillRect(59, 26, 3, 17); /* 빈 의자 */
+    },
+    2: function (c, glow) {
+      c.fillStyle = '#7a5a1c'; c.fillRect(17, 2, 30, 56); c.fillStyle = '#c9a23a'; c.fillRect(19, 4, 26, 52);           /* 금테 */
+      const g = c.createLinearGradient(21, 6, 43, 54); g.addColorStop(0, '#dfeaf0'); g.addColorStop(0.5, '#8ea4b0'); g.addColorStop(1, '#c8d6dc');
+      c.fillStyle = g; c.fillRect(21, 6, 22, 48); glow(21, 6, 22, 48);
+      c.fillStyle = '#2a323a'; c.beginPath(); c.arc(32, 20, 5, 0, 7); c.fill();                                        /* 비친 사람 */
+      c.beginPath(); c.moveTo(24, 54); c.quadraticCurveTo(25, 28, 32, 27); c.quadraticCurveTo(39, 28, 40, 54); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(23, 8, 2, 30);
+      c.fillStyle = '#4a3410'; c.fillRect(13, 58, 38, 4);
+    },
+    3: function (c, glow) {
+      c.fillStyle = '#1c1c20'; c.fillRect(20, 4, 24, 34); c.fillStyle = '#b02a24'; c.fillRect(22, 6, 20, 30);           /* 벽 전화 */
+      c.fillStyle = '#e8e2d0'; c.beginPath(); c.arc(32, 17, 7, 0, 7); c.fill();
+      c.fillStyle = '#1c1c20'; for (let i = 0; i < 8; i++) { const a = i * 0.785; c.fillRect(31.5 + Math.cos(a) * 4.6, 16.5 + Math.sin(a) * 4.6, 1.6, 1.6); }
+      c.fillStyle = '#ffe066'; c.fillRect(29, 29, 6, 4); glow(29, 29, 6, 4);
+      c.strokeStyle = '#141416'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(24, 38);                                    /* 늘어진 줄 */
+      for (let y = 38; y < 52; y += 2) c.lineTo(22 + ((y / 2) % 2) * 5, y);
+      c.stroke();
+      c.fillStyle = '#141416'; c.save(); c.translate(26, 56); c.rotate(0.5); c.fillRect(-9, -3, 18, 5); c.fillRect(-10, -5, 6, 9); c.fillRect(5, -5, 6, 9); c.restore();
+    },
+    4: function (c, glow) {
+      c.fillStyle = '#0e3a1e'; c.fillRect(20, 3, 24, 10); c.fillStyle = '#4dff8a'; c.fillRect(22, 5, 20, 6); glow(22, 5, 20, 6);  /* 출구등 */
+      c.fillStyle = '#0e3a1e'; c.fillRect(27, 7, 4, 2); c.fillRect(33, 6, 3, 4);
+      c.fillStyle = '#d8d4c8'; c.fillRect(6, 36, 52, 4); c.fillStyle = '#a8a498'; c.fillRect(9, 40, 3, 22); c.fillRect(52, 40, 3, 22);   /* 흰 책상 */
+      c.fillStyle = '#ffffff'; c.save(); c.translate(30, 33); c.rotate(-0.12); c.fillRect(-11, -4, 22, 8); c.restore(); glow(19, 28, 23, 8); /* 백지 */
+      c.fillStyle = '#16161a'; c.save(); c.translate(46, 33); c.rotate(-0.7); c.fillRect(-7, -1, 14, 2); c.restore();                   /* 펜 */
+    },
+    5: function (c, glow) {
+      c.fillStyle = '#26282e'; c.fillRect(8, 54, 48, 8);                                                               /* 받침 */
+      c.fillStyle = '#12303c'; c.fillRect(10, 10, 44, 44);
+      const g = c.createLinearGradient(0, 16, 0, 54); g.addColorStop(0, '#49b6c8'); g.addColorStop(1, '#0e4a66');
+      c.fillStyle = g; c.fillRect(12, 16, 40, 36); glow(12, 16, 40, 36);
+      c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(12, 16, 40, 1);
+      [[17, 22, -0.2], [34, 30, 0.25], [22, 40, 0.1]].forEach(function (p) {                                           /* 떠 있는 사진 */
+        c.save(); c.translate(p[0] + 5, p[1] + 4); c.rotate(p[2]);
+        c.fillStyle = '#f4efe2'; c.fillRect(-6, -5, 12, 10); c.fillStyle = '#5a4a3a'; c.fillRect(-4, -3, 8, 5);
+        c.restore();
+      });
+      c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(13, 11, 2, 42);
+      c.fillStyle = '#9aa0a8'; c.fillRect(8, 8, 48, 3);
+    },
+    6: function (c, glow) {
+      c.fillStyle = '#2a5a2a'; c.fillRect(30, 40, 4, 22); c.fillRect(22, 60, 20, 3);                                    /* 줄기 */
+      c.fillStyle = '#c81e28';                                                                                          /* 벌어진 꽃잎 */
+      c.beginPath(); c.moveTo(31, 42); c.quadraticCurveTo(2, 40, 6, 6); c.quadraticCurveTo(22, 14, 31, 42); c.fill();
+      c.beginPath(); c.moveTo(33, 42); c.quadraticCurveTo(62, 40, 58, 6); c.quadraticCurveTo(42, 14, 33, 42); c.fill();
+      c.fillStyle = '#ff6a5a';
+      c.beginPath(); c.moveTo(29, 38); c.quadraticCurveTo(10, 34, 10, 14); c.quadraticCurveTo(20, 20, 29, 38); c.fill();
+      c.beginPath(); c.moveTo(35, 38); c.quadraticCurveTo(54, 34, 54, 14); c.quadraticCurveTo(44, 20, 35, 38); c.fill();
+      c.fillStyle = '#ffe066'; c.beginPath(); c.ellipse(32, 30, 4, 10, 0, 0, 7); c.fill(); glow(28, 20, 8, 20);         /* 꽃잎 사이의 빛 */
+      c.fillStyle = '#f4f4f4'; for (let i = 0; i < 5; i++) { c.fillRect(13 + i * 3, 12 + i * 5, 2, 3); c.fillRect(49 - i * 3, 12 + i * 5, 2, 3); }  /* 이빨 같은 톱니 */
+    }
+  };
+  function deviceSet(no, on) {
     const N = 64, cv = document.createElement('canvas');
     cv.width = N; cv.height = N;
-    const c = cv.getContext('2d'), glow = new Uint8Array(N * N);
-    const mark = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) glow[j * N + i] = 1; };
-    /* 받침대 */
-    c.fillStyle = '#2c2c30'; c.fillRect(28, 42, 8, 17);
-    c.fillStyle = '#44444a'; c.fillRect(30, 42, 2, 17);
-    c.fillStyle = '#1e1e22'; c.fillRect(16, 58, 32, 5);
-    c.fillStyle = '#3a3a40'; c.fillRect(16, 58, 32, 1);
-    /* 몸통 */
-    c.fillStyle = '#16161a'; c.fillRect(7, 3, 50, 41);
-    c.fillStyle = '#b9b09c'; c.fillRect(9, 5, 46, 37);
-    c.fillStyle = '#d8d0bc'; c.fillRect(9, 5, 46, 2); c.fillRect(9, 5, 2, 37);
-    c.fillStyle = '#857c6a'; c.fillRect(9, 40, 46, 2); c.fillRect(53, 5, 2, 37);
-    /* 화면 */
-    c.fillStyle = '#101012'; c.fillRect(13, 9, 38, 22);
-    c.fillStyle = on ? '#0b3d1c' : '#1a1d1b'; c.fillRect(15, 11, 34, 18);
-    c.fillStyle = on ? '#7dffa0' : '#3a403c';
-    c.font = 'bold 14px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(on ? '시험' : '완료', 32, 20.5);
-    if (on) { c.fillStyle = 'rgba(0, 0, 0, 0.28)'; for (let y = 12; y < 29; y += 2) c.fillRect(15, y, 34, 1); mark(15, 11, 34, 18); }
-    /* 스피커 살, 단추, 등 */
-    c.fillStyle = '#5c5548'; for (let i = 0; i < 4; i++) c.fillRect(13, 33 + i * 2, 16, 1);
-    c.fillStyle = '#3a3a40'; c.fillRect(34, 34, 5, 5);
-    c.fillStyle = on ? '#ff4030' : '#4a2420'; c.fillRect(43, 33, 7, 7);
-    c.fillStyle = on ? '#ffc0b0' : '#5a3430'; c.fillRect(44, 34, 2, 2);
-    if (on) mark(43, 33, 7, 7);
-    /* 밝기 여덟 단계. 빛나는 곳은 멀어도 어두워지지 않는다 */
+    const c = cv.getContext('2d'), lit = new Uint8Array(N * N);
+    const glow = function (x, y, w, h) { for (let j = Math.max(0, y); j < Math.min(N, y + h); j++) for (let i = Math.max(0, x); i < Math.min(N, x + w); i++) lit[j * N + i] = 1; };
+    DEVICES[no](c, glow);
     const d = c.getImageData(0, 0, N, N).data, set = [];
     for (let s2 = 0; s2 < 8; s2++) {
-      const m0 = Math.pow(1 - s2 / 8, 1.35), t = new Uint32Array(N * N);
+      const m0 = Math.pow(1 - s2 / 8, 1.35) * (on ? 1 : 0.4), t = new Uint32Array(N * N);
       for (let i = 0; i < N * N; i++) {
         if (d[i * 4 + 3] < 128) continue;
-        const m = glow[i] ? Math.max(m0, 0.8) : m0;
+        const m = on && lit[i] ? Math.max(m0, 0.85) : m0;
         t[i] = ((255 << 24) | ((d[i * 4 + 2] * m) << 16) | ((d[i * 4 + 1] * m) << 8) | (d[i * 4] * m)) >>> 0;
       }
       set.push(t);
@@ -1562,7 +1624,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     set.n = N;
     return set;
   }
-  DP.spriteOverride = { term: kiosk(true), termoff: kiosk(false) };
+  DP.spriteOverride = {};
+  for (let no = 1; no <= 6; no++) { DP.spriteOverride['term_' + no] = deviceSet(no, true); DP.spriteOverride['termoff_' + no] = deviceSet(no, false); }
 
   /* ── 그리기 ── */
   const NOISE = new Float32Array(8192);
@@ -1857,7 +1920,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     for (let y = y0; y <= y1; y++) for (let x = 0; x < run.w; x++) {
       const c = run.d[y * run.w + x];
       let t = null;
-      if (c === 'T') t = 'term'; else if (c === 't') t = 'termoff';
+      if (c === 'T') t = 'term_' + (floorOf(y) + 1); else if (c === 't') t = 'termoff_' + (floorOf(y) + 1);
       else if (c === 'U') t = 'tulip'; else if (c === 'H') t = 'hole'; else if (c === 'O') t = 'outlet';
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
@@ -1981,7 +2044,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     if (mode !== 'move') return;
     let html = '';
     lines.forEach(function (l, i) { html += '<p class="ln ln-' + l.k + (i === lines.length - 1 ? ' new' : '') + '">' + l.t + '</p>'; });
-    html += '<p class="exits">' + exitsLine() + '</p>';
     ui.text.html(html);
     const blocked = DP.isWall(cell(run.x + DX[run.dir], run.y + DY[run.dir]));
     ui.ctl.find('[data-act=fwd]').toggleClass('blocked', blocked);
@@ -2087,7 +2149,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     mode = 'event'; evDone = onDone || null;
     if (DP.scene) DP.scene(name);
     ui.root.addClass('in-event');
-    const art = EV_ART[name] || (name.indexOf('시험') === 0 ? 'term' : EV_SPRITE(name));
+    const art = EV_ART[name] || (name.indexOf('시험') === 0 ? 'term_' + name.replace(/\D/g, '') : EV_SPRITE(name));
     ui.root.toggleClass('has-art', !!(art && DP.drawArt(ui.art, art)));
     ui.text.empty();
     DP.sfx.pick();
@@ -2151,8 +2213,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         '<button type="button" data-act="left">◀ 왼쪽으로</button>' +
         '<button type="button" data-act="fwd">▲ 앞으로</button>' +
         '<button type="button" data-act="right">오른쪽으로 ▶</button>' +
-      '</div>' +
-      '<div class="dp-keys">' + (DP.touch ? '화면을 좌우로 쓸면 돌고, 화면을 누르면 나아간다' : '방향키 · WASD · 선택지는 숫자 키') + '</div>'
+      '</div>'
     );
     ui = {
       root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], face: $r.find('.dp-face')[0], art: $r.find('.dp-art')[0],
@@ -3028,7 +3089,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         State.variables.flags = { fraud: true, lied: !!DP.lastFlags.load().lied };
         Engine.play(to);
       }).appendTo($w);
-      $w.append('<small>이미 겪은 통화다. 명부는 지난번처럼 고친 것으로 한다.</small>');
     }
   });
 
@@ -3037,6 +3097,285 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     handler: function () {
       const to = String(this.args[0]), label = String(this.args[1] || '다음 ▶');
       $('<button type="button" class="dp-opt dp-next"></button>').text(label).on('click', function () { DP.sfx.pick(); Engine.play(to); }).appendTo(this.output);
+    }
+  });
+})();
+
+/* ───── engine/45-intro.js ───── */
+/* ═══ 데스 파친코 엔진 45 · 여는 장면 ═══
+   <<ball>>            검은 화면의 쇠구슬. 누르면 밀려 굴러가고, 몇 번 밀면 화면이 밝아지며 아래의 파친코 기계가 드러난다
+   <<broadcast "다음">> 화면을 가득 채우는 VHS 방송. 목소리(브라우저의 음성 합성)와 자막으로 세계를 알려 준다.
+                       사이사이 파란 오류 화면, 문자 방송, 색 막대가 끼어든다. 다 나오면 아래로 향하는 화살표가 뜬다.
+   방송의 문장은 twee 쪽 [script] `글 · 방송`에 있다. 안내 문구는 화면에 쓰지 않는다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery;
+  const onLeave = (fn) => $(document).one(':passageinit', fn);
+
+  /* ══ 쇠구슬 ══ */
+  Macro.add('ball', {
+    handler: function () {
+      const $o = $('<div class="ball-stage"><canvas></canvas></div>').appendTo(document.body);
+      const cv = $o.find('canvas')[0], c = cv.getContext('2d');
+      let W = 0, H = 0, alive = true, pushes = 0, light = 0, done = false, last = performance.now();
+      const b = { x: 0, y: 0, vx: 0, vy: 0, r: 26, spin: 0 };
+      const pins = [];
+      const size = function () {
+        W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+        b.r = Math.max(18, Math.min(W, H) * 0.045);
+        if (!b.x) { b.x = W / 2; b.y = H * 0.62; }
+        pins.length = 0;
+        const gap = Math.max(46, Math.min(W, H) / 9);
+        for (let j = 0, y = gap; y < H; y += gap, j++) for (let x = (j % 2 ? gap : gap / 2); x < W; x += gap) pins.push({ x: x, y: y, hit: 0 });
+      };
+      size();
+      $(window).on('resize.dpball', size);
+      const finish = function () {
+        if (done) return;
+        done = true;
+        $o.addClass('out');
+        setTimeout(function () { alive = false; $(window).off('.dpball'); $o.remove(); }, DP.ms(900));
+      };
+      $o.on('pointerdown', function (e) {
+        const dx = b.x - e.clientX, dy = b.y - e.clientY, d = Math.hypot(dx, dy);
+        if (d > b.r * 3.2) return;
+        const k = 15 + pushes * 2.5, ax = d < 4 ? 0 : dx / d, ay = d < 4 ? -1 : dy / d;
+        b.vx += ax * k; b.vy += ay * k - 3;
+        pushes++;
+        DP.sfx.bump();
+        if (pushes >= 6) setTimeout(finish, DP.ms(1300));
+      });
+      const frame = function (now) {
+        if (!alive) return;
+        const dt = Math.min(2, (now - last) / 16.7); last = now;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.pow(0.985, dt); b.vy *= Math.pow(0.985, dt);
+        b.spin += Math.hypot(b.vx, b.vy) * 0.02 * dt;
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.8; DP.sfx.pin(); }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.8; DP.sfx.pin(); }
+        if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.8; DP.sfx.pin(); }
+        if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.8; DP.sfx.pin(); }
+        /* 못: 밀수록 어둠 속에서 하나씩 드러나고, 구슬이 부딪히면 튕긴다 */
+        const want = Math.min(1, pushes / 6);
+        light += (want - light) * 0.03 * dt;
+        c.fillStyle = 'rgb(' + Math.round(light * 30) + ',' + Math.round(light * 6) + ',' + Math.round(light * 10) + ')';
+        c.fillRect(0, 0, W, H);
+        for (let i = 0; i < pins.length; i++) {
+          const p = pins[i], dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+          if (d < b.r + 4 && pushes > 0) {
+            const nx = dx / (d || 1), ny = dy / (d || 1), dot = b.vx * nx + b.vy * ny;
+            if (dot < 0) { b.vx -= 1.8 * dot * nx; b.vy -= 1.8 * dot * ny; p.hit = 1; DP.sfx.pin(); }
+            b.x = p.x + nx * (b.r + 4); b.y = p.y + ny * (b.r + 4);
+          }
+          p.hit *= Math.pow(0.94, dt);
+          const near = Math.max(0, 1 - d / (b.r * 7)), a = Math.min(1, light * 0.9 + near * 0.5 * Math.min(1, pushes) + p.hit);
+          if (a < 0.02) continue;
+          c.fillStyle = 'rgba(255,' + Math.round(200 + 55 * p.hit) + ',' + Math.round(120 + 135 * p.hit) + ',' + a + ')';
+          c.beginPath(); c.arc(p.x, p.y, 3 + p.hit * 2, 0, 7); c.fill();
+        }
+        /* 구슬 */
+        const g = c.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.08, b.x, b.y, b.r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, '#c9ccd4'); g.addColorStop(0.7, '#5a5d66'); g.addColorStop(1, '#17181c');
+        c.fillStyle = g; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill();
+        const pulse = pushes ? 0 : 0.25 + 0.25 * Math.sin(now / 420);
+        c.strokeStyle = 'rgba(255,255,255,' + (0.18 + pulse) + ')'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(b.x, b.y, b.r + 5 + pulse * 10, 0, 7); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.5)';
+        c.beginPath(); c.arc(b.x + Math.cos(b.spin) * b.r * 0.45, b.y + Math.sin(b.spin) * b.r * 0.45, b.r * 0.09, 0, 7); c.fill();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+      if (DP.fast) finish();
+      onLeave(function () { alive = false; $(window).off('.dpball'); $o.remove(); });
+    }
+  });
+
+  /* ══ VHS 방송 ══ */
+  const BW = 384, BH = 216;
+  const KFONT = '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  /* 화면 조각들: c는 384×216 그림판, t는 그 조각이 시작된 뒤의 밀리초, s는 그 문장의 자료 */
+  const CLIPS = {
+    news: function (c, t, s) {
+      const g = c.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, '#1b2f7a'); g.addColorStop(1, '#0a1238');
+      c.fillStyle = g; c.fillRect(0, 0, BW, BH);
+      c.strokeStyle = 'rgba(120,160,255,0.35)'; c.lineWidth = 1;
+      for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(270, 84, 16 + i * 14, 60, 0, 0, 7); c.stroke(); }
+      for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(170, 84 + i * 18); c.lineTo(370, 84 + i * 18); c.stroke(); }
+      /* 앵커 */
+      c.fillStyle = '#20222c'; c.beginPath(); c.moveTo(48, 216); c.quadraticCurveTo(60, 138, 112, 134); c.quadraticCurveTo(164, 138, 176, 216); c.fill();
+      c.fillStyle = '#e9e4da'; c.beginPath(); c.moveTo(100, 138); c.lineTo(112, 172); c.lineTo(124, 138); c.fill();
+      c.fillStyle = '#8c1c24'; c.fillRect(109, 144, 6, 34);
+      c.fillStyle = '#d9a98a'; c.beginPath(); c.ellipse(112, 104, 24, 31, 0, 0, 7); c.fill();
+      c.fillStyle = '#2a1c14'; c.beginPath(); c.ellipse(112, 82, 26, 16, 0, Math.PI, 0); c.fill(); c.fillRect(86, 80, 6, 22); c.fillRect(132, 80, 6, 22);
+      c.fillStyle = '#1a1210'; c.fillRect(100, 100, 7, 3); c.fillRect(118, 100, 7, 3);
+      c.fillStyle = '#6a2a24'; c.fillRect(105, 120, 14, 2 + (Math.floor(t / 110) % 3) * 2);
+      /* 아래 띠 */
+      c.fillStyle = '#c8101a'; c.fillRect(0, 168, 58, 22); c.fillStyle = '#f4f4f4'; c.fillRect(58, 168, BW - 58, 22);
+      c.font = 'bold 13px ' + KFONT; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s.tag || '속보', 29, 180);
+      c.fillStyle = '#101010'; c.textAlign = 'left'; c.fillText(s.head || '', 66, 180);
+      c.fillStyle = '#0a0a40'; c.fillRect(0, 190, BW, 14);
+      c.font = '10px ' + KFONT; c.fillStyle = '#e8e8ff'; c.fillText(s.ticker || '', BW - ((t * 0.05) % (BW + 520)), 197);
+    },
+    ecg: function (c, t, s) {
+      c.fillStyle = '#04101c'; c.fillRect(0, 0, BW, BH);
+      c.strokeStyle = 'rgba(40,120,90,0.4)'; for (let x = 0; x < BW; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, BH); c.stroke(); } for (let y = 0; y < BH; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(BW, y); c.stroke(); }
+      c.strokeStyle = s.flat ? '#ff5a4a' : '#6dff9a'; c.lineWidth = 2; c.beginPath();
+      const off = t * 0.11, stop = 520;
+      for (let x = 0; x < BW; x += 2) {
+        const p = x + off, ph = p % 96; let y = 118;
+        if (!s.flat || p < stop) { if (ph > 34 && ph < 40) y -= 8; else if (ph >= 44 && ph < 48) y += 12; else if (ph >= 48 && ph < 52) y -= 70; else if (ph >= 52 && ph < 56) y += 24; else if (ph > 66 && ph < 78) y -= 11; }
+        if (x) c.lineTo(x, y); else c.moveTo(x, y);
+      }
+      c.stroke();
+      c.font = 'bold 30px monospace'; c.textAlign = 'right'; c.fillStyle = s.flat ? '#ff5a4a' : '#6dff9a';
+      c.fillText(s.flat && off + BW > stop + 120 ? '---' : String(62 + Math.floor(t / 700) % 5), BW - 16, 44);
+    },
+    baby: function (c, t) {
+      const g = c.createRadialGradient(190, 110, 20, 190, 110, 230); g.addColorStop(0, '#f1c9b0'); g.addColorStop(1, '#6a3a34');
+      c.fillStyle = g; c.fillRect(0, 0, BW, BH);
+      /* 모빌 */
+      c.strokeStyle = '#3a2a28'; c.lineWidth = 1; const a = t / 900;
+      c.beginPath(); c.moveTo(190, 0); c.lineTo(190, 26); c.stroke();
+      for (let i = 0; i < 4; i++) { const x = 190 + Math.cos(a + i * 1.57) * 62, y = 30 + Math.sin(a + i * 1.57) * 6; c.beginPath(); c.moveTo(190, 26); c.lineTo(x, y); c.lineTo(x, y + 22); c.stroke(); c.fillStyle = ['#e8e8f0', '#c8ccd8', '#f6f6ff', '#b8bcc8'][i]; c.beginPath(); c.arc(x, y + 30, 8, 0, 7); c.fill(); }
+      /* 요람과 아기 */
+      c.fillStyle = '#f7f0e6'; c.beginPath(); c.ellipse(190, 150, 96, 34, 0, 0, 7); c.fill();
+      c.fillStyle = '#e8b7a0'; c.beginPath(); c.ellipse(150, 138, 22, 20, 0, 0, 7); c.fill();
+      c.fillStyle = '#fbfbff'; c.beginPath(); c.ellipse(212, 146, 52, 22 + Math.sin(t / 600) * 2, 0, 0, 7); c.fill();
+      c.fillStyle = '#5a3a34'; c.fillRect(142, 136, 5, 2); c.fillRect(154, 136, 5, 2);
+      c.fillStyle = '#4a302c'; for (let x = 92; x <= 288; x += 14) c.fillRect(x, 150, 3, 60);
+      c.fillRect(86, 148, 210, 5);
+    },
+    mars: function (c, t) {
+      c.fillStyle = '#020208'; c.fillRect(0, 0, BW, BH);
+      for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + ((i * 37) % 7) / 10) + ')'; c.fillRect((i * 97) % BW, (i * 61) % BH, 1, 1); }
+      const g = c.createRadialGradient(270, 150, 10, 290, 170, 110); g.addColorStop(0, '#e06a3a'); g.addColorStop(1, '#4a1408');
+      c.fillStyle = g; c.beginPath(); c.arc(290, 170, 96, 0, 7); c.fill();
+      c.fillStyle = '#3a6ad8'; c.beginPath(); c.arc(60, 52, 17, 0, 7); c.fill();
+      const k = (t / 6000) % 1, x = 230 - 150 * k, y = 118 - 56 * k;
+      c.fillStyle = '#ffd866'; c.fillRect(x + 8, y + 2, 6 + (Math.floor(t / 70) % 2) * 5, 3);
+      c.fillStyle = '#f0f0f0'; c.fillRect(x, y, 9, 6);
+    },
+    lottery: function (c, t) {
+      c.fillStyle = '#2a0a3a'; c.fillRect(0, 0, BW, BH);
+      c.fillStyle = '#12041c'; for (let y = 0; y < BH; y += 10) c.fillRect(0, y, BW, 4);
+      const lit = Math.floor(t / 55);
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 10; i++) {
+        const n = j * 10 + i, x = 56 + i * 30, y = 44 + j * 32, on = n < lit;
+        const g = c.createRadialGradient(x - 4, y - 4, 1, x, y, 12); g.addColorStop(0, '#fff'); g.addColorStop(0.4, on ? '#ffe066' : '#8a8fa0'); g.addColorStop(1, on ? '#7a5a00' : '#22242c');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill();
+      }
+    },
+    hall: function (c, t) {
+      /* 끝없이 이어지는 복도와 초록 출구등 */
+      c.fillStyle = '#c9c6b4'; c.fillRect(0, 0, BW, BH);
+      const z = (t / 1400) % 1;
+      for (let i = 9; i >= 0; i--) {
+        const k = 1 / (1 + (i - z) * 0.55), w = BW * k, h = BH * k, x = (BW - w) / 2, y = (BH - h) / 2;
+        c.fillStyle = i % 2 ? '#b9b6a2' : '#d3d0be'; c.fillRect(x, y, w, h);
+        c.strokeStyle = '#7a7868'; c.lineWidth = 1; c.strokeRect(x, y, w, h);
+        c.fillStyle = '#fffbe0'; c.fillRect(BW / 2 - w * 0.09, y + h * 0.02, w * 0.18, h * 0.05);
+        c.fillStyle = '#1f8a4a'; c.fillRect(BW / 2 - w * 0.07, y + h * 0.12, w * 0.14, h * 0.07);
+      }
+      c.fillStyle = '#16181c'; c.fillRect(BW / 2 - 4, BH / 2 - 2, 8, 10); c.beginPath(); c.arc(BW / 2, BH / 2 - 5, 3, 0, 7); c.fill();
+    },
+    blue: function (c, t, s) {
+      c.fillStyle = '#0c18b8'; c.fillRect(0, 0, BW, BH);
+      c.font = '11px monospace'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#f0f0f0';
+      (s.err || ['치명적인 오류가 발생했습니다.', '', 'DEATH_HANDLER_NOT_FOUND', '', '사망 처리 모듈을 찾을 수 없습니다.', '대상을 회복한 뒤 다시 시도합니다.', '', '*** STOP: 0x00000666 (0x0457, 0x2291)']).forEach((l, i) => c.fillText(l, 22, 24 + i * 16));
+    },
+    text: function (c, t) {
+      /* 문자 방송 */
+      c.fillStyle = '#000'; c.fillRect(0, 0, BW, BH);
+      c.font = 'bold 12px monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+      c.fillStyle = '#fff'; c.fillText('P666  추첨청 문자 방송', 14, 10); c.fillStyle = '#3f6'; c.fillText('23:04:' + String(Math.floor(t / 1000) % 60).padStart(2, '0'), 300, 10);
+      const rows = [['#ff0', '세계 인구 ............ 12,000,000,000'], ['#0ff', '오늘 출생 ........................ 0'], ['#0ff', '오늘 사망 ........................ 0'], ['#f5f', '이달 도전권 ..................... 50'], ['#f5f', '이달 마침표 ...................... 1'], ['#fff', '출생 허가 대기 ............... 204년']];
+      rows.forEach((r, i) => { c.fillStyle = r[0]; c.fillText(r[1], 14, 40 + i * 20); });
+      c.fillStyle = '#d00'; c.fillRect(14, 170, 356, 26); c.fillStyle = '#fff'; c.fillText('내일 날씨 맑음. 어제와 같음.', 22, 177);
+    },
+    bars: function (c) {
+      ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * BW / 7, 0, BW / 7 + 1, BH * 0.72); });
+      c.fillStyle = '#101010'; c.fillRect(0, BH * 0.72, BW, BH);
+      c.fillStyle = '#f0f0f0'; c.fillRect(BW * 0.2, BH * 0.78, BW * 0.16, BH * 0.16);
+    }
+  };
+  const CUTS = ['blue', 'text', 'bars', 'blue'];
+
+  Macro.add('broadcast', {
+    handler: function () {
+      const to = String(this.args[0]), LINES = DP.broadcast || [];
+      const $o = $(
+        '<div class="bc crt"><canvas width="' + BW + '" height="' + BH + '"></canvas>' +
+        '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div>' +
+        '<p class="bc-sub"></p><button type="button" class="bc-next" hidden aria-label="다음">▼</button></div>'
+      ).appendTo(document.body);
+      const cv = $o.find('canvas')[0], ctx = cv.getContext('2d');
+      const src = document.createElement('canvas'); src.width = BW; src.height = BH;
+      const sc = src.getContext('2d');
+      /* 미로의 VHS 신호 처리(25-vhs.js)를 그대로 빌려 쓴다 */
+      const img = ctx.createImageData(BW, BH);
+      const tape = { w: BW, h: BH, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(BW * BH), glitch: 0 };
+      let alive = true, i = -1, t0 = performance.now(), cut = null, cutUntil = 0, nextCut = 0, ended = false, timer = null, startAt = performance.now();
+      const speak = function (text, done) {
+        let fired = false;
+        const fin = function () { if (fired) return; fired = true; clearTimeout(timer); done(); };
+        timer = setTimeout(fin, DP.ms(1600 + text.length * 135));
+        try {
+          if (!DP.audio.on || DP.fast || !window.speechSynthesis) return;
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR'; u.rate = 0.95; u.pitch = 0.75;
+          const v = speechSynthesis.getVoices().find((x) => /^ko/i.test(x.lang));
+          if (v) u.voice = v;
+          /* 목소리가 끝나면 넘어가되, 읽을 시간은 지킨다(목소리를 못 내는 기기에서는 바로 끝났다고 알려 오기도 한다) */
+          const began = performance.now(), least = DP.ms(900 + text.length * 95);
+          u.onend = function () { setTimeout(fin, Math.max(350, least - (performance.now() - began))); };
+          speechSynthesis.speak(u);
+        } catch (e) { /* 목소리가 없으면 자막만 나간다 */ }
+      };
+      const next = function () {
+        if (!alive) return;
+        i++;
+        if (i >= LINES.length) { ended = true; $o.find('.bc-sub').text(''); $o.find('.bc-next').prop('hidden', false); return; }
+        t0 = performance.now();
+        cut = CUTS[i % CUTS.length]; cutUntil = t0 + DP.ms(i ? 260 + Math.random() * 260 : 0);   /* 장면이 바뀔 때 잠깐 끼어드는 화면 */
+        nextCut = t0 + 1800 + Math.random() * 2600;
+        $o.find('.bc-sub').text(LINES[i].t);
+        speak(LINES[i].t, next);
+      };
+      const frame = function () {
+        if (!alive) return;
+        const now = performance.now(), s = LINES[Math.min(Math.max(i, 0), LINES.length - 1)] || {};
+        if (now > nextCut && !ended) { cut = CUTS[(Math.random() * CUTS.length) | 0]; cutUntil = now + 90 + Math.random() * 220; nextCut = now + 2200 + Math.random() * 3200; }
+        const inCut = now < cutUntil;
+        (CLIPS[inCut ? cut : s.clip] || CLIPS.bars)(sc, now - t0, s);
+        tape.clean.set(new Uint32Array(sc.getImageData(0, 0, BW, BH).data.buffer));
+        tape.glitch = inCut ? 0.55 : 0.06;
+        DP.Ray.prototype.vhsFrame.call(tape);
+        const sec = Math.floor((now - startAt) / 1000);
+        $o.find('.bc-osd .b').text('0:' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'));
+        setTimeout(frame, 70);
+      };
+      const leave = function () {
+        if (!alive) return;
+        alive = false; clearTimeout(timer);
+        try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+        $o.remove();
+      };
+      /* 화면을 누르면 다음 문장으로 넘어간다 */
+      $o.on('click', function (e) {
+        if ($(e.target).is('.bc-next')) { DP.sfx.pick(); Engine.play(to); return; }
+        if (!ended) { clearTimeout(timer); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (err) { /* 무시 */ } next(); }
+      });
+      $(document).on('keydown.dpbc', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        if (ended) { DP.sfx.pick(); Engine.play(to); } else $o.trigger('click');
+      });
+      onLeave(function () { $(document).off('keydown.dpbc'); leave(); });
+      DP.sfx.power();
+      DP.tab('');
+      next(); frame();
     }
   });
 })();
@@ -3566,6 +3905,17 @@ setup.DP.channels = [
     ticker: "제7관할 응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음"
   }
 ];
+/* 여는 방송. 한 줄이 한 장면이다. t: 목소리와 자막, clip: 화면(news / ecg / baby / mars / lottery / hall), head: 뉴스 화면의 제목 */
+setup.DP.broadcast = [
+  { t: "인류는 늙지 않게 되었습니다.", clip: "news", tag: "속보", head: "노화 정지 치료, 전 국민 접종", ticker: "생명보험 업계 일제히 폐업 · 장례 지도사 재취업 지원 · 정년 제도 전면 재검토" },
+  { t: "마지막으로 사람이 죽은 것은 152년 전입니다.", clip: "ecg", flat: true },
+  { t: "지구 밖에서는 살 수 없다는 결론이 났습니다.", clip: "mars" },
+  { t: "그래서 한 명이 떠나야, 한 명이 태어납니다.", clip: "baby" },
+  { t: "떠날 사람은 추첨으로 정합니다.", clip: "lottery" },
+  { t: "당첨된 50명은 미로에 들어갑니다. 나오는 사람은 한 명입니다.", clip: "hall" },
+  { t: "나온 사람은 그 자리에서 삶을 마칩니다.", clip: "news", tag: "추첨", head: "제340회 당첨자 50명 확정", ticker: "응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년" },
+  { t: "당첨되신 분께는 오늘, 추첨청에서 전화를 드립니다. 축하드립니다.", clip: "news", tag: "추첨", head: "“축하드립니다. 죽을 기회를 얻으셨습니다”", ticker: "내일 날씨 맑음, 어제와 같음" }
+];
 /* step: {ring:횟수} {them:"상대"} {me:"나"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[…]}]} {hang:true} {goto:"패시지", label:"단추"} */
 setup.DP.calls = {
   "통화 1": {
@@ -3704,21 +4054,15 @@ setup.DP.AMBIENT = [
   "통 속에서 구슬이 찰랑거린다. 41년 치의 소리.",
   "복도 끝에서 그림자 하나가 꺾여 사라진다.",
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
-];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;div class=&quot;title&quot;&gt;
+];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;&lt;ball&gt;&gt;
+&lt;div class=&quot;title&quot;&gt;
 &lt;&lt;machine &quot;뉴스&quot;&gt;&gt;
-&lt;span class=&quot;l0&quot;&gt;4 · 4 · 4&lt;/span&gt;
+&lt;span class=&quot;l0&quot;&gt;6 · 6 · 6&lt;/span&gt;
 &lt;span class=&quot;l1&quot;&gt;축하드립니다&lt;/span&gt;
 &lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
 &lt;&lt;/machine&gt;&gt;
-&lt;p class=&quot;push&quot;&gt;가운데 단추를 누르면 시작한다&lt;/p&gt;
-&lt;p class=&quot;tag&quot;&gt;모두가 죽음을 바란다.&lt;br&gt;죽으려면, 죽음보다 힘든 길을 살아서 통과해야 한다.&lt;/p&gt;
 &lt;&lt;found&gt;&gt;
-&lt;p class=&quot;credit&quot;&gt;소리가 납니다 · 한 판에 15분쯤&lt;/p&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;tv&gt;&gt;
-&lt;p&gt;벽걸이 TV 아래, 내 자리 전화기에 불이 들어와 있다.&lt;/p&gt;
-&lt;p&gt;제7관할 추첨청 통보과. 오늘 내 몫의 안내 전화는 세 통 남았다.&lt;/p&gt;
-&lt;&lt;go &quot;콜센터&quot; &quot;헤드셋을 쓴다&quot;&gt;&gt;
-&lt;&lt;/tv&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="책상" tags="" position="400,25" size="100,100">&lt;div class=&quot;desk&quot;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="책상" tags="" position="400,25" size="100,100">&lt;div class=&quot;desk&quot;&gt;
 &lt;div class=&quot;idcard&quot;&gt;&lt;b&gt;통보과 상담원 L7-4471&lt;/b&gt;재직 4년 7개월 · 특례까지 95년 5개월&lt;/div&gt;
 &lt;div class=&quot;todo&quot;&gt;제340회 당첨 안내&lt;br&gt;&lt;b&gt;&lt;&lt;= $done&gt;&gt;&lt;/b&gt; / 50 완료&lt;/div&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;set $done to 47&gt;&gt;
@@ -3750,10 +4094,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
 &lt;&lt;startmaze &quot;들어간다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 50분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“층마다 시험이 있습니다. 시험을 치르면 아래로 가는 셔터가 열립니다. 한번 내려가면 올라올 수 없습니다.”&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“다치셔도 걱정하지 마십시오. 이곳에서는 아무도 죽지 않습니다. 끝에 닿기 전까지는.”&lt;/p&gt;
-&lt;p&gt;허리의 통에 구슬 410개가 쏟아진다. 옆 사람의 통에서는 서른 개 남짓한 소리가 난다. 그 사람이 내 통을 본다.&lt;/p&gt;
-&lt;p&gt;체력이든 멘탈이든, 어느 쪽이 바닥나면 회복실로 실려 나간다. 살아서.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
+&lt;p&gt;허리의 통에 구슬 410개가 쏟아진다. 옆 사람의 통에서는 서른 개 남짓한 소리가 난다. 그 사람이 내 통을 본다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다.”&lt;/p&gt;
 &lt;p&gt;백 년 전에 폐지된 방식의 질문이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“신청인은, 앞으로도 하고 싶은 게 있습니까?”&lt;/p&gt;
@@ -4097,7 +4438,6 @@ setup.DP.AMBIENT = [
 &lt;&lt;case &quot;turn&quot;&gt;&gt;
 &lt;p&gt;배출구까지 걷는 동안, 등 뒤에서 일곱 번째가 뛰어드는 소리가 난다.&lt;/p&gt;
 &lt;&lt;/switch&gt;&gt;
-&lt;&lt;board&gt;&gt;
 &lt;p&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
 &lt;p&gt;몸에는 흉터 하나 없다. 아픈 데도 없다. 전부 없던 일이 된다.&lt;/p&gt;
@@ -4114,7 +4454,6 @@ setup.DP.AMBIENT = [
 &lt;&lt;/if&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;빛. 그리고&lt;/p&gt;
-&lt;&lt;board&gt;&gt;
 &lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
 &lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 무단결근 1일 차.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 사망 (제340회 탈출) · 이에 따라 출생 허가 1건 발급&lt;/small&gt;&lt;/p&gt;
@@ -4135,7 +4474,6 @@ setup.DP.AMBIENT = [
 &lt;p&gt;일곱 번째는 오래 나를 본다. 그리고 뛰어든다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0007-1164 편도진 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;일곱 번 만이다.&lt;/p&gt;
-&lt;&lt;board&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 곧 회복시켜 드리겠습니다. 축하합니다.”&lt;/p&gt;
 &lt;p&gt;다음 날, 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남는다. 한서윤의 삶에는 아무 일도 일어나지 않는다.&lt;/p&gt;
 &lt;p&gt;헤드셋을 쓴다. 첫 번호를 누르기 전에 0007-1164의 기록을 연다. 상태: 사망. 통보 이력: 일곱 번.&lt;/p&gt;
