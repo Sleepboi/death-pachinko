@@ -469,7 +469,26 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .dp-maze.vhs .dp-osd .cam { position: absolute; left: 10px; top: 28px; }
 .dp-maze.vhs .dp-osd .tc { position: absolute; left: 10px; bottom: 8px; }
 .dp-maze.vhs .dp-map { opacity: 0.75; filter: blur(0.3px); }
-@media (max-width: 480px) { .dp-maze.vhs .dp-osd { font-size: 13px; } .dp-maze.vhs .dp-osd .cam { top: 22px; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-width: 480px) { .dp-maze.vhs .dp-osd { font-size: 13px; } .dp-maze.vhs .dp-osd .cam { top: 22px; } }
+
+/* ── 층이 바뀔 때 뜨는 이름 ── */
+.dp-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 7; pointer-events: none; opacity: 0;
+  font-family: Galmuri11, var(--font); font-weight: 700; font-size: clamp(34px, 9vw, 64px); color: var(--w); letter-spacing: 4px; text-shadow: 3px 0 0 rgba(255, 0, 80, 0.6), -3px 0 0 rgba(0, 200, 255, 0.5); }
+.dp-card.show { animation: dp-card 1.25s steps(10) both; }
+@keyframes dp-card { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── 개발자 모드 ── */
+#dp-dev { position: fixed; left: 8px; top: 8px; z-index: 60; font-size: 13px; font-family: var(--font); }
+#dp-dev .dev-tab { background: var(--y); color: #000; border: 2px solid #000; padding: 2px 8px; cursor: pointer; font-family: var(--font); font-size: 12px; }
+#dp-dev .dev-body { display: none; margin-top: 4px; background: #000; border: 2px solid var(--y); padding: 10px; width: min(300px, calc(100vw - 40px)); max-height: 78vh; overflow: auto; color: var(--lg); }
+#dp-dev.open .dev-body { display: block; }
+#dp-dev h4 { margin: 10px 0 4px; color: var(--y); font-size: 12px; font-weight: normal; letter-spacing: 1px; }
+#dp-dev h4:first-child { margin-top: 0; }
+#dp-dev button.go { display: block; width: 100%; text-align: left; background: #000; color: var(--w); border: 1px solid var(--dg); padding: 5px 8px; margin: 3px 0; cursor: pointer; font-family: var(--font); font-size: 13px; }
+#dp-dev button.go:hover { border-color: var(--y); background: #221; }
+#dp-dev label { display: block; margin: 4px 0; font-size: 12px; }
+#dp-dev input[type=text], #dp-dev select { width: 100%; box-sizing: border-box; background: #111; color: var(--w); border: 1px solid var(--dg); padding: 3px 5px; font-family: var(--font); font-size: 13px; }
+#dp-dev small { color: #888; display: block; margin-top: 6px; line-height: 1.4; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1323,7 +1342,19 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         }
       }
     }
+    if (v.mosaic > 1 || v.fade > 0) DP.mosaic(buf, w, h, v.mosaic || 1, v.fade || 0);
     this.ctx.putImageData(this.img, 0, 0);
+  };
+
+  /* 모자이크: 화면을 n칸짜리 덩어리로 뭉갠다. fade(0~1)만큼 어둡게도 한다. 층이 바뀔 때 쓴다 */
+  DP.mosaic = function (buf, w, h, n, fade) {
+    const m = Math.max(0, 1 - fade);
+    for (let by = 0; by < h; by += n) for (let bx = 0; bx < w; bx += n) {
+      let c = buf[Math.min(h - 1, by + (n >> 1)) * w + Math.min(w - 1, bx + (n >> 1))];
+      if (m < 1) c = ((255 << 24) | (((c >> 16 & 255) * m) << 16) | (((c >> 8 & 255) * m) << 8) | ((c & 255) * m)) >>> 0;
+      const ye = Math.min(h, by + n), xe = Math.min(w, bx + n);
+      for (let y = by; y < ye; y++) { const row = y * w; for (let x = bx; x < xe; x++) buf[row + x] = c; }
+    }
   };
 
   /* 스프라이트: 먼 것부터. 벽보다 뒤에 있는 기둥은 깊이 버퍼(zb)로 가린다 */
@@ -1341,8 +1372,10 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       if (tY < 0.15) continue;
       const base = it.s.t.split('_')[0];
       const kind = DP.SPRITE_KIND[base] || { size: 0.85, at: 'floor' };
-      const set = SPR[it.s.t] || SPR[base];
+      /* VHS 화면에서는 더 세밀하게 그린 그림이 있으면 그것을 쓴다 */
+      const set = (DP.look === 'vhs' && DP.spriteOverride && DP.spriteOverride[it.s.t]) || SPR[it.s.t] || SPR[base];
       if (!set) continue;
+      const n = set.n || 16;
       const cell = h / tY, size = cell * kind.size;
       const cx = (w / 2) * (1 + tX / tY);
       let top = kind.at === 'floor' ? half + cell / 2 - size : kind.at === 'ceil' ? half - cell / 2 : half - size / 2;
@@ -1352,10 +1385,10 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const x0 = Math.floor(cx - size / 2), x1 = Math.floor(cx + size / 2);
       for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) {
         if (zb[x] < tY) continue;
-        const u = Math.min(15, ((x - x0) / size * 16) | 0);
+        const u = Math.min(n - 1, ((x - x0) / size * n) | 0);
         const ya = Math.max(0, Math.floor(top)), yb = Math.min(h, Math.floor(top + size));
         for (let y = ya; y < yb; y++) {
-          const c = t[Math.min(15, ((y - top) / size * 16) | 0) * 16 + u];
+          const c = t[Math.min(n - 1, ((y - top) / size * n) | 0) * n + u];
           if (c) buf[y * w + x] = c;
         }
       }
@@ -1365,10 +1398,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   /* 사건이 벌어지는 동안 화면 위에 크게 띄우는 그림 */
   DP.drawArt = function (cv, key) {
     if (!SPR.fig) buildSprites();
-    const set = SPR[key] || SPR[String(key).split('_')[0]];
+    const set = (DP.look === 'vhs' && DP.spriteOverride && DP.spriteOverride[key]) || SPR[key] || SPR[String(key).split('_')[0]];
     if (!set) return false;
-    cv.width = 16; cv.height = 16;
-    const c = cv.getContext('2d'), img = c.createImageData(16, 16);
+    const n = set.n || 16;
+    cv.width = n; cv.height = n;
+    const c = cv.getContext('2d'), img = c.createImageData(n, n);
     new Uint32Array(img.data.buffer).set(set[0]);
     c.putImageData(img, 0, 0);
     return true;
@@ -1378,13 +1412,13 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 })();
 
 /* ───── engine/25-vhs.js ───── */
-/* ═══ 데스 파친코 엔진 25 · VHS 화면 (시험용) ═══
-   미로를 낡은 비디오테이프처럼 보이게 하는 두 번째 그리기 방식이다. 주소 뒤에 ?look=vhs 를 붙이거나
-   화면 구석의 "화면" 단추로 켠다. 끄면 원래의 픽셀 화면(20-raycaster.js)으로 돌아간다.
+/* ═══ 데스 파친코 엔진 25 · VHS 화면 ═══
+   미로를 낡은 비디오테이프처럼 보이게 그린다. 이것이 기본 화면이다.
+   예전의 픽셀 화면(20-raycaster.js)은 주소 뒤에 ?look=pixel 을 붙이거나 개발자 모드에서 고르면 나온다.
    하는 일은 세 가지다.
      1. 표면: 벽·바닥·천장에 살점 같은 바위, 누빈 천 무늬를 입힌다. 무늬는 그림 파일 없이 잡음 함수로 만든다.
         바닥과 천장은 줄마다 거리를 구해 무늬를 깐다(바닥 캐스팅). 어둠은 단계 없이 부드럽게 진다.
-     2. 손: 화면 아래에 입장 패를 든 손이 보이고, 걸을 때 흔들린다.
+     2. 그림: 시험 기기처럼 또렷해야 하는 것은 16칸짜리 픽셀 그림 대신 64칸으로 다시 그린다.
      3. 신호: 다 그린 화면을 밝기와 색으로 나눠서, 색만 옆으로 번지고 밀리게 한다. 줄마다 조금씩 어긋나고,
         잡음이 끼고, 아래쪽에 테이프 띠가 지나간다. 멘탈이 낮을수록 신호가 심하게 깨진다. */
 (function () {
@@ -1394,23 +1428,17 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   const Ray = DP.Ray, TV = 64, FOVK = DP.FOVK;
 
   /* ── 켜고 끄기 ── */
-  const KEY = 'dp-look';
+  const KEY = 'dp-look-2';
   const q = /[?&]look=(\w+)/.exec(location.search);
   try {
-    if (q) localStorage.setItem(KEY, q[1] === 'vhs' ? 'vhs' : 'pixel');
-    DP.look = localStorage.getItem(KEY) === 'vhs' ? 'vhs' : 'pixel';
-  } catch (e) { DP.look = q && q[1] === 'vhs' ? 'vhs' : 'pixel'; }
-  jQuery(function () {
-    const $b = jQuery('<button id="dp-look" type="button"></button>').appendTo(document.body);
-    const paint = () => $b.text(DP.look === 'vhs' ? '▣ 화면 VHS' : '▣ 화면 픽셀');
-    $b.on('click', function () {
-      DP.look = DP.look === 'vhs' ? 'pixel' : 'vhs';
-      try { localStorage.setItem(KEY, DP.look); } catch (e) { /* 무시 */ }
-      paint();
-      jQuery(document).trigger('dp:look');
-    });
-    paint();
-  });
+    if (q) localStorage.setItem(KEY, q[1] === 'pixel' ? 'pixel' : 'vhs');
+    DP.look = localStorage.getItem(KEY) === 'pixel' ? 'pixel' : 'vhs';
+  } catch (e) { DP.look = q && q[1] === 'pixel' ? 'pixel' : 'vhs'; }
+  DP.setLook = function (look) {
+    DP.look = look === 'pixel' ? 'pixel' : 'vhs';
+    try { localStorage.setItem(KEY, DP.look); } catch (e) { /* 무시 */ }
+    jQuery(document).trigger('dp:look');
+  };
 
   /* ── 이어 붙여도 티가 나지 않는 잡음 ── */
   const hash = function (x, y, s) {
@@ -1489,32 +1517,52 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     return cache[i];
   }
 
-  /* ── 손에 든 입장 패 ── */
-  let hand = null;
-  function handImage() {
-    if (hand) return hand;
-    const cv = document.createElement('canvas');
-    cv.width = 120; cv.height = 90;
-    const c = cv.getContext('2d');
-    c.translate(64, 52); c.rotate(-0.2);
-    /* 팔과 손 */
-    c.fillStyle = '#7a4a38'; c.fillRect(8, 14, 60, 60);
-    c.fillStyle = '#b07a5e'; c.fillRect(-6, 8, 44, 30);
-    c.fillStyle = '#c99274'; c.fillRect(-10, 0, 14, 22); c.fillRect(-4, 26, 40, 8);
-    /* 패 */
-    const g = c.createLinearGradient(-50, -34, 30, 10);
-    g.addColorStop(0, '#d8d8dc'); g.addColorStop(0.5, '#8a8a92'); g.addColorStop(1, '#c0c0c8');
-    c.fillStyle = '#2a2a2e'; c.fillRect(-52, -36, 84, 50);
-    c.fillStyle = g; c.fillRect(-50, -34, 80, 46);
-    c.fillStyle = '#3a3a40'; c.font = 'bold 13px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('0457-2291', -10, -14);
-    c.font = '8px monospace'; c.fillText('L7 · 340', -10, 0);
-    c.fillStyle = '#ffffff'; c.fillRect(-48, -32, 30, 2);
-    /* 패를 누르는 엄지 */
-    c.fillStyle = '#c99274'; c.fillRect(-12, -2, 16, 12);
-    hand = c.getImageData(0, 0, 120, 90);
-    return hand;
+  /* ── 세밀하게 다시 그린 그림 (64×64) ──
+     시험 기기: 받침대 위에 놓인 낡은 단말기. 초록 화면에 '시험'이라고 떠 있고 빨간 등이 켜져 있다.
+     화면과 등은 스스로 빛나서, 어두운 복도 끝에서도 보인다. 시험을 치른 뒤에는 화면이 꺼진다. */
+  function kiosk(on) {
+    const N = 64, cv = document.createElement('canvas');
+    cv.width = N; cv.height = N;
+    const c = cv.getContext('2d'), glow = new Uint8Array(N * N);
+    const mark = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) glow[j * N + i] = 1; };
+    /* 받침대 */
+    c.fillStyle = '#2c2c30'; c.fillRect(28, 42, 8, 17);
+    c.fillStyle = '#44444a'; c.fillRect(30, 42, 2, 17);
+    c.fillStyle = '#1e1e22'; c.fillRect(16, 58, 32, 5);
+    c.fillStyle = '#3a3a40'; c.fillRect(16, 58, 32, 1);
+    /* 몸통 */
+    c.fillStyle = '#16161a'; c.fillRect(7, 3, 50, 41);
+    c.fillStyle = '#b9b09c'; c.fillRect(9, 5, 46, 37);
+    c.fillStyle = '#d8d0bc'; c.fillRect(9, 5, 46, 2); c.fillRect(9, 5, 2, 37);
+    c.fillStyle = '#857c6a'; c.fillRect(9, 40, 46, 2); c.fillRect(53, 5, 2, 37);
+    /* 화면 */
+    c.fillStyle = '#101012'; c.fillRect(13, 9, 38, 22);
+    c.fillStyle = on ? '#0b3d1c' : '#1a1d1b'; c.fillRect(15, 11, 34, 18);
+    c.fillStyle = on ? '#7dffa0' : '#3a403c';
+    c.font = 'bold 14px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(on ? '시험' : '완료', 32, 20.5);
+    if (on) { c.fillStyle = 'rgba(0, 0, 0, 0.28)'; for (let y = 12; y < 29; y += 2) c.fillRect(15, y, 34, 1); mark(15, 11, 34, 18); }
+    /* 스피커 살, 단추, 등 */
+    c.fillStyle = '#5c5548'; for (let i = 0; i < 4; i++) c.fillRect(13, 33 + i * 2, 16, 1);
+    c.fillStyle = '#3a3a40'; c.fillRect(34, 34, 5, 5);
+    c.fillStyle = on ? '#ff4030' : '#4a2420'; c.fillRect(43, 33, 7, 7);
+    c.fillStyle = on ? '#ffc0b0' : '#5a3430'; c.fillRect(44, 34, 2, 2);
+    if (on) mark(43, 33, 7, 7);
+    /* 밝기 여덟 단계. 빛나는 곳은 멀어도 어두워지지 않는다 */
+    const d = c.getImageData(0, 0, N, N).data, set = [];
+    for (let s2 = 0; s2 < 8; s2++) {
+      const m0 = Math.pow(1 - s2 / 8, 1.35), t = new Uint32Array(N * N);
+      for (let i = 0; i < N * N; i++) {
+        if (d[i * 4 + 3] < 128) continue;
+        const m = glow[i] ? Math.max(m0, 0.8) : m0;
+        t[i] = ((255 << 24) | ((d[i * 4 + 2] * m) << 16) | ((d[i * 4 + 1] * m) << 8) | (d[i * 4] * m)) >>> 0;
+      }
+      set.push(t);
+    }
+    set.n = N;
+    return set;
   }
+  DP.spriteOverride = { term: kiosk(true), termoff: kiosk(false) };
 
   /* ── 그리기 ── */
   const NOISE = new Float32Array(8192);
@@ -1580,20 +1628,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     /* 사람과 물건(픽셀 화면과 같은 그림을 쓴다) */
     this._sprites(v, dirX, dirY, plX, plY, (dist) => { const s = (dist * 1.0 * dark) | 0; return s > 7 ? 7 : s; });
 
-    /* 손에 든 패: 걸을 때 한 걸음에 한 번 흔들린다 */
-    const H = handImage(), bob = Math.round(Math.sin((v.x + v.y) * Math.PI * 2) * 4);
-    const hx = w - H.width - 4, hy = h - H.height + 14 + Math.abs(bob);
-    for (let y = 0; y < H.height; y++) {
-      const yy = hy + y;
-      if (yy < 0 || yy >= h) continue;
-      for (let x = 0; x < H.width; x++) {
-        const si = (y * H.width + x) * 4;
-        if (H.data[si + 3] < 128) continue;
-        const o = (yy * w + hx + x + bob) * 4;
-        out[o] = H.data[si] * 0.8; out[o + 1] = H.data[si + 1] * 0.78; out[o + 2] = H.data[si + 2] * 0.76;
-      }
-    }
-
+    if (v.mosaic > 1 || v.fade > 0) DP.mosaic(buf, w, h, v.mosaic || 1, v.fade || 0);
     this.clean.set(buf);
     this.glitch = v.dither || 0;
     this.vhsFrame();
@@ -1838,7 +1873,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
   function draw() {
     if (!ray) return;
-    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), dither: ditherOf() });
+    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
   }
   function tween(to, ms, done) {
     const from = { x: view.x, y: view.y, a: view.a };
@@ -1868,6 +1903,21 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     setTimeout(fin, ms + 150);
   }
   const angleOf = (dir) => dir * Math.PI / 2;
+  /* 화면 전체에 거는 효과(모자이크, 어둡게)와, 시간에 따라 그 값을 바꾸는 도구 */
+  const screenFx = { mosaic: 1, fade: 0 };
+  const later = function (ms, fn) { if (DP.fast) fn(); else setTimeout(fn, ms); };
+  function animate(ms, stepFn, done) {
+    if (DP.fast || !ms) { stepFn(1); done(); return; }
+    /* 화면 갱신 신호(requestAnimationFrame)는 창이 가려지거나 절전 상태면 드문드문 온다.
+       짧은 전환이 건너뛰어지지 않도록 일정한 간격의 타이머로 돌린다 */
+    const t0 = performance.now();
+    const id = setInterval(function () {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      if (k < 1 && ui) { stepFn(k); return; }
+      clearInterval(id);
+      stepFn(1); done();
+    }, 24);
+  }
 
   /* ── 상태 막대 ── */
   function pips(n, max) {
@@ -1972,19 +2022,32 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     const c = cell(run.x, run.y), k = run.y * run.w + run.x;
     /* 열린 셔터에 들어서면 바닥이 기울어 아래층까지 미끄러진다 */
     if (c === 'g') {
-      DP.sfx.drop(); flash('drop');
+      DP.sfx.drop();
       busy = true;
       run.dir = 1; view.a = angleOf(1);
-      const gy = run.y;
+      const gy = run.y, fromY = view.y;
       run.y += 1; run.path.push(run.y * run.w + run.x);
-      tween({ x: run.x + 0.5, y: run.y + 0.5, a: view.a }, 420, function () {
-        busy = false;
+      /* 층이 바뀔 때: 미끄러져 내려가는 동안 화면이 굵은 모자이크로 뭉개지며 꺼지고,
+         층 이름이 잠깐 뜬 뒤, 새 층이 모자이크에서 다시 또렷해진다 */
+      animate(600, function (k) {
+        view.y = fromY + k; screenFx.mosaic = 1 + Math.floor(k * k * 47); screenFx.fade = k * k * k; draw();
+      }, function () {
+        view.y = run.y + 0.5;
         run.floors[run.floor].gates.forEach((g) => setCell(g.x, g.y, 'x'));
         setCell(run.x, gy, 'x');
         run.floor = floorOf(run.y);
         lines = [];
         say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || (run.floor + 1) + '층.');
-        raceTick(1); see(); after();
+        raceTick(1); see();
+        screenFx.mosaic = 48; screenFx.fade = 1; draw(); hud();
+        if (ui) ui.card.text((run.floor + 1) + '층').removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
+        later(650, function () {
+          animate(750, function (k) {
+            const r = 1 - k; screenFx.mosaic = 1 + Math.floor(r * r * 47); screenFx.fade = r * r * r; draw();
+          }, function () {
+            screenFx.mosaic = 1; screenFx.fade = 0; busy = false; draw(); after();
+          });
+        });
       });
       return;
     }
@@ -2067,12 +2130,13 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     } catch (e) { /* 무시 */ }
     if (!run.npcs || !run.npcs.length) DP.racers.init(run);
     M.leaving = false; busy = false; mode = 'move'; evDone = null; lines = [];
+    screenFx.mosaic = 1; screenFx.fade = 0;
     const $r = $(root).addClass('dp-flow-host').html(
       '<div class="dp-view crt">' +
         '<canvas class="dp-cv" width="320" height="192"></canvas>' +
         '<canvas class="dp-map" width="72" height="72"></canvas>' +
         '<canvas class="dp-art" width="16" height="16"></canvas>' +
-        '<div class="dp-floor"></div><div class="dp-flash"></div>' +
+        '<div class="dp-floor"></div><div class="dp-flash"></div><div class="dp-card"></div>' +
         '<div class="dp-osd"><span class="rec">● REC</span><span class="cam"></span><span class="tc"></span></div>' +
       '</div>' +
       '<div class="dp-bar">' +
@@ -2092,7 +2156,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     );
     ui = {
       root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], face: $r.find('.dp-face')[0], art: $r.find('.dp-art')[0],
-      hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), lead: $r.find('.lead'), rank: $r.find('.rank'),
+      hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), card: $r.find('.dp-card'), lead: $r.find('.lead'), rank: $r.find('.rank'),
       remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash')
     };
     ray = new DP.Ray(ui.cv);
@@ -2930,7 +2994,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     tags: null,
     handler: function () {
       const id = Number(this.args[0]), title = String(this.args[1]);
-      const found = DP.endings.add(id);
+      const found = DP.devPreview ? DP.endings.list() : DP.endings.add(id);
       try { sessionStorage.removeItem('dp-run-v1'); } catch (e) { /* 무시 */ }
       const $w = $('<div class="ending dp-flow"></div>').appendTo(this.output);
       $w.wiki(this.payload[0].contents);
@@ -3259,6 +3323,173 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       button('버튼으로 자세 선택', () => manual());
       DP.tab('마지막 기록');
     }
+  });
+})();
+
+/* ───── engine/60-dev.js ───── */
+/* ═══ 데스 파친코 엔진 60 · 개발자 모드 ═══
+   주소 뒤에 ?dev 를 붙이면 켜지고(그 기기에 기억된다) ?dev=off 로 끈다.
+   화면 왼쪽 위에 DEV 딱지가 생기고, 누르면 엔딩을 바로 볼 수 있는 목록이 열린다.
+   엔딩 화면이 진짜처럼 보이도록, 미로를 하나 만들어 끝까지 걸어온 것처럼 꾸민 뒤 그 엔딩으로 간다.
+   이렇게 본 엔딩은 "발견한 엔딩" 기록에 남지 않는다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery, KEY = 'dp-dev';
+  const q = /[?&]dev(?:=(\w+))?(?:&|$)/.exec(location.search);
+  let on = false;
+  try {
+    if (q) localStorage.setItem(KEY, q[1] === 'off' ? 'off' : 'on');
+    on = localStorage.getItem(KEY) === 'on';
+  } catch (e) { on = !!q && q[1] !== 'off'; }
+  DP.dev = on;
+  if (!on) return;
+
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+  /* 시작점에서 goal 칸까지의 길. 셔터는 잠겨 있어도 아래로는 지난다 */
+  function route(R, goal) {
+    const W = R.w, start = R.y * W + R.x, prev = {}, queue = [start];
+    prev[start] = -1;
+    for (let h = 0; h < queue.length; h++) {
+      const k = queue[h], x = k % W, y = (k - x) / W;
+      if (k === goal) { const p = []; for (let c = k; c !== -1; c = prev[c]) p.unshift(c); return p; }
+      for (let i = 0; i < 4; i++) {
+        const nx = x + DIRS[i][0], ny = y + DIRS[i][1], nk = ny * W + nx, c = R.d[nk];
+        if (prev[nk] !== undefined || c === '#' || c === 'B' || c === undefined) continue;
+        if ((c === 'G' || c === 'g' || c === 'x') && i !== 1) continue;
+        if ((R.d[k] === 'G' || R.d[k] === 'g' || R.d[k] === 'x') && i !== 1) continue;
+        prev[nk] = k; queue.push(nk);
+      }
+    }
+    return [start];
+  }
+
+  /* 끝까지(또는 where까지) 걸어온 것처럼 꾸민 한 판 */
+  function fakeRun(where, opt) {
+    const R = DP.maze.newRun(), W = R.w, last = R.floors.length - 1;
+    const find = (ch, floor) => R.d.findIndex((c, k) => c === ch && (floor === undefined || (Math.floor(k / W) > R.floors[floor].y0 && Math.floor(k / W) <= R.floors[floor].y1)));
+    let goal = find('H');
+    if (where === 'outlet') goal = find('O');
+    else if (where === 'test4') goal = R.floors[3].test.y * W + R.floors[3].test.x;
+    let path = route(R, goal);
+    if (where === 'mid') path = path.slice(0, Math.max(2, Math.floor(path.length * 0.6)));
+    const end = path[path.length - 1];
+    R.path = path; R.x = end % W; R.y = (end - R.x) / W;
+    R.floor = R.floors.findIndex((f) => R.y > f.y0 && R.y <= f.y1);
+    if (R.floor < 0) R.floor = last;
+    R.tick = path.length + 30; R.intro = true;
+    /* 지나온 층의 시험은 치른 것으로, 셔터는 닫힌 것으로 */
+    for (let f = 0; f < R.floor; f++) {
+      const fl = R.floors[f];
+      if (fl.test) R.d[fl.test.y * W + fl.test.x] = 't';
+      fl.gates.forEach((g) => { R.d[g.y * W + g.x] = 'x'; });
+    }
+    /* 다른 참가자들도 그만큼 내려와 있게 한다(아무도 먼저 도착하지는 않게) */
+    for (let t = 0; t < 400; t++) {
+      if (Math.max.apply(null, R.npcs.filter((n) => !n.out).map((n) => n.f)) >= Math.min(last, R.floor)) break;
+      DP.racers.tick(R).forEach(function (e) { if (e.type === 'finish') e.npc.out = 0; });
+    }
+    R.hp = 3; R.mp = 4; R.balls = 215;
+    R.ans.hundred = opt.answer || '';
+    R.out = opt.out || null;
+    if (opt.pose) R.lastPose = opt.pose;
+    return R;
+  }
+
+  function go(passage, where, opt) {
+    opt = opt || {};
+    const $b = $('#dp-dev');
+    opt.answer = $b.find('.dev-answer').val();
+    try { sessionStorage.removeItem('dp-run-v1'); } catch (e) { /* 무시 */ }
+    DP.devPreview = true;
+    State.variables.flags = { fraud: passage !== '엔딩 0', lied: $b.find('.dev-lied').prop('checked') };
+    if (where) State.variables.run = fakeRun(where, opt);
+    $b.removeClass('open');
+    Engine.play(passage);
+  }
+
+  $(function () {
+    const $w = $(
+      '<div id="dp-dev">' +
+        '<button type="button" class="dev-tab">DEV</button>' +
+        '<div class="dev-body">' +
+          '<h4>엔딩 바로 보기</h4>' +
+          '<button type="button" class="go" data-k="pose">#035 마지막 기록 (자세) → 엔딩 2</button>' +
+          '<button type="button" class="go" data-k="e2fall">#032 엔딩 2 · 남의 이름으로 (떨어짐)</button>' +
+          '<button type="button" class="go" data-k="e2rest">#032 엔딩 2 · 남의 이름으로 (가슴에 손)</button>' +
+          '<button type="button" class="go" data-k="e3">#033 엔딩 3 · 양보</button>' +
+          '<button type="button" class="go" data-k="e4">#034 엔딩 4 · 백 년의 방</button>' +
+          '<button type="button" class="go" data-k="e1">#031 엔딩 1 · 회복되셨습니다</button>' +
+          '<label>엔딩 1의 이유 <select class="dev-out">' +
+            '<option value="hp">체력이 바닥남</option><option value="mp">멘탈이 바닥남</option><option value="late">누가 먼저 도착함</option>' +
+            '<option value="rest">회복실에 누움</option><option value="drone">회복 드론</option><option value="chute">배출구로 내려감</option><option value="turn">데스 홀에서 돌아섬</option>' +
+          '</select></label>' +
+          '<button type="button" class="go" data-k="e0">#030 엔딩 0 · 95년 5개월</button>' +
+          '<button type="button" class="go" data-k="hole">#028 데스 홀 앞 (마지막 선택부터)</button>' +
+          '<h4>엔딩에 들어가는 값</h4>' +
+          '<label>4층에서 적은 답 <input type="text" class="dev-answer" value="바다를 보러 간다" maxlength="40"></label>' +
+          '<label><input type="checkbox" class="dev-lied" checked> 다시 걸려 온 전화에 “정리되었습니다”라고 했다</label>' +
+          '<h4>미로</h4>' +
+          '<label>이 층에서 시작 <select class="dev-floor"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>' +
+          '<button type="button" class="go" data-k="floor">미로로 간다</button>' +
+          '<h4>화면</h4>' +
+          '<button type="button" class="go" data-k="look"></button>' +
+          '<button type="button" class="go" data-k="scene"></button>' +
+          '<button type="button" class="go" data-k="title">제목 화면으로</button>' +
+          '<small>여기서 본 엔딩은 발견한 엔딩 기록에 남지 않는다. 끄려면 주소 뒤에 ?dev=off</small>' +
+        '</div>' +
+      '</div>'
+    ).appendTo(document.body);
+    const paint = function () {
+      $w.find('[data-k=look]').text('미로 화면: ' + (DP.look === 'vhs' ? 'VHS → 픽셀로 바꾸기' : '픽셀 → VHS로 바꾸기'));
+      $w.find('[data-k=scene]').text('장면 번호 표시: ' + (DP.sceneOn ? '켜짐 → 끄기' : '꺼짐 → 켜기'));
+    };
+    $w.find('.dev-tab').on('click', function () { $w.toggleClass('open'); });
+    $w.on('click', 'button.go', function () {
+      const k = $(this).attr('data-k');
+      if (k === 'pose') go('마지막 기록', 'hole');
+      else if (k === 'e2fall') go('엔딩 2', 'hole', { pose: 'fall' });
+      else if (k === 'e2rest') go('엔딩 2', 'hole', { pose: 'rest' });
+      else if (k === 'e3') go('엔딩 3', 'hole');
+      else if (k === 'e4') go('엔딩 4', 'test4');
+      else if (k === 'e1') {
+        const out = $w.find('.dev-out').val();
+        go('엔딩 1', out === 'chute' ? 'outlet' : out === 'turn' ? 'hole' : 'mid', { out: out });
+      } else if (k === 'e0') go('엔딩 0');
+      else if (k === 'hole') {
+        /* 데스 홀 바로 앞 칸에 세운다. 한 걸음 내려가면 마지막 선택이 나온다 */
+        const R = fakeRun('hole', { answer: $w.find('.dev-answer').val() });
+        R.path.pop(); const e = R.path[R.path.length - 1];
+        R.x = e % R.w; R.y = (e - R.x) / R.w; R.dir = 1;
+        DP.devPreview = true;
+        try { sessionStorage.removeItem('dp-run-v1'); } catch (err) { /* 무시 */ }
+        State.variables.flags = { fraud: true, lied: $w.find('.dev-lied').prop('checked') };
+        State.variables.run = R; $w.removeClass('open'); Engine.play('미로');
+      } else if (k === 'floor') {
+        const f = Number($w.find('.dev-floor').val()) - 1, R = DP.maze.newRun();
+        if (f > 0) {
+          const en = R.floors[f].entries[0];
+          const p = route(R, en.y * R.w + en.x);
+          R.path = p; R.x = en.x; R.y = en.y; R.floor = f; R.tick = p.length;
+          for (let i = 0; i < f; i++) { const fl = R.floors[i]; if (fl.test) R.d[fl.test.y * R.w + fl.test.x] = 't'; fl.gates.forEach((g) => { R.d[g.y * R.w + g.x] = 'x'; }); }
+        }
+        R.intro = true;
+        try { sessionStorage.removeItem('dp-run-v1'); } catch (err) { /* 무시 */ }
+        State.variables.flags = { fraud: true, lied: $w.find('.dev-lied').prop('checked') };
+        State.variables.run = R; $w.removeClass('open'); Engine.play('미로');
+      } else if (k === 'look') { DP.setLook(DP.look === 'vhs' ? 'pixel' : 'vhs'); paint(); }
+      else if (k === 'scene') {
+        DP.sceneOn = !DP.sceneOn;
+        try { localStorage.setItem('dp-scene-label', DP.sceneOn ? 'on' : 'off'); } catch (e) { /* 무시 */ }
+        const el = document.getElementById('dp-scene');
+        if (el) el.style.display = DP.sceneOn ? '' : 'none';
+        if (DP.sceneOn) DP.scene(State.passage);
+        paint();
+      } else if (k === 'title') { DP.devPreview = false; $w.removeClass('open'); Engine.play('시작'); }
+    });
+    paint();
   });
 })();
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
@@ -3874,7 +4105,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="scene-035" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
 &lt;&lt;if !$run.lastPose or $run.lastPose === &quot;fall&quot;&gt;&gt;
 &lt;p&gt;뛰어든다.&lt;/p&gt;
 &lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
