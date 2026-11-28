@@ -1131,7 +1131,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* ── 소리: 파일 없이 WebAudio로 만든다 ── */
   /* 음량은 배경음(bgm)과 효과음(sfx)을 따로 0~10으로 둔다. 일시정지 메뉴에서 바꾼다 */
-  const A = DP.audio = { ctx: null, gain: null, bgmGain: null, on: true, vol: { bgm: 6, sfx: 7 } };
+  const A = DP.audio = { ctx: null, gain: null, bgmGain: null, voiceGain: null, on: true, vol: { bgm: 6, sfx: 7 } };
   const VKEY = 'dp-vol-v1', lvl = (n) => Math.max(0, Math.min(10, Math.round(Number(n)) || 0));
   try {
     const saved = JSON.parse(localStorage.getItem(VKEY) || 'null');
@@ -1142,6 +1142,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const applyVol = function () {
     if (!A.ctx) return;
     A.gain.gain.value = 0.08 * A.vol.sfx;
+    A.voiceGain.gain.value = 0.1 * A.vol.sfx;     /* 방송 목소리(44-voice.js)는 효과음 크기를 따른다 */
     A.bgmGain.gain.setTargetAtTime(0.2 * A.vol.bgm * ducked, A.ctx.currentTime, 0.05);
   };
   /* 큰 효과음이 나는 동안 배경음을 잠깐 줄인다(1이면 원래대로) */
@@ -1164,6 +1165,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       A.bgmGain = A.ctx.createGain();
       A.bgmGain.gain.value = 0;
       A.bgmGain.connect(A.ctx.destination);
+      A.voiceGain = A.ctx.createGain();
+      A.voiceGain.connect(A.ctx.destination);
       applyVol();
     } catch (e) { A.ctx = null; }
   };
@@ -1232,7 +1235,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      그 기능이 없는 예전 iOS에서는 소리 없는 음원을 하나 틀어 두는 것으로 같은 효과를 낸다 */
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 무시 */ }
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let silent = null, spoke = false;
+  let silent = null;
   const unmute = function () {
     if (silent || !isIOS || navigator.audioSession) return;
     try {
@@ -1248,15 +1251,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (p && p.catch) p.catch(function () { silent = null; });
     } catch (e) { silent = null; }
   };
-  const wake = function (e) {
+  const wake = function () {
     unmute();
     A.resume();
     if (DP.bgm) DP.bgm.kick();
-    /* 휴대폰의 읽어 주는 목소리도 사용자가 누른 순간에 한 번 불러 두어야 그 뒤로 말한다 */
-    if (!spoke && DP.touch && e && e.type !== 'pointerdown' && window.speechSynthesis && A.on) {
-      spoke = true;
-      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (err) { /* 무시 */ }
-    }
+    if (DP.voice) DP.voice.preload();
   };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && A.ctx && A.ctx.state !== 'running') A.resume(); });
@@ -4041,6 +4040,87 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
 })();
 
+/* ───── engine/44-voice.js ───── */
+/* ═══ 데스 파친코 엔진 44 · 방송 목소리 ═══
+   방송의 문장을 미리 만들어 둔 음원(media/tts-<해시>.mp3, tools/tts.mjs 가 만든다)으로 튼다.
+   휴대폰 브라우저는 읽어 주는 기능(speechSynthesis)이 막혀 있거나 소리가 안 나는 경우가 많다. 이 파일은 배경음, 효과음과
+   같은 길(WebAudio)로 나가므로 그것들이 들리는 기기에서는 목소리도 들린다. 크기는 효과음 크기를 따른다.
+     DP.voice.play(글, 끝나면)  그 글의 음원이 준비되어 있으면 틀고 길이(초)를 돌려준다. 없으면 0 (그때는 방송이 브라우저의 목소리로 읽는다)
+     DP.voice.stop()
+   일시정지하면 멈췄다가 그 자리에서 이어진다. 장면을 떠나면 멎는다.
+   파일로 직접 연 경우(file://)에는 음원을 불러올 수 없어서 브라우저의 목소리를 쓴다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const A = DP.audio, $ = jQuery, V = DP.voice = {};
+  const bufs = {};
+  let cur = null, asked = false;
+
+  /* tools/tts.mjs 의 key() 와 같아야 한다 */
+  V.key = function (text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  };
+
+  /* 소리 장치가 생긴 뒤(첫 입력 뒤)에 방송 문장들의 음원을 미리 받아 둔다 */
+  V.preload = function () {
+    if (asked || DP.fast || !A.ctx || !/^https?:$/.test(location.protocol) || !DP.broadcast) return;
+    asked = true;
+    DP.broadcast.forEach(function (line) {
+      const k = V.key(line.t);
+      fetch('media/tts-' + k + '.mp3')
+        .then(function (r) { if (!r.ok) throw new Error('없음'); return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, no) { A.ctx.decodeAudioData(ab, ok, no); }); })
+        .then(function (b) { bufs[k] = b; })
+        .catch(function () { /* 이 문장은 브라우저의 목소리로 읽는다 */ });
+    });
+  };
+
+  const start = function (offset) {
+    const c = A.ctx, s = c.createBufferSource(), me = cur;
+    s.buffer = me.buf; s.connect(A.voiceGain);
+    s.onended = function () {
+      if (cur !== me || me.held || me.src !== s) return;
+      cur = null;
+      if (me.cb) me.cb();
+    };
+    s.start(0, offset);
+    me.src = s; me.at = c.currentTime - offset;
+  };
+  V.play = function (text, cb) {
+    V.stop();
+    if (!A.on || DP.fast || !A.ctx || A.ctx.state !== 'running') return 0;
+    const b = bufs[V.key(text)];
+    if (!b) return 0;
+    cur = { buf: b, cb: cb, held: false };
+    start(0);
+    return b.duration;
+  };
+  V.stop = function () {
+    if (!cur) return;
+    const s = cur.src;
+    cur = null;
+    try { s.onended = null; s.stop(); } catch (e) { /* 이미 멈춤 */ }
+  };
+  $(document).on('dp:pause', function () {
+    if (!cur || cur.held) return;
+    cur.held = true; cur.pos = A.ctx.currentTime - cur.at;
+    try { cur.src.onended = null; cur.src.stop(); } catch (e) { /* 무시 */ }
+  });
+  $(document).on('dp:resume', function () {
+    const me = cur;
+    /* 멈춘 사이에 방송이 다음 문장으로 넘어가기로 했다면 그쪽이 먼저다 */
+    setTimeout(function () {
+      if (cur !== me || !me || !me.held) return;
+      me.held = false;
+      start(Math.max(0, Math.min(me.pos, me.buf.duration - 0.05)));
+    }, 0);
+  });
+  $(document).on(':passageinit', V.stop);
+})();
+
 /* ───── engine/45-intro.js ───── */
 /* ═══ 데스 파친코 엔진 45 · 여는 장면 ═══
    <<ball>>            검은 화면의 쇠구슬. 누르면 밀려 굴러가고, 몇 번 밀면 화면이 밝아지며 아래의 파친코 기계가 드러난다
@@ -4636,15 +4716,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         };
         timer = setTimeout(fin, DP.ms(1600 + text.length * 135));
         try {
-          if (!DP.audio.on || DP.fast || !window.speechSynthesis) return;
+          if (!DP.audio.on || DP.fast) return;
+          /* 목소리가 끝나면 넘어가되, 읽을 시간은 지킨다(목소리를 못 내는 기기에서는 바로 끝났다고 알려 오기도 한다) */
+          const began = performance.now(), least = DP.ms(900 + text.length * 95);
+          const after = function () { setTimeout(fin, Math.max(350, least - (performance.now() - began))); };
+          /* 미리 만들어 둔 목소리 파일이 있으면 그것을 튼다(44-voice.js). 없을 때만 브라우저의 목소리로 읽는다 */
+          const dur = DP.voice ? DP.voice.play(text, after) : 0;
+          if (dur) { clearTimeout(timer); timer = setTimeout(fin, dur * 1000 + 1500); return; }
+          if (!window.speechSynthesis) return;
           speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'ko-KR'; u.rate = 0.95; u.pitch = 0.75;
           const v = speechSynthesis.getVoices().find((x) => /^ko/i.test(x.lang));
           if (v) u.voice = v;
-          /* 목소리가 끝나면 넘어가되, 읽을 시간은 지킨다(목소리를 못 내는 기기에서는 바로 끝났다고 알려 오기도 한다) */
-          const began = performance.now(), least = DP.ms(900 + text.length * 95);
-          u.onend = function () { setTimeout(fin, Math.max(350, least - (performance.now() - began))); };
+          u.onend = after;
           speechSynthesis.speak(u);
         } catch (e) { /* 목소리가 없으면 자막만 나간다 */ }
       };
