@@ -439,6 +439,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @media (max-width: 480px) {
   .dp-bar .race { align-items: baseline; }
   .dp-bar .race .rank { font-size: 20px; }
+}
+/* PC에서는 기계를 화면 높이에 맞춰 크게 보여 준다 */
+@media (min-width: 700px) {
+  .pm { width: min(100%, 640px, calc(86vh * 0.7097)); }
+  body[data-tags~="title"] #story { padding-top: 8px; }
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
