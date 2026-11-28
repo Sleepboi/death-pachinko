@@ -445,12 +445,13 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .bc-osd { position: absolute; inset: 0; pointer-events: none; font-family: "VCR OSD Mono", "Courier New", monospace; font-weight: bold; color: #f4f4f4; font-size: clamp(14px, 2.4vw, 26px); letter-spacing: 2px; text-shadow: 2px 0 0 rgba(255, 0, 80, 0.55), -2px 0 0 rgba(0, 200, 255, 0.45), 0 0 4px #000; }
 .bc-osd span { position: absolute; }
 .bc-osd .a { left: 4%; top: 5%; } .bc-osd .b { right: 4%; top: 5%; } .bc-osd .c { left: 4%; bottom: 5%; }
-.bc-sub { position: absolute; left: 8%; right: 8%; bottom: 13%; margin: 0; text-align: center; color: #fff; z-index: 6;
-  font-family: var(--font); font-size: clamp(17px, 3vw, 34px); line-height: 1.5; text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+.bc-sub { position: absolute; left: 10%; right: 10%; bottom: 14%; margin: 0; text-align: center; color: #fff; z-index: 6;
+  font-family: var(--font); font-size: clamp(15px, 2.6vw, 28px); line-height: 1.5; text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
 .bc-next { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
 .bc-next:hover, .bc-next:focus { background: none; color: var(--y); border: 0; outline: none; }
 @keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
-@media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }
+/* 세로 화면에서는 영상이 가운데 띠로만 나온다(폭 100vw, 높이 56.25vw). 자막은 그 띠의 아래쪽 안에 둔다 */
+@media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: calc(50% - 22.5vw); } }
 
 /* ── 사무실: 화면을 가득 채운 방 한 칸 ── */
 .office { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; }
@@ -3997,8 +3998,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       title(titles[0],y+h*.39,'900 108px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',['#fff9df','#ffe086','#f19b2a'],6);
       title(titles[1],y+h*.68,'bold 48px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',['#fff9e3','#ffefbf'],4);
     } else {
-      title('DEATH',y+h*.32-pulse*.24,'italic 900 154px Impact, "Arial Black", sans-serif',['#fff8da','#ffb54c','#c61f37'],9);
-      title('PACHINKO!',y+h*.68+pulse*.24,'italic 900 126px Impact, "Arial Black", sans-serif',['#fff6d4','#fbbc65','#e44d2f'],8);
+      c.letterSpacing = '8px';
+      title('DEATH',y+h*.32-pulse*.24,'italic 900 154px Impact, "Arial Black", sans-serif',['#fff8da','#ffb54c','#c61f37'],4);
+      title('PACHINKO!',y+h*.68+pulse*.24,'italic 900 126px Impact, "Arial Black", sans-serif',['#fff6d4','#fbbc65','#e44d2f'],4);
     }
     c.restore();
   }
@@ -4009,7 +4011,13 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const a = i * Math.PI * 2 / 30;
       const x = 960 + 776 * Math.cos(a), y = 530 + 463 * Math.sin(a);
       const life = Math.max(0, Math.sin(t / (109 + (i % 5) * 36) + i * 1.35)) ** 3;
-      const r = 6 + life * (13 + (i % 4) * 6);
+      const r = 8 + life * (21 + (i % 4) * 9);
+      const halo = c.createRadialGradient(x, y, 0, x, y, r * 1.65);
+      halo.addColorStop(0, i % 3 ? '#ffd887aa' : '#ff8ac1ad');
+      halo.addColorStop(1, '#fff0bf00');
+      c.globalAlpha = life * .8;
+      c.fillStyle = halo;
+      c.fillRect(x-r*1.65,y-r*1.65,r*3.3,r*3.3);
       c.globalAlpha = life * .76;
       c.strokeStyle = i % 3 ? '#ffe490' : '#fba8c8'; c.lineWidth = 3;
       c.beginPath();
