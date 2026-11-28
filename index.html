@@ -622,7 +622,67 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 7px, rgba(0, 0, 0, 0.35) 7px 11px, rgba(0, 240, 255, 0.25) 11px 19px); mix-blend-mode: difference; transform: translateX(calc(var(--gx, 6px) * -3)); }
 .pc.gl .pc-tear { display: block; }
 @media (prefers-reduced-motion: reduce) { .pc.gl .pc-screen { transform: none; } .pc.gl2 { filter: none; } .pc-tear { display: none !important; } }
-.office-photo { width: 100%; height: 100%; display: block; object-fit: cover; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.office-photo { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* ── 슬롯 기계: 위 화면, 큰 릴 세 개, 오른쪽 레버 ── */
+.slot .mview { transition: transform 1.15s cubic-bezier(0.6, 0, 0.9, 0.4), filter 1.15s; }
+.slot .sl-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5) saturate(1.4) blur(0.5cqw); }
+.sl-cab { position: absolute; left: 17%; top: 3%; width: 58%; height: 94%; border-radius: 3cqw 3cqw 1.5cqw 1.5cqw;
+  background: linear-gradient(180deg, #5a0a14 0%, #2a040a 30%, #14060c 100%); border: 0.5cqw solid #d9c38a;
+  box-shadow: 0 0 0 0.35cqw #5a4a20, 0 0 4cqw rgba(255, 40, 60, 0.75), inset 0 0 3cqw rgba(0, 0, 0, 0.8); }
+.sl-horn { position: absolute; top: -5.5%; width: 9%; height: 16%; background: linear-gradient(180deg, #fff8d8, #c9a23a); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 0 1cqw rgba(255, 220, 120, 0.8)); }
+.sl-horn.l { left: 3%; transform: rotate(-22deg); } .sl-horn.r { right: 3%; transform: rotate(22deg); }
+.sl-disp { position: absolute; left: 14%; top: 4%; width: 72%; height: 27%; background: #060a30; border: 0.6cqw solid #cfd3dc; border-radius: 0.8cqw; overflow: hidden;
+  box-shadow: inset 0 0 2.4cqw #000, 0 0 2cqw rgba(120, 140, 255, 0.5); }
+.sl-disp::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(120, 140, 255, 0.16) 0 0.4cqw, transparent 0.4cqw 1.6cqw); animation: sl-idle 1.4s steps(8) infinite; }
+@keyframes sl-idle { to { background-position: 6.4cqw 0; } }
+.sl-disp-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; opacity: 0; }
+.sl-disp-in .l0 { display: none; }
+.sl-disp-in .l1 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 5.2cqw; color: #ffe800; white-space: nowrap; text-shadow: 0.3cqw 0.3cqw 0 #c8101a, 0 0 1.6cqw rgba(255, 230, 0, 0.9); }
+.sl-disp-in .l2 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 2.9cqw; color: #fff; margin-top: 0.5cqw; text-shadow: 0.25cqw 0.25cqw 0 #1a2ad8, 0 0 1.2cqw rgba(140, 170, 255, 0.9); }
+.sl-disp-in .l2 br { display: none; }
+.slot.win .sl-disp { animation: sl-dispwin 0.24s steps(2) infinite; }
+.slot.win .sl-disp::before { display: none; }
+.slot.win .sl-disp-in { opacity: 1; animation: sl-pop 0.5s cubic-bezier(0.2, 2.2, 0.4, 1) both; }
+.slot.win .sl-disp-in .l1 { animation: sl-rainbow 0.5s steps(5) infinite; }
+@keyframes sl-dispwin { 50% { background: #c8101a; box-shadow: inset 0 0 2.4cqw #000, 0 0 4cqw rgba(255, 230, 0, 0.95); } }
+@keyframes sl-pop { from { transform: scale(0.2) rotate(-6deg); } to { transform: none; } }
+@keyframes sl-rainbow { 0% { color: #ffe800; } 20% { color: #ffffff; } 40% { color: #ff6ad5; } 60% { color: #6affea; } 80% { color: #ffffff; } }
+.sl-leds { position: absolute; top: 36%; height: 46%; width: 6%; display: flex; flex-direction: column; justify-content: space-between; }
+.sl-leds.l { left: 4%; } .sl-leds.r { right: 4%; }
+.sl-leds i { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ff3a7a 45%, #5a0a2a); box-shadow: 0 0 1cqw #ff3a7a; animation: sl-led 1.2s steps(2) infinite; }
+.sl-leds i:nth-child(2n) { animation-delay: 0.6s; background: radial-gradient(circle at 35% 30%, #fff, #8a5aff 45%, #1a0a5a); box-shadow: 0 0 1cqw #8a5aff; }
+@keyframes sl-led { 50% { opacity: 0.25; } }
+.slot.spinning .sl-leds i, .slot.win .sl-leds i { animation-duration: 0.16s; }
+.sl-reels { position: absolute; left: 14%; top: 35%; width: 72%; height: 48%; display: flex; gap: 2.2%; padding: 1.2%; box-sizing: border-box; background: #0a0a0c; border: 0.5cqw solid #cfd3dc; border-radius: 0.8cqw; box-shadow: inset 0 0 2cqw #000; }
+.sl-reel { flex: 1; position: relative; overflow: hidden; border-radius: 0.5cqw; background: linear-gradient(180deg, #8f8f96 0%, #fdfdf6 22%, #ffffff 50%, #fdfdf6 78%, #8f8f96 100%); }
+.sl-strip { position: absolute; left: 0; right: 0; top: 0; height: 666.667%; display: flex; flex-direction: column; will-change: transform; }
+.sl-strip .sy { flex: 1; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: Impact, "Arial Black", "Malgun Gothic", sans-serif; font-weight: 900; font-size: 7.4cqw; line-height: 1; color: #1a1a1e; }
+.sl-strip .sy-six { color: #d8101a; font-size: 9cqw; text-shadow: 0.22cqw 0.22cqw 0 #ffd400, 0.44cqw 0.44cqw 0 #5a0006; }
+.sl-strip .sy-sev { color: #1a3ad8; text-shadow: 0.2cqw 0.2cqw 0 #9ab; }
+.sl-strip .sy-bar { font-size: 3.6cqw; color: #fff; background: linear-gradient(#111, #111) center / 78% 46% no-repeat; }
+.sl-reel.blur .sl-strip { filter: blur(0.5cqw); }
+.sl-reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 26%, transparent 74%, rgba(0, 0, 0, 0.55) 100%); pointer-events: none; }
+.sl-line { position: absolute; left: 0; right: 0; top: 50%; height: 0.3cqw; background: rgba(255, 30, 40, 0.55); box-shadow: 0 0 1cqw #ff2030; pointer-events: none; }
+.slot.win .sl-line { height: 0.6cqw; background: #ffe800; box-shadow: 0 0 2cqw #ffe800; animation: sl-led 0.2s steps(2) infinite; }
+.sl-lamps { position: absolute; left: 30%; right: 30%; bottom: 3.5%; height: 8%; display: flex; justify-content: space-between; align-items: center; }
+.sl-lamps i { display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a55, #4a0a0a 60%); border: 0.3cqw solid #1a1a1e; }
+.sl-lamps i.on { background: radial-gradient(circle at 35% 30%, #fff, #ff2a1a 50%, #8a0a0a); box-shadow: 0 0 2cqw #ff2a1a; }
+/* 레버 */
+.sl-lever { --pull: 0; position: absolute; left: 78%; top: 28%; width: 9%; height: 56%; z-index: 8; }
+.sl-track { position: absolute; left: 38%; width: 24%; top: 8%; bottom: 0; border-radius: 2cqw; background: linear-gradient(90deg, #2a2a30, #8a8a96 45%, #1a1a1e); box-shadow: inset 0 0 0.8cqw #000; }
+.sl-arm { position: absolute; left: 44%; width: 12%; bottom: 6%; top: calc(8% + var(--pull) * 62%); background: linear-gradient(90deg, #f4f4f8, #8a8a96 60%, #44444c); border-radius: 1cqw; }
+.sl-knob, .sl-knob:hover, .sl-knob:focus { position: absolute; left: 50%; top: calc(var(--pull) * 62%); width: 5.4cqw; height: 5.4cqw; transform: translateX(-50%); border-radius: 50%; border: 0; padding: 0; outline: none; cursor: grab; touch-action: none;
+  background: radial-gradient(circle at 34% 28%, #fff 0 6%, #ff6a5a 16%, #d8101a 55%, #5a0006 100%); box-shadow: 0 0 2.2cqw rgba(255, 60, 40, 0.9), 0.4cqw 0.6cqw 0 rgba(0, 0, 0, 0.5); animation: sl-nod 1.5s ease-in-out infinite; }
+@keyframes sl-nod { 50% { margin-top: 1.1cqw; } }
+.sl-lever.held .sl-knob { cursor: grabbing; animation: none; }
+.sl-lever:not(.held) .sl-knob, .sl-lever:not(.held) .sl-arm { transition: top 0.28s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.slot.spinning .sl-knob, .slot.win .sl-knob { animation: none; pointer-events: none; }
+/* 화면으로 빨려 들어가며 방송으로 */
+.sl-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9; }
+.slot.zoom .mview { filter: blur(0.6cqw) brightness(1.5) saturate(1.6); }
+.slot.zoom .sl-white { opacity: 1; transition: opacity 0.5s 0.65s; }
+@media (prefers-reduced-motion: reduce) { .slot .mview { transition: none; } .sl-leds i, .sl-knob { animation: none; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3366,6 +3426,124 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     }
   });
 
+  /* ══ 슬롯 기계 ══
+     <<slot "다음">>위 화면에 띄울 글(.l1 .l2)<</slot>>
+     위에 화면, 가운데에 큰 릴 세 개, 오른쪽에 레버. 레버를 잡아 아래로 끌어내리면 릴이 돌다가 6 · 6 · 6 으로 멈춘다.
+     그러면 위 화면에 글이 번쩍이며 뜨고, 그 화면으로 빨려 들어가듯 커지면서 다음 장면(방송)으로 넘어간다.
+     뒤에는 기계 영상(media/machine-loop.mp4)이 조명처럼 깔린다. 안내 문구는 없고, 레버의 손잡이가 까딱거릴 뿐이다. */
+  const SYMS = ['7', '♣', '6', 'BAR', '★', '♥', '6', '7', '♦', '6'];
+  Macro.add('slot', {
+    tags: null,
+    handler: function () {
+      const to = String(this.args[0]), body = this.payload[0].contents;
+      const strip = SYMS.concat(SYMS).map((s) => '<i class="sy sy-' + (s === '6' ? 'six' : s === '7' ? 'sev' : s === 'BAR' ? 'bar' : 'etc') + '">' + s + '</i>').join('');
+      const $s = $(
+        '<div class="mstage slot"><div class="mview crt">' +
+          '<video class="sl-bg" muted playsinline loop autoplay poster="media/machine.jpg" src="media/machine-loop.mp4"></video>' +
+          '<div class="sl-cab">' +
+            '<div class="sl-horn l"></div><div class="sl-horn r"></div>' +
+            '<div class="sl-disp"><div class="sl-disp-in"></div></div>' +
+            '<div class="sl-leds l"></div><div class="sl-leds r"></div>' +
+            '<div class="sl-reels"><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-line"></div></div>' +
+            '<div class="sl-lamps"><i></i><i></i><i></i></div>' +
+          '</div>' +
+          '<div class="sl-lever"><div class="sl-track"></div><div class="sl-arm"></div><button type="button" class="sl-knob" aria-label="레버"></button></div>' +
+          '<div class="sl-white"></div>' +
+        '</div></div>'
+      ).appendTo(document.body);
+      $s.find('.sl-disp-in').wiki(body);
+      $s.find('.sl-disp-in br').replaceWith(' ');
+      $s.find('.sl-leds').each(function () { $(this).html('<i></i>'.repeat(9)); });
+      const N = SYMS.length, $strips = $s.find('.sl-strip');
+      const reels = [0, 1, 2].map((i) => ({ pos: i * 3 + 1, v: 0, stop: null }));
+      let alive = true, state = 'idle', last = performance.now(), drag = null, pull = 0;
+      const $lever = $s.find('.sl-lever'), knob = $s.find('.sl-knob')[0];
+      const setPull = function (p) { pull = Math.max(0, Math.min(1, p)); $lever[0].style.setProperty('--pull', pull.toFixed(3)); };
+
+      const frame = function (now) {
+        if (!alive) return;
+        const dt = Math.min(50, now - last) / 1000; last = now;
+        reels.forEach(function (r, i) {
+          if (r.stop) {
+            const k = Math.min(1, (now - r.stop.t0) / r.stop.ms), e = 1 - Math.pow(1 - k, 3);
+            r.pos = r.stop.from + (r.stop.to - r.stop.from) * e + Math.sin(k * Math.PI) * 0.12 * (1 - k);
+            if (k >= 1) { r.pos = r.stop.to; r.stop = null; r.v = 0; }
+          } else r.pos += r.v * dt;
+          /* 가운데 줄에 보이는 그림이 pos + 1 번째다 */
+          $strips[i].style.transform = 'translateY(' + (-(((r.pos % N) + N) % N) * 100 / (2 * N)) + '%)';
+          $strips[i].parentNode.classList.toggle('blur', r.v > 6 && !r.stop);
+        });
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+
+      const stopReel = function (i, ms) {
+        const r = reels[i];
+        let to = Math.ceil(r.pos) + 3;
+        while (SYMS[(((to + 1) % N) + N) % N] !== '6') to++;
+        r.stop = { t0: performance.now(), ms: ms, from: r.pos, to: to };
+        setTimeout(function () { if (alive) { DP.sfx.stamp(); $s.find('.sl-lamps i').eq(i).addClass('on'); } }, ms);
+      };
+      const win = function () {
+        if (!alive) return;
+        state = 'win';
+        $s.addClass('win');
+        DP.sfx.coin(); setTimeout(DP.sfx.coin, 220); setTimeout(DP.sfx.heal, 450);
+        const v = $s.find('.sl-bg')[0];
+        v.loop = false; v.src = 'media/machine-hit.mp4'; v.play().catch(function () {});
+        /* 화면으로 빨려 들어간다 */
+        setTimeout(function () {
+          if (!alive) return;
+          const d = $s.find('.sl-disp')[0].getBoundingClientRect(), m = $s.find('.mview')[0].getBoundingClientRect();
+          const view = $s.find('.mview')[0];
+          view.style.transformOrigin = ((d.left + d.width / 2 - m.left) / m.width * 100) + '% ' + ((d.top + d.height / 2 - m.top) / m.height * 100) + '%';
+          $s.addClass('zoom');
+          view.style.transform = 'scale(' + (Math.max(window.innerWidth / d.width, window.innerHeight / d.height) * 1.15).toFixed(2) + ')';
+          DP.sfx.static();
+          setTimeout(function () { if (alive) Engine.play(to); }, DP.ms(1150));
+        }, DP.ms(2600));
+      };
+      const spin = function () {
+        if (state !== 'idle') return;
+        state = 'spin';
+        $s.addClass('spinning');
+        DP.sfx.gate();
+        reels.forEach((r, i) => { r.v = 16 + i * 2; });
+        const tick = setInterval(function () { if (!alive || state !== 'spin') { clearInterval(tick); return; } DP.sfx.pin(); }, 110);
+        setTimeout(() => stopReel(0, 600), DP.ms(1000));
+        setTimeout(() => stopReel(1, 600), DP.ms(1800));
+        setTimeout(() => stopReel(2, 1300), DP.ms(2900));     /* 마지막 릴은 뜸을 들인다 */
+        setTimeout(win, DP.ms(4350));
+      };
+
+      /* 레버: 손잡이를 잡고 아래로 끈다. 충분히 내리고 놓으면 돈다. 덜 내리면 제자리로 튀어 오른다 */
+      $(knob).on('pointerdown', function (e) {
+        if (state !== 'idle') return;
+        drag = { y: e.clientY, h: $s.find('.sl-track')[0].getBoundingClientRect().height };
+        try { knob.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        $lever.addClass('held');
+      });
+      $(knob).on('pointermove', function (e) { if (drag) setPull((e.clientY - drag.y) / (drag.h * 0.72)); });
+      $(knob).on('pointerup pointercancel', function () {
+        if (!drag) return;
+        drag = null; $lever.removeClass('held');
+        const ok = pull > 0.6;
+        setPull(0);
+        if (ok) spin(); else DP.sfx.bump();
+      });
+      $(document).on('keydown.dpslot', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        if (state !== 'idle') return;
+        $lever.addClass('held'); setPull(1);
+        setTimeout(function () { $lever.removeClass('held'); setPull(0); spin(); }, DP.ms(260));
+      });
+      if (DP.fast) $(knob).on('click', spin);
+      onLeave(function () { alive = false; $(document).off('keydown.dpslot'); $s.remove(); });
+      DP.tab('');
+    }
+  });
+
   /* ══ VHS 방송 ══ */
   const BW = 384, BH = 216;
   const KFONT = '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
@@ -4500,11 +4678,11 @@ setup.DP.AMBIENT = [
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
 ];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;&lt;ball&gt;&gt;
 &lt;div class=&quot;title&quot;&gt;
-&lt;&lt;stage &quot;뉴스&quot;&gt;&gt;
+&lt;&lt;slot &quot;뉴스&quot;&gt;&gt;
 &lt;span class=&quot;l0&quot;&gt;6 · 6 · 6&lt;/span&gt;
 &lt;span class=&quot;l1&quot;&gt;축하드립니다&lt;/span&gt;
 &lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
-&lt;&lt;/stage&gt;&gt;
+&lt;&lt;/slot&gt;&gt;
 &lt;&lt;found&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;pc 47 &quot;통화 1&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다. 사번을 대자 창구 직원이 봉투를 내민다.&lt;/p&gt;
