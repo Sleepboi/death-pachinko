@@ -336,6 +336,17 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .record { border: 1px solid var(--lg); padding: 8px 12px; color: var(--w); font-size: 14px; margin: 0 0 1em; }
 .record small { color: var(--lg); display: block; }
 
+.pose-record { margin: 20px auto 0; border: 1px solid var(--dc); padding: 0 12px 12px; }
+.pose-record header { margin: 0 -12px 12px; padding: 4px 12px; color: var(--c); background: #00171b; }
+.pose-record h2 { margin: 10px 0; color: var(--w); font-size: clamp(17px, 4.3vw, 24px); }
+.pose-record .pose-status { min-height: 1.75em; color: var(--c); }
+.pose-guide { margin: 0 0 12px; padding-left: 1.55em; }
+.pose-video, .pose-frame { display: block; width: 100%; background: #070b0c; border: 1px solid var(--dc); }
+.pose-video { max-height: 40vh; object-fit: contain; transform: scaleX(-1); }
+.pose-frame { aspect-ratio: 16 / 9; }
+.pose-record [hidden] { display: none; }
+.pose-controls .dp-opt { min-height: 44px; }
+
 @media (prefers-reduced-motion: reduce) {
   .tv-screen.zap, .dp-view.bump, .title .dp-opt, .tv-ticker span { animation: none; }
 }
@@ -2965,6 +2976,291 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     }
   });
 })();
+
+/* ───── engine/50-pose-ending.js ───── */
+/* 마지막 기록: 카메라 입력, 자세 인식, 엔딩 합성. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+  const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+  const WIDTH = 384, HEIGHT = 216;
+  const poses = {
+    rest: { hint: '두 손을 가슴에 포갠다', duration: 2600 },
+    fall: { hint: '양팔을 어깨 높이로 앞으로 뻗는다', duration: 2400 }
+  };
+
+  function classify(points, aspect) {
+    if (!points) return null;
+    const [ls, rs, le, re, lw, rw] = points.slice(11, 17);
+    if ([ls, rs, le, re, lw, rw].some(p => !p || (p.visibility ?? 1) < 0.55)) return null;
+    const width = Math.abs(ls.x - rs.x);
+    if (width < 0.08) return null;
+    const center = (ls.x + rs.x) / 2, level = (ls.y + rs.y) / 2;
+    const hands = [lw, rw];
+    const armsForward = hands.every((p, i) =>
+      p.z < [ls, rs][i].z - width * 0.40 &&
+      Math.abs(p.y - level) < width * aspect * 0.75
+    );
+    if (armsForward && Math.abs(lw.x - rw.x) > width * 0.42) return 'fall';
+    const atChest = hands.every(p => Math.abs(p.x - center) < width * 0.39 &&
+      p.y > level - width * aspect * 0.12 && p.y < level + width * aspect * 0.73);
+    return atChest && Math.hypot(lw.x - rw.x, (lw.y - rw.y) / aspect) < width * 0.38
+      ? 'rest' : null;
+  }
+
+  function takeSilhouette(mask) {
+    if (!mask) return null;
+    const cutout = document.createElement('canvas');
+    cutout.width = mask.width;
+    cutout.height = mask.height;
+    const ctx = cutout.getContext('2d');
+    const values = mask.getAsFloat32Array();
+    const pixels = ctx.createImageData(mask.width, mask.height);
+    for (let i = 0; i < values.length; i++) {
+      if (values[i] < 0.58) continue;
+      const k = i * 4;
+      pixels.data[k] = 176;
+      pixels.data[k + 1] = 218;
+      pixels.data[k + 2] = 203;
+      pixels.data[k + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return cutout;
+  }
+
+  function figure(ctx, pose, silhouette) {
+    if (silhouette) {
+      const scale = Math.min(246 / silhouette.width, 206 / silhouette.height);
+      const w = silhouette.width * scale, h = silhouette.height * scale;
+      ctx.save();
+      ctx.translate(WIDTH / 2, (HEIGHT - h) / 2 + 5);
+      ctx.scale(-1, 1);
+      ctx.drawImage(silhouette, -w / 2, 0, w, h);
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = '#b0dacb';
+    ctx.beginPath();
+    ctx.ellipse(192, 78, 16, 20, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(160, 114);
+    ctx.quadraticCurveTo(192, 95, 224, 114);
+    ctx.lineTo(220, 174);
+    ctx.lineTo(164, 174);
+    ctx.fill();
+    ctx.strokeStyle = pose === 'rest' ? '#527970' : '#b0dacb';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(163, 119);
+    ctx.lineTo(pose === 'rest' ? 166 : 143, pose === 'rest' ? 145 : 105);
+    ctx.lineTo(pose === 'rest' ? 198 : 146, pose === 'rest' ? 126 : 88);
+    ctx.moveTo(221, 119);
+    ctx.lineTo(pose === 'rest' ? 217 : 241, pose === 'rest' ? 144 : 105);
+    ctx.lineTo(pose === 'rest' ? 185 : 238, pose === 'rest' ? 127 : 88);
+    ctx.stroke();
+  }
+
+  function scene(canvas, pose, silhouette, t) {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#070b0c';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    if (pose === 'rest') {
+      ctx.fillStyle = '#292020';
+      ctx.beginPath();
+      ctx.moveTo(147, 21); ctx.lineTo(237, 21); ctx.lineTo(285, 62);
+      ctx.lineTo(258, 212); ctx.lineTo(126, 212); ctx.lineTo(99, 62);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#745144';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.save();
+      ctx.clip();
+      figure(ctx, pose, silhouette);
+      ctx.fillStyle = '#1b1413';
+      ctx.fillRect(99, 21, 186, Math.max(0, t - 0.30) * 165);
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = '#375a54';
+      ctx.lineWidth = 2;
+      for (const x of [36, 73, 311, 348]) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
+      }
+      ctx.font = '12px monospace';
+      for (let i = 0; i < 9; i++) {
+        const y = 175 + i * 72 - t * t * 580;
+        if (y < -8 || y > HEIGHT + 30) continue;
+        ctx.fillStyle = '#375a54';
+        ctx.fillRect(0, y, 101, 3); ctx.fillRect(283, y, 101, 3);
+        ctx.fillStyle = '#9ebfb3';
+        ctx.fillText('B' + String(i + 7).padStart(2, '0'), 48, y - 6);
+      }
+      figure(ctx, pose, silhouette);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let y = 0; y < HEIGHT; y += 3) ctx.fillRect(0, y, WIDTH, 1);
+  }
+
+  Macro.add('poseEnding', {
+    handler: function () {
+      const $root = $(
+        '<section class="pose-record">' +
+          '<header>추첨청 인트라넷 · 마지막 기록</header>' +
+          '<h2>어떤 자세로 마지막을 맞으시겠습니까?</h2>' +
+          '<p class="pose-status" role="status">기록할 자세를 취해 주십시오.</p>' +
+          '<ul class="pose-guide"><li>두 손을 가슴에 포갠다</li><li>양팔을 어깨 높이로 앞으로 뻗는다</li></ul>' +
+          '<video class="pose-video" autoplay muted playsinline hidden></video>' +
+          '<canvas class="pose-frame" width="384" height="216" role="img" hidden></canvas>' +
+          '<div class="pose-controls"></div>' +
+        '</section>'
+      ).appendTo(this.output);
+      const $controls = $root.find('.pose-controls'), $status = $root.find('.pose-status');
+      const $guide = $root.find('.pose-guide');
+      const video = $root.find('video')[0], canvas = $root.find('canvas')[0];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let active = true, attempt = 0, stream = null, detector = null, animation = 0;
+
+      function button(label, action) {
+        return $('<button type="button" class="dp-opt"></button>').text(label).on('click', action).appendTo($controls);
+      }
+      function stopCamera() {
+        attempt++;
+        cancelAnimationFrame(animation);
+        stream?.getTracks().forEach(track => track.stop());
+        stream = null;
+        video.srcObject = null;
+        video.hidden = true;
+        detector?.close();
+        detector = null;
+      }
+      function leave() {
+        active = false;
+        stopCamera();
+        window.removeEventListener('pagehide', leave);
+        $(document).off(':passageinit', leave);
+      }
+      function play(pose, silhouette) {
+        stopCamera();
+        $guide.hide();
+        $root.find('h2').text('마지막 기록');
+        $controls.empty();
+        $status.text('기록을 현상합니다.');
+        canvas.hidden = false;
+        canvas.setAttribute('aria-label', pose === 'rest'
+          ? '관 속 인물의 실루엣' : '미로의 층 번호 사이로 떨어지는 인물의 실루엣');
+        if (State.variables.run) State.variables.run.lastPose = pose;
+        DP.sfx.pick();
+        const started = performance.now(), duration = reducedMotion ? 0 : DP.ms(poses[pose].duration);
+        if (duration && pose === 'fall') DP.audio.noise(1.65, 0.16, 0.28, 1100);
+        if (duration && pose === 'rest') {
+          DP.audio.noise(0.45, 0.18, 1.2, 320);
+          DP.audio.noise(0.32, 0.16, 1.8, 660);
+        }
+        function draw(now) {
+          const progress = duration ? Math.min(1, (now - started) / duration) : 1;
+          scene(canvas, pose, silhouette, progress);
+          if (progress < 1) { animation = requestAnimationFrame(draw); return; }
+          $status.text('0457-2291 · 한서윤 님의 마지막 기록');
+          button('계속 ▶', () => Engine.play('엔딩 2')).trigger('focus');
+          DP.sfx.stamp();
+        }
+        animation = requestAnimationFrame(draw);
+      }
+      function manual(message) {
+        stopCamera();
+        $guide.hide();
+        canvas.hidden = true;
+        $status.text(message || '기록할 자세를 버튼으로 고르십시오.');
+        $controls.empty();
+        for (const [pose, data] of Object.entries(poses)) button(data.hint, () => play(pose, null));
+        button('카메라로 자세 기록', startCamera);
+        $controls.find('button').first().trigger('focus');
+      }
+      function review(pose, silhouette) {
+        stopCamera();
+        $guide.hide();
+        canvas.hidden = false;
+        canvas.setAttribute('aria-label', '기록할 자세의 미리보기');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#070b0c';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        figure(ctx, pose, silhouette);
+        $status.text('자세를 인식했습니다.');
+        $controls.empty();
+        button('이 자세로 기록한다', () => play(pose, silhouette)).trigger('focus');
+        button('다시 취한다', startCamera);
+        button('버튼으로 자세 선택', () => manual());
+      }
+      async function startCamera() {
+        stopCamera();
+        const current = attempt;
+        $guide.show();
+        canvas.hidden = true;
+        $controls.empty();
+        button('버튼으로 자세 선택', () => manual()).trigger('focus');
+        $status.text('카메라 연결을 기다리고 있습니다.');
+        try {
+          const input = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+          if (!active || current !== attempt) { input.getTracks().forEach(track => track.stop()); return; }
+          stream = input;
+          video.srcObject = stream;
+          video.hidden = false;
+          await video.play();
+          if (!active || current !== attempt) return;
+          $status.text('자세 인식기를 준비하고 있습니다.');
+          const { FilesetResolver, PoseLandmarker } = await import(VISION + '/vision_bundle.mjs');
+          if (!active || current !== attempt) return;
+          const assets = await FilesetResolver.forVisionTasks(VISION + '/wasm');
+          if (!active || current !== attempt) return;
+          const model = await PoseLandmarker.createFromOptions(assets, {
+            baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO',
+            numPoses: 1, outputSegmentationMasks: true
+          });
+          if (!active || current !== attempt) { model.close(); return; }
+          detector = model;
+          $status.text('어깨와 두 손이 보이게 자세를 취해 주십시오.');
+          let previousFrame = -1, lastTime = -Infinity, candidate = null, since = 0, matches = 0;
+          function track(now) {
+            let captured = null;
+            if (now - lastTime >= 83 && video.currentTime !== previousFrame) {
+              previousFrame = video.currentTime;
+              lastTime = now;
+              try {
+                detector.detectForVideo(video, now, result => {
+                  const pose = classify(result.landmarks[0], video.videoWidth / video.videoHeight);
+                  if (pose !== candidate) {
+                    candidate = pose;
+                    since = now;
+                    matches = 0;
+                    $status.text(pose ? '그 자세를 잠시 유지해 주십시오.' : '어깨와 두 손이 보이게 자세를 취해 주십시오.');
+                  }
+                  if (pose && ++matches >= 5 && now - since >= 1500) {
+                    captured = { pose, silhouette: takeSilhouette(result.segmentationMasks?.[0]) };
+                  }
+                });
+              } catch (e) { manual('자세 인식을 계속할 수 없습니다. 버튼으로 자세를 고르십시오.'); return; }
+            }
+            if (captured) review(captured.pose, captured.silhouette);
+            else animation = requestAnimationFrame(track);
+          }
+          animation = requestAnimationFrame(track);
+        } catch (e) {
+          if (active && current === attempt) manual('카메라나 자세 인식기를 사용할 수 없습니다. 버튼으로 자세를 고르십시오.');
+        }
+      }
+
+      $(document).one(':passageinit', leave);
+      window.addEventListener('pagehide', leave);
+      button('카메라로 자세 기록', startCamera).trigger('focus');
+      button('버튼으로 자세 선택', () => manual());
+      DP.tab('마지막 기록');
+    }
+  });
+})();
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -3392,7 +3688,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“……먼저 왔네요.”&lt;/p&gt;
 &lt;&lt;opt &quot;뛰어든다&quot;&gt;&gt;
 &lt;p&gt;한 걸음.&lt;/p&gt;
-&lt;&lt;end &quot;엔딩 2&quot;&gt;&gt;
+&lt;&lt;end &quot;마지막 기록&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;자리를 내준다&quot;&gt;&gt;
 &lt;p&gt;한 걸음 물러선다.&lt;/p&gt;
@@ -3578,9 +3874,13 @@ setup.DP.AMBIENT = [
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 2" tags="scene-032" position="400,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;if !$run.lastPose or $run.lastPose === &quot;fall&quot;&gt;&gt;
 &lt;p&gt;뛰어든다.&lt;/p&gt;
 &lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
+&lt;&lt;else&gt;&gt;
+&lt;p&gt;마지막으로 들리는 건 방송이다.&lt;/p&gt;
+&lt;&lt;/if&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;빛. 그리고&lt;/p&gt;
 &lt;&lt;board&gt;&gt;
@@ -3597,7 +3897,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;/if&gt;&gt;
 &lt;p&gt;명부에서 그 사람은 어젯밤에 죽었다. 죽은 사람은 다시 신청할 수 없다.&lt;/p&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 3" tags="scene-033" position="525,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
 &lt;p class=&quot;say&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;일곱 번째가 묻는다.&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
@@ -3610,7 +3910,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;헤드셋을 쓴다. 첫 번호를 누르기 전에 0007-1164의 기록을 연다. 상태: 사망. 통보 이력: 일곱 번.&lt;/p&gt;
 &lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 4" tags="scene-034" position="650,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
 &lt;p&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
 &lt;p&gt;주머니를 뒤져도 종이는 없다. 미로가 가져갔다. 그래도 뭐라고 적었는지는 안다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;/p&gt;
