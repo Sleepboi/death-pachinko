@@ -637,7 +637,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @keyframes m-pulse { 50% { box-shadow: 0 0 0 0.5cqw rgba(255, 255, 255, 0.55), 0 0 3cqw rgba(255, 80, 60, 0.9); } }
 .mstage.hit .m-lcd .l1 { animation-duration: 0.15s; } .mstage.hit .m-btn { animation: none; }
 .bc-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.bc-cutv { display: none; } .bc.cutting .bc-cutv { display: block; }
+/* 장면 영상 둘 중 보이는 쪽에만 on 이 붙는다. 숨은 쪽은 다음 영상을 올려 두는 자리다 */
+.bc-v { opacity: 0; } .bc-v.on { opacity: 1; }
+.bc.cutting .bc-cutv { opacity: 1; }
 .bc.has-video canvas { display: none; }
 @media (orientation: portrait) { .bc-v { object-fit: contain; } }
 
@@ -4064,19 +4066,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return (h >>> 0).toString(16).padStart(8, '0');
   };
 
-  /* 소리 장치가 생긴 뒤(첫 입력 뒤)에 방송 문장들의 음원을 미리 받아 둔다 */
+  /* 소리 장치가 생긴 뒤에 방송 문장들의 음원을 미리 받아 둔다.
+     쇠구슬 영상이 도는 동안에는 받지 않는다(휴대폰에서 영상을 받는 것과 겹치면 영상이 끊긴다). 그 뒤의 입력에서, 한 번에 하나씩 받는다 */
   V.preload = function () {
     if (asked || DP.fast || !A.ctx || !/^https?:$/.test(location.protocol) || !DP.broadcast) return;
+    if (document.querySelector('.ball-stage')) return;
     asked = true;
-    DP.broadcast.forEach(function (line) {
+    DP.broadcast.reduce(function (chain, line) {
       const k = V.key(line.t);
-      fetch('media/tts-' + k + '.mp3')
+      return chain.then(function () { return fetch('media/tts-' + k + '.mp3'); })
         .then(function (r) { if (!r.ok) throw new Error('없음'); return r.arrayBuffer(); })
         .then(function (ab) { return new Promise(function (ok, no) { A.ctx.decodeAudioData(ab, ok, no); }); })
         .then(function (b) { bufs[k] = b; })
         .catch(function () { /* 이 문장은 브라우저의 목소리로 읽는다 */ });
-    });
+    }, Promise.resolve());
   };
+  /* 방송이 시작될 때까지 아무것도 누르지 않은 경우(이어 하기 등)에도 받기 시작한다 */
+  $(document).on(':passagedisplay', function () { if (State.passage !== '시작') V.preload(); });
 
   const start = function (offset) {
     const c = A.ctx, s = c.createBufferSource(), me = cur;
@@ -4165,7 +4171,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         roll.addEventListener('ended', out, { once: true });
         roll.addEventListener('error', out, { once: true });
-        roll.play().catch(out);
+        /* 휴대폰은 이 첫 터치에서 소리 장치가 켜진다. 그 순간 영상이 잠깐 걸리지 않도록, 켜진 뒤에 굴린다 */
+        const startRoll = function () { if (!gone) roll.play().catch(out); };
+        if (DP.touch) setTimeout(startRoll, 280); else startRoll();
         setTimeout(out, 9000);
       });
       onLeave(function () { gone = true; $v.remove(); });
@@ -4687,18 +4695,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ).appendTo(document.body);
       /* 영상이 있으면 영상을 튼다. 하나라도 못 불러오면 예전처럼 그려서 보여 준다 */
       const CUTV = ['blue', 'text', 'bars', 'weather', 'head', 'face', 'show', 'static'];
-      const $vid = $('<video class="bc-v" muted playsinline loop preload="auto"></video><video class="bc-v bc-cutv" muted playsinline loop preload="auto"></video>').prependTo($o);
-      const mainV = $vid[0], cutV = $vid[1];
-      let useVideo = true, cutTimer = null;
+      /* 장면 영상은 두 개의 화면을 번갈아 쓴다: 보이는 쪽이 도는 동안 숨은 쪽에 다음 영상을 올려 두고,
+         그 첫 장면이 준비된 뒤에 바꾼다. 그래서 영상이 바뀌는 사이에 검은 화면이 끼지 않는다.
+         끼어드는 화면(cut)도 미리 올려 두고, 준비된 경우에만 보여 준다 */
+      const $vid = $('<video class="bc-v" muted playsinline loop preload="auto"></video><video class="bc-v" muted playsinline loop preload="auto"></video>' +
+        '<video class="bc-v bc-cutv" muted playsinline loop preload="auto"></video>').prependTo($o);
+      const mains = [$vid[0], $vid[1]], cutV = $vid[2];
+      let useVideo = true, cutTimer = null, front = 1;
       $o.addClass('has-video');
-      mainV.addEventListener('error', function () { if (!useVideo) return; useVideo = false; $o.removeClass('has-video'); $vid.remove(); });
+      const noVideo = function () { if (!useVideo) return; useVideo = false; $o.removeClass('has-video cutting'); $vid.remove(); };
+      mains.forEach(function (v) { v.addEventListener('error', noVideo); });
+      const clipOf = (k) => 'media/' + (LINES[k].video || 'bc-' + String(k + 1).padStart(2, '0')) + '.mp4';
+      const put = function (v, src) { if (v.getAttribute('data-src') !== src) { v.setAttribute('data-src', src); v.src = src; v.load(); } };
+      const showClip = function (k) {
+        const back = mains[1 - front], old = mains[front], src = clipOf(k);
+        put(back, src);
+        let done = false;
+        const swap = function () {
+          if (done || !alive || !useVideo || back.getAttribute('data-src') !== src) return;
+          done = true;
+          back.classList.add('on'); old.classList.remove('on'); old.pause();
+          front = 1 - front;
+          if (k + 1 < LINES.length) put(old, clipOf(k + 1));     /* 다음 장면을 미리 올려 둔다 */
+        };
+        try { back.currentTime = 0; } catch (e) { /* 아직 불러오는 중 */ }
+        back.play().catch(function () {});
+        if (back.readyState >= 2) swap();
+        else { back.addEventListener('loadeddata', swap, { once: true }); back.addEventListener('playing', swap, { once: true }); }
+      };
+      const cutPick = function () { if (useVideo) { cutV.src = 'media/cut-' + CUTV[(Math.random() * CUTV.length) | 0] + '.mp4'; cutV.load(); } };
+      cutPick();
       const cutIn = function (ms) {
         if (!useVideo) return;
-        cutV.src = 'media/cut-' + CUTV[(Math.random() * CUTV.length) | 0] + '.mp4';
-        cutV.play().catch(function () {});
-        $o.addClass('cutting'); DP.sfx.static();
+        DP.sfx.static();
         clearTimeout(cutTimer);
-        cutTimer = setTimeout(function () { $o.removeClass('cutting'); cutV.pause(); }, ms);
+        const on = function () { if (alive && useVideo && cutTimer) $o.addClass('cutting'); };
+        cutTimer = setTimeout(function () { cutTimer = null; $o.removeClass('cutting'); cutV.pause(); cutPick(); }, ms);
+        cutV.play().catch(function () {});
+        if (cutV.readyState >= 2) on(); else cutV.addEventListener('loadeddata', on, { once: true });
       };
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d');
       const src = document.createElement('canvas'); src.width = BW; src.height = BH;
@@ -4741,8 +4775,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         cut = CUTS[i % CUTS.length]; cutUntil = t0 + DP.ms(i ? 260 + Math.random() * 260 : 0);   /* 장면이 바뀔 때 잠깐 끼어드는 화면 */
         nextCut = t0 + 1800 + Math.random() * 2600;
         if (useVideo) {
-          mainV.src = 'media/' + (LINES[i].video || 'bc-' + String(i + 1).padStart(2, '0')) + '.mp4';
-          mainV.play().catch(function () {});
+          showClip(i);
           if (i) cutIn(DP.ms(220 + Math.random() * 260));
         }
         $o.find('.bc-sub').text(LINES[i].t);
