@@ -507,32 +507,172 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
 @media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }
 
+/* Office note font, subset of Nanum Pen Script.
+Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
+with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver 
+NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
+NanumBrush, NanumPen, Naver NanumPen.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face { font-family: DPOfficeNote; src: url("data:font/woff;base64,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") format("woff"); font-display: swap; }
 /* ── 사무실: 화면을 가득 채운 방 한 칸 ── */
-.office { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; align-items: center; justify-content: center; }
-.office-view { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+.office { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; }
+.office-view { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; animation: office-breath 8s ease-in-out infinite; transition: filter .28s ease; }
+.office.inspecting .office-view { filter: blur(1.4px) brightness(.88); }
+.office-view.crt::after { opacity: .52; box-shadow: inset 0 0 10vw #05090a52; }
+@keyframes office-breath {
+  0%, 100% { transform: translate(-1px, 1px) scale(1.028) rotate(-.17deg); }
+  30% { transform: translate(2px, -1px) scale(1.034) rotate(.16deg); }
+  68% { transform: translate(-1px, -2px) scale(1.03) rotate(-.07deg); }
+}
 .office-view canvas { width: 100%; height: 100%; display: block; image-rendering: auto; filter: blur(0.6px) contrast(1.1) saturate(1.1); }
 .office .spot, .office .spot:hover, .office .spot:focus { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; outline: none; z-index: 6; }
 .office .spot:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
-.office-zoom { position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+.office .spot:focus-visible { outline: 1px solid #e6dd9f; outline-offset: -2px; }
+.office-zoom { position: absolute; inset: 0; z-index: 8; background: radial-gradient(ellipse at center, #0b100d6c, #060907c4); display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; animation: office-look-in .23s ease both; }
 .office-zoom[hidden] { display: none; }
-.zoom-card { cursor: default; max-width: min(92vw, 560px); max-height: 88vh; overflow: auto; animation: dp-in 0.2s steps(3) both; }
-.zoom-card.paper { background: #d9d4c2; color: #1a1a18; padding: 18px 20px; font-family: "Nanum Myeongjo", "Batang", serif; transform: rotate(-1deg); box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
-.paper .np-name { font-size: 30px; font-weight: 700; text-align: center; letter-spacing: 6px; border-bottom: 3px double #1a1a18; }
-.paper .np-date { font-size: 12px; text-align: center; margin: 4px 0 10px; }
-.paper h3 { font-size: 24px; margin: 6px 0; line-height: 1.25; } .paper h4 { font-size: 16px; margin: 0 0 4px; }
-.paper p { font-size: 14px; line-height: 1.6; margin: 0 0 8px; }
-.paper .np-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid #1a1a18; padding-top: 8px; }
-.paper .np-foot { border-top: 1px solid #1a1a18; font-size: 12px; padding-top: 6px; }
-.zoom-card.idcard { background: #eceadf; color: #1a1a18; width: 300px; padding: 0 0 14px; border-radius: 10px; font-family: sans-serif; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
-.idcard .ic-org { background: #2a4ab0; color: #fff; text-align: center; padding: 8px; font-weight: 700; letter-spacing: 6px; border-radius: 10px 10px 0 0; }
-.idcard .ic-face { width: 84px; height: 100px; margin: 14px auto 10px; background: radial-gradient(circle at 50% 36%, #b08a70 0 24%, transparent 25%), linear-gradient(#b08a70, #b08a70) 50% 100% / 70% 36% no-repeat, #c9c6b8; }
-.idcard dl { display: grid; grid-template-columns: 70px 1fr; gap: 4px 8px; margin: 0 22px; font-size: 14px; }
-.idcard dt { color: #666; } .idcard dd { margin: 0; font-weight: 700; }
-.zoom-card.note { background: #f1d94a; color: #2a2408; width: 200px; padding: 22px 18px; transform: rotate(2deg); font-family: "Nanum Pen Script", "Gaegu", cursive, sans-serif; font-size: 22px; box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.5); }
-.note p { margin: 0 0 6px; } .note b { color: #2a2408; font-weight: 700; text-decoration: underline; }
-.zoom-card.photo { background: #2a2018; padding: 14px; width: 250px; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
-.photo .ph-img { height: 190px; background: radial-gradient(circle at 36% 52%, #3a2a22 0 9%, transparent 10%), radial-gradient(circle at 62% 54%, #3a2a22 0 9%, transparent 10%), linear-gradient(#3a2a22, #3a2a22) 50% 100% / 62% 34% no-repeat, linear-gradient(#5a6a7a 0 48%, #b9a98c 48%); filter: blur(0.8px) sepia(0.4); }
-.photo .ph-slip { background: #f4f1e6; color: #1a1a18; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 6px 10px; margin: -22px 0 0 96px; position: relative; transform: rotate(3deg); width: 130px; }
+.zoom-card { cursor: default; box-sizing: border-box; max-width: 100%; max-height: 86dvh; overflow: auto; outline: none; -webkit-font-smoothing: auto; }
+.zoom-card:not(.login) { animation: office-hand 9s ease-in-out infinite; box-shadow: 3px 13px 28px #000a; }
+.office-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); border: none; width: 40px; height: 40px; background: #0a0c0980; color: #e6e1d3; font: 26px/1 Arial, sans-serif; cursor: pointer; }
+@keyframes office-look-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes office-hand {
+  0%, 100% { transform: translate(-1px, 0) rotate(var(--prop-angle, 0deg)); }
+  42% { transform: translate(1px, -1px) rotate(calc(var(--prop-angle, 0deg) + .24deg)); }
+  73% { transform: translate(0, 1px) rotate(calc(var(--prop-angle, 0deg) - .13deg)); }
+}
+.zoom-card.paper { --prop-angle: -.65deg; width: 620px; padding: clamp(13px, 3vw, 23px); color: #28241c; background: linear-gradient(115deg,#cdbf9b4a,#fff4d54d 28%,#eee5cd00 48%,#65572e17 51%,#cdbd9357), repeating-linear-gradient(5deg,#aba17d1c 0 1px,#e0d6bb22 1px 3px), #eee5cd; font-family: "Noto Serif CJK KR", Batang, "Nanum Myeongjo", serif; }
+.paper .np-name { font-size: clamp(27px, 6vw, 43px); font-weight: 800; text-align: center; letter-spacing: .11em; line-height: 1.16; padding-bottom: 5px; border-bottom: 3px double #51483a; }
+.paper .np-date { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; padding: 4px 0; border-bottom: 1px solid #8c7d63; }
+.paper h3 { font-size: clamp(20px, 4.5vw, 31px); line-height: 1.18; letter-spacing: -.045em; margin: 10px 0 8px; }
+.paper h4 { font-size: 15px; margin: 0 0 4px; line-height: 1.35; }
+.paper p { font-size: 13px; line-height: 1.48; margin: 0 0 5px; }
+.paper .np-lead-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; padding-bottom: 8px; }
+.paper figure { margin: 0; }
+.paper figure img { display: block; width: 100%; aspect-ratio: 2.1; object-fit: cover; filter: grayscale(1) contrast(.91); }
+.paper figcaption { font-size: 10px; margin-top: 3px; }
+.paper .np-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #655a47; padding-top: 8px; }
+.paper .np-cols article { padding-right: 10px; }
+.paper .np-cols article + article { border-left: 1px solid #948771; padding: 0 0 0 10px; }
+.paper p.np-deck { font-size: 15px; font-weight: 700; line-height: 1.26; }
+.paper .np-foot { border-top: 1px solid #8c7d63; font-size: 11px; padding-top: 4px; }
+.zoom-card.idcard { --prop-angle: 1.2deg; width: 354px; padding: 13px 17px 17px; color: #252e32; border: 1px solid #f6f1dc88; border-radius: 11px; background: linear-gradient(141deg,#fff9db86,#ffffff26 31%,#8ca1a012 32%,transparent 58%,#fff9d51f), #dce1d3; font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+.idcard .ic-slot { width: 33px; height: 6px; margin: 0 auto 11px; border-radius: 7px; background: #252724; box-shadow: inset 1px 2px 2px #050604, 0 1px 1px #fff8; }
+.idcard .ic-org { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 6px; border-bottom: 2px solid #566d6c; font-weight: 700; }
+.idcard .ic-org span:last-child { font-size: 11px; letter-spacing: .12em; }
+.idcard .ic-body { display: grid; grid-template-columns: minmax(65px, 31%) 1fr; gap: 13px; align-items: start; padding-top: 12px; }
+.idcard .ic-face { width: 100%; aspect-ratio: 4 / 5; display: block; object-fit: cover; border: 1px solid #879185; filter: saturate(.76) contrast(.95); }
+.idcard dl { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: baseline; gap: 3px 6px; margin: 0; font-size: 13px; line-height: 1.45; }
+.idcard dt { color: #4d5c5b; font-size: 11px; }
+.idcard dd { margin: 0; font-weight: 600; }
+.idcard .ic-number { font-family: ui-monospace, Consolas, monospace; letter-spacing: .025em; }
+.idcard .ic-entry { font-size: clamp(15px, 4.1vw, 18px); font-variant-numeric: tabular-nums; letter-spacing: -.025em; white-space: nowrap; }
+.zoom-card.note { --prop-angle: -2.1deg; width: 218px; min-height: 173px; padding: 28px 22px 15px; color: #393324; background: linear-gradient(180deg,#b0973977,#d5c36b77 21px,transparent 22px), linear-gradient(143deg,#f1de91,#dbc477 83%,#eee1a7); border-radius: 0 1px 12px 1px; font-family: DPOfficeNote, "Nanum Pen Script", Gaegu, "Segoe Print", "Malgun Gothic", cursive; font-size: 24px; line-height: 1.2; }
+.note p { margin: 0 0 12px; transform: rotate(-2deg); }
+.note .note-line { font-size: 1.32em; margin-left: 5px; }
+.zoom-card.photo { --prop-angle: -1.35deg; width: 355px; padding: 12px 14px 17px; background: linear-gradient(118deg,#48362a,#2a1e19 38%,#4c3529); border: 1px solid #6c4c37; }
+.photo .ph-print { margin: 0; padding: 6px 6px 13px; transform: rotate(-1deg); background: #d9cbb0; box-shadow: 1px 5px 8px #0c080788; }
+.photo .ph-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: sepia(.16) saturate(.72) contrast(.94); }
+.photo .ph-slip { position: relative; margin: -10px 2px 0 auto; transform: rotate(3deg); width: max-content; max-width: 88%; padding: 7px 13px; background: repeating-linear-gradient(0deg,#7165450d 0 1px,transparent 1px 4px), #eae3ce; color: #39372d; box-shadow: 0 2px 6px #19120daa; font-family: ui-monospace, "D2Coding", "Malgun Gothic", monospace; font-size: 12px; line-height: 1.45; }
+.photo .ph-slip > span { display: block; border-bottom: 1px solid #aaa28d; padding-bottom: 2px; }
+.photo .ph-slip dl { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; margin: 4px 0 0; align-items: baseline; }
+.photo .ph-slip dd { margin: 0; }
+.photo .ph-result { font-size: 15px; font-weight: 700; }
+@media (max-width: 420px) { .paper .np-lead-body { grid-template-columns: 1fr 1fr; gap: 8px; } .paper .np-cols { grid-template-columns: .9fr 1.1fr; } .idcard .ic-body { gap: 9px; } }
+@media (prefers-reduced-motion: reduce) {
+  .office-view, .office-zoom, .zoom-card:not(.login) { animation: none; transition: none; }
+  .office-view { transform: scale(1.02); }
+}
 .zoom-card.login { background: #0c18b8; color: #fff; font-family: "Courier New", monospace; padding: 22px 26px; width: 280px; text-align: center; border: 3px solid #cfd6ff; }
 .login .lg-top { font-size: 15px; letter-spacing: 2px; } .login .lg-id { color: #ffe066; font-size: 20px; margin: 10px 0 14px; }
 .login .lg-box { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
@@ -3823,8 +3963,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   }
 
   const SPOTS = [
-    { k: 'monitor', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', x: 252, y: 44, w: 28, h: 30 }, { k: 'paper', x: 22, y: 152, w: 108, h: 56 },
-    { k: 'drawer', x: 300, y: 176, w: 84, h: 40 }, { k: 'frame', x: 294, y: 68, w: 44, h: 54 }
+    { k: 'monitor', label: '모니터', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', label: '메모', x: 252, y: 44, w: 28, h: 30 }, { k: 'paper', label: '신문', x: 22, y: 152, w: 108, h: 56 },
+    { k: 'drawer', label: '서랍', x: 300, y: 176, w: 84, h: 40 }, { k: 'frame', label: '사진과 통보 기록', x: 294, y: 68, w: 44, h: 54 }
   ];
 
   Macro.add('office', {
@@ -3832,15 +3972,16 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const to = String(this.args[0]), T = DP.office;
       const $o = $(
         '<div class="office"><div class="office-view crt"><canvas width="' + W + '" height="' + H + '"></canvas>' +
-        SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.k + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
-        '</div><div class="office-zoom" hidden></div></div>'
+        SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
+        '</div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div></div>'
       ).appendTo(document.body);
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const sc = src.getContext('2d'), img = ctx.createImageData(W, H);
       const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
       const st = { drawer: false, solved: false };
-      let alive = true, typed = '';
+      const $view = $o.find('.office-view');
+      let alive = true, typed = '', inspected = null;
       /* 바탕 사진이 준비되어 있으면 그것을 쓴다(없으면 위의 그림) */
       let photo = null;
       let photoOpen = null;
@@ -3863,9 +4004,22 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         DP.Ray.prototype.vhsFrame.call(tape);
         setTimeout(frame, 90);
       };
-      const close = function () { $zoom.prop('hidden', true).empty(); typed = ''; };
+      const close = function () {
+        if ($zoom.prop('hidden') || st.solved) return;
+        $zoom.prop('hidden', true).empty();
+        $view.prop('inert', false);
+        $o.removeClass('inspecting');
+        typed = '';
+        if (inspected) inspected.focus();
+      };
       const show = function (html, cls) {
-        $zoom.empty().prop('hidden', false).append($('<div class="zoom-card ' + (cls || '') + '"></div>').html(html));
+        const labels = { paper: '신문', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', login: '추첨청 인트라넷' };
+        const $card = $('<div class="zoom-card ' + cls + '" tabindex="-1"></div>').html(html);
+        $zoom.empty().attr('aria-label', labels[cls]).prop('hidden', false).append($card);
+        $zoom.append('<button type="button" class="office-close" aria-label="내려놓기">×</button>');
+        $view.prop('inert', true);
+        $o.addClass('inspecting');
+        $card[0].focus({ preventScroll: true });
         DP.sfx.pick();
       };
       const login = function () {
@@ -3874,7 +4028,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
           '<div class="lg-pad">' + '1234567890'.split('').map((d) => '<button type="button" data-d="' + d + '">' + d + '</button>').join('') + '<button type="button" data-d="x">←</button></div>', 'login');
       };
       const key = function (d) {
-        if ($zoom.prop('hidden') || !$zoom.find('.login').length) return;
+        if (st.solved || $zoom.prop('hidden') || !$zoom.find('.login').length) return;
         if (d === 'x') typed = typed.slice(0, -1); else if (typed.length < 4) typed += d;
         DP.sfx.type();
         $zoom.find('.lg-box i').each(function (i) { $(this).text(typed[i] || ''); });
@@ -3890,6 +4044,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         }
       };
       $o.on('click', '.spot', function () {
+        inspected = this;
         const k = $(this).attr('data-k');
         if (k === 'monitor') login();
         else if (k === 'drawer') { if (!st.drawer) { st.drawer = true; DP.sfx.gate(); } else show(T.card, 'idcard'); }
@@ -3900,7 +4055,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       $zoom.on('click', function (e) {
         const d = $(e.target).attr('data-d');
         if (d !== undefined) { key(d); return; }
-        if (e.target === $zoom[0]) close();
+        if (e.target === $zoom[0] || $(e.target).hasClass('office-close')) close();
       });
       $(document).on('keydown.dpoffice', function (e) {
         if (e.key === 'Escape') close();
@@ -4524,19 +4679,20 @@ setup.DP.office = {
     ["0412-7730", "오세린"], ["0007-1164", "편도진"], ["0457-2291", "한서윤"]
   ],
   paper:
-    '<div class="np-name">제7관할일보</div><div class="np-date">2231년 11월 28일 금요일 · 제74,512호</div>' +
-    '<h3>제340회 도전권, 50명 확정</h3>' +
-    '<p>응모자 3억 8천만 명 가운데 50명이 미로에 들어간다. 나오는 사람은 한 명이다. 추첨청은 오늘 중으로 당첨자에게 전화로 알린다.</p>' +
-    '<div class="np-cols"><div><h4>마지막 자연사 152주기</h4><p>사람이 저절로 죽은 마지막 날로부터 152년이 지났다. 추모식에는 아무도 오지 않았다. 올 사람이 다 살아 있어서다.</p></div>' +
-    '<div><h4>추첨청 직원 특례, 올해도 0명</h4><p>직원은 응모할 수 없다. 대신 재직 100년을 채우면 추첨 없이 마침표를 받는다. 청이 생긴 지 67년, 아직 아무도 채우지 못했다.</p></div></div>' +
+    '<header class="np-mast"><div class="np-name">제7관할일보</div><div class="np-date"><time>2231년 11월 28일 금요일</time><span>제74,512호　1면</span></div></header>' +
+    '<article class="np-lead"><h3>제340회 도전권, 50명 확정</h3><div class="np-lead-body"><figure><img src="media/office-news.jpg" alt="관할청 추첨을 지켜보는 방청객"><figcaption>제340회 추첨이 열린 제7관할청 강당.</figcaption></figure>' +
+    '<p>응모자 3억 8천만 명 가운데 50명이 미로에 들어간다. 나오는 사람은 한 명이다. 추첨청은 오늘 중으로 당첨자에게 전화로 알린다.</p></div></article>' +
+    '<div class="np-cols"><article><h4>마지막 자연사 152주기</h4><p>사람이 저절로 죽은 마지막 날로부터 152년이 지났다. 추모식에는 아무도 오지 않았다. 올 사람이 다 살아 있어서다.</p></article>' +
+    '<article><h4>추첨청 직원 특례, 올해도 0명</h4><p class="np-deck">재직 100년 채우면 추첨 없이 마침표</p><p>직원은 응모할 수 없다. 청이 생긴 지 67년, 아직 아무도 특례를 받은 적이 없다.</p></article></div>' +
     '<div class="np-foot">출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음</div>',
   card:
-    '<div class="ic-org">추 첨 청</div><div class="ic-face"></div>' +
-    '<dl><dt>소속</dt><dd>제7관할 통보과</dd><dt>사번</dt><dd>L7-4471</dd><dt>입사</dt><dd>2227. 04. 01</dd><dt>재직</dt><dd>4년 7개월</dd></dl>',
-  note: '<p>비번 또 잊음</p><p><b>나가는 해</b></p>',
+    '<div class="ic-slot" aria-hidden="true"></div><header class="ic-org"><span>제7관할 추첨청</span><span>직원증</span></header>' +
+    '<div class="ic-body"><img class="ic-face" src="media/office-id.jpg" alt="직원증의 증명사진">' +
+    '<dl><dt>소속</dt><dd>제7관할 통보과</dd><dt>사번</dt><dd class="ic-number">L7-4471</dd><dt>입사</dt><dd class="ic-entry">2227. 04. 01</dd><dt>재직</dt><dd>4년 7개월</dd></dl></div>',
+  note: '<p>비번 또 잊음</p><p class="note-line">나가는 해</p>',
   frame:
-    '<div class="ph-img"></div>' +
-    '<div class="ph-slip">제336회 통보 기록<br>담당 L7-4471<br>결과 · 탈출</div>'
+    '<figure class="ph-print"><img class="ph-img" src="media/office-pair.jpg" alt="나란히 선 두 사람의 오래된 인화 사진"></figure>' +
+    '<aside class="ph-slip"><span>제336회 통보 기록</span><dl><dt>담당</dt><dd>L7-4471</dd><dt>결과</dt><dd class="ph-result">탈출</dd></dl></aside>'
 };
 /* step: {ring:횟수} {them:"상대"} {me:"나"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[…]}]} {hang:true} {goto:"패시지", label:"단추"} */
 setup.DP.calls = {
