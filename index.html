@@ -451,130 +451,24 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
 @media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }
 
-/* Office note font, subset of Nanum Pen Script.
-Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
-with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver 
-NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
-NanumBrush, NanumPen, Naver NanumPen.
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-*/
-@font-face { font-family: DPOfficeNote; src: url("data:font/woff;base64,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") format("woff"); font-display: swap; }
 /* ── 사무실: 화면을 가득 채운 방 한 칸 ── */
 .office { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; }
-.office-view { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; animation: office-breath 8s ease-in-out infinite; transition: filter .28s ease; }
+.office-view { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate3d(var(--look-x, 0px), var(--look-y, 0px), 0) scale(1.035); transition: transform .24s ease-out, filter .28s ease; }
 .office.inspecting .office-view { filter: blur(1.4px) brightness(.88); }
 .office-view.crt::after { opacity: .52; box-shadow: inset 0 0 10vw #05090a52; }
-@keyframes office-breath {
-  0%, 100% { transform: translate(-1px, 1px) scale(1.028) rotate(-.17deg); }
-  30% { transform: translate(2px, -1px) scale(1.034) rotate(.16deg); }
-  68% { transform: translate(-1px, -2px) scale(1.03) rotate(-.07deg); }
-}
 .office-view canvas { width: 100%; height: 100%; display: block; image-rendering: auto; filter: blur(0.6px) contrast(1.1) saturate(1.1); }
+.office-view.is-waiting { visibility: hidden; }
+.office-view.css-tape::before { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; height: 12%; background: linear-gradient(180deg, transparent, #e1f3ea26 55%, #b8cec965 60%, transparent 66%); mix-blend-mode: screen; animation: office-tracking 6s linear infinite; }
+@keyframes office-tracking { from { transform: translateY(865%); } to { transform: translateY(-110%); } }
 .office .spot, .office .spot:hover, .office .spot:focus { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; outline: none; z-index: 6; }
 .office .spot:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .office .spot:focus-visible { outline: 1px solid #e6dd9f; outline-offset: -2px; }
 .office-zoom { position: absolute; inset: 0; z-index: 8; background: radial-gradient(ellipse at center, #0b100d6c, #060907c4); display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; animation: office-look-in .23s ease both; }
 .office-zoom[hidden] { display: none; }
 .zoom-card { cursor: default; box-sizing: border-box; max-width: 100%; max-height: 86dvh; overflow: auto; outline: none; -webkit-font-smoothing: auto; }
-.zoom-card:not(.login) { animation: office-hand 9s ease-in-out infinite; box-shadow: 3px 13px 28px #000a; }
+.zoom-card:not(.login) { transform: perspective(950px) rotateX(var(--prop-rx, 0deg)) rotateY(var(--prop-ry, 0deg)) rotateZ(var(--prop-angle, 0deg)); transition: transform .22s ease-out; box-shadow: 3px 13px 28px #000a; }
 .office-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); border: none; width: 40px; height: 40px; background: #0a0c0980; color: #e6e1d3; font: 26px/1 Arial, sans-serif; cursor: pointer; }
 @keyframes office-look-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes office-hand {
-  0%, 100% { transform: translate(-1px, 0) rotate(var(--prop-angle, 0deg)); }
-  42% { transform: translate(1px, -1px) rotate(calc(var(--prop-angle, 0deg) + .24deg)); }
-  73% { transform: translate(0, 1px) rotate(calc(var(--prop-angle, 0deg) - .13deg)); }
-}
 .zoom-card.paper { --prop-angle: -.65deg; width: 620px; padding: clamp(13px, 3vw, 23px); color: #28241c; background: linear-gradient(115deg,#cdbf9b4a,#fff4d54d 28%,#eee5cd00 48%,#65572e17 51%,#cdbd9357), repeating-linear-gradient(5deg,#aba17d1c 0 1px,#e0d6bb22 1px 3px), #eee5cd; font-family: "Noto Serif CJK KR", Batang, "Nanum Myeongjo", serif; }
 .paper .np-name { font-size: clamp(27px, 6vw, 43px); font-weight: 800; text-align: center; letter-spacing: .11em; line-height: 1.16; padding-bottom: 5px; border-bottom: 3px double #51483a; }
 .paper .np-date { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; padding: 4px 0; border-bottom: 1px solid #8c7d63; }
@@ -591,19 +485,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .paper p.np-deck { font-size: 15px; font-weight: 700; line-height: 1.26; }
 .paper .np-foot { border-top: 1px solid #8c7d63; font-size: 11px; padding-top: 4px; }
 .zoom-card.idcard { --prop-angle: 1.2deg; width: 354px; padding: 13px 17px 17px; color: #252e32; border: 1px solid #f6f1dc88; border-radius: 11px; background: linear-gradient(141deg,#fff9db86,#ffffff26 31%,#8ca1a012 32%,transparent 58%,#fff9d51f), #dce1d3; font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
-.idcard .ic-slot { width: 33px; height: 6px; margin: 0 auto 11px; border-radius: 7px; background: #252724; box-shadow: inset 1px 2px 2px #050604, 0 1px 1px #fff8; }
 .idcard .ic-org { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 6px; border-bottom: 2px solid #566d6c; font-weight: 700; }
 .idcard .ic-org span:last-child { font-size: 11px; letter-spacing: .12em; }
-.idcard .ic-body { display: grid; grid-template-columns: minmax(65px, 31%) 1fr; gap: 13px; align-items: start; padding-top: 12px; }
 .idcard .ic-face { width: 100%; aspect-ratio: 4 / 5; display: block; object-fit: cover; border: 1px solid #879185; filter: saturate(.76) contrast(.95); }
 .idcard dl { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: baseline; gap: 3px 6px; margin: 0; font-size: 13px; line-height: 1.45; }
 .idcard dt { color: #4d5c5b; font-size: 11px; }
 .idcard dd { margin: 0; font-weight: 600; }
 .idcard .ic-number { font-family: ui-monospace, Consolas, monospace; letter-spacing: .025em; }
-.idcard .ic-entry { font-size: clamp(15px, 4.1vw, 18px); font-variant-numeric: tabular-nums; letter-spacing: -.025em; white-space: nowrap; }
-.zoom-card.note { --prop-angle: -2.1deg; width: 218px; min-height: 173px; padding: 28px 22px 15px; color: #393324; background: linear-gradient(180deg,#b0973977,#d5c36b77 21px,transparent 22px), linear-gradient(143deg,#f1de91,#dbc477 83%,#eee1a7); border-radius: 0 1px 12px 1px; font-family: DPOfficeNote, "Nanum Pen Script", Gaegu, "Segoe Print", "Malgun Gothic", cursive; font-size: 24px; line-height: 1.2; }
-.note p { margin: 0 0 12px; transform: rotate(-2deg); }
-.note .note-line { font-size: 1.32em; margin-left: 5px; }
+.zoom-card.note { --prop-angle: -2.1deg; width: 218px; min-height: 173px; padding: 28px 22px 15px; color: #393324; background: linear-gradient(180deg,#b0973977,#d5c36b77 21px,transparent 22px), linear-gradient(143deg,#f1de91,#dbc477 83%,#eee1a7); border-radius: 0 1px 12px 1px;  }
 .zoom-card.photo { --prop-angle: -1.35deg; width: 355px; padding: 12px 14px 17px; background: linear-gradient(118deg,#48362a,#2a1e19 38%,#4c3529); border: 1px solid #6c4c37; }
 .photo .ph-print { margin: 0; padding: 6px 6px 13px; transform: rotate(-1deg); background: #d9cbb0; box-shadow: 1px 5px 8px #0c080788; }
 .photo .ph-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: sepia(.16) saturate(.72) contrast(.94); }
@@ -612,7 +501,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .photo .ph-slip dl { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; margin: 4px 0 0; align-items: baseline; }
 .photo .ph-slip dd { margin: 0; }
 .photo .ph-result { font-size: 15px; font-weight: 700; }
-@media (max-width: 420px) { .paper .np-lead-body { grid-template-columns: 1fr 1fr; gap: 8px; } .paper .np-cols { grid-template-columns: .9fr 1.1fr; } .idcard .ic-body { gap: 9px; } }
+@media (max-width: 420px) { .paper .np-lead-body { grid-template-columns: 1fr 1fr; gap: 8px; } .paper .np-cols { grid-template-columns: .9fr 1.1fr; } }
 /* Printed props are laid out independently of the game's screen typography. */
 .zoom-card.paper { width: 510px; color: #1b1a16; background: linear-gradient(88deg,#a99a6b22,transparent 26% 47%,#5c533019 51%,transparent 55%), repeating-linear-gradient(12deg,#6e604410 0 1px,transparent 1px 4px), #e9e4d3; }
 .paper .np-date { border-block: 2px solid #302f29; font-size: 11px; letter-spacing: .065em; }
@@ -624,29 +513,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .paper .np-lead-body p { writing-mode: vertical-rl; height: clamp(107px, 30vw, 161px); font-size: 11px; }
 .paper .np-lead-body img { aspect-ratio: 1.1; object-position: 54% 55%; filter: grayscale(1) contrast(1.42) brightness(.9); }
 .paper figcaption { line-height: 1.2; color: #39372d; }
-.paper .np-cols { grid-column: 1; grid-row: 2; grid-template-columns: 1fr 1.15fr; border-top: 0; padding-top: 5px; }
+.paper .np-cols { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, .9fr) minmax(0, 1.17fr) minmax(0, .7fr); border-top: 0; padding-top: 5px; }
 .paper .np-cols article { writing-mode: vertical-rl; height: clamp(148px, 35vw, 192px); min-height: 0; }
 .paper .np-cols article + article { padding-left: 4px; }
 .paper .np-cols p { font-size: 11px; line-height: 1.52; }
 .paper .np-cols h4 { font-size: 14px; margin: 0 0 0 4px; }
 .paper p.np-deck { margin-left: 4px; font-size: 15px; }
 .paper .np-foot { grid-column: 1 / -1; margin-top: 6px; }
-.zoom-card.idcard { width: min(80vw, 258px); padding: 4px 32px 12px 14px; background: none; border: 0; box-shadow: none; overflow: visible; }
-.ic-lanyard { position: absolute; z-index: -1; inset: 39px 19px 12px auto; width: 58px; border-radius: 70% 55% 55% 64%; border: 11px solid #1e3976; box-shadow: 3px 3px 5px #030922a0, inset 0 0 2px #889bc4; transform: rotate(15deg); }
-.ic-lanyard::after { content: ""; position: absolute; top: -28px; left: 22px; width: 19px; height: 26px; border: 4px double #c8cacc; border-radius: 5px; transform: rotate(-34deg); background: linear-gradient(120deg, #28354a55, #fff7); }
-.ic-case { padding: 8px; background: linear-gradient(130deg,#f7f9f752,#7f89934a 48%,#f5fcfa5e); border: 2px solid #ecf5f2a8; border-radius: 9px; box-shadow: inset 0 0 0 2px #f1f1ed43, 4px 8px 13px #050608aa; }
-.ic-case .ic-slot { background: #4653558a; height: 4px; width: 31px; margin-bottom: 7px; }
-.ic-print { padding: 7px 9px 10px; background: linear-gradient(151deg,#e5e9e7 0 38%,#466d9d 38% 42%,#377ba2 42% 100%); color: #eef6fb; }
-.idcard .ic-org { color: #202d3a; border: none; font-size: 11px; justify-content: space-between; gap: 2px; }
-.idcard .ic-org span:last-child { font-size: 9px; letter-spacing: 0; }
-.idcard .ic-body { display: block; padding-top: 4px; }
-.idcard .ic-face { width: 82px; margin: 0 auto 6px; aspect-ratio: 4 / 5; border: 2px solid #e1e7e97a; border-radius: 2px; }
-.idcard dl { grid-template-columns: 24px 1fr; gap: 1px 4px; font-size: 11px; }
-.idcard dt { color: #e3eff7; font-size: 10px; }
+@media (max-width: 430px) {
+  .paper .np-cols { grid-template-columns: minmax(0,.93fr) minmax(0,1.07fr); }
+  .paper .np-cols article:last-child { grid-column: 1 / -1; writing-mode: horizontal-tb; height: auto; border-left: 0; border-top: 1px solid #948771; padding: 5px 0 0; }
+}
+.zoom-card.idcard { --prop-angle: 2.4deg; width: min(76vw, 258px); padding: 0; border: 1px solid #bbc2c7; border-radius: 12px; background: #f0f1ef; box-shadow: 1px 3px 1px #89949d, 7px 12px 16px #040608a3; color: #272e34; text-align: center; }
+.ic-print { position: relative; padding: 21px 23px 28px; background: linear-gradient(154deg,#fcfdfc,#edf0f1 70%,#e3e8ec); }
+.ic-print::after { content: ""; position: absolute; inset: auto 0 0; height: 22px; background: linear-gradient(163deg,transparent 44%,#5196c8 45% 61%,transparent 62%), linear-gradient(20deg,#104880 47%,transparent 49%), linear-gradient(-16deg,#2477af 42%,transparent 44%); pointer-events: none; }
+.idcard .ic-org { display: grid; justify-content: center; justify-items: center; gap: 1px; padding: 0; border: 0; line-height: 1.2; color: #15538b; }
+.idcard .ic-org span:first-child { font-size: 22px; font-weight: 800; letter-spacing: .055em; }
+.idcard .ic-org span:last-child { font-size: 10px; letter-spacing: .05em; }
+.idcard .ic-face { width: 98px; margin: 17px auto 12px; aspect-ratio: 4 / 5; object-position: 50% 40%; border: 1px solid #c7cdd0; border-radius: 1px; }
+.idcard .ic-identity { display: grid; gap: 4px; margin: 0 0 13px; line-height: 1.3; }
+.office .idcard .ic-name { width: 100%; min-width: 0; box-sizing: border-box; font-family: inherit; font-weight: 700; font-size: 18px; line-height: 1.35; padding: 2px 4px; text-align: center; color: #263845; caret-color: #15538b; background-color: transparent; border: 0; border-bottom: 1px solid #8e9ca9; outline: none; }
+.idcard .ic-name::placeholder { color: #647583; font-size: 14px; font-weight: 400; }
+.office .idcard .ic-name:focus { border-bottom-color: #15538b; }
+.idcard .ic-role { font-size: 11px; color: #4d5963; }
+.idcard dl { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 0; padding: 8px 0 3px; border-top: 1px solid #afb6bf; text-align: left; }
+.idcard dl > div { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+.idcard dt { color: #4d5963; font-size: 10px; }
+.idcard dd { font-size: 11px; font-variant-numeric: tabular-nums; }
+.idcard .ic-number { font-size: 16px; color: #20456c; font-weight: 700; }
 .zoom-card.note { width: 214px; min-height: 205px; border-radius: 0 1px 5px 0; background: linear-gradient(0deg,#dbba581b,transparent 40%), radial-gradient(ellipse at 60% 72%,#e5cc77,#e9d16d 68%,#ccb355); padding: 39px 23px 19px; color: #35281d; }
 .zoom-card.note:not(.login) { box-shadow: -4px 11px 2px #0907047a, 1px 17px 24px #07050389; }
-.note p { transform: rotate(-3deg); }
-.note .note-line { margin-top: 13px; text-shadow: .25px 0 currentColor; }
+.zoom-card.note { display: grid; align-items: center; padding: 16px 12px; }
+.note .note-ink { display: block; width: 100%; height: auto; }
 .zoom-card.photo { overflow: visible; padding: 12px 21px 17px; background: none; border: 0; }
 .zoom-card.photo:not(.login) { box-shadow: none; }
 .photo .ph-print { padding: 12px 12px 33px; transform: rotate(-4deg); background: linear-gradient(125deg,#e8eeeb,#bbc9cb 96%); box-shadow: 1px 6px 8px #03060899; }
@@ -654,11 +552,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .photo .ph-img { aspect-ratio: 1.18; filter: saturate(.8) contrast(.88); }
 .photo .ph-slip { transform: rotate(4deg); margin-top: -21px; }
 @media (prefers-reduced-motion: reduce) {
-  .office-view, .office-zoom, .zoom-card:not(.login) { animation: none; transition: none; }
-  .office-view { transform: scale(1.02); }
+  .office-view, .office-view.css-tape::before, .office-zoom, .zoom-card:not(.login) { animation: none; transition: none; }
+  .office-view { transform: none; }
+  .office-view.css-tape::before { display: none; }
+  .zoom-card:not(.login) { transform: rotate(var(--prop-angle, 0deg)); }
 }
 .zoom-card.login { background: #0c18b8; color: #fff; font-family: "Courier New", monospace; padding: 22px 26px; width: 280px; text-align: center; border: 3px solid #cfd6ff; }
-.login .lg-top { font-size: 15px; letter-spacing: 2px; } .login .lg-id { color: #ffe066; font-size: 20px; margin: 10px 0 14px; }
+.login .lg-top { font-size: 15px; letter-spacing: 2px; }
+.login .lg-terminal { font-size: 12px; margin: 4px 0 15px; color: #d4dcff; }
+.login .lg-label { font-size: 14px; margin-bottom: 8px; color: #fff; }
 .login .lg-box { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
 .login .lg-box i { width: 34px; height: 42px; border: 2px solid #fff; font-style: normal; font-size: 26px; line-height: 40px; }
 .login .lg-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -746,7 +648,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 7px, rgba(0, 0, 0, 0.35) 7px 11px, rgba(0, 240, 255, 0.25) 11px 19px); mix-blend-mode: difference; transform: translateX(calc(var(--gx, 6px) * -3)); }
 .pc.gl .pc-tear { display: block; }
 @media (prefers-reduced-motion: reduce) { .pc.gl .pc-screen { transform: none; } .pc.gl2 { filter: none; } .pc-tear { display: none !important; } }
-.office-photo { width: 100%; height: 100%; display: block; object-fit: cover; }
 
 /* ── 슬롯 기계: 위 화면, 큰 릴 세 개, 오른쪽 레버 ── */
 .slot .mview { transition: transform 1.15s cubic-bezier(0.6, 0, 0.9, 0.4), filter 1.15s; }
@@ -4204,7 +4105,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <<office "다음">>  직원의 눈으로 보는 방 한 칸. 책상 위의 물건을 눌러 들여다본다(신문, 서랍의 사원증, 액자, 쪽지).
                      모니터를 누르면 비밀번호를 묻는다. 답은 방 안의 물건들을 맞춰 보면 나온다.
    <<pc 완료수 "다음에 걸 번호">>…<</pc>>  컴퓨터 화면. 통보 명단이 뜨고, 다음 줄을 누르면 안쪽 내용(통화)이 열린다.
-   방은 384×216 그림으로 그린 뒤 미로와 같은 VHS 신호 처리를 거친다. media/office.jpg 가 있으면 그 사진을 바탕으로 쓴다.
+   방 사진을 먼저 불러오고, 미로와 같은 VHS 신호 처리를 실시간으로 적용한다.
    물건의 글(신문 기사, 사원증, 쪽지)은 twee 쪽 [script] `글 · 사무실`에 있다. 안내 문구는 쓰지 않는다. */
 (function () {
   'use strict';
@@ -4212,6 +4113,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if (typeof document === 'undefined') return;
   const $ = jQuery, W = 384, H = 216;
   const onLeave = (fn) => $(document).one(':passageinit', fn);
+  const officePhotos = ['office.jpg', 'office-open.jpg'].map(function (name) {
+    const image = new Image();
+    image.src = 'media/' + name;
+    return image;
+  });
 
   /* ── 방 그림 ── */
   function drawRoom(c, t, st) {
@@ -4224,9 +4130,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     g = c.createRadialGradient(192, -30, 10, 192, -30, 230); g.addColorStop(0, 'rgba(230,240,210,0.35)'); g.addColorStop(1, 'rgba(230,240,210,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, 150);
     /* 벽시계 */
-    c.fillStyle = '#d8d6c8'; c.beginPath(); c.arc(60, 40, 15, 0, 7); c.fill();
-    c.strokeStyle = '#22241f'; c.lineWidth = 2; c.beginPath(); c.arc(60, 40, 15, 0, 7); c.stroke();
-    c.lineWidth = 1.5; c.beginPath(); c.moveTo(60, 40); c.lineTo(60, 30); c.moveTo(60, 40); c.lineTo(67, 43); c.stroke();
+    c.save(); c.translate(43, 77); c.rotate(0.12); c.scale(0.78, 1);
+    c.shadowColor = '#24251eb9'; c.shadowBlur = 3; c.shadowOffsetX = 2; c.shadowOffsetY = 2;
+    c.fillStyle = '#d8d6c8'; c.beginPath(); c.arc(0, 0, 13, 0, 7); c.fill();
+    c.shadowColor = 'transparent';
+    c.strokeStyle = '#22241f'; c.lineWidth = 2; c.stroke();
+    c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -8); c.moveTo(0, 0); c.lineTo(6, 3); c.stroke();
+    c.restore();
     /* 액자 */
     c.fillStyle = '#2a2018'; c.fillRect(296, 70, 40, 50); c.fillStyle = '#b9a98c'; c.fillRect(300, 74, 32, 42);
     c.fillStyle = '#5a6a7a'; c.fillRect(300, 74, 32, 20);
@@ -4270,39 +4180,58 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     handler: function () {
       const to = String(this.args[0]), T = DP.office;
       const $o = $(
-        '<div class="office"><div class="office-view crt"><canvas width="' + W + '" height="' + H + '"></canvas>' +
+        '<div class="office"><div class="office-view crt is-waiting"><canvas width="' + W + '" height="' + H + '" aria-hidden="true"></canvas>' +
         SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
         '</div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div></div>'
       ).appendTo(document.body);
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
-      const sc = src.getContext('2d'), img = ctx.createImageData(W, H);
+      const sc = src.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H);
       const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
       const st = { drawer: false, solved: false };
       const $view = $o.find('.office-view');
-      let alive = true, typed = '', inspected = null;
-      /* 바탕 사진이 준비되어 있으면 그것을 쓴다(없으면 위의 그림) */
-      let photo = null;
-      let photoOpen = null;
-      const im = new Image(); im.onload = function () { photo = im; }; im.src = 'media/office.jpg';
-      const im2 = new Image(); im2.onload = function () { photoOpen = im2; }; im2.src = 'media/office-open.jpg';
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const allowSignal = location.protocol !== 'file:';
+      $view.toggleClass('css-tape', !allowSignal);
+      let alive = true, typed = '', inspected = null, timeout = 0;
+      let sourcePhoto = null, pixelsReady = false;
 
       const frame = function () {
         if (!alive) return;
-        /* 사진은 이미 VHS 처리가 되어 있으므로 그대로 보여 준다(그림판을 거치지 않는다) */
-        if (photo) {
-          const want = st.drawer && photoOpen ? photoOpen.src : photo.src;
-          let $p = $o.find('.office-photo');
-          if (!$p.length) { $p = $('<img class="office-photo" alt="">').prependTo($o.find('.office-view')); cv.style.display = 'none'; }
-          if ($p.attr('src') !== want) $p.attr('src', want);
-          setTimeout(frame, 150);
-          return;
+        const closed = officePhotos[0], opened = officePhotos[1];
+        if (closed.complete || (st.drawer && opened.naturalWidth)) {
+          const photo = st.drawer && opened.naturalWidth ? opened : closed.naturalWidth ? closed : null;
+          if (!photo || photo !== sourcePhoto) {
+            if (photo) sc.drawImage(photo, 0, 0, W, H);
+            else drawRoom(sc, performance.now(), st);
+            sourcePhoto = photo;
+            pixelsReady = false;
+            $view.attr('data-room', photo ? (photo === opened ? 'open' : 'closed') : 'fallback');
+          }
+          if (!motion.matches && (allowSignal || !photo)) {
+            if (!pixelsReady) {
+              tape.clean.set(new Uint32Array(sc.getImageData(0, 0, W, H).data.buffer));
+              pixelsReady = true;
+            }
+            DP.Ray.prototype.vhsFrame.call(tape);
+          } else ctx.drawImage(src, 0, 0);
+          $view.removeClass('is-waiting');
         }
-        drawRoom(sc, performance.now(), st);
-        tape.clean.set(new Uint32Array(sc.getImageData(0, 0, W, H).data.buffer));
-        DP.Ray.prototype.vhsFrame.call(tape);
-        setTimeout(frame, 90);
+        timeout = setTimeout(frame, 48);
       };
+      const look = function (x, y) {
+        const style = $o[0].style;
+        style.setProperty('--look-x', (x * -9).toFixed(2) + 'px');
+        style.setProperty('--look-y', (y * -6).toFixed(2) + 'px');
+        style.setProperty('--prop-rx', (y * -5).toFixed(2) + 'deg');
+        style.setProperty('--prop-ry', (x * 6).toFixed(2) + 'deg');
+      };
+      $o[0].addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || motion.matches) return;
+        const box = $o[0].getBoundingClientRect();
+        look((e.clientX - box.left) / box.width * 2 - 1, (e.clientY - box.top) / box.height * 2 - 1);
+      });
+      $o[0].addEventListener('pointerleave', () => look(0, 0));
       const close = function () {
         if ($zoom.prop('hidden') || st.solved) return;
         $zoom.prop('hidden', true).empty();
@@ -4318,12 +4247,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         $zoom.append('<button type="button" class="office-close" aria-label="내려놓기">×</button>');
         $view.prop('inert', true);
         $o.addClass('inspecting');
-        $card[0].focus({ preventScroll: true });
+        const $name = $card.find('.ic-name');
+        if ($name.length) {
+          $name.val(State.variables.officeEmployeeName || '').on('input', function () {
+            State.variables.officeEmployeeName = this.value.trim();
+          }).on('keydown', function (e) {
+            if (e.key === 'Enter' && !e.originalEvent?.isComposing) { e.preventDefault(); this.blur(); }
+          });
+        }
+        const initialFocus = $name.length && matchMedia('(pointer: fine)').matches ? $name[0] : $card[0];
+        initialFocus.focus({ preventScroll: true });
         DP.sfx.pick();
       };
       const login = function () {
         typed = '';
-        show('<div class="lg-top">' + T.login.org + '</div><div class="lg-id">' + T.login.id + '</div><div class="lg-box"><i></i><i></i><i></i><i></i></div>' +
+        show('<div class="lg-top">' + T.login.org + '</div><div class="lg-terminal">' + T.login.terminal + '</div><div class="lg-label">' + T.login.prompt + '</div><div class="lg-box"><i></i><i></i><i></i><i></i></div>' +
           '<div class="lg-pad">' + '1234567890'.split('').map((d) => '<button type="button" data-d="' + d + '">' + d + '</button>').join('') + '<button type="button" data-d="x">←</button></div>', 'login');
       };
       const key = function (d) {
@@ -4357,11 +4295,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (e.target === $zoom[0] || $(e.target).hasClass('office-close')) close();
       });
       $(document).on('keydown.dpoffice', function (e) {
+        if (e.originalEvent?.isComposing) return;
         if (e.key === 'Escape') close();
-        else if (/^[0-9]$/.test(e.key)) key(e.key);
-        else if (e.key === 'Backspace') { e.preventDefault(); key('x'); }
+        else if (!$zoom.prop('hidden') && $zoom.find('.login').length) {
+          if (/^[0-9]$/.test(e.key)) key(e.key);
+          else if (e.key === 'Backspace') { e.preventDefault(); key('x'); }
+        }
       });
-      onLeave(function () { alive = false; $(document).off('keydown.dpoffice'); $o.remove(); });
+      onLeave(function () { alive = false; clearTimeout(timeout); $(document).off('keydown.dpoffice'); $o.remove(); });
       DP.tab('');
       frame();
     }
@@ -5056,31 +4997,33 @@ setup.DP.broadcast = [
   { t: "나온 사람은 그 자리에서 삶을 마칩니다.", clip: "news", tag: "추첨", head: "제340회 당첨자 50명 확정", ticker: "응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년" },
   { t: "당첨되신 분께는 오늘, 추첨청에서 전화를 드립니다. 축하드립니다.", clip: "news", tag: "추첨", head: "“축하드립니다. 죽을 기회를 얻으셨습니다”", ticker: "내일 날씨 맑음, 어제와 같음" }
 ];
-/* 방 안의 물건들. 비밀번호는 물건들을 맞춰 보면 나온다:
-   신문(직원은 재직 100년이면 특례) + 사원증(입사 2227년) + 쪽지(나가는 해) → 2327 */
+/* 업무용 단말의 초기 로그인 번호는 직원증에 인쇄된 사번 끝 네 자리다. */
+const officeEmployeeId = "L7-4471";
 setup.DP.office = {
-  password: 2327,
-  login: { org: "추첨청 인트라넷", id: "L7-4471" },
+  password: officeEmployeeId.slice(-4),
+  login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
   rosterFrom: 44,
   roster: [
     ["0388-1042", "문가온"], ["0291-5567", "서이든"], ["0519-3308", "류하람"], ["0102-8845", "차은설"],
     ["0412-7730", "오세린"], ["0007-1164", "편도진"], ["0457-2291", "한서윤"]
   ],
   paper:
-    '<header class="np-mast"><div class="np-date"><time>2231年 11月 28日</time><span>제74,512호　1面</span></div></header><div class="np-sheet"><div class="np-name">第七管轄日報</div>' +
+    '<header class="np-mast"><div class="np-date"><time>2231년 11월 28일</time><span>제74512호　1면</span></div></header><div class="np-sheet"><div class="np-name">제7관할일보</div>' +
     '<article class="np-lead"><h3>제340회 도전권, 50명 확정</h3><div class="np-lead-body"><figure><img src="media/office-news.jpg" alt="관할청 추첨을 지켜보는 방청객"><figcaption>제340회 추첨이 열린 제7관할청 강당.</figcaption></figure>' +
     '<p>응모자 3억 8천만 명 가운데 50명이 미로에 들어간다. 나오는 사람은 한 명이다. 추첨청은 오늘 중으로 당첨자에게 전화로 알린다.</p></div></article>' +
     '<div class="np-cols"><article><h4>마지막 자연사 152주기</h4><p>사람이 저절로 죽은 마지막 날로부터 152년이 지났다. 추모식에는 아무도 오지 않았다. 올 사람이 다 살아 있어서다.</p></article>' +
-    '<article><h4>추첨청 직원 특례, 올해도 0명</h4><p class="np-deck">재직 100년 채우면 추첨 없이 마침표</p><p>직원은 응모할 수 없다. 청이 생긴 지 67년, 아직 아무도 특례를 받은 적이 없다.</p></article></div>' +
-    '<div class="np-foot">출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음</div></div>',
+    '<article><h4>추첨청 직원 특례, 올해도 0명</h4><p class="np-deck">재직 100년 채우면 추첨 없이 마침표</p><p>직원은 응모할 수 없다. 청이 생긴 지 67년, 아직 아무도 특례를 받은 적이 없다.</p></article>' +
+    '<article><h4>출생 허가 대기 평균 204년</h4><p>인구 상한법에 따라 한 사람이 떠나야 한 사람이 태어날 수 있다.</p></article></div>' +
+    '<div class="np-foot">내일 날씨 맑음, 어제와 같음</div></div>',
   card:
-    '<div class="ic-lanyard" aria-hidden="true"></div><div class="ic-case"><div class="ic-slot" aria-hidden="true"></div><div class="ic-print"><header class="ic-org"><span>제7관할 추첨청</span><span>직원증</span></header>' +
-    '<div class="ic-body"><img class="ic-face" src="media/office-id.jpg" alt="직원증의 증명사진">' +
-    '<dl><dt>소속</dt><dd>제7관할 통보과</dd><dt>사번</dt><dd class="ic-number">L7-4471</dd><dt>입사</dt><dd class="ic-entry">2227. 04. 01</dd><dt>재직</dt><dd>4년 7개월</dd></dl></div></div></div>',
-  note: '<p>비번 또 잊음</p><p class="note-line">나가는 해</p>',
+    '<div class="ic-print"><header class="ic-org"><span>사원증</span><span>제7관할 추첨청</span></header>' +
+    '<img class="ic-face" src="media/office-id.jpg" alt="사원증의 증명사진">' +
+    '<div class="ic-identity"><input class="ic-name" type="text" aria-label="본인 이름" placeholder="이름을 적으세요" maxlength="24" autocomplete="off" spellcheck="false"><div class="ic-role">통보 담당</div></div>' +
+    '<dl><div><dt>사번</dt><dd class="ic-number">' + officeEmployeeId + '</dd></div><div><dt>입사일</dt><dd>2227. 04. 01</dd></div></dl></div>',
+  note: '<img class="note-ink" src="media/office-note.png" alt="비번 또 초기화됨. 사번 끝 네 자리.">',
   frame:
     '<figure class="ph-print"><img class="ph-img" src="media/office-pair.jpg" alt="나란히 선 두 사람의 오래된 인화 사진"></figure>' +
-    '<aside class="ph-slip"><span>제336회 통보 기록</span><dl><dt>담당</dt><dd>L7-4471</dd><dt>결과</dt><dd class="ph-result">탈출</dd></dl></aside>'
+    '<aside class="ph-slip"><span>제336회 통보 기록</span><dl><dt>담당</dt><dd>제7관할 통보과</dd><dt>결과</dt><dd class="ph-result">탈출</dd></dl></aside>'
 };
 /* step: {ring:횟수} {them:"상대"} {me:"나"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[…]}]} {hang:true} {goto:"패시지", label:"단추"} */
 setup.DP.calls = {
