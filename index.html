@@ -419,7 +419,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .title .tag { margin-bottom: 12px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .pm-lcd .l1, .pm-start, .title .push { animation: none; } }
 .pm-handle, .pm-handle:hover, .pm-handle:focus, .pm-handle:active { background: transparent; border: 0; outline: none; }
-.pm-start:hover, .pm-start:focus { background: #ff9999; color: #000; border-color: var(--dr); outline: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pm-start:hover, .pm-start:focus { background: #ff9999; color: #000; border-color: var(--dr); outline: none; }
+.skip { border: 1px dashed var(--dg); padding: 8px 10px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.skip small { color: #888; font-size: 12px; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -589,6 +591,17 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       if (l.indexOf(id) < 0) l.push(id);
       try { localStorage.setItem(EKEY, JSON.stringify(l)); } catch (e) { /* 무시 */ }
       return l;
+    }
+  };
+
+  /* ── 통화에서 고른 것 기억하기: 통화를 건너뛰면 지난번에 고른 대로 이어진다 ── */
+  const FKEY = 'dp-flags-v1';
+  DP.lastFlags = {
+    load: function () {
+      try { return JSON.parse(localStorage.getItem(FKEY) || '{}'); } catch (e) { return {}; }
+    },
+    save: function (flags) {
+      try { localStorage.setItem(FKEY, JSON.stringify(Object.assign(DP.lastFlags.load(), flags))); } catch (e) { /* 무시 */ }
     }
   };
 
@@ -2232,7 +2245,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
               DP.sfx.pick();
               $opts.empty();
               line('me').textContent = o.say || o.t;
-              if (o.set) Object.assign(State.variables.flags, o.set);
+              if (o.set) { Object.assign(State.variables.flags, o.set); DP.lastFlags.save(o.set); }
               if (o.then) q = o.then.concat(q);
               wait(DP.ms(380), next);
             }).appendTo($opts);
@@ -2347,6 +2360,23 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     handler: function () {
       const n = DP.endings.list().length;
       if (n) $(this.output).append('<p class="found">발견한 엔딩 ' + n + ' / ' + DP.endings.total + '</p>');
+    }
+  });
+
+  /* <<skipcalls "패시지" "단추 글">> : 통화와 명부를 건너뛰는 단추.
+     미로까지 가 본 적이 있을 때만 보인다(거절로 끝난 엔딩 0만 본 경우는 아니다).
+     명부는 고친 것으로 치고, 다시 걸려 온 전화의 대답은 지난번에 고른 대로 둔다. */
+  Macro.add('skipcalls', {
+    handler: function () {
+      if (!DP.endings.list().some((id) => id !== 0)) return;
+      const to = String(this.args[0]), label = String(this.args[1] || '통화를 건너뛴다 ▶');
+      const $w = $('<div class="skip"></div>').appendTo(this.output);
+      $('<button type="button" class="dp-btn"></button>').text(label).on('click', function () {
+        DP.sfx.pick();
+        State.variables.flags = { fraud: true, lied: !!DP.lastFlags.load().lied };
+        Engine.play(to);
+      }).appendTo($w);
+      $w.append('<small>이미 겪은 통화다. 명부는 지난번처럼 고친 것으로 한다.</small>');
     }
   });
 
@@ -2589,6 +2619,7 @@ setup.DP.AMBIENT = [
 &lt;div class=&quot;todo&quot;&gt;제340회 당첨 안내&lt;br&gt;&lt;b&gt;&lt;&lt;= $done&gt;&gt;&lt;/b&gt; / 50 완료&lt;/div&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="" position="525,25" size="100,100">&lt;&lt;set $done to 47&gt;&gt;
 &lt;&lt;include &quot;책상&quot;&gt;&gt;
+&lt;&lt;skipcalls &quot;준비 3&quot; &quot;통화를 건너뛰고 7일 뒤 저녁으로 ▶&quot;&gt;&gt;
 &lt;p&gt;추첨청 직원은 응모할 수 없다. 대신 백 년을 채우면 추첨도 미로도 없이 마침표를 받는다. 직원 특례다.&lt;/p&gt;
 &lt;p&gt;95년 5개월. 나는 매일 아침 그 숫자부터 본다.&lt;/p&gt;
 &lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="" position="650,25" size="100,100">&lt;&lt;set $done to 48&gt;&gt;
