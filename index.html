@@ -2416,7 +2416,7 @@ setup.DP.channels = [
     head: "“끝을 운에 맡길 수 없다” 당첨자는 미로로",
     lines: [
       "추첨은 이제 도전권만 줍니다. 끝은 스스로 증명해야 합니다.",
-      "매달 쉰 명이 들어가고, 한 명만 나옵니다. 나온 사람은 그 자리에서 마침표를 찍습니다.",
+      "매달 50명이 들어가고, 한 명만 나옵니다. 나온 사람은 그 자리에서 마침표를 찍습니다.",
       "위에서 내려다본 모양 때문에, 시민들은 이 미로를 ‘데스 파친코’라고 부르기 시작했습니다."
     ],
     ticker: "미로에서 실패한 참가자는 전원 회복 후 귀가 · 추첨청 직원은 응모 불가, 재직 100년 시 특례 · 첫 회차 탈출자 1명, 출생 허가 1건 발급"
@@ -2425,8 +2425,8 @@ setup.DP.channels = [
     year: 2231, art: "live", tag: "LIVE", live: true, pop: 12000000000, capped: true, bug: "이달 마침표 1건 (예정)",
     head: "제340회 도전권 추첨, 당첨자 50명 확정",
     lines: [
-      "이번 달에도 쉰 분이 도전권을 얻으셨습니다. 미로는 7일 뒤 저녁에 열립니다.",
-      "지난달 탈출자는 한 분, 회복되어 일상으로 돌아가신 분은 마흔아홉 분입니다. 축하드립니다.",
+      "이번 달에도 50분이 도전권을 얻으셨습니다. 미로는 7일 뒤 저녁에 열립니다.",
+      "지난달 탈출자는 한 분, 회복되어 일상으로 돌아가신 분은 49분입니다. 축하드립니다.",
       "당첨되신 분들께는 오늘 중으로 추첨청에서 안내 전화를 드립니다."
     ],
     ticker: "제7관할 응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음"
@@ -2448,9 +2448,9 @@ setup.DP.calls = {
       { them: "저기, 그런데요. 나올 수 있는 건 한 명뿐이라면서요." },
       { pick: [
         { t: "네. 한 달에 한 분입니다. 나머지 분들은 회복 후 귀가하십니다." },
-        { t: "……네. 쉰 분 중 한 분입니다." }
+        { t: "……네. 50분 중 한 분입니다." }
       ] },
-      { them: "그래도 갈게요. 가야죠. 쉰 명 안에 든 것만 해도 어디예요." },
+      { them: "그래도 갈게요. 가야죠. 50명 안에 든 것만 해도 어디예요." },
       { pick: [{ t: "만족스러운 마침표를 찍으시길 바랍니다." }] },
       { hang: true },
       { note: "‘축하드립니다.’ 하루에 스무 번쯤 하는 말이다. 넉 달 전에는 한 번, 아는 사람에게 했다." },
@@ -2610,11 +2610,11 @@ setup.DP.AMBIENT = [
 &lt;&lt;dialog &quot;다시 걸려 온 전화&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="준비 3" tags="" position="275,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;past&quot;&gt;D-7&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-6&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-5&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-4&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-3&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-2&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-1&lt;/i&gt;&lt;i class=&quot;now&quot;&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 재직 4년 7개월 7일.&lt;/p&gt;
 &lt;p&gt;미로의 입구는 관할청 지하에 있다. 직원 통로가 아니라 당첨자 통로로 내려가는 건 처음이다.&lt;/p&gt;
-&lt;p&gt;쉰 명이 줄을 서 있다. 아무도 말하지 않는다. 모두 표정이 밝다.&lt;/p&gt;
+&lt;p&gt;50명이 줄을 서 있다. 아무도 말하지 않는다. 모두 표정이 밝다.&lt;/p&gt;
 &lt;p&gt;입구는 벽에 뚫린 둥근 구멍이다. 구슬을 넣는 구멍처럼 생겼다. 패를 대자 불이 들어온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
-&lt;&lt;startmaze &quot;들어간다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 쉰 분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
+&lt;&lt;startmaze &quot;들어간다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 50분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“층마다 시험이 있습니다. 시험을 치르면 아래로 가는 셔터가 열립니다. 한번 내려가면 올라올 수 없습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“다치셔도 걱정하지 마십시오. 이곳에서는 아무도 죽지 않습니다. 끝에 닿기 전까지는.”&lt;/p&gt;
 &lt;p&gt;허리의 통에 구슬 410개가 쏟아진다. 옆 사람의 통에서는 서른 개 남짓한 소리가 난다. 그 사람이 내 통을 본다.&lt;/p&gt;
@@ -2834,7 +2834,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;등 뒤에서 한 번 더 들린다. 나한테 하는 말인지는 모르겠다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 승부사" tags="" position="150,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“나는 죽으러 온 게 아니야. 이기러 왔지. 쉰 명 중에 일 등. 순위라는 게 마지막으로 있었던 게 언젠지 알아?”&lt;/p&gt;
+&lt;p class=&quot;say&quot;&gt;“나는 죽으러 온 게 아니야. 이기러 왔지. 50명 중에 일 등. 순위라는 게 마지막으로 있었던 게 언젠지 알아?”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“지나가려면 구슬을 내. 아니면 밀고 가 보든가.”&lt;/p&gt;
 &lt;&lt;opt &quot;구슬을 낸다&quot; 120&gt;&gt;
 &lt;p&gt;0931은 구슬을 세지도 않고 비켜선다.&lt;/p&gt;
@@ -2939,7 +2939,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;fx balls -60&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
 &lt;p&gt;통보 결과: 거절. 저장.&lt;/p&gt;
-&lt;p&gt;도전권 0457-2291이 목록에서 사라진다. 다시 배정되지 않는다. 이번 달 미로에는 마흔아홉 명이 들어간다.&lt;/p&gt;
+&lt;p&gt;도전권 0457-2291이 목록에서 사라진다. 다시 배정되지 않는다. 이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
 &lt;p&gt;헤드셋을 벗는다. 벽걸이 TV에서는 다음 달 추첨 일정이 흘러간다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
@@ -2967,7 +2967,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
 &lt;p&gt;몸에는 흉터 하나 없다. 아픈 데도 없다. 전부 없던 일이 된다.&lt;/p&gt;
 &lt;p&gt;다음 날 출근한다. 아무도 묻지 않는다. 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남았다.&lt;/p&gt;
-&lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 쉰 개의 번호가 뜰 것이다.&lt;/p&gt;
+&lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 2" tags="" position="400,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
@@ -2976,7 +2976,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;빛. 그리고&lt;/p&gt;
 &lt;&lt;board&gt;&gt;
-&lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 쉰 개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
+&lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
 &lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 무단결근 1일 차.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 사망 (제340회 탈출) · 이에 따라 출생 허가 1건 발급&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;if $run.ans.hundred&gt;&gt;
