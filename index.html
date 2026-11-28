@@ -591,7 +591,38 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .pc .reg .dp-btn:hover:not(:disabled) { background: #ffee00; color: #000; }
 .pc .reg .dp-btn:disabled { color: #5560d8; border: 2px solid #5560d8; background: none; }
 .zoom-card.login, .login .lg-pad button { font-family: NeoDunggeunmo, "Courier New", monospace; }
-@media (max-width: 480px) { .paper .np-cols { grid-template-columns: 1fr; } .pc-screen { padding: 10px 10px 56px; } .pc-head { margin: -10px -10px 0.5em; padding: 2px 10px; gap: 0.5em; } .pc-row { gap: 0.3em; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-width: 480px) { .paper .np-cols { grid-template-columns: 1fr; } .pc-screen { padding: 10px 10px 56px; } .pc-head { margin: -10px -10px 0.5em; padding: 2px 10px; gap: 0.5em; } .pc-row { gap: 0.3em; } }
+
+/* ── 영상: 쇠구슬, 기계, 방송 ── */
+.ball-stage.vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mstage { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; align-items: center; justify-content: center; }
+.mview { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
+.mview video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.m-lcd { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; pointer-events: none; z-index: 6; }
+.m-lcd .l0 { font-family: NeoDunggeunmo, var(--font); font-size: 3.2cqw; color: #ff3a2a; letter-spacing: 0.8cqw; text-shadow: 0 0 1cqw #ff0000; }
+.m-lcd .l1 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 5.4cqw; color: var(--y); white-space: nowrap; text-shadow: 0.35cqw 0.35cqw 0 var(--dr), 0 0 1.2cqw rgba(255, 220, 0, 0.7); animation: pm-flash 0.7s steps(2) infinite; }
+.m-lcd .l2 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 3.6cqw; color: #fff; margin-top: 0.6cqw; text-shadow: 0.3cqw 0.3cqw 0 var(--db), 0 0 1cqw rgba(120, 160, 255, 0.8); }
+.m-btn, .m-btn:hover, .m-btn:focus { position: absolute; background: transparent; border: 0; border-radius: 50%; cursor: pointer; outline: none; z-index: 7; animation: m-pulse 1s steps(2) infinite; }
+@keyframes m-pulse { 50% { box-shadow: 0 0 0 0.5cqw rgba(255, 255, 255, 0.55), 0 0 3cqw rgba(255, 80, 60, 0.9); } }
+.mstage.hit .m-lcd .l1 { animation-duration: 0.15s; } .mstage.hit .m-btn { animation: none; }
+.bc-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bc-cutv { display: none; } .bc.cutting .bc-cutv { display: block; }
+.bc.has-video canvas { display: none; }
+@media (orientation: portrait) { .bc-v { object-fit: contain; } }
+
+/* ── 컴퓨터 화면 손질: 위 띠는 화면 끝까지, 통화 중에는 명단을 숨긴다, 가끔 튄다 ── */
+.pc > .pc-head { position: sticky; top: 0; z-index: 42; margin: 0; padding: 2px max(20px, calc((100vw - 900px) / 2 + 20px)); font-size: clamp(18px, 3.3vw, 32px); letter-spacing: 0.06em; }
+.pc-big { font-family: NeoDunggeunmo, monospace; letter-spacing: 0.08em; white-space: nowrap; font-size: clamp(30px, 7.4vw, 74px); }
+.pc.talking .pc-rows, .pc.talking .pc-big { display: none; }
+.pc .cl, .pc .call-opts, .pc .dp-opt { scroll-margin-bottom: 90px; scroll-margin-top: 60px; }
+.pc-screen { transition: none; }
+.pc.gl .pc-screen { transform: translateX(var(--gx, 6px)); text-shadow: 4px 0 0 rgba(255, 0, 90, 0.9), -4px 0 0 rgba(0, 240, 255, 0.9); }
+.pc.gl2 { filter: invert(1) hue-rotate(180deg) saturate(1.6); }
+.pc-tear { display: none; position: fixed; left: 0; right: 0; top: var(--gy, 40%); height: var(--gh, 6%); z-index: 43; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 7px, rgba(0, 0, 0, 0.35) 7px 11px, rgba(0, 240, 255, 0.25) 11px 19px); mix-blend-mode: difference; transform: translateX(calc(var(--gx, 6px) * -3)); }
+.pc.gl .pc-tear { display: block; }
+@media (prefers-reduced-motion: reduce) { .pc.gl .pc-screen { transform: none; } .pc.gl2 { filter: none; } .pc-tear { display: none !important; } }
+.office-photo { width: 100%; height: 100%; display: block; object-fit: cover; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3203,6 +3234,25 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   /* ══ 쇠구슬 ══ */
   Macro.add('ball', {
     handler: function () {
+      if (DP.fast) return;
+      /* 영상(media/ball-idle.mp4, ball-roll.mp4): 구슬이 놓여 있다가, 누르면 굴러가는 영상이 한 번 나오고 흰 화면으로 끝난다 */
+      const $v = $('<div class="ball-stage vid"><video muted playsinline loop autoplay preload="auto" src="media/ball-idle.mp4"></video></div>').appendTo(document.body);
+      const v = $v.find('video')[0];
+      let rolled = false, gone = false;
+      const out = function () { if (gone) return; gone = true; $v.addClass('out'); setTimeout(function () { $v.remove(); }, 900); };
+      v.addEventListener('error', function () { if (gone || rolled) return; gone = true; $v.remove(); canvasBall(); });
+      $v.on('pointerdown', function () {
+        if (rolled) return;
+        rolled = true;
+        DP.sfx.bump();
+        v.loop = false; v.src = 'media/ball-roll.mp4';
+        v.addEventListener('ended', out);
+        v.play().catch(out);
+        [600, 1300, 1900, 2600, 3200, 3900, 4500].forEach((ms) => setTimeout(function () { if (!gone) DP.sfx.pin(); }, ms));
+        setTimeout(out, 9000);
+      });
+      onLeave(function () { gone = true; $v.remove(); });
+      const canvasBall = function () {
       const $o = $('<div class="ball-stage"><canvas></canvas></div>').appendTo(document.body);
       const cv = $o.find('canvas')[0], c = cv.getContext('2d');
       let W = 0, H = 0, alive = true, pushes = 0, light = 0, done = false, last = performance.now();
@@ -3272,8 +3322,47 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
-      if (DP.fast) finish();
       onLeave(function () { alive = false; $(window).off('.dpball'); $o.remove(); });
+      };
+    }
+  });
+
+  /* ══ 파친코 기계(영상) ══
+     <<stage "다음">>화면에 띄울 글<</stage>> : media/machine-loop.mp4 를 화면 가득 틀고, 액정 자리에 글을, 단추 자리에 누르는 곳을 얹는다.
+     자리는 twee의 setup.DP.machineLayout (화면에 대한 % : 왼쪽, 위, 너비, 높이). 영상이 없으면 예전의 그린 기계가 나온다. */
+  Macro.add('stage', {
+    tags: null,
+    handler: function () {
+      const to = String(this.args[0]), body = this.payload[0].contents, hold = $('<div></div>').appendTo(this.output)[0];
+      const L = DP.machineLayout || { lcd: [31, 36, 39, 43], button: [46.8, 81.9, 8.1, 14.2] };
+      const box = (a) => 'left:' + a[0] + '%;top:' + a[1] + '%;width:' + a[2] + '%;height:' + a[3] + '%';
+      let alive = true, started = false, $s = null;
+      const img = new Image();
+      img.onerror = function () { if (alive) $(hold).wiki('<<machine "' + to + '">>' + body + '<</machine>>'); };
+      img.onload = function () {
+        if (!alive) return;
+        $s = $('<div class="mstage"><div class="mview crt"><video muted playsinline loop autoplay poster="media/machine.jpg" src="media/machine-loop.mp4"></video>' +
+          '<div class="m-lcd" style="' + box(L.lcd) + '"></div><button type="button" class="m-btn" aria-label="시작" style="' + box(L.button) + '"></button></div></div>').appendTo(document.body);
+        $s.find('.m-lcd').wiki(body);
+        const v = $s.find('video')[0];
+        const start = function () {
+          if (started) return;
+          started = true;
+          DP.sfx.gate();
+          $s.addClass('hit');
+          let went = false;
+          const go = function () { if (went) return; went = true; Engine.play(to); };
+          v.loop = false; v.src = 'media/machine-hit.mp4';
+          v.addEventListener('ended', go); v.addEventListener('error', go);
+          v.play().catch(go);
+          setTimeout(go, 2600);
+        };
+        $s.find('.m-btn').on('click', start);
+        $(document).on('keydown.dpstage', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
+      };
+      img.src = 'media/machine.jpg';
+      onLeave(function () { alive = false; $(document).off('keydown.dpstage'); if ($s) $s.remove(); });
+      DP.tab('');
     }
   });
 
@@ -3395,6 +3484,21 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div>' +
         '<p class="bc-sub"></p><button type="button" class="bc-next" hidden aria-label="다음">▼</button></div>'
       ).appendTo(document.body);
+      /* 영상이 있으면 영상을 튼다. 하나라도 못 불러오면 예전처럼 그려서 보여 준다 */
+      const CUTV = ['blue', 'text', 'bars', 'weather', 'head', 'face', 'show', 'static'];
+      const $vid = $('<video class="bc-v" muted playsinline loop preload="auto"></video><video class="bc-v bc-cutv" muted playsinline loop preload="auto"></video>').prependTo($o);
+      const mainV = $vid[0], cutV = $vid[1];
+      let useVideo = true, cutTimer = null;
+      $o.addClass('has-video');
+      mainV.addEventListener('error', function () { if (!useVideo) return; useVideo = false; $o.removeClass('has-video'); $vid.remove(); });
+      const cutIn = function (ms) {
+        if (!useVideo) return;
+        cutV.src = 'media/cut-' + CUTV[(Math.random() * CUTV.length) | 0] + '.mp4';
+        cutV.play().catch(function () {});
+        $o.addClass('cutting'); DP.sfx.static();
+        clearTimeout(cutTimer);
+        cutTimer = setTimeout(function () { $o.removeClass('cutting'); cutV.pause(); }, ms);
+      };
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d');
       const src = document.createElement('canvas'); src.width = BW; src.height = BH;
       const sc = src.getContext('2d');
@@ -3426,12 +3530,24 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         t0 = performance.now();
         cut = CUTS[i % CUTS.length]; cutUntil = t0 + DP.ms(i ? 260 + Math.random() * 260 : 0);   /* 장면이 바뀔 때 잠깐 끼어드는 화면 */
         nextCut = t0 + 1800 + Math.random() * 2600;
+        if (useVideo) {
+          mainV.src = 'media/' + (LINES[i].video || 'bc-' + String(i + 1).padStart(2, '0')) + '.mp4';
+          mainV.play().catch(function () {});
+          if (i) cutIn(DP.ms(220 + Math.random() * 260));
+        }
         $o.find('.bc-sub').text(LINES[i].t);
         speak(LINES[i].t, next);
       };
       const frame = function () {
         if (!alive) return;
         const now = performance.now(), s = LINES[Math.min(Math.max(i, 0), LINES.length - 1)] || {};
+        if (useVideo) {
+          if (now > nextCut && !ended) { cutIn(90 + Math.random() * 240); nextCut = now + 2400 + Math.random() * 3200; }
+          const sec0 = Math.floor((now - startAt) / 1000);
+          $o.find('.bc-osd .b').text('0:' + String(Math.floor(sec0 / 60)).padStart(2, '0') + ':' + String(sec0 % 60).padStart(2, '0'));
+          setTimeout(frame, 120);
+          return;
+        }
         if (now > nextCut && !ended) { cut = CUTS[(Math.random() * CUTS.length) | 0]; cutUntil = now + 90 + Math.random() * 220; nextCut = now + 2200 + Math.random() * 3200; }
         const inCut = now < cutUntil;
         (CLIPS[inCut ? cut : s.clip] || CLIPS.bars)(sc, now - t0, s);
@@ -3444,7 +3560,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       };
       const leave = function () {
         if (!alive) return;
-        alive = false; clearTimeout(timer);
+        alive = false; clearTimeout(timer); clearTimeout(cutTimer);
         try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
         $o.remove();
       };
@@ -3549,11 +3665,22 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       let alive = true, typed = '';
       /* 바탕 사진이 준비되어 있으면 그것을 쓴다(없으면 위의 그림) */
       let photo = null;
+      let photoOpen = null;
       const im = new Image(); im.onload = function () { photo = im; }; im.src = 'media/office.jpg';
+      const im2 = new Image(); im2.onload = function () { photoOpen = im2; }; im2.src = 'media/office-open.jpg';
 
       const frame = function () {
         if (!alive) return;
-        if (photo) sc.drawImage(photo, 0, 0, W, H); else drawRoom(sc, performance.now(), st);
+        /* 사진은 이미 VHS 처리가 되어 있으므로 그대로 보여 준다(그림판을 거치지 않는다) */
+        if (photo) {
+          const want = st.drawer && photoOpen ? photoOpen.src : photo.src;
+          let $p = $o.find('.office-photo');
+          if (!$p.length) { $p = $('<img class="office-photo" alt="">').prependTo($o.find('.office-view')); cv.style.display = 'none'; }
+          if ($p.attr('src') !== want) $p.attr('src', want);
+          setTimeout(frame, 150);
+          return;
+        }
+        drawRoom(sc, performance.now(), st);
         tape.clean.set(new Uint32Array(sc.getImageData(0, 0, W, H).data.buffer));
         DP.Ray.prototype.vhsFrame.call(tape);
         setTimeout(frame, 90);
@@ -3631,9 +3758,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const d0 = new Date(), day = '일월화수목금토'[d0.getDay()];
       const canSkip = skipTo && DP.endings.list().some((id) => id !== 0);
       const $w = $(
-        '<div class="pc"><div class="pc-screen crt">' +
-          '<div class="pc-head"><span>P340</span><span>추첨청 340</span><span>' + day + String(d0.getDate()).padStart(2, '0') + '</span><span class="pc-clock"></span></div>' +
-          '<div class="pc-big">당첨 통보</div>' +
+        '<div class="pc"><div class="pc-head"><span>P340</span><span>340</span><span>' + day + String(d0.getDate()).padStart(2, '0') + '</span><span class="pc-clock"></span></div>' +
+          '<div class="pc-tear"></div><div class="pc-screen crt">' +
+          '<div class="pc-big">WINNER NOTICE</div>' +
           '<div class="pc-rows">' + rows + '</div>' +
           '<div class="pc-body dp-flow"></div>' +
           '<div class="pc-foot"><span class="r">' + T.login.id + '</span><span class="g">' + done + '/50</span><span class="y">제340회</span>' +
@@ -3644,7 +3771,18 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       tick();
       const id = setInterval(tick, 1000);
       onLeave(function () { clearInterval(id); });
-      const open = function () { $w.find('.pc-row.cur').removeClass('cur').addClass('live').find('.st').text('통화'); $w.find('.pc-body').wiki(body); };
+      /* 줄을 고르면 명단이 사라지고 통화만 남는다 */
+      const open = function () { $w.addClass('talking'); $w.find('.pc-body').wiki(body); };
+      /* 가끔 화면이 튄다: 옆으로 밀리고, 색이 갈라지고, 찢어진 띠가 지나간다 */
+      const glitch = function () {
+        if (!$w[0].isConnected) return;
+        $w.css({ '--gx': (Math.random() * 28 - 14).toFixed(1) + 'px', '--gy': (Math.random() * 80 + 5).toFixed(0) + '%', '--gh': (Math.random() * 10 + 3).toFixed(0) + '%' });
+        $w.addClass(Math.random() < 0.25 ? 'gl gl2' : 'gl');
+        setTimeout(function () { $w.removeClass('gl gl2'); }, 90 + Math.random() * 230);
+        gt = setTimeout(glitch, 1800 + Math.random() * 5200);
+      };
+      let gt = DP.fast ? null : setTimeout(glitch, 1500);
+      onLeave(function () { clearTimeout(gt); });
       if (wait && !DP.fast) $w.find('.pc-row.cur').one('click', function () { DP.sfx.pick(); open(); });
       else setTimeout(open, 0);
       $w.find('.pc-skip').on('click', function () {
@@ -4184,6 +4322,8 @@ setup.DP.channels = [
     ticker: "제7관할 응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음"
   }
 ];
+/* 기계 영상(media/machine-loop.mp4) 위에 글과 단추를 얹을 자리. 화면에 대한 % : 왼쪽, 위, 너비, 높이 (media/machine.json 과 같은 값) */
+setup.DP.machineLayout = { lcd: [31.15, 35.93, 39.17, 43.33], button: [46.77, 81.85, 8.1, 14.25] };
 /* 여는 방송. 한 줄이 한 장면이다. t: 목소리와 자막, clip: 화면(news / ecg / baby / mars / lottery / hall), head: 뉴스 화면의 제목 */
 setup.DP.broadcast = [
   { t: "인류는 늙지 않게 되었습니다.", clip: "news", tag: "속보", head: "노화 정지 치료, 전 국민 접종", ticker: "생명보험 업계 일제히 폐업 · 장례 지도사 재취업 지원 · 정년 제도 전면 재검토" },
@@ -4360,11 +4500,11 @@ setup.DP.AMBIENT = [
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
 ];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;&lt;ball&gt;&gt;
 &lt;div class=&quot;title&quot;&gt;
-&lt;&lt;machine &quot;뉴스&quot;&gt;&gt;
+&lt;&lt;stage &quot;뉴스&quot;&gt;&gt;
 &lt;span class=&quot;l0&quot;&gt;6 · 6 · 6&lt;/span&gt;
 &lt;span class=&quot;l1&quot;&gt;축하드립니다&lt;/span&gt;
 &lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
-&lt;&lt;/machine&gt;&gt;
+&lt;&lt;/stage&gt;&gt;
 &lt;&lt;found&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;pc 47 &quot;통화 1&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다. 사번을 대자 창구 직원이 봉투를 내민다.&lt;/p&gt;
