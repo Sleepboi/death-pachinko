@@ -4160,6 +4160,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const WIN_CENTERS = [2, 6, 9];
   const SLOT_ART = ['plate.jpg', 'plate-b.jpg', 'plate-hit.jpg', 'reel.png', 'reel-blur.png',
     'glass.png', 'display-glass.png', 'lever-knob.png', 'lever-arm.png', 'dokkaebi.png'];
+  function loadSlotTitle() {
+    return new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = 'media/slot-title.png';
+    });
+  }
   function loadSlotArt() {
     return Promise.all(SLOT_ART.map(name => new Promise((resolve, reject) => {
       const image = new Image();
@@ -4168,7 +4176,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       image.src = 'media/slot-' + name;
     })));
   }
-  function slotScreen(c, [x,y,w,h], win, t, motion, titles) {
+  function slotScreen(c, [x,y,w,h], win, t, motion, titles, logo) {
     const cx = x + w / 2, cy = y + h / 2;
     c.save();
     c.beginPath(); c.rect(x,y,w,h); c.clip();
@@ -4214,6 +4222,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       title(titles[0],y+h*.29,'48px DPSlotSerif, Batang, serif',['#fff3cf','#ffaec2'],'#a23c59',5);
       if (words.length) title(words.join(' '),y+h*.54,'112px DPSlotSerif, Batang, serif',['#edfff1','#95ffe4','#f1f38a','#ff9b30','#f34d28'],'#ff6e3f',8);
       title(second,y+h*.79,'114px DPSlotSerif, Batang, serif',['#fffbe4','#ffe779','#ff8b3e','#d82d79'],'#83eace',9);
+    } else if (logo) {
+      const scale = Math.min(w * .979 / logo.width, h * .825 / logo.height);
+      const width = logo.width * scale, height = logo.height * scale;
+      c.drawImage(logo, cx - width / 2, y + h * .57 - height / 2 + pulse * .22, width, height);
     } else {
       c.letterSpacing = '4px';
       title('DEATH',y+h*.38-pulse*.24,'italic 151px DPSlotBrush, Impact, sans-serif',['#fffae1','#c4d5ec','#3c356b','#fff0ca','#ffad54','#bf3541'],'#f7b93e',11);
@@ -4282,7 +4294,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           knob.style.top = (top[1] + (bottom[1] - top[1]) * pull) / 10.8 + '%';
         }
       };
-      if (layout) loadSlotArt().then(async function ([plate, alt, hit, strip, blurred, glass, visor, handle, arm, crown]) {
+      if (layout) Promise.all([loadSlotArt(), loadSlotTitle()]).then(async function ([artwork, logo]) {
+        const [plate, alt, hit, strip, blurred, glass, visor, handle, arm, crown] = artwork;
         const displayFonts = [...document.fonts].filter(font => ['DPSlotBrush', 'DPSlotSerif'].includes(font.family));
         await Promise.allSettled(displayFonts.map(font => font.load()));
         if (!alive) return;
@@ -4314,7 +4327,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if (sourceHeight < 960) sc.drawImage(image, 0,0,320,960-sourceHeight,x,y+height,w,h-height);
           });
           sc.drawImage(glass,0,0,1920,1080);
-          slotScreen(sc, layout.display, state === 'win', now, !reduced, titles);
+          slotScreen(sc, layout.display, state === 'win', now, !reduced, titles, logo);
           if (state === 'win' && !reduced) slotLights(sc, now);
           sc.drawImage(visor,0,0,1920,1080);
           sc.save();
