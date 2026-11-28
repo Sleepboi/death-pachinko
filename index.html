@@ -389,7 +389,37 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   .dp-maze { max-width: calc(62vh * 1.6667); margin: 0 auto; }
   .tv-set { max-width: calc(70vh * 1.6); margin: 0 auto; }
   .title-art { max-width: 300px; }
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+}
+
+/* ── 제목 화면: 도깨비 파친코 기계 ── */
+.title { padding-top: 0; }
+.pm { position: relative; width: min(100%, 460px, calc(66vh * 0.7097)); aspect-ratio: 220 / 310; margin: 0 auto; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.pm canvas { width: 100%; height: 100%; display: block; }
+.pm-sign { position: absolute; left: 26.4%; top: 1.9%; width: 47.2%; height: 9.7%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
+.title .pm-sign h1 { font-size: 7.6cqw; letter-spacing: 0.2cqw; margin: 0; color: var(--y); text-shadow: 0.5cqw 0.5cqw 0 var(--dr); white-space: nowrap; }
+.pm-sign span { font-size: 2.3cqw; letter-spacing: 0.9cqw; color: var(--r); margin-top: 0.9cqw; }
+.pm-lcd { position: absolute; left: 24.5%; top: 41.9%; width: 50.9%; height: 21.3%; background: #000033; overflow: hidden; pointer-events: none; }
+.pm-lcd-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; text-align: center; }
+.pm-lcd .l0 { font-size: 3cqw; color: var(--r); letter-spacing: 0.6cqw; }
+.pm-lcd .l1 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 7.6cqw; color: var(--y); text-shadow: 0.5cqw 0.5cqw 0 var(--dr); animation: pm-flash 0.7s steps(2) infinite; white-space: nowrap; }
+.pm-lcd .l2 { font-family: Galmuri11, var(--font); font-weight: 700; font-size: 5.2cqw; color: var(--w); text-shadow: 0.4cqw 0.4cqw 0 var(--db); margin-top: 0.6cqw; }
+@keyframes pm-flash { 50% { color: var(--w); text-shadow: 0.5cqw 0.5cqw 0 var(--r); } }
+.pm.hit .pm-lcd { background: var(--dr); }
+.pm.hit .pm-lcd .l1 { animation-duration: 0.18s; }
+.pm.hit .pm-lcd .l2 { color: var(--y); }
+.pm-start {
+  position: absolute; left: 43.6%; top: 82.6%; width: 12.8%; aspect-ratio: 1; border-radius: 50%; padding: 0; cursor: pointer;
+  background: var(--r); color: var(--w); border: 0.7cqw solid var(--dr); font-family: var(--font); font-size: 3.6cqw; line-height: 1;
+  box-shadow: inset -0.7cqw -0.7cqw 0 var(--dr), inset 0.7cqw 0.7cqw 0 #ffaaaa; animation: pm-push 1s steps(2) infinite; touch-action: manipulation;
+}
+@keyframes pm-push { 50% { background: #ff9999; color: #000; } }
+.pm-start:active { transform: translate(0.4cqw, 0.4cqw); box-shadow: inset 0.7cqw 0.7cqw 0 var(--dr); }
+.pm-handle { position: absolute; left: 74%; top: 84.2%; width: 13.6%; aspect-ratio: 1; border-radius: 50%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.title .push { color: var(--y); font-size: 13px; margin: 6px 0 14px; animation: blink2 1s steps(2) infinite; }
+.title .tag { margin-bottom: 12px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .pm-lcd .l1, .pm-start, .title .push { animation: none; } }
+.pm-handle, .pm-handle:hover, .pm-handle:focus, .pm-handle:active { background: transparent; border: 0; outline: none; }
+.pm-start:hover, .pm-start:focus { background: #ff9999; color: #000; border-color: var(--dr); outline: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1718,7 +1748,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
 /* ───── engine/40-scenes.js ───── */
 /* ═══ 데스 파친코 엔진 40 · 미로 밖의 장면들 ═══
-   <<titleart>>  제목 화면의 구슬 떨어지는 그림
+   <<machine "다음">>…<</machine>>  제목 화면: 도깨비 얼굴을 한 파친코 기계
    <<tv>>…<</tv>> 리모컨으로 채널(=연도)을 돌리는 뉴스. 마지막 채널까지 보면 안쪽 글이 나온다
    <<dialog "이름">> 전화 통화
    <<registry>>  명부 정정 화면(진짜 웹 양식으로 부정을 저지른다)
@@ -1741,49 +1771,191 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     paint();
   });
 
-  /* ══ 제목 그림: 못 사이로 떨어지는 구슬 ══ */
-  Macro.add('titleart', {
+  /* ══ 제목 화면: 도깨비 얼굴을 한 파친코 기계 ══
+     뿔 사이의 간판, 눈(등), 벌린 입(구슬판), 송곳니, 호랑이 가죽 무늬의 턱(구슬 받이), 방망이 모양 손잡이.
+     기계는 220×310 칸짜리 그림으로 그리고, 글자(간판, 화면, 단추)만 그 위에 얹는다.
+     <<machine "다음 패시지">>화면에 띄울 글<</machine>> */
+  Macro.add('machine', {
+    tags: null,
     handler: function () {
-      const cv = $('<canvas class="title-art" width="320" height="140"></canvas>').appendTo(this.output)[0];
-      const c = cv.getContext('2d');
-      const ROWS = 9, GAP = 14, balls = [];
-      let alive = true, last = 0;
-      const spawn = () => ({ r: 0, x: 160, tx: 160, y: 4 });
-      for (let i = 0; i < 9; i++) { const b = spawn(); b.r = -i * 1.2; balls.push(b); }
-      const stepBalls = function () {
+      const to = String(this.args[0]);
+      const W = 220, H = 310, CX = 110, CY = 170, R = 74;
+      const LCD = { x: 54, y: 130, w: 112, h: 66 };
+      const $m = $(
+        '<div class="pm">' +
+          '<canvas width="' + W + '" height="' + H + '"></canvas>' +
+          '<div class="pm-sign"><h1>데스 파친코</h1><span>DEATH PACHINKO</span></div>' +
+          '<div class="pm-lcd crt"><div class="pm-lcd-in"></div></div>' +
+          '<button type="button" class="pm-start">시작</button>' +
+          '<button type="button" class="pm-handle" aria-label="손잡이"></button>' +
+        '</div>'
+      ).appendTo(this.output);
+      $m.find('.pm-lcd-in').wiki(this.payload[0].contents);
+      const cv = $m.find('canvas')[0], c = cv.getContext('2d');
+      let alive = true, last = 0, hitUntil = 0, mx = CX, my = 0, started = false;
+
+      /* ── 그리기 도구: 전부 칸 단위로 찍는다 ── */
+      const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      const disc = function (cx, cy, r, col) {
+        c.fillStyle = col;
+        for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy)); c.fillRect(cx - w, cy + dy, 2 * w + 1, 1); }
+      };
+      /* 송곳니: (x, y)에서 dir 쪽으로 뾰족해진다 */
+      const fang = function (x, y, base, len, dir) {
+        for (let i = 0; i < len; i++) {
+          const w = Math.max(1, Math.round(base * (1 - i / len)));
+          px(x - w / 2, y + i * dir, w, 1, '#ffffff');
+          px(x - w / 2, y + i * dir, Math.max(1, w / 4), 1, '#aaaaaa');
+        }
+      };
+      /* 뿔: 밑동 (x, y)에서 위로, lean 만큼 휜다 */
+      const horn = function (x, y, base, len, lean) {
+        for (let i = 0; i < len; i++) {
+          const k = i / len, w = Math.max(1, Math.round(base * (1 - k)));
+          const ox = Math.round(lean * k * k);
+          px(x + ox - w / 2, y - i, w, 1, i % 7 === 6 ? '#aa5500' : '#ffff55');
+          px(x + ox - w / 2, y - i, Math.max(1, w / 4), 1, '#ffffff');
+        }
+      };
+
+      /* ── 구슬 ── */
+      const balls = [];
+      const spawn = (delay) => ({ x: CX + (Math.random() * 12 - 6), y: 100, dx: CX, dy: 100, wait: delay || 0 });
+      for (let i = 0; i < 10; i++) balls.push(spawn(i * 4));
+      const stepBalls = function (now) {
         balls.forEach(function (b) {
-          b.r += 1;
-          if (b.r < 0) return;
-          if (b.r > ROWS + 1) { const n = spawn(); b.r = 0; b.x = b.tx = n.x; return; }
-          b.tx += Math.random() < 0.5 ? -GAP / 2 : GAP / 2;
+          if (b.wait > 0) { b.wait--; return; }
+          b.y += 5; b.x += Math.random() < 0.5 ? -5 : 5;
+          /* 화면(LCD)은 비켜 간다 */
+          if (b.y > LCD.y - 4 && b.y < LCD.y + LCD.h + 3 && b.x > LCD.x - 5 && b.x < LCD.x + LCD.w + 5) b.x = b.x < CX ? LCD.x - 5 : LCD.x + LCD.w + 5;
+          /* 둥근 판 밖으로는 못 나간다. 아래로 갈수록 가운데로 모인다 */
+          const dy = b.y - CY, lim = Math.sqrt(Math.max(0, (R - 9) * (R - 9) - dy * dy));
+          if (b.x < CX - lim) b.x = CX - lim; else if (b.x > CX + lim) b.x = CX + lim;
+          if (b.y >= 231) {
+            if (Math.abs(b.x - CX) <= 7) hitUntil = now + 1100;   /* 가운데 구멍 */
+            const n = spawn(2 + Math.floor(Math.random() * 6));
+            b.x = n.x; b.y = n.y; b.dx = n.x; b.dy = n.y; b.wait = n.wait;
+          }
         });
       };
+
       const frame = function (now) {
         if (!alive) return;
-        if (now - last > 150) { last = now; stepBalls(); }
-        c.fillStyle = '#000'; c.fillRect(0, 0, 320, 140);
-        for (let r = 0; r < ROWS; r++) for (let i = -r; i <= r; i += 2) {
-          const x = 160 + i * GAP / 2, y = 14 + r * GAP;
-          c.fillStyle = '#00aaaa'; c.fillRect(x - 1, y - 1, 3, 3);
-          c.fillStyle = '#55ffff'; c.fillRect(x - 1, y - 1, 1, 1);
+        if (now - last > 95) { last = now; stepBalls(now); }
+        const hit = now < hitUntil, beat = Math.floor(now / 90);
+        $m.toggleClass('hit', hit);
+        c.clearRect(0, 0, W, H);
+
+        /* 몸통 */
+        px(24, 40, 172, 256, '#16161e'); px(24, 40, 172, 2, '#555555'); px(24, 40, 2, 256, '#555555'); px(194, 40, 2, 256, '#333333');
+        px(30, 296, 24, 8, '#333333'); px(166, 296, 24, 8, '#333333');
+
+        /* 양옆의 불꽃 갈기 */
+        for (let y = 46; y < 246; y++) {
+          const f = 4 + 4 * Math.sin(y * 0.23 + now * 0.006) + 2.5 * Math.sin(y * 0.61 - now * 0.011);
+          const w = Math.max(1, f);
+          px(22 - w, y, w + 9, 1, '#aa0000'); px(189, y, w + 9, 1, '#aa0000');
+          px(24 - w * 0.5, y, 5 + w * 0.5, 1, '#ff5555'); px(191, y, 5 + w * 0.5, 1, '#ff5555');
+          if ((y + beat) % 5 < 2) { px(27, y, 2, 1, '#ffff55'); px(191, y, 2, 1, '#ffff55'); }
         }
-        /* 맨 아래: 배출구들과 가운데 구멍 하나 */
-        for (let i = -ROWS; i <= ROWS; i += 2) {
-          const x = 160 + i * GAP / 2;
-          c.fillStyle = i === 0 ? '#ffff55' : '#005500';
-          c.fillRect(x - 5, 134, 10, 4);
+
+        /* 뿔과 간판 */
+        horn(40, 44, 20, 42, -12); horn(180, 44, 20, 42, 12);
+        px(56, 4, 108, 34, '#aa0000'); px(58, 6, 104, 30, '#000000');
+        for (let i = 0; i < 13; i++) {
+          const on = (i + beat) % 3 === 0 || hit;
+          px(60 + i * 8, 7, 2, 2, on ? '#ffff55' : '#553300'); px(60 + i * 8, 33, 2, 2, on ? '#553300' : '#ffff55');
         }
-        balls.forEach(function (b) {
-          if (b.r < 0) return;
-          b.x += (b.tx - b.x) * 0.3;
-          const y = 6 + b.r * GAP;
-          c.fillStyle = '#aaaaaa'; c.fillRect(Math.round(b.x) - 2, y - 2, 5, 5);
-          c.fillStyle = '#ffffff'; c.fillRect(Math.round(b.x) - 2, y - 2, 2, 2);
+
+        /* 눈썹과 눈: 눈동자는 손가락(마우스)을 따라온다 */
+        [[66, 1], [154, -1]].forEach(function (e) {
+          const ex = e[0], ey = 70, s = e[1];
+          for (let i = 0; i < 24; i++) {
+            const fl = 2 + 2 * Math.sin(i * 0.9 + now * 0.012);
+            px(ex - s * 20 + s * i * 1.5 - 1, 47 + i * 0.45 - fl, 3, 5 + fl, i % 2 ? '#ff5555' : '#aa0000');
+          }
+          disc(ex, ey, 17, '#aaaaaa'); disc(ex, ey, 15, '#000000');
+          disc(ex, ey, 12, hit || beat % 8 < 6 ? '#ffff55' : '#ffaa00');
+          const ax = mx - ex, ay = my - ey, d = Math.max(1, Math.hypot(ax, ay)), k = Math.min(6, d / 12);
+          const px0 = Math.round(ex + ax / d * k), py0 = Math.round(ey + ay / d * k);
+          disc(px0, py0, 5, '#aa0000'); disc(px0, py0, 2, '#000000');
+          px(px0 - 3, py0 - 3, 2, 2, '#ffffff');
         });
+
+        /* 입: 입술, 테두리 등, 구슬판 */
+        disc(CX, CY, R + 6, '#aa0000'); disc(CX, CY, R + 3, '#ff5555'); disc(CX, CY, R, '#aaaaaa'); disc(CX, CY, R - 4, '#0a0a2a');
+        for (let k = 0; k < 30; k++) {
+          const a = k / 30 * Math.PI * 2, on = hit ? beat % 2 === 0 : (k + beat) % 5 === 0;
+          px(CX + Math.cos(a) * (R - 2) - 1, CY + Math.sin(a) * (R - 2) - 1, 2, 2, on ? '#ffff55' : '#aa5500');
+        }
+        /* 못 */
+        for (let j = 0; j < 14; j++) for (let i = 0; i < 15; i++) {
+          const x = 40 + i * 10 + (j % 2) * 5, y = 104 + j * 10;
+          if (Math.hypot(x - CX, y - CY) > R - 10) continue;
+          if (x > LCD.x - 5 && x < LCD.x + LCD.w + 4 && y > LCD.y - 5 && y < LCD.y + LCD.h + 4) continue;
+          px(x, y, 2, 2, '#00aaaa'); px(x, y, 1, 1, '#55ffff');
+        }
+        /* 화면 틀 */
+        px(LCD.x - 3, LCD.y - 3, LCD.w + 6, LCD.h + 6, hit && beat % 2 ? '#ffff55' : '#aaaaaa'); px(LCD.x - 1, LCD.y - 1, LCD.w + 2, LCD.h + 2, '#000022');
+        /* 가운데 구멍과 양옆 배출구 */
+        px(84, 235, 10, 4, '#005500'); px(126, 235, 10, 4, '#005500');
+        disc(CX, 234, 7, hit ? '#ffffff' : '#ffff55'); disc(CX, 234, 4, '#000000');
+        /* 구슬 */
+        balls.forEach(function (b) {
+          if (b.wait > 0) return;
+          b.dx += (b.x - b.dx) * 0.35; b.dy += (b.y - b.dy) * 0.35;
+          px(b.dx - 1, b.dy - 1, 4, 4, '#aaaaaa'); px(b.dx - 1, b.dy - 1, 2, 2, '#ffffff');
+        });
+        /* 송곳니: 위에서 둘, 아래에서 큰 것 둘 */
+        fang(84, 101, 12, 20, 1); fang(136, 101, 12, 20, 1);
+        fang(64, 232, 14, 32, -1); fang(156, 232, 14, 32, -1);
+        /* 코 */
+        disc(CX - 7, 92, 5, '#aa0000'); disc(CX + 7, 92, 5, '#aa0000'); disc(CX, 88, 8, '#aa0000'); disc(CX, 86, 5, '#ff5555');
+        px(CX - 2, 82, 2, 2, '#ffffff'); px(CX - 9, 92, 3, 2, '#000000'); px(CX + 6, 92, 3, 2, '#000000');
+
+        /* 턱: 호랑이 가죽 무늬의 구슬 받이 */
+        px(34, 254, 152, 40, '#ffaa00'); px(34, 254, 152, 2, '#ffff55');
+        for (let i = 0; i < 12; i++) {
+          const x = 38 + i * 13, len = 14 + (i % 3) * 7, top = i % 2 ? 256 : 294 - len;
+          for (let y = 0; y < len; y++) px(x + Math.round(Math.sin(y * 0.45 + i) * 2), top + y, y < len - 4 ? 3 : 2, 1, '#000000');
+        }
+        px(52, 264, 116, 22, '#222222'); px(52, 264, 116, 2, '#000000');
+        for (let i = 0; i < 9; i++) { if (i > 2 && i < 6) continue; px(58 + i * 12, 279, 4, 4, '#aaaaaa'); px(58 + i * 12, 279, 2, 2, '#ffffff'); }
+        /* 시작 단추가 놓일 자리 */
+        disc(CX, 270, 17, '#555555'); disc(CX, 270, 15, '#000000');
+        /* 손잡이: 도깨비방망이 */
+        const ha = now * 0.0012;
+        disc(178, 276, 14, '#aa5500'); disc(178, 276, 11, '#553300');
+        for (let k = 0; k < 6; k++) { const a = ha + k * Math.PI / 3; px(178 + Math.cos(a) * 9 - 1, 276 + Math.sin(a) * 9 - 1, 3, 3, '#ffff55'); }
+        disc(178, 276, 4, '#ffaa00');
+        /* 스피커 */
+        for (let i = 0; i < 5; i++) px(36, 266 + i * 4, 12, 2, '#000000');
+
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
-      onLeave(() => { alive = false; });
+
+      const start = function () {
+        if (started) return;
+        started = true;
+        DP.sfx.gate();
+        Engine.play(to);
+      };
+      $m.find('.pm-start').on('click', start);
+      /* 손잡이를 돌리면 구슬이 쏟아진다 */
+      $m.find('.pm-handle').on('click', function () {
+        DP.sfx.coin();
+        for (let i = 0; i < 6; i++) balls.push(spawn(i));
+        if (balls.length > 40) balls.splice(0, balls.length - 40);
+      });
+      const track = function (e) {
+        const r = cv.getBoundingClientRect();
+        if (!r.width) return;
+        mx = (e.clientX - r.left) / r.width * W; my = (e.clientY - r.top) / r.height * H;
+      };
+      $(document).on('pointermove.dpm pointerdown.dpm', track);
+      $(document).on('keydown.dpm', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
+      onLeave(function () { alive = false; $(document).off('.dpm'); });
       DP.tab('');
     }
   });
@@ -2399,11 +2571,13 @@ setup.DP.AMBIENT = [
   "복도 끝에서 그림자 하나가 꺾여 사라진다.",
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
 ];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title" position="150,25" size="100,100">&lt;div class=&quot;title&quot;&gt;
-&lt;&lt;titleart&gt;&gt;
-&lt;h1&gt;데스 파친코&lt;/h1&gt;
-&lt;p class=&quot;en&quot;&gt;DEATH PACHINKO&lt;/p&gt;
+&lt;&lt;machine &quot;뉴스&quot;&gt;&gt;
+&lt;span class=&quot;l0&quot;&gt;4 · 4 · 4&lt;/span&gt;
+&lt;span class=&quot;l1&quot;&gt;축하드립니다&lt;/span&gt;
+&lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
+&lt;&lt;/machine&gt;&gt;
+&lt;p class=&quot;push&quot;&gt;가운데 단추를 누르면 시작한다&lt;/p&gt;
 &lt;p class=&quot;tag&quot;&gt;모두가 죽음을 바란다.&lt;br&gt;죽으려면, 죽음보다 힘든 길을 살아서 통과해야 한다.&lt;/p&gt;
-&lt;&lt;go &quot;뉴스&quot; &quot;시작한다&quot;&gt;&gt;
 &lt;&lt;found&gt;&gt;
 &lt;p class=&quot;credit&quot;&gt;소리가 납니다 · 한 판에 15분쯤&lt;/p&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv" position="275,25" size="100,100">&lt;&lt;tv&gt;&gt;
