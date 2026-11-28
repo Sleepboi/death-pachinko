@@ -623,6 +623,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
 /* ── 영상: 쇠구슬, 기계, 방송 ── */
 .ball-stage.vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ball-stage.vid .ball-roll { position: absolute; inset: 0; opacity: 0; transition: opacity 90ms linear; }
+.ball-stage.vid.rolling .ball-roll { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ball-stage.vid .ball-roll { transition: none; } }
 .mstage { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; align-items: center; justify-content: center; }
 .mview { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; }
 .mview video { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -4020,20 +4023,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     handler: function () {
       if (DP.fast) return;
       /* 영상(media/ball-idle.mp4, ball-roll.mp4): 구슬이 놓여 있다가, 누르면 굴러가는 영상이 한 번 나오고 흰 화면으로 끝난다 */
-      const $v = $('<div class="ball-stage vid"><video muted playsinline loop autoplay preload="auto" src="media/ball-idle.mp4"></video></div>').appendTo(document.body);
-      const v = $v.find('video')[0];
+      const $v = $('<div class="ball-stage vid">' +
+        '<video muted playsinline loop autoplay preload="auto" src="media/ball-idle.mp4"></video>' +
+        '<video class="ball-roll" muted playsinline preload="auto" src="media/ball-roll.mp4"></video>' +
+        '</div>').appendTo(document.body);
+      const [idle, roll] = $v.find('video').get();
       let rolled = false, gone = false;
-      const out = function () { if (gone) return; gone = true; $v.addClass('out'); setTimeout(function () { $v.remove(); }, 900); };
-      v.addEventListener('error', function () { if (gone || rolled) return; gone = true; $v.remove(); canvasBall(); });
+      const out = function () { if (gone) return; gone = true; idle.pause(); $v.addClass('out'); setTimeout(function () { $v.remove(); }, 900); };
+      idle.addEventListener('error', function () { if (gone || rolled) return; gone = true; $v.remove(); canvasBall(); });
       $v.on('pointerdown', function () {
-        if (rolled) return;
+        if (gone || rolled) return;
         rolled = true;
         DP.sfx.bump();
-        v.loop = false; v.src = 'media/ball-roll.mp4';
-        v.defaultPlaybackRate = 1.25; v.playbackRate = 1.25;     /* 굴러가는 영상은 조금 빠르게 */
-        v.addEventListener('ended', out);
-        v.play().catch(out);
-        [480, 1040, 1520, 2080, 2560, 3120, 3600].forEach((ms) => setTimeout(function () { if (!gone) DP.sfx.pin(); }, ms));
+        idle.pause();
+        roll.defaultPlaybackRate = 1.25; roll.playbackRate = 1.25;
+        const showRoll = function () {
+          if (gone) return;
+          $v.addClass('rolling');
+          [480, 1040, 1520, 2080, 2560, 3120, 3600].forEach((ms) => setTimeout(function () { if (!gone) DP.sfx.pin(); }, ms));
+        };
+        if (typeof roll.requestVideoFrameCallback === 'function') {
+          roll.requestVideoFrameCallback(showRoll);
+        } else {
+          roll.addEventListener('playing', showRoll, { once: true });
+        }
+        roll.addEventListener('ended', out, { once: true });
+        roll.addEventListener('error', out, { once: true });
+        roll.play().catch(out);
         setTimeout(out, 9000);
       });
       onLeave(function () { gone = true; $v.remove(); });
