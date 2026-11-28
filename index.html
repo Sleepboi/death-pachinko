@@ -444,7 +444,21 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @media (min-width: 700px) {
   .pm { width: min(100%, 640px, calc(86vh * 0.7097)); }
   body[data-tags~="title"] #story { padding-top: 8px; }
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+}
+
+/* ── VHS 화면 (시험용) ── */
+#dp-look { position: fixed; right: 96px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50; font-size: 12px; color: var(--dg); background: #000; border: 1px solid var(--dg); padding: 2px 6px; cursor: pointer; }
+#dp-look:hover { color: var(--w); border-color: var(--w); background: #000; }
+.dp-osd { display: none; }
+.dp-maze.vhs .dp-cv { image-rendering: auto; filter: blur(0.45px) contrast(1.1) saturate(1.1); }
+.dp-maze.vhs .dp-view.crt::after { background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px); }
+.dp-maze.vhs .dp-floor { display: none; }
+.dp-maze.vhs .dp-osd { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 6; font-family: "VCR OSD Mono", "Courier New", monospace; font-weight: bold; color: #f4f4f4; text-shadow: 2px 0 0 rgba(255, 0, 80, 0.55), -2px 0 0 rgba(0, 200, 255, 0.45), 0 0 3px #000; font-size: 17px; letter-spacing: 1px; filter: blur(0.35px); }
+.dp-maze.vhs .dp-osd .rec { position: absolute; left: 10px; top: 6px; color: #ff5a4a; animation: blink2 1.2s steps(2) infinite; }
+.dp-maze.vhs .dp-osd .cam { position: absolute; left: 10px; top: 28px; }
+.dp-maze.vhs .dp-osd .tc { position: absolute; left: 10px; bottom: 8px; }
+.dp-maze.vhs .dp-map { opacity: 0.75; filter: blur(0.3px); }
+@media (max-width: 480px) { .dp-maze.vhs .dp-osd { font-size: 13px; } .dp-maze.vhs .dp-osd .cam { top: 22px; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1014,6 +1028,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   'use strict';
   const DP = setup.DP = setup.DP || {};
   const TS = 32, SH = 8, FOVK = 0.78;
+  DP.FOVK = FOVK;
 
   /* 8×8 Bayer 무늬: 디더에 쓰는 문턱값 */
   const BAYER = [
@@ -1224,6 +1239,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   /* v: { d(칸 배열), w, h, x, y(칸 단위 실수 좌표), a(각도), pal(층), dark(어둠 배수), sprites:[{x,y,t}] } */
   Ray.prototype.render = function (v) {
     this.setPalette(v.pal || 0);
+    /* VHS 화면이 켜져 있으면 그쪽에서 그린다(25-vhs.js) */
+    if (DP.look === 'vhs' && this.renderVHS) { this.renderVHS(v); return; }
     const w = this.w, h = this.h, buf = this.buf, zb = this.zb, tex = this.tex;
     const dark = v.dark || 1, half = h / 2;
     const dirX = Math.cos(v.a), dirY = Math.sin(v.a);
@@ -1280,7 +1297,27 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       }
     }
 
-    /* 스프라이트: 먼 것부터 */
+    this._sprites(v, dirX, dirY, plX, plY, shadeOf);
+    /* 디더: 밝기를 Bayer 무늬에 견주어 두 가지 색의 점으로 바꾼다(raster-game-skill의 Bayer Dither와 같은 방식).
+       v.dither가 1보다 작으면 그 비율만큼의 점만 바뀌어서, 색이 조금씩 빠져나가는 것처럼 보인다. */
+    if (v.dither > 0) {
+      const hi = this.inkHi, lo = this.inkLo, amount = v.dither;
+      for (let y = 0; y < h; y++) {
+        const row = y * w, by = (y & 7) * 8, by2 = ((y + 3) & 7) * 8;
+        for (let x = 0; x < w; x++) {
+          if (amount < 1 && BAYER[by2 + ((x + 5) & 7)] / 64 >= amount) continue;
+          const c = buf[row + x];
+          const lum = ((c & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + ((c >> 16) & 255) * 0.11) / 255;
+          buf[row + x] = Math.min(1, lum * 1.5) > (BAYER[by + (x & 7)] + 0.5) / 64 ? hi : lo;
+        }
+      }
+    }
+    this.ctx.putImageData(this.img, 0, 0);
+  };
+
+  /* 스프라이트: 먼 것부터. 벽보다 뒤에 있는 기둥은 깊이 버퍼(zb)로 가린다 */
+  Ray.prototype._sprites = function (v, dirX, dirY, plX, plY, shadeOf) {
+    const w = this.w, h = this.h, buf = this.buf, zb = this.zb, half = h / 2;
     const list = (v.sprites || []).map(function (s) {
       const dx = s.x - v.x, dy = s.y - v.y;
       return { s: s, dx: dx, dy: dy, d2: dx * dx + dy * dy };
@@ -1312,21 +1349,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         }
       }
     }
-    /* 디더: 밝기를 Bayer 무늬에 견주어 두 가지 색의 점으로 바꾼다(raster-game-skill의 Bayer Dither와 같은 방식).
-       v.dither가 1보다 작으면 그 비율만큼의 점만 바뀌어서, 색이 조금씩 빠져나가는 것처럼 보인다. */
-    if (v.dither > 0) {
-      const hi = this.inkHi, lo = this.inkLo, amount = v.dither;
-      for (let y = 0; y < h; y++) {
-        const row = y * w, by = (y & 7) * 8, by2 = ((y + 3) & 7) * 8;
-        for (let x = 0; x < w; x++) {
-          if (amount < 1 && BAYER[by2 + ((x + 5) & 7)] / 64 >= amount) continue;
-          const c = buf[row + x];
-          const lum = ((c & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + ((c >> 16) & 255) * 0.11) / 255;
-          buf[row + x] = Math.min(1, lum * 1.5) > (BAYER[by + (x & 7)] + 0.5) / 64 ? hi : lo;
-        }
-      }
-    }
-    this.ctx.putImageData(this.img, 0, 0);
   };
 
   /* 사건이 벌어지는 동안 화면 위에 크게 띄우는 그림 */
@@ -1342,6 +1364,282 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   };
 
   DP.Ray = Ray;
+})();
+
+/* ───── engine/25-vhs.js ───── */
+/* ═══ 데스 파친코 엔진 25 · VHS 화면 (시험용) ═══
+   미로를 낡은 비디오테이프처럼 보이게 하는 두 번째 그리기 방식이다. 주소 뒤에 ?look=vhs 를 붙이거나
+   화면 구석의 "화면" 단추로 켠다. 끄면 원래의 픽셀 화면(20-raycaster.js)으로 돌아간다.
+   하는 일은 세 가지다.
+     1. 표면: 벽·바닥·천장에 살점 같은 바위, 누빈 천 무늬를 입힌다. 무늬는 그림 파일 없이 잡음 함수로 만든다.
+        바닥과 천장은 줄마다 거리를 구해 무늬를 깐다(바닥 캐스팅). 어둠은 단계 없이 부드럽게 진다.
+     2. 손: 화면 아래에 입장 패를 든 손이 보이고, 걸을 때 흔들린다.
+     3. 신호: 다 그린 화면을 밝기와 색으로 나눠서, 색만 옆으로 번지고 밀리게 한다. 줄마다 조금씩 어긋나고,
+        잡음이 끼고, 아래쪽에 테이프 띠가 지나간다. 멘탈이 낮을수록 신호가 심하게 깨진다. */
+(function () {
+  'use strict';
+  const DP = setup.DP = setup.DP || {};
+  if (typeof document === 'undefined' || !DP.Ray) return;
+  const Ray = DP.Ray, TV = 64, FOVK = DP.FOVK;
+
+  /* ── 켜고 끄기 ── */
+  const KEY = 'dp-look';
+  const q = /[?&]look=(\w+)/.exec(location.search);
+  try {
+    if (q) localStorage.setItem(KEY, q[1] === 'vhs' ? 'vhs' : 'pixel');
+    DP.look = localStorage.getItem(KEY) === 'vhs' ? 'vhs' : 'pixel';
+  } catch (e) { DP.look = q && q[1] === 'vhs' ? 'vhs' : 'pixel'; }
+  jQuery(function () {
+    const $b = jQuery('<button id="dp-look" type="button"></button>').appendTo(document.body);
+    const paint = () => $b.text(DP.look === 'vhs' ? '▣ 화면 VHS' : '▣ 화면 픽셀');
+    $b.on('click', function () {
+      DP.look = DP.look === 'vhs' ? 'pixel' : 'vhs';
+      try { localStorage.setItem(KEY, DP.look); } catch (e) { /* 무시 */ }
+      paint();
+      jQuery(document).trigger('dp:look');
+    });
+    paint();
+  });
+
+  /* ── 이어 붙여도 티가 나지 않는 잡음 ── */
+  const hash = function (x, y, s) {
+    let n = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177 | 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const vnoise = function (x, y, period, seed) {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const p = (v) => ((v % period) + period) % period;
+    const a = hash(p(xi), p(yi), seed), b = hash(p(xi + 1), p(yi), seed), c = hash(p(xi), p(yi + 1), seed), d = hash(p(xi + 1), p(yi + 1), seed);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  const fbm = function (x, y, seed) {
+    let v = 0, amp = 0.5, f = 4;
+    for (let o = 0; o < 4; o++) { v += amp * vnoise(x / TV * f, y / TV * f, f, seed + o); amp *= 0.5; f *= 2; }
+    return v / 0.9375;
+  };
+
+  /* ── 표면 무늬 (64×64, 밝기 1.0 기준 RGB) ── */
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  function surface(kind, dark, light, seed) {
+    const t = new Uint8Array(TV * TV * 3);
+    for (let y = 0; y < TV; y++) for (let x = 0; x < TV; x++) {
+      let c;
+      if (kind === 'quilt') {
+        /* 누빈 천: 마름모 칸마다 볼록하고, 칸 사이에 바느질 골이 진다 */
+        const u = (x + y) / 16, v = (x - y + TV) / 16, fu = u - Math.floor(u), fv = v - Math.floor(v);
+        const puff = Math.sin(Math.PI * fu) * Math.sin(Math.PI * fv);
+        const lit = 0.25 + 0.75 * Math.pow(puff, 0.6) + (fu - 0.5) * 0.25 + (fbm(x, y, seed) - 0.5) * 0.25;
+        c = mix(dark, light, Math.max(0, Math.min(1, puff < 0.06 ? 0.05 : lit)));
+      } else if (kind === 'shutter' || kind === 'sealed') {
+        const slat = y % 8 === 7 ? 0.2 : 0.85 - (y % 8) * 0.06;
+        c = mix([20, 20, 24], [170, 170, 180], slat * (0.8 + 0.2 * fbm(x, y, seed)));
+        if (kind === 'shutter' && y >= 6 && y <= 13 && x >= 28 && x <= 35) c = [255, 50, 40];
+        if (kind === 'sealed' && (Math.abs(x - y) < 4 || Math.abs(x - (TV - 1 - y)) < 4)) c = [50, 50, 56];
+      } else {
+        /* 살점 같은 바위: 굵은 얼룩 위에 잔주름이 진다 */
+        const n = fbm(x, y, seed), f2 = fbm(x + 19, y + 7, seed + 9), ridge = 1 - Math.abs(2 * f2 - 1);
+        const blot = vnoise(x / TV * 3, y / TV * 3, 3, seed + 40);
+        let k = n * 0.5 + ridge * 0.5;
+        k = (k - 0.3) / 0.5; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k * k * (3 - 2 * k);   /* 명암을 세게 */
+        k += (hash(x, y, seed + 77) - 0.5) * 0.22;                                     /* 잔 알갱이 */
+        if (blot < 0.4) k *= 0.3 + blot * 1.2;                                         /* 검붉은 얼룩 */
+        if (Math.abs(fbm(x + 41, y + 3, seed + 21) - 0.5) < 0.035) k *= 0.25;          /* 갈라진 틈 */
+        c = mix(dark, light, Math.max(0, Math.min(1, k)));
+      }
+      const i = (y * TV + x) * 3;
+      t[i] = c[0]; t[i + 1] = c[1]; t[i + 2] = c[2];
+    }
+    return t;
+  }
+
+  /* 층마다의 표면: [벽 무늬, 벽 어두운 색, 벽 밝은 색], 바닥, 천장 */
+  const LOOKS = [
+    { wall: ['flesh', [44, 8, 6], [215, 120, 92]], floor: ['flesh', [30, 6, 6], [165, 80, 60]], ceil: ['flesh', [14, 4, 4], [100, 44, 34]] },
+    { wall: ['quilt', [50, 34, 12], [210, 160, 80]], floor: ['flesh', [40, 26, 10], [150, 110, 60]], ceil: ['quilt', [20, 14, 6], [100, 76, 40]] },
+    { wall: ['flesh', [50, 16, 70], [190, 120, 210]], floor: ['quilt', [50, 16, 70], [190, 110, 200]], ceil: ['flesh', [18, 6, 30], [80, 50, 100]] },
+    { wall: ['quilt', [80, 14, 50], [230, 120, 170]], floor: ['flesh', [60, 10, 40], [170, 70, 120]], ceil: ['quilt', [30, 6, 20], [110, 50, 80]] },
+    { wall: ['flesh', [60, 6, 6], [220, 60, 40]], floor: ['flesh', [40, 4, 4], [150, 30, 24]], ceil: ['flesh', [16, 2, 2], [80, 16, 12]] },
+    { wall: ['quilt', [40, 44, 10], [190, 200, 90]], floor: ['quilt', [40, 30, 8], [160, 130, 60]], ceil: ['flesh', [14, 16, 4], [70, 80, 30]] },
+    { wall: ['flesh', [60, 58, 54], [235, 230, 215]], floor: ['quilt', [50, 48, 44], [200, 196, 180]], ceil: ['flesh', [20, 20, 18], [100, 98, 90]] }
+  ];
+  const cache = {};
+  function looksFor(i) {
+    if (cache[i]) return cache[i];
+    const L = LOOKS[Math.max(0, Math.min(LOOKS.length - 1, i))];
+    cache[i] = {
+      wall: surface(L.wall[0], L.wall[1], L.wall[2], 11 + i * 7),
+      outer: surface(L.wall[0], mix(L.wall[1], [0, 0, 0], 0.4), mix(L.wall[2], [0, 0, 0], 0.4), 23 + i * 7),
+      floor: surface(L.floor[0], L.floor[1], L.floor[2], 37 + i * 7),
+      ceil: surface(L.ceil[0], L.ceil[1], L.ceil[2], 53 + i * 7),
+      shutter: surface('shutter', null, null, 3), sealed: surface('sealed', null, null, 5)
+    };
+    return cache[i];
+  }
+
+  /* ── 손에 든 입장 패 ── */
+  let hand = null;
+  function handImage() {
+    if (hand) return hand;
+    const cv = document.createElement('canvas');
+    cv.width = 120; cv.height = 90;
+    const c = cv.getContext('2d');
+    c.translate(64, 52); c.rotate(-0.2);
+    /* 팔과 손 */
+    c.fillStyle = '#7a4a38'; c.fillRect(8, 14, 60, 60);
+    c.fillStyle = '#b07a5e'; c.fillRect(-6, 8, 44, 30);
+    c.fillStyle = '#c99274'; c.fillRect(-10, 0, 14, 22); c.fillRect(-4, 26, 40, 8);
+    /* 패 */
+    const g = c.createLinearGradient(-50, -34, 30, 10);
+    g.addColorStop(0, '#d8d8dc'); g.addColorStop(0.5, '#8a8a92'); g.addColorStop(1, '#c0c0c8');
+    c.fillStyle = '#2a2a2e'; c.fillRect(-52, -36, 84, 50);
+    c.fillStyle = g; c.fillRect(-50, -34, 80, 46);
+    c.fillStyle = '#3a3a40'; c.font = 'bold 13px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('0457-2291', -10, -14);
+    c.font = '8px monospace'; c.fillText('L7 · 340', -10, 0);
+    c.fillStyle = '#ffffff'; c.fillRect(-48, -32, 30, 2);
+    /* 패를 누르는 엄지 */
+    c.fillStyle = '#c99274'; c.fillRect(-12, -2, 16, 12);
+    hand = c.getImageData(0, 0, 120, 90);
+    return hand;
+  }
+
+  /* ── 그리기 ── */
+  const NOISE = new Float32Array(8192);
+  for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random() - 0.5;
+
+  Ray.prototype.renderVHS = function (v) {
+    const w = this.w, h = this.h, buf = this.buf, zb = this.zb, half = h / 2, L = looksFor(v.pal || 0);
+    if (!this.clean) { this.clean = new Uint32Array(w * h); this.px8 = new Uint8ClampedArray(this.img.data.buffer); }
+    const out = this.px8;
+    const dirX = Math.cos(v.a), dirY = Math.sin(v.a), plX = -dirY * FOVK, plY = dirX * FOVK;
+    const dark = v.dark || 1;
+    /* 거리에 따른 밝기(0~256). 손전등 하나로 비추는 것처럼 가까운 곳만 밝다 */
+    const light = (dist) => { const m = 300 / (1 + dist * dist * 0.22 * dark); return m > 256 ? 256 : m | 0; };
+
+    /* 바닥과 천장 */
+    const r0x = dirX - plX, r0y = dirY - plY, r1x = dirX + plX, r1y = dirY + plY;
+    for (let y = Math.ceil(half); y < h; y++) {
+      const dist = half / (y - half + 0.5), m = light(dist);
+      const sx = dist * (r1x - r0x) / w, sy = dist * (r1y - r0y) / w;
+      let fx = v.x + dist * r0x, fy = v.y + dist * r0y;
+      let o = y * w * 4, o2 = (h - 1 - y) * w * 4;
+      for (let x = 0; x < w; x++) {
+        const ti = ((((fy * TV) | 0) & 63) * TV + (((fx * TV) | 0) & 63)) * 3;
+        out[o] = L.floor[ti] * m >> 8; out[o + 1] = L.floor[ti + 1] * m >> 8; out[o + 2] = L.floor[ti + 2] * m >> 8; out[o + 3] = 255;
+        out[o2] = L.ceil[ti] * m >> 8; out[o2 + 1] = L.ceil[ti + 1] * m >> 8; out[o2 + 2] = L.ceil[ti + 2] * m >> 8; out[o2 + 3] = 255;
+        fx += sx; fy += sy; o += 4; o2 += 4;
+      }
+    }
+
+    /* 벽 */
+    for (let x = 0; x < w; x++) {
+      const cam = 2 * x / w - 1, rdx = dirX + plX * cam, rdy = dirY + plY * cam;
+      let mx = Math.floor(v.x), my = Math.floor(v.y);
+      const ddx = Math.abs(1 / rdx), ddy = Math.abs(1 / rdy);
+      let sx, sy, sdx, sdy, side = 0, ch = '.';
+      if (rdx < 0) { sx = -1; sdx = (v.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - v.x) * ddx; }
+      if (rdy < 0) { sy = -1; sdy = (v.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - v.y) * ddy; }
+      for (let guard = 0; guard < 96; guard++) {
+        if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+        if (mx < 0 || my < 0 || mx >= v.w || my >= v.h) { ch = '#'; break; }
+        ch = v.d[my * v.w + mx];
+        if (DP.isWall(ch)) break;
+      }
+      const perp = Math.max(0.05, side === 0 ? sdx - ddx : sdy - ddy);
+      zb[x] = perp;
+      let wx = side === 0 ? v.y + perp * rdy : v.x + perp * rdx;
+      wx -= Math.floor(wx);
+      let tx = (wx * TV) | 0;
+      if ((side === 0 && rdx > 0) || (side === 1 && rdy < 0)) tx = TV - tx - 1;
+      const t = ch === 'G' ? L.shutter : ch === 'x' ? L.sealed : ch === '#' ? L.outer : L.wall;
+      const m = (light(perp) * (side === 1 ? 200 : 256)) >> 8;
+      const lineH = h / perp, step = TV / lineH;
+      let y0 = Math.floor(half - lineH / 2), y1 = Math.floor(half + lineH / 2), tp = 0;
+      if (y0 < 0) { tp = -y0 * step; y0 = 0; }
+      if (y1 > h - 1) y1 = h - 1;
+      for (let y = y0; y <= y1; y++) {
+        const ti = ((tp | 0) > 63 ? 63 : tp | 0) * TV * 3 + tx * 3, o = (y * w + x) * 4;
+        out[o] = t[ti] * m >> 8; out[o + 1] = t[ti + 1] * m >> 8; out[o + 2] = t[ti + 2] * m >> 8;
+        tp += step;
+      }
+    }
+
+    /* 사람과 물건(픽셀 화면과 같은 그림을 쓴다) */
+    this._sprites(v, dirX, dirY, plX, plY, (dist) => { const s = (dist * 1.0 * dark) | 0; return s > 7 ? 7 : s; });
+
+    /* 손에 든 패: 걸을 때 한 걸음에 한 번 흔들린다 */
+    const H = handImage(), bob = Math.round(Math.sin((v.x + v.y) * Math.PI * 2) * 4);
+    const hx = w - H.width - 4, hy = h - H.height + 14 + Math.abs(bob);
+    for (let y = 0; y < H.height; y++) {
+      const yy = hy + y;
+      if (yy < 0 || yy >= h) continue;
+      for (let x = 0; x < H.width; x++) {
+        const si = (y * H.width + x) * 4;
+        if (H.data[si + 3] < 128) continue;
+        const o = (yy * w + hx + x + bob) * 4;
+        out[o] = H.data[si] * 0.8; out[o + 1] = H.data[si + 1] * 0.78; out[o + 2] = H.data[si + 2] * 0.76;
+      }
+    }
+
+    this.clean.set(buf);
+    this.glitch = v.dither || 0;
+    this.vhsFrame();
+    /* 가만히 서 있어도 신호는 계속 흔들린다 */
+    if (!this.vhsTimer) {
+      const self = this;
+      this.vhsTimer = setInterval(function () {
+        if (!self.cv.isConnected || DP.look !== 'vhs') { clearInterval(self.vhsTimer); self.vhsTimer = 0; return; }
+        if (!document.hidden) self.vhsFrame();
+      }, 90);
+    }
+  };
+
+  /* ── 신호: 깨끗한 화면(clean)을 테이프를 거친 화면으로 바꿔 내보낸다 ── */
+  const rowY = new Float32Array(400), rowU = new Float32Array(400), rowV = new Float32Array(400);
+  Ray.prototype.vhsFrame = function () {
+    const w = this.w, h = this.h, src = new Uint8Array(this.clean.buffer), out = this.px8, g = this.glitch || 0;
+    this.vhsT = (this.vhsT || 0) + 1;
+    const t = this.vhsT;
+    const band = h - ((t * 3) % (h + 60));            /* 아래에서 위로 천천히 지나가는 테이프 띠 */
+    const sat = 1.3 * (1 - 0.85 * g), amp = 16 + 60 * g;
+    let tear = 0;
+    for (let y = 0; y < h; y++) {
+      /* 이 줄이 옆으로 얼마나 밀리는가 */
+      let off = Math.round(Math.sin(y * 0.06 + t * 0.9) * 0.7);
+      if (Math.random() < 0.012 + 0.1 * g) tear = Math.round((Math.random() - 0.5) * (4 + 26 * g));
+      else if (Math.random() < 0.3) tear = 0;
+      off += tear;
+      const inBand = y >= band && y < band + 9;
+      if (inBand) off += 5 + ((y - band) * 2);
+      if (y >= h - 5) off += 6 + (h - y) * 3 + Math.round(Math.random() * 4);    /* 화면 맨 아래의 일그러짐 */
+      /* 밝기와 색으로 나눈다 */
+      const base = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        let sx = x - off; if (sx < 0) sx = 0; else if (sx >= w) sx = w - 1;
+        const i = base + sx * 4, r = src[i], gg = src[i + 1], b = src[i + 2];
+        const Y = 0.299 * r + 0.587 * gg + 0.114 * b;
+        rowY[x] = Y; rowU[x] = b - Y; rowV[x] = r - Y;
+      }
+      /* 색은 넓게 번지고(7칸 평균) 오른쪽으로 3칸 밀린다. 밝기는 조금만 흐려진다 */
+      let su = 0, sv = 0;
+      for (let x = 0; x < 7; x++) { su += rowU[x]; sv += rowV[x]; }
+      let ni = (Math.random() * 7800) | 0;
+      const streak = Math.random() < 0.004 + 0.02 * g ? (Math.random() * w) | 0 : -1;
+      for (let x = 0; x < w; x++) {
+        const cx = x - 6;
+        if (cx >= 0 && cx + 7 < w) { su += rowU[cx + 7] - rowU[cx]; sv += rowV[cx + 7] - rowV[cx]; }
+        const xl = x > 0 ? x - 1 : 0, xr = x < w - 1 ? x + 1 : x;
+        let Y = (rowY[xl] + 4 * rowY[x] + rowY[xr]) / 6 * 0.94 + 9 + NOISE[ni++] * (inBand ? amp * 3 : amp);
+        if (streak >= 0 && x >= streak && x < streak + 46) Y += 120 * (1 - (x - streak) / 46);
+        const U = su / 7 * sat, V = sv / 7 * sat;
+        const r = Y + V, b = Y + U, o = base + x * 4;
+        out[o] = r; out[o + 1] = (Y - 0.299 * r - 0.114 * b) / 0.587; out[o + 2] = b; out[o + 3] = 255;
+      }
+    }
+    this.ctx.putImageData(this.img, 0, 0);
+  };
 })();
 
 /* ───── engine/30-maze.js ───── */
@@ -1584,6 +1882,10 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     ui.mp.html(pips(run.mp, M.MAX_MP));
     ui.balls.text(DP.fmt(run.balls));
     ui.floor.text((run.floor + 1) + '층');
+    /* VHS 화면의 글자: 층은 카메라 번호, 걸음 수는 테이프의 시간 */
+    const sec = run.tick * 7;
+    ui.root.find('.dp-osd .cam').text('CAM ' + String(run.floor + 1).padStart(2, '0'));
+    ui.root.find('.dp-osd .tc').text('SP ' + Math.floor(sec / 3600) + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'));
     const st = M.standing();
     if (st.rank !== run.rank) {
       ui.rank.removeClass('up down').each(function () { void this.offsetWidth; }).addClass(st.rank < run.rank ? 'up' : 'down');
@@ -1760,6 +2062,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         '<canvas class="dp-map" width="72" height="72"></canvas>' +
         '<canvas class="dp-art" width="16" height="16"></canvas>' +
         '<div class="dp-floor"></div><div class="dp-flash"></div>' +
+        '<div class="dp-osd"><span class="rec">● REC</span><span class="cam"></span><span class="tc"></span></div>' +
       '</div>' +
       '<div class="dp-bar">' +
         '<div class="st"><label>체력</label><div class="pips hp"></div></div>' +
@@ -1811,7 +2114,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const key = { ArrowUp: 'fwd', w: 'fwd', W: 'fwd', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowDown: 'back', s: 'back', S: 'back' }[e.key];
       if (key) { e.preventDefault(); M.act(key); }
     });
-    $(document).one(':passageinit', function () { $(document).off('keydown.dpmaze'); ui = null; ray = null; });
+    /* 화면 방식(픽셀 / VHS)을 바꾸면 바로 다시 그린다 */
+    const applyLook = function () { if (ui) { ui.root.toggleClass('vhs', DP.look === 'vhs'); draw(); } };
+    $(document).on('dp:look.dpmaze', applyLook);
+    ui.root.toggleClass('vhs', DP.look === 'vhs');
+    $(document).one(':passageinit', function () { $(document).off('keydown.dpmaze dp:look.dpmaze'); ui = null; ray = null; });
 
     see();
     say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || '');
