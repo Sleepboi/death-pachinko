@@ -1167,9 +1167,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       applyVol();
     } catch (e) { A.ctx = null; }
   };
+  /* 멈춰 있는 소리 장치를 깨운다. 휴대폰에서는 전화나 다른 앱 때문에 끊긴 상태(interrupted)로도 멈춘다 */
   A.resume = function () {
     A.init();
-    if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+    if (!A.ctx || A.ctx.state === 'running') return;
+    try {
+      const p = A.ctx.resume();
+      if (p && p.then) p.then(function () { if (DP.bgm) DP.bgm.kick(); }).catch(function () { /* 다음 입력에서 다시 */ });
+    } catch (e) { /* 무시 */ }
   };
   A.tone = function (f, d, type, vol, f2, when) {
     if (!A.on || !A.ctx) return;
@@ -1220,10 +1225,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     stamp: () => { A.noise(0.09, 0.2, 0, 900); A.tone(110, 0.1, 'square', 0.1, 60); },
     end: () => [392, 330, 262, 196].forEach((f, i) => A.tone(f, 0.5, 'triangle', 0.08, 0, i * 0.28))
   };
-  /* 브라우저는 사용자가 한 번 누른 뒤에야 소리를 허용한다 */
-  const wake = () => { A.resume(); if (DP.bgm) DP.bgm.kick(); };
-  document.addEventListener('pointerdown', wake, true);
-  document.addEventListener('keydown', wake, true);
+  /* ── 소리 깨우기 ──
+     브라우저는 사용자가 직접 누른 순간에만 소리를 허용한다. 휴대폰(특히 iOS)은 손가락을 댄 순간(pointerdown)이 아니라
+     뗀 순간(touchend, click)만 인정하므로, 그때에도 깨운다. 한 번 깨운 뒤에도 끊기면 다음 입력에서 다시 깨운다. */
+  /* iOS는 무음 스위치가 켜져 있으면 WebAudio 소리를 내지 않는다. 이 페이지의 소리를 '재생'으로 알려 스위치와 상관없이 나게 한다.
+     그 기능이 없는 예전 iOS에서는 소리 없는 음원을 하나 틀어 두는 것으로 같은 효과를 낸다 */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 무시 */ }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let silent = null, spoke = false;
+  const unmute = function () {
+    if (silent || !isIOS || navigator.audioSession) return;
+    try {
+      /* 0.5초짜리 무음 WAV(8kHz, 8비트) */
+      const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+      [[0, 0x52494646], [8, 0x57415645], [12, 0x666d7420], [36, 0x64617461]].forEach((p) => v.setUint32(p[0], p[1]));
+      v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+      b.fill(128, 44);
+      silent = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+      silent.loop = true; silent.setAttribute('playsinline', '');
+      const p = silent.play();
+      if (p && p.catch) p.catch(function () { silent = null; });
+    } catch (e) { silent = null; }
+  };
+  const wake = function (e) {
+    unmute();
+    A.resume();
+    if (DP.bgm) DP.bgm.kick();
+    /* 휴대폰의 읽어 주는 목소리도 사용자가 누른 순간에 한 번 불러 두어야 그 뒤로 말한다 */
+    if (!spoke && DP.touch && e && e.type !== 'pointerdown' && window.speechSynthesis && A.on) {
+      spoke = true;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (err) { /* 무시 */ }
+    }
+  };
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && A.ctx && A.ctx.state !== 'running') A.resume(); });
 
   /* ── 휴대폰 ── */
   DP.touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
