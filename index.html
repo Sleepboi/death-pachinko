@@ -505,7 +505,65 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .bc-next { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
 .bc-next:hover, .bc-next:focus { background: none; color: var(--y); border: 0; outline: none; }
 @keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
-@media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (orientation: portrait) { .bc canvas { object-fit: contain; } .bc-sub { bottom: 22%; } }
+
+/* ── 사무실: 화면을 가득 채운 방 한 칸 ── */
+.office { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; align-items: center; justify-content: center; }
+.office-view { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+.office-view canvas { width: 100%; height: 100%; display: block; image-rendering: auto; filter: blur(0.6px) contrast(1.1) saturate(1.1); }
+.office .spot, .office .spot:hover, .office .spot:focus { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; outline: none; z-index: 6; }
+.office .spot:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.office-zoom { position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+.office-zoom[hidden] { display: none; }
+.zoom-card { cursor: default; max-width: min(92vw, 560px); max-height: 88vh; overflow: auto; animation: dp-in 0.2s steps(3) both; }
+.zoom-card.paper { background: #d9d4c2; color: #1a1a18; padding: 18px 20px; font-family: "Nanum Myeongjo", "Batang", serif; transform: rotate(-1deg); box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
+.paper .np-name { font-size: 30px; font-weight: 700; text-align: center; letter-spacing: 6px; border-bottom: 3px double #1a1a18; }
+.paper .np-date { font-size: 12px; text-align: center; margin: 4px 0 10px; }
+.paper h3 { font-size: 24px; margin: 6px 0; line-height: 1.25; } .paper h4 { font-size: 16px; margin: 0 0 4px; }
+.paper p { font-size: 14px; line-height: 1.6; margin: 0 0 8px; }
+.paper .np-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid #1a1a18; padding-top: 8px; }
+.paper .np-foot { border-top: 1px solid #1a1a18; font-size: 12px; padding-top: 6px; }
+.zoom-card.idcard { background: #eceadf; color: #1a1a18; width: 300px; padding: 0 0 14px; border-radius: 10px; font-family: sans-serif; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
+.idcard .ic-org { background: #2a4ab0; color: #fff; text-align: center; padding: 8px; font-weight: 700; letter-spacing: 6px; border-radius: 10px 10px 0 0; }
+.idcard .ic-face { width: 84px; height: 100px; margin: 14px auto 10px; background: radial-gradient(circle at 50% 36%, #b08a70 0 24%, transparent 25%), linear-gradient(#b08a70, #b08a70) 50% 100% / 70% 36% no-repeat, #c9c6b8; }
+.idcard dl { display: grid; grid-template-columns: 70px 1fr; gap: 4px 8px; margin: 0 22px; font-size: 14px; }
+.idcard dt { color: #666; } .idcard dd { margin: 0; font-weight: 700; }
+.zoom-card.note { background: #f1d94a; color: #2a2408; width: 200px; padding: 22px 18px; transform: rotate(2deg); font-family: "Nanum Pen Script", "Gaegu", cursive, sans-serif; font-size: 22px; box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.5); }
+.note p { margin: 0 0 6px; } .note b { color: #2a2408; font-weight: 700; text-decoration: underline; }
+.zoom-card.photo { background: #2a2018; padding: 14px; width: 250px; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
+.photo .ph-img { height: 190px; background: radial-gradient(circle at 36% 52%, #3a2a22 0 9%, transparent 10%), radial-gradient(circle at 62% 54%, #3a2a22 0 9%, transparent 10%), linear-gradient(#3a2a22, #3a2a22) 50% 100% / 62% 34% no-repeat, linear-gradient(#5a6a7a 0 48%, #b9a98c 48%); filter: blur(0.8px) sepia(0.4); }
+.photo .ph-slip { background: #f4f1e6; color: #1a1a18; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 6px 10px; margin: -22px 0 0 96px; position: relative; transform: rotate(3deg); width: 130px; }
+.zoom-card.login { background: #0c18b8; color: #fff; font-family: "Courier New", monospace; padding: 22px 26px; width: 280px; text-align: center; border: 3px solid #cfd6ff; }
+.login .lg-top { font-size: 15px; letter-spacing: 2px; } .login .lg-id { color: #ffe066; font-size: 20px; margin: 10px 0 14px; }
+.login .lg-box { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.login .lg-box i { width: 34px; height: 42px; border: 2px solid #fff; font-style: normal; font-size: 26px; line-height: 40px; }
+.login .lg-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.login .lg-pad button { background: #06106e; color: #fff; border: 2px solid #cfd6ff; font-family: inherit; font-size: 20px; padding: 8px 0; cursor: pointer; }
+.login .lg-pad button:hover { background: #fff; color: #0c18b8; }
+.login.no { animation: bump 0.2s steps(3) 2; border-color: #ff5a4a; } .login.ok { border-color: #5dff8a; }
+
+/* ── 컴퓨터 화면: 문자 방송처럼 파란 바탕에 굵은 글자 ── */
+.pc { background: #0c18b8; color: #fff; font-family: "Courier New", "D2Coding", monospace; padding: 0 0 14px; border: 10px solid #1a1a1c; border-radius: 6px; box-shadow: 0 0 0 3px #3a3a3e; }
+.pc-top { display: flex; justify-content: space-between; gap: 10px; background: #000; padding: 4px 12px; font-size: 14px; }
+.pc-top span:nth-child(2) { color: #ffe066; } .pc-top .pc-clock { color: #5dff8a; }
+.pc-title { background: #d8101a; color: #fff; padding: 6px 12px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.pc-roster { width: calc(100% - 24px); margin: 10px 12px 4px; border-collapse: collapse; font-size: 15px; }
+.pc-roster td { padding: 3px 6px; border: 0; }
+.pc-roster tr.done { color: #7f8bff; } .pc-roster tr.cur { background: #ffe066; color: #000; cursor: pointer; animation: blink2 1s steps(2) infinite; }
+.pc-roster tr.live { color: #5dff8a; } .pc-roster td:last-child { text-align: right; }
+.pc-count { text-align: right; margin: 0 18px 8px; color: #5ff; font-size: 14px; }
+.pc-body { margin: 0 12px; }
+.pc .call { border: 2px solid #fff; margin: 6px 0 0; background: #06106e; }
+.pc .call-head { background: #000; color: #5dff8a; }
+.pc .cl-them { color: #fff; } .pc .cl-me { color: #ffe066; } .pc .cl-note { color: #9fb0ff; }
+.pc .dp-opt { background: #06106e; border-color: #fff; box-shadow: none; font-family: var(--font); }
+.pc .dp-opt:hover:not(:disabled) { background: #fff; color: #0c18b8; }
+.pc .reg { background: #06106e; color: #fff; border: 2px solid #fff; box-shadow: none; font-family: var(--font); }
+.pc .reg-bar { background: #000; } .pc .reg-info dt, .pc .reg label small, .pc .reg-hist { color: #9fb0ff; } .pc .reg-info dd { color: #fff; } .pc .reg-info dd b { color: #ffe066; }
+.pc .reg fieldset { border: 2px solid #9fb0ff; }
+.pc .reg .dp-btn { background: #0c18b8; color: #fff; border: 2px solid #fff; } .pc .reg .dp-btn:disabled { color: #6f7bd8; border-color: #6f7bd8; background: #06106e; }
+.skip { border: 0; padding: 0; justify-content: flex-end; }
+@media (max-width: 480px) { .paper .np-cols { grid-template-columns: 1fr; } .pc-roster { font-size: 13px; } .pc-title { font-size: 16px; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3380,6 +3438,174 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   });
 })();
 
+/* ───── engine/47-office.js ───── */
+/* ═══ 데스 파친코 엔진 47 · 사무실과 컴퓨터 ═══
+   <<office "다음">>  직원의 눈으로 보는 방 한 칸. 책상 위의 물건을 눌러 들여다본다(신문, 서랍의 사원증, 액자, 쪽지).
+                     모니터를 누르면 비밀번호를 묻는다. 답은 방 안의 물건들을 맞춰 보면 나온다.
+   <<pc 완료수 "다음에 걸 번호">>…<</pc>>  컴퓨터 화면. 통보 명단이 뜨고, 다음 줄을 누르면 안쪽 내용(통화)이 열린다.
+   방은 384×216 그림으로 그린 뒤 미로와 같은 VHS 신호 처리를 거친다. media/office.jpg 가 있으면 그 사진을 바탕으로 쓴다.
+   물건의 글(신문 기사, 사원증, 쪽지)은 twee 쪽 [script] `글 · 사무실`에 있다. 안내 문구는 쓰지 않는다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery, W = 384, H = 216;
+  const onLeave = (fn) => $(document).one(':passageinit', fn);
+
+  /* ── 방 그림 ── */
+  function drawRoom(c, t, st) {
+    /* 벽: 칸막이 천 */
+    let g = c.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, '#5d6258'); g.addColorStop(1, '#474b44');
+    c.fillStyle = g; c.fillRect(0, 0, W, 150);
+    c.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < W; x += 3) c.fillRect(x, 0, 1, 150);
+    c.fillStyle = '#34372f'; c.fillRect(0, 0, W, 6); c.fillRect(126, 0, 3, 150); c.fillRect(268, 0, 3, 150);
+    /* 형광등 불빛 */
+    g = c.createRadialGradient(192, -30, 10, 192, -30, 230); g.addColorStop(0, 'rgba(230,240,210,0.35)'); g.addColorStop(1, 'rgba(230,240,210,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, 150);
+    /* 벽시계 */
+    c.fillStyle = '#d8d6c8'; c.beginPath(); c.arc(60, 40, 15, 0, 7); c.fill();
+    c.strokeStyle = '#22241f'; c.lineWidth = 2; c.beginPath(); c.arc(60, 40, 15, 0, 7); c.stroke();
+    c.lineWidth = 1.5; c.beginPath(); c.moveTo(60, 40); c.lineTo(60, 30); c.moveTo(60, 40); c.lineTo(67, 43); c.stroke();
+    /* 액자 */
+    c.fillStyle = '#2a2018'; c.fillRect(296, 70, 40, 50); c.fillStyle = '#b9a98c'; c.fillRect(300, 74, 32, 42);
+    c.fillStyle = '#5a6a7a'; c.fillRect(300, 74, 32, 20);
+    c.fillStyle = '#3a2a22'; c.beginPath(); c.arc(311, 96, 5, 0, 7); c.arc(322, 97, 5, 0, 7); c.fill(); c.fillRect(305, 101, 22, 15);
+    /* 책상 */
+    g = c.createLinearGradient(0, 150, 0, H); g.addColorStop(0, '#7a6a54'); g.addColorStop(1, '#4a3e30');
+    c.fillStyle = g; c.fillRect(0, 150, W, 66);
+    c.fillStyle = '#8c7b62'; c.fillRect(0, 150, W, 2);
+    /* 모니터 */
+    c.fillStyle = '#bdb7a4'; c.fillRect(134, 34, 116, 92); c.fillStyle = '#8f8a7a'; c.fillRect(134, 120, 116, 6);
+    c.fillStyle = '#17181a'; c.fillRect(144, 42, 96, 70);
+    c.fillStyle = st.solved ? '#1638c8' : '#06112e'; c.fillRect(147, 45, 90, 64);
+    if (!st.solved) { c.fillStyle = '#9fb4ff'; c.fillRect(170, 74, 44, 9); c.fillStyle = '#06112e'; c.fillRect(172, 76, 40, 5); if (Math.floor(t / 500) % 2) { c.fillStyle = '#9fb4ff'; c.fillRect(174, 77, 3, 3); } }
+    c.fillStyle = '#3cff6a'; c.fillRect(240, 121, 3, 3);
+    c.fillStyle = '#a39d8c'; c.fillRect(176, 126, 32, 14); c.fillRect(160, 138, 64, 6);
+    /* 모니터 옆의 쪽지 */
+    c.save(); c.translate(256, 50); c.rotate(0.08); c.fillStyle = '#f1d94a'; c.fillRect(0, 0, 20, 20); c.fillStyle = '#6a5a10'; c.fillRect(3, 5, 13, 1); c.fillRect(3, 9, 10, 1); c.fillRect(3, 13, 12, 1); c.restore();
+    /* 자판과 헤드셋 */
+    c.fillStyle = '#b4ae9c'; c.fillRect(150, 160, 86, 20); c.fillStyle = '#7d786a'; for (let y = 163; y < 178; y += 4) for (let x = 153; x < 233; x += 5) c.fillRect(x, y, 3, 2);
+    c.strokeStyle = '#18181a'; c.lineWidth = 4; c.beginPath(); c.arc(270, 172, 13, Math.PI, 0); c.stroke();
+    c.fillStyle = '#18181a'; c.fillRect(254, 170, 7, 12); c.fillRect(280, 170, 7, 12);
+    /* 신문 */
+    c.save(); c.translate(26, 160); c.rotate(-0.07);
+    c.fillStyle = '#d9d4c2'; c.fillRect(0, 0, 100, 44); c.fillStyle = '#18181a'; c.fillRect(6, 5, 64, 7);
+    c.fillStyle = '#7a776c'; for (let y = 17; y < 40; y += 4) { c.fillRect(6, y, 40, 1.5); c.fillRect(52, y, 42, 1.5); }
+    c.fillStyle = '#8a8478'; c.fillRect(76, 4, 18, 10);
+    c.restore();
+    /* 서랍 */
+    c.fillStyle = '#3a3026'; c.fillRect(300, 176, 84, 40);
+    c.fillStyle = st.drawer ? '#17130f' : '#5c4e3c'; c.fillRect(304, 180, 76, 32);
+    if (st.drawer) { c.fillStyle = '#e9e6dc'; c.fillRect(318, 190, 34, 20); c.fillStyle = '#2a4ab0'; c.fillRect(318, 190, 34, 5); c.fillStyle = '#b08a70'; c.fillRect(322, 198, 9, 10); }
+    else { c.fillStyle = '#b9b3a0'; c.fillRect(332, 193, 20, 4); }
+  }
+
+  const SPOTS = [
+    { k: 'monitor', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', x: 252, y: 44, w: 28, h: 30 }, { k: 'paper', x: 22, y: 152, w: 108, h: 56 },
+    { k: 'drawer', x: 300, y: 176, w: 84, h: 40 }, { k: 'frame', x: 294, y: 68, w: 44, h: 54 }
+  ];
+
+  Macro.add('office', {
+    handler: function () {
+      const to = String(this.args[0]), T = DP.office;
+      const $o = $(
+        '<div class="office"><div class="office-view crt"><canvas width="' + W + '" height="' + H + '"></canvas>' +
+        SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.k + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
+        '</div><div class="office-zoom" hidden></div></div>'
+      ).appendTo(document.body);
+      const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
+      const src = document.createElement('canvas'); src.width = W; src.height = H;
+      const sc = src.getContext('2d'), img = ctx.createImageData(W, H);
+      const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
+      const st = { drawer: false, solved: false };
+      let alive = true, typed = '';
+      /* 바탕 사진이 준비되어 있으면 그것을 쓴다(없으면 위의 그림) */
+      let photo = null;
+      const im = new Image(); im.onload = function () { photo = im; }; im.src = 'media/office.jpg';
+
+      const frame = function () {
+        if (!alive) return;
+        if (photo) sc.drawImage(photo, 0, 0, W, H); else drawRoom(sc, performance.now(), st);
+        tape.clean.set(new Uint32Array(sc.getImageData(0, 0, W, H).data.buffer));
+        DP.Ray.prototype.vhsFrame.call(tape);
+        setTimeout(frame, 90);
+      };
+      const close = function () { $zoom.prop('hidden', true).empty(); typed = ''; };
+      const show = function (html, cls) {
+        $zoom.empty().prop('hidden', false).append($('<div class="zoom-card ' + (cls || '') + '"></div>').html(html));
+        DP.sfx.pick();
+      };
+      const login = function () {
+        typed = '';
+        show('<div class="lg-top">' + T.login.org + '</div><div class="lg-id">' + T.login.id + '</div><div class="lg-box"><i></i><i></i><i></i><i></i></div>' +
+          '<div class="lg-pad">' + '1234567890'.split('').map((d) => '<button type="button" data-d="' + d + '">' + d + '</button>').join('') + '<button type="button" data-d="x">←</button></div>', 'login');
+      };
+      const key = function (d) {
+        if ($zoom.prop('hidden') || !$zoom.find('.login').length) return;
+        if (d === 'x') typed = typed.slice(0, -1); else if (typed.length < 4) typed += d;
+        DP.sfx.type();
+        $zoom.find('.lg-box i').each(function (i) { $(this).text(typed[i] || ''); });
+        if (typed.length < 4) return;
+        if (typed === String(T.password)) {
+          st.solved = true; DP.sfx.heal();
+          $zoom.find('.login').addClass('ok');
+          setTimeout(function () { Engine.play(to); }, DP.ms(700));
+        } else {
+          DP.sfx.bump();
+          const $c = $zoom.find('.login').addClass('no');
+          setTimeout(function () { typed = ''; $c.removeClass('no').find('.lg-box i').text(''); }, 450);
+        }
+      };
+      $o.on('click', '.spot', function () {
+        const k = $(this).attr('data-k');
+        if (k === 'monitor') login();
+        else if (k === 'drawer') { if (!st.drawer) { st.drawer = true; DP.sfx.gate(); } else show(T.card, 'idcard'); }
+        else if (k === 'paper') show(T.paper, 'paper');
+        else if (k === 'note') show(T.note, 'note');
+        else if (k === 'frame') show(T.frame, 'photo');
+      });
+      $zoom.on('click', function (e) {
+        const d = $(e.target).attr('data-d');
+        if (d !== undefined) { key(d); return; }
+        if (e.target === $zoom[0]) close();
+      });
+      $(document).on('keydown.dpoffice', function (e) {
+        if (e.key === 'Escape') close();
+        else if (/^[0-9]$/.test(e.key)) key(e.key);
+        else if (e.key === 'Backspace') { e.preventDefault(); key('x'); }
+      });
+      onLeave(function () { alive = false; $(document).off('keydown.dpoffice'); $o.remove(); });
+      DP.tab('');
+      frame();
+    }
+  });
+
+  /* ── 컴퓨터 화면 ── */
+  Macro.add('pc', {
+    tags: null,
+    handler: function () {
+      const done = Number(this.args[0]) || 0, body = this.payload[0].contents, wait = this.args[1] !== undefined, T = DP.office;
+      const rows = T.roster.map(function (r, i) {
+        const n = T.rosterFrom + i, isDone = n <= done, cur = n === done + 1;
+        return '<tr class="' + (isDone ? 'done' : cur ? 'cur' : '') + '"><td>' + String(n).padStart(2, '0') + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + (isDone ? '통보 완료' : cur ? '발신 ▶' : '대기') + '</td></tr>';
+      }).join('');
+      const $w = $(
+        '<div class="pc crt"><div class="pc-top"><span>P340 ' + T.login.org + '</span><span>' + T.login.id + '</span><span class="pc-clock"></span></div>' +
+        '<div class="pc-title">제340회 도전권 당첨 통보</div>' +
+        '<table class="pc-roster"><tbody>' + rows + '</tbody></table>' +
+        '<div class="pc-count">' + done + ' / 50</div><div class="pc-body dp-flow"></div></div>'
+      ).appendTo(this.output);
+      const tick = function () { const d = new Date(); $w.find('.pc-clock').text(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0')); };
+      tick();
+      const id = setInterval(tick, 1000);
+      onLeave(function () { clearInterval(id); });
+      const open = function () { $w.find('tr.cur').removeClass('cur').addClass('live').find('td').last().text('통화 중'); $w.find('.pc-body').wiki(body); };
+      if (wait && !DP.fast) $w.find('tr.cur').one('click', function () { DP.sfx.pick(); open(); });
+      else setTimeout(open, 0);
+    }
+  });
+})();
+
 /* ───── engine/50-pose-ending.js ───── */
 /* 마지막 기록: 카메라 입력, 자세 인식, 엔딩 합성. */
 (function () {
@@ -3777,6 +4003,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
           '<button type="button" class="go" data-k="look"></button>' +
           '<button type="button" class="go" data-k="scene"></button>' +
           '<button type="button" class="go" data-k="title">제목 화면으로</button>' +
+          '<button type="button" class="go" data-k="office">#036 사무실로</button>' +
+          '<button type="button" class="go" data-k="pc">#003 컴퓨터 화면으로</button>' +
           '<small>여기서 본 엔딩은 발견한 엔딩 기록에 남지 않는다. 끄려면 주소 뒤에 ?dev=off</small>' +
         '</div>' +
       '</div>'
@@ -3826,7 +4054,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         if (el) el.style.display = DP.sceneOn ? '' : 'none';
         if (DP.sceneOn) DP.scene(State.passage);
         paint();
-      } else if (k === 'title') { DP.devPreview = false; $w.removeClass('open'); Engine.play('시작'); }
+      } else if (k === 'office' || k === 'pc') { State.variables.flags = {}; $w.removeClass('open'); Engine.play(k === 'office' ? '사무실' : '콜센터'); }
+      else if (k === 'title') { DP.devPreview = false; $w.removeClass('open'); Engine.play('시작'); }
     });
     paint();
   });
@@ -3916,6 +4145,31 @@ setup.DP.broadcast = [
   { t: "나온 사람은 그 자리에서 삶을 마칩니다.", clip: "news", tag: "추첨", head: "제340회 당첨자 50명 확정", ticker: "응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년" },
   { t: "당첨되신 분께는 오늘, 추첨청에서 전화를 드립니다. 축하드립니다.", clip: "news", tag: "추첨", head: "“축하드립니다. 죽을 기회를 얻으셨습니다”", ticker: "내일 날씨 맑음, 어제와 같음" }
 ];
+/* 방 안의 물건들. 비밀번호는 물건들을 맞춰 보면 나온다:
+   신문(직원은 재직 100년이면 특례) + 사원증(입사 2227년) + 쪽지(나가는 해) → 2327 */
+setup.DP.office = {
+  password: 2327,
+  login: { org: "추첨청 인트라넷", id: "L7-4471" },
+  rosterFrom: 44,
+  roster: [
+    ["0388-1042", "문가온"], ["0291-5567", "서이든"], ["0519-3308", "류하람"], ["0102-8845", "차은설"],
+    ["0412-7730", "오세린"], ["0007-1164", "편도진"], ["0457-2291", "한서윤"]
+  ],
+  paper:
+    '<div class="np-name">제7관할일보</div><div class="np-date">2231년 11월 28일 금요일 · 제74,512호</div>' +
+    '<h3>제340회 도전권, 50명 확정</h3>' +
+    '<p>응모자 3억 8천만 명 가운데 50명이 미로에 들어간다. 나오는 사람은 한 명이다. 추첨청은 오늘 중으로 당첨자에게 전화로 알린다.</p>' +
+    '<div class="np-cols"><div><h4>마지막 자연사 152주기</h4><p>사람이 저절로 죽은 마지막 날로부터 152년이 지났다. 추모식에는 아무도 오지 않았다. 올 사람이 다 살아 있어서다.</p></div>' +
+    '<div><h4>추첨청 직원 특례, 올해도 0명</h4><p>직원은 응모할 수 없다. 대신 재직 100년을 채우면 추첨 없이 마침표를 받는다. 청이 생긴 지 67년, 아직 아무도 채우지 못했다.</p></div></div>' +
+    '<div class="np-foot">출생 허가 대기 평균 204년 · 내일 날씨 맑음, 어제와 같음</div>',
+  card:
+    '<div class="ic-org">추 첨 청</div><div class="ic-face"></div>' +
+    '<dl><dt>소속</dt><dd>제7관할 통보과</dd><dt>사번</dt><dd>L7-4471</dd><dt>입사</dt><dd>2227. 04. 01</dd><dt>재직</dt><dd>4년 7개월</dd></dl>',
+  note: '<p>비번 또 잊음</p><p><b>나가는 해</b></p>',
+  frame:
+    '<div class="ph-img"></div>' +
+    '<div class="ph-slip">제336회 통보 기록<br>담당 L7-4471<br>결과 · 탈출</div>'
+};
 /* step: {ring:횟수} {them:"상대"} {me:"나"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[…]}]} {hang:true} {goto:"패시지", label:"단추"} */
 setup.DP.calls = {
   "통화 1": {
@@ -4062,22 +4316,8 @@ setup.DP.AMBIENT = [
 &lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
 &lt;&lt;/machine&gt;&gt;
 &lt;&lt;found&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="책상" tags="" position="400,25" size="100,100">&lt;div class=&quot;desk&quot;&gt;
-&lt;div class=&quot;idcard&quot;&gt;&lt;b&gt;통보과 상담원 L7-4471&lt;/b&gt;재직 4년 7개월 · 특례까지 95년 5개월&lt;/div&gt;
-&lt;div class=&quot;todo&quot;&gt;제340회 당첨 안내&lt;br&gt;&lt;b&gt;&lt;&lt;= $done&gt;&gt;&lt;/b&gt; / 50 완료&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;set $done to 47&gt;&gt;
-&lt;&lt;include &quot;책상&quot;&gt;&gt;
-&lt;&lt;skipcalls &quot;준비 3&quot; &quot;통화를 건너뛰고 7일 뒤 저녁으로 ▶&quot;&gt;&gt;
-&lt;p&gt;추첨청 직원은 응모할 수 없다. 대신 백 년을 채우면 추첨도 미로도 없이 마침표를 받는다. 직원 특례다.&lt;/p&gt;
-&lt;p&gt;95년 5개월. 나는 매일 아침 그 숫자부터 본다.&lt;/p&gt;
-&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;set $done to 48&gt;&gt;
-&lt;&lt;include &quot;책상&quot;&gt;&gt;
-&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;set $done to 49&gt;&gt;
-&lt;&lt;include &quot;책상&quot;&gt;&gt;
-&lt;p&gt;오늘의 마지막 번호.&lt;/p&gt;
-&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;include &quot;책상&quot;&gt;&gt;
-&lt;p&gt;통화는 끝났다. 남은 건 입력뿐이다.&lt;/p&gt;
-&lt;&lt;registry&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;skipcalls &quot;준비 3&quot; &quot;7일 뒤 저녁으로 ▶&quot;&gt;&gt;
+&lt;&lt;pc 47 &quot;통화 1&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다. 사번을 대자 창구 직원이 봉투를 내민다.&lt;/p&gt;
 &lt;p&gt;“대리 수령이시네요. 여기 서명요.” 묻는 건 그게 전부다.&lt;/p&gt;
 &lt;p&gt;입장 패. 손바닥만 한 금속판이다.&lt;/p&gt;
