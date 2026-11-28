@@ -275,49 +275,14 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .plate small { display: block; color: var(--lg); letter-spacing: 0; }
 
 /* ── 미로 ── */
-.dp-view { border: 3px solid var(--dg); background: #000; }
 .dp-view.bump { animation: bump 0.18s steps(3); }
 @keyframes bump { 30% { transform: translateY(-4px); } 60% { transform: translateY(3px); } }
-.dp-cv { width: 100%; display: block; aspect-ratio: 320 / 192; touch-action: pan-y; }
-.dp-map { position: absolute; right: 6px; top: 6px; width: 96px; height: 96px; border: 2px solid var(--dg); opacity: 0.9; z-index: 6; }
-.dp-art { position: absolute; left: 50%; bottom: 0; height: 78%; aspect-ratio: 1; transform: translateX(-50%); z-index: 3; display: none; }
-.has-art .dp-art { display: block; }
-.in-event .dp-cv { filter: brightness(0.45); }
 .dp-floor { position: absolute; left: 8px; top: 4px; color: var(--y); font-size: 18px; text-shadow: 2px 2px 0 #000; z-index: 6; }
 .dp-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4; }
 .dp-flash.hurt { background: var(--r); animation: flash 0.4s steps(4); }
 .dp-flash.mind { background: var(--m); animation: flash 0.4s steps(4); }
 .dp-flash.drop { background: #000; animation: flash 0.5s steps(5) reverse; }
 @keyframes flash { from { opacity: 0.7; } to { opacity: 0; } }
-.dp-bar { display: flex; align-items: center; gap: 10px; background: #333; border: 3px solid var(--dg); border-top: none; padding: 6px 10px; flex-wrap: wrap; }
-.dp-bar .st { line-height: 1.3; }
-.dp-bar label { display: block; font-size: 11px; color: var(--lg); letter-spacing: 2px; }
-.dp-bar b { color: var(--y); font-size: 18px; }
-.dp-bar .race { margin-left: auto; text-align: right; }
-.dp-bar .race b { color: var(--g); font-size: 15px; }
-.dp-bar .race b.warn { color: var(--r); animation: blink2 0.8s steps(2) infinite; }
-.dp-bar .race small { display: block; font-size: 11px; color: var(--lg); }
-.pips { display: flex; gap: 2px; }
-.pips i { width: 10px; height: 14px; background: #111; border: 1px solid #000; display: block; }
-.pips.hp i.on { background: var(--r); } .pips.mp i.on { background: var(--c); }
-.dp-face { width: 40px; height: 40px; background: #111; border: 2px solid #000; }
-.dp-text { min-height: 7.5em; padding: 12px 4px 0; }
-.dp-text .ln { margin: 0 0 0.4em; color: var(--dg); }
-.dp-text .ln.new { color: var(--w); }
-.dp-text .ln-pa { color: var(--br); }
-.dp-text .ln-pa.new { color: var(--y); }
-.dp-text .exits { color: var(--dc); font-size: 13px; margin: 0.6em 0 0; }
-.dp-ctl { display: flex; gap: 8px; margin-top: 10px; }
-.dp-ctl button {
-  flex: 1; font-size: 15px; color: var(--w); background: #000; border: 2px solid var(--lg); padding: 10px 4px; cursor: pointer;
-  box-shadow: 3px 3px 0 var(--dg); touch-action: manipulation;
-}
-.dp-ctl button:hover { background: var(--w); color: #000; }
-.dp-ctl button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--dg); }
-.dp-ctl button.blocked { color: var(--dg); border-color: var(--dg); }
-.dp-keys { text-align: center; color: #666; font-size: 12px; margin-top: 8px; }
-.in-event .dp-ctl, .in-event .dp-keys { display: none; }
-.in-event .dp-text { border-top: 2px solid var(--c); margin-top: 10px; }
 .dp-ask input {
   width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; background: #fff; color: #000;
   border: 2px solid var(--lg); padding: 8px; border-radius: 0; margin-bottom: 4px;
@@ -352,29 +317,25 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 }
 .say { color: var(--w); }
 @media (max-width: 480px) {
-  .dp-map { width: 64px; height: 64px; }
   .tv-bug span.b2 { display: none; }
-  .dp-ctl button { font-size: 14px; padding: 12px 2px; }
 }
 
 /* ── 휴대폰 ── */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
 button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.dp-cv { touch-action: pan-y; }
 #story { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 #dp-sound { bottom: calc(8px + env(safe-area-inset-bottom)); }
 /* 손가락으로 누르는 기기: 단추를 크게, 마우스를 올렸을 때의 반전은 끈다(누른 뒤에 색이 남는다) */
 @media (hover: none) {
   .dp-btn, .dp-opt { padding: 11px 14px; min-height: 44px; }
   .dp-opt { margin: 10px 0; }
-  .dp-btn:hover:not(:disabled), .dp-opt:hover:not(:disabled), .dp-ctl button:hover { background: #000; color: var(--w); border-color: inherit; }
+  .dp-btn:hover:not(:disabled), .dp-opt:hover:not(:disabled) { background: #000; color: var(--w); border-color: inherit; }
   .dp-opt:hover:not(:disabled) { border-color: var(--c); }
   .dp-opt.dp-next:hover:not(:disabled) { border-color: var(--y); }
   .dp-btn:hover:not(:disabled) { border-color: var(--lg); }
-  .dp-ctl button:hover { border-color: var(--lg); }
   .dp-opt:hover:not(:disabled)::before { color: var(--c); }
-  .dp-btn:active:not(:disabled), .dp-opt:active:not(:disabled), .dp-ctl button:active { background: var(--w); color: #000; }
+  .dp-btn:active:not(:disabled), .dp-opt:active:not(:disabled) { background: var(--w); color: #000; }
   .reg label { padding: 8px 0; }
   .reg input[type=radio], .reg input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
   .reg-row select, .reg-row input { font-size: 16px; padding: 6px; }
@@ -384,11 +345,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 @media (max-width: 480px) {
   body { font-size: 15px; }
   #story { padding-top: 10px; }
-  .dp-bar { gap: 8px; padding: 6px 8px; }
-  .dp-bar .race { flex-basis: 100%; display: flex; gap: 8px; align-items: baseline; justify-content: flex-end; margin: 0; }
-  .dp-bar .race label, .dp-bar .race small { display: inline; }
-  .dp-ctl { position: sticky; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 20; background: #000; padding: 6px 0; }
-  .dp-text { min-height: 6em; }
   .reg-info { grid-template-columns: 5.5em 1fr; }
   .title { padding-top: 2vh; }
   .e-title h2 { font-size: 28px; }
@@ -397,7 +353,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 }
 /* 휴대폰을 눕혔을 때: 화면이 세로로 넘치지 않게 폭을 줄인다 */
 @media (orientation: landscape) and (max-height: 520px) {
-  .dp-maze { max-width: calc(62vh * 1.6667); margin: 0 auto; }
   .tv-set { max-width: calc(70vh * 1.6); margin: 0 auto; }
   .title-art { max-width: 300px; }
 }
@@ -435,21 +390,10 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .skip small { color: #888; font-size: 12px; }
 
 /* ── 순위 ── */
-.dp-bar .race { line-height: 1.2; }
-.dp-bar .race .rank { color: var(--w); font-size: 26px; line-height: 1; }
-.dp-bar .race .rank small { display: inline; font-size: 13px; color: var(--lg); margin-left: 1px; }
-.dp-bar .race .rank.first { color: var(--y); }
-.dp-bar .race .rank.up { animation: rank-up 0.9s steps(4); }
-.dp-bar .race .rank.down { animation: rank-down 0.9s steps(4); }
 @keyframes rank-up { from { color: var(--g); transform: translateY(-3px); } }
 @keyframes rank-down { from { color: var(--r); transform: translateY(3px); } }
-.dp-bar .race .lead { color: var(--lg); }
-.dp-bar .race .lead.warn { color: var(--r); }
-.pips i { width: 9px; }
 #dp-scene { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50; font-size: 12px; color: var(--y); background: #000; border: 1px solid var(--br); padding: 2px 6px; pointer-events: none; }
 @media (max-width: 480px) {
-  .dp-bar .race { align-items: baseline; }
-  .dp-bar .race .rank { font-size: 20px; }
 }
 /* PC에서는 기계를 화면 높이에 맞춰 크게 보여 준다 */
 @media (min-width: 700px) {
@@ -771,7 +715,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pc .reg .dp-btn:hover:not(:disabled) { background: #ffee00; color: #000; }
 .pc .reg .dp-btn:disabled { color: #5560d8; border: 2px solid #5560d8; background: none; }
 .zoom-card.login, .login .lg-pad button { font-family: NeoDunggeunmo, "Courier New", monospace; }
-@media (max-width: 480px) { .paper .np-cols { grid-template-columns: 1fr; } .pc-screen { padding: 10px 10px 56px; } .pc-head { margin: -10px -10px 0.5em; padding: 2px 10px; gap: 0.5em; } .pc-row { gap: 0.3em; } }
+@media (max-width: 480px) { .pc-screen { padding: 10px 10px 56px; } .pc-head { margin: -10px -10px 0.5em; padding: 2px 10px; gap: 0.5em; } .pc-row { gap: 0.3em; } }
 
 /* ── 영상: 쇠구슬, 기계, 방송 ── */
 .ball-stage.vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -891,7 +835,117 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .talk-picks button { display: block; width: 100%; text-align: left; margin: 0.15em 0; padding: 0.15em 0.4em; background: none; border: 0; color: #ffee00; font-family: inherit; font-size: 1em; line-height: 1.4; letter-spacing: inherit; cursor: pointer; text-shadow: inherit; }
 .talk-picks button::before { content: "▶ "; }
 .talk-picks button:hover, .talk-picks button:focus { background: #ffee00; color: #000; text-shadow: none; outline: none; border: 0; }
-.talk-box.picking .talk-line { display: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.talk-box.picking .talk-line { display: none; }
+
+/* ── 미로: 화면 전체를 쓴다 ──
+   그림이 창을 가득 채우고, 상태·순위·방향키·글은 모두 그 위에 얹는다. 글꼴은 컴퓨터 화면과 같은 Neo둥근모 */
+.dp-maze { position: fixed; inset: 0; z-index: 30; background: #000; overflow: hidden; font-family: NeoDunggeunmo, var(--font); color: #f4f4f4; -webkit-user-select: none; user-select: none; }
+.dp-maze .dp-view { position: absolute; inset: 0; border: 0; background: #000; touch-action: none; }
+.dp-maze .dp-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; filter: blur(0px) contrast(1) saturate(1) brightness(1); transition: filter 0.3s linear; }
+.dp-maze.vhs .dp-cv { image-rendering: auto; filter: blur(0.5px) contrast(1.1) saturate(1.1) brightness(1); }
+.dp-maze.in-event .dp-cv { filter: blur(3px) contrast(1.1) saturate(1.1) brightness(0.4); }
+.dp-maze.intro .dp-cv { filter: blur(20px) contrast(1.1) saturate(1.1) brightness(0.55); transition: none; }
+.dp-maze.intro-out .dp-cv { transition: filter 2s ease-out; }
+.dp-maze .dp-map { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: clamp(64px, 9vw, 116px); height: clamp(64px, 9vw, 116px); border: 2px solid rgba(255, 255, 255, 0.35); opacity: 0.8; z-index: 6; }
+.dp-maze .dp-art { position: absolute; left: 50%; top: 7%; bottom: auto; height: min(34vh, 62vw); aspect-ratio: 1; transform: translateX(-50%); z-index: 3; display: none; }
+.dp-maze.has-art .dp-art { display: block; }
+.dp-maze.vhs .dp-osd { left: max(0px, env(safe-area-inset-left)); top: max(0px, env(safe-area-inset-top)); }
+.dp-maze.vhs .dp-osd .tc { top: 50px; bottom: auto; }
+@media (max-width: 480px) { .dp-maze.vhs .dp-osd .tc { top: 38px; } }
+
+/* 순위: 위쪽 가운데 */
+.dp-race { position: absolute; left: 50%; top: max(6px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 8; pointer-events: none; text-align: center; white-space: nowrap; line-height: 1.15;
+  text-shadow: 2px 0 0 rgba(255, 0, 80, 0.55), -2px 0 0 rgba(0, 200, 255, 0.45), 0 0 3px #000; }
+.dp-race .rank { display: inline-block; font-weight: normal; font-size: clamp(30px, 4.4vw, 46px); color: #fff; }
+.dp-race .rank small { font-size: 0.5em; margin-left: 2px; }
+.dp-race .rank.first { color: #ffee00; }
+.dp-race .rank.up { animation: rank-up 0.9s steps(4); }
+.dp-race .rank.down { animation: rank-down 0.9s steps(4); }
+.dp-race .remain { font-size: clamp(15px, 1.9vw, 20px); margin-left: 8px; opacity: 0.75; }
+.dp-race .lead { display: block; font-size: clamp(13px, 1.5vw, 16px); min-height: 1.15em; opacity: 0.85; }
+.dp-race .lead.warn { color: #ff5a4a; opacity: 1; }
+
+/* 체력·멘탈·구슬: 왼쪽 아래, 그림으로 */
+.dp-hud { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 8; pointer-events: none; display: flex; flex-direction: column; gap: 8px; }
+.dp-hud .st { display: flex; align-items: center; gap: 10px; }
+.dp-hud .ic { width: 26px; height: 22px; flex: none; fill: currentColor; filter: drop-shadow(0 0 2px #000) drop-shadow(1px 1px 0 #000); }
+.dp-hud .ic-heart { color: #ff5a4a; } .dp-hud .ic-mind { color: #6fe8ff; } .dp-hud .ic-ball { color: #e9e9f2; }
+.dp-hud .st.low .ic { animation: blink2 0.7s steps(2) infinite; }
+.dp-maze .pips { display: flex; gap: 3px; filter: drop-shadow(0 0 2px #000); }
+.dp-maze .pips i { display: block; width: 10px; height: 16px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.4); }
+.dp-maze .pips.hp i.on { background: #ff5a4a; border-color: #ff5a4a; }
+.dp-maze .pips.mp i.on { background: #6fe8ff; border-color: #6fe8ff; }
+.dp-hud .balls { font-weight: normal; font-size: 24px; line-height: 1; letter-spacing: 1px; color: #ffee00; text-shadow: 2px 0 0 rgba(255, 0, 80, 0.5), -2px 0 0 rgba(0, 200, 255, 0.4), 0 0 3px #000; }
+
+/* 방향키: 오른쪽 아래. 자판의 방향키를 누르면 같이 눌린다 */
+.dp-ctl { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 9; display: grid; grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; gap: 5px; }
+.dp-ctl button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; color: #fff; background: rgba(12, 12, 18, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.8); border-bottom-width: 6px; border-radius: 5px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dp-ctl button svg { width: 16px; height: 16px; fill: currentColor; pointer-events: none; }
+.dp-ctl [data-act=fwd] { grid-column: 2; grid-row: 1; }
+.dp-ctl [data-act=left] { grid-column: 1; grid-row: 2; } .dp-ctl [data-act=left] svg { transform: rotate(-90deg); }
+.dp-ctl [data-act=back] { grid-column: 2; grid-row: 2; } .dp-ctl [data-act=back] svg { transform: rotate(180deg); }
+.dp-ctl [data-act=right] { grid-column: 3; grid-row: 2; } .dp-ctl [data-act=right] svg { transform: rotate(90deg); }
+.dp-ctl button.on, .dp-ctl button:active { background: #fff; color: #000; border-color: #fff; border-bottom-width: 2px; transform: translateY(4px); }
+.dp-ctl button.blocked:not(.on) { opacity: 0.35; }
+.dp-ctl button:focus { outline: none; }
+@media (hover: none) { .dp-ctl { grid-template-columns: repeat(3, 54px); grid-auto-rows: 54px; gap: 6px; } .dp-ctl button svg { width: 19px; height: 19px; } }
+
+/* 걸으며 보는 글: 아래 가운데에 떴다가 사라진다 */
+.dp-sub { position: absolute; left: 50%; bottom: max(176px, 17vh); transform: translateX(-50%); width: min(90vw, 900px); text-wrap: balance; margin: 0; z-index: 8; pointer-events: none; opacity: 0; text-align: center;
+  font-size: clamp(16px, 2vw, 23px); line-height: 1.5; color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 0 0 5px #000; }
+.dp-sub span { display: block; } .dp-sub .pa { color: #ffee00; }
+.dp-sub.show { animation: dp-sub 5.5s linear both; }
+@keyframes dp-sub { 0% { opacity: 0; } 5% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+.dp-maze.in-event .dp-sub, .dp-maze.in-event .dp-ctl { display: none; }
+
+/* 사건의 글: 아래쪽 창 */
+.dp-maze .dp-text { display: none; }
+.dp-maze.in-event .dp-text { display: block; position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100% - 24px), 780px); max-height: min(60vh, 560px);
+  overflow-y: auto; box-sizing: border-box; padding: 0.8em 1em 0.6em; z-index: 10; background: rgba(0, 0, 0, 0.86); border: 3px solid #fff; color: #e6e6e6; font-size: clamp(16px, 1.8vw, 20px); line-height: 1.55; }
+.dp-maze .dp-text p { margin: 0 0 0.7em; }
+.dp-maze .dp-text .pa { color: #ffee00; border-left: 0; padding-left: 0; }
+.dp-maze .dp-text .fx { font-size: 0.8em; }
+.dp-maze .dp-opt, .dp-maze .dp-opt.dp-next { display: block; width: 100%; margin: 0.25em 0; padding: 0.2em 0.4em; background: none; border: 0; box-shadow: none; color: #ffee00; font-family: inherit; font-size: 1em; line-height: 1.45; text-align: left; min-height: 0; transform: none; }
+.dp-maze .dp-opt::before { content: "▶ "; color: inherit; }
+.dp-maze .dp-opt.dp-next { color: #00e5ff; text-align: right; } .dp-maze .dp-opt.dp-next::before { content: ""; }
+.dp-maze .dp-opt:hover:not(:disabled), .dp-maze .dp-opt:active:not(:disabled) { background: #ffee00; color: #000; border: 0; box-shadow: none; transform: none; }
+.dp-maze .dp-opt:hover:not(:disabled)::before { color: #000; }
+.dp-maze .dp-opt:disabled { color: #777; background: none; border: 0; }
+.dp-maze .dp-ask input { font-family: inherit; font-size: 1em; }
+@media (hover: none) { .dp-maze .dp-opt, .dp-maze .dp-opt.dp-next { padding: 0.5em 0.4em; margin: 0.15em 0; } }
+/* 좁은 화면에서는 글 창이 상태 표시를 덮으므로, 사건 중에는 위로 올린다 */
+@media (max-width: 1040px) {
+  .dp-maze.in-event .dp-hud { bottom: auto; top: calc(80px + env(safe-area-inset-top)); flex-direction: row; gap: 14px; }
+  .dp-maze.in-event .dp-hud .st { gap: 6px; }
+  .dp-maze.in-event .dp-hud .ic { width: 22px; height: 18px; }
+  .dp-maze.in-event .pips { gap: 2px; } .dp-maze.in-event .pips i { width: 7px; height: 14px; }
+  .dp-maze.in-event .dp-hud .balls { font-size: 20px; }
+  .dp-maze.in-event .dp-art { top: max(7%, 112px); }
+}
+@media (max-width: 480px) { .dp-maze.in-event .dp-hud { top: calc(62px + env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); gap: 10px; } .dp-maze.in-event .dp-art { top: 94px; } }
+/* 눕힌 휴대폰: 글 창은 오른쪽에, 그림과 상태 표시는 왼쪽에 둔다 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .dp-sub { bottom: calc(14px + env(safe-area-inset-bottom)); width: calc(100% - 430px); font-size: 16px; }
+  .dp-maze.in-event .dp-text { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; width: min(60vw, 620px); max-height: calc(100vh - 96px); font-size: 16px; }
+  .dp-maze.in-event .dp-hud { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); flex-direction: column; gap: 8px; left: max(14px, env(safe-area-inset-left)); }
+  .dp-maze.in-event .dp-art { left: 19vw; top: 74px; height: 42vh; }
+  .dp-maze.in-event .dp-map { display: none; }
+}
+
+/* 들어서는 순간: 흐릿한 미로 위의 글 */
+.dp-intro { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; padding: 0 8vw; text-align: center; cursor: pointer; }
+.dp-maze.intro .dp-intro, .dp-maze.intro-out .dp-intro { display: flex; }
+.dp-intro p { margin: 0; opacity: 0; font-size: clamp(21px, 3.5vw, 44px); line-height: 1.5; letter-spacing: 0.04em; color: #fff; word-break: keep-all;
+  text-shadow: 3px 0 0 rgba(255, 0, 80, 0.55), -3px 0 0 rgba(0, 200, 255, 0.45), 0 0 14px #000; }
+.dp-intro p.show { animation: dp-intro-in 0.8s ease-out both; }
+@keyframes dp-intro-in { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+.dp-intro i { font-style: normal; font-size: 18px; color: #fff; opacity: 0; animation: dp-intro-more 1s steps(2) 1.4s infinite; }
+@keyframes dp-intro-more { 0% { opacity: 0.9; } 50% { opacity: 0; } }
+.dp-intro.last i { visibility: hidden; }
+.dp-maze.intro-out .dp-intro { pointer-events: none; opacity: 0; transition: opacity 1.7s ease-in; }
+.dp-maze .dp-osd, .dp-maze .dp-map, .dp-race, .dp-hud, .dp-ctl { transition: opacity 1.3s ease 0.6s; }
+.dp-maze.intro .dp-osd, .dp-maze.intro .dp-map, .dp-maze.intro .dp-race, .dp-maze.intro .dp-hud, .dp-maze.intro .dp-ctl, .dp-maze.intro .dp-sub { opacity: 0; transition: none; pointer-events: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1644,6 +1698,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function Ray(canvas) {
     this.cv = canvas;
     this.w = canvas.width; this.h = canvas.height;
+    /* 보는 폭(fov)과, 그 폭에서 한 칸 높이의 벽이 차지하는 줄 수(ph). 320×192일 때 ph는 192다 */
+    this.fov = FOVK; this.ph = Math.round(this.w * 0.468 / this.fov);
     this.ctx = canvas.getContext('2d');
     this.img = this.ctx.createImageData(this.w, this.h);
     this.buf = new Uint32Array(this.img.data.buffer);
@@ -1675,15 +1731,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* VHS 화면이 켜져 있으면 그쪽에서 그린다(25-vhs.js) */
     if (DP.look === 'vhs' && this.renderVHS) { this.renderVHS(v); return; }
     const w = this.w, h = this.h, buf = this.buf, zb = this.zb, tex = this.tex;
-    const dark = v.dark || 1, half = h / 2;
+    const dark = v.dark || 1, half = h / 2, ph = this.ph;
     const dirX = Math.cos(v.a), dirY = Math.sin(v.a);
-    const plX = -dirY * FOVK, plY = dirX * FOVK;
+    const plX = -dirY * this.fov, plY = dirX * this.fov;
     const shadeOf = (dist) => { const s = (dist * 1.15 * dark) | 0; return s >= SH ? SH - 1 : s; };
 
     /* 바닥과 천장: 줄마다 거리를 구해 밝기를 정하고, 단계 경계는 체크무늬로 섞는다 */
     for (let y = 0; y < h; y++) {
       const dy = Math.abs(y + 0.5 - half);
-      const dist = half / dy, f = dist * 1.15 * dark;
+      const dist = ph / 2 / dy, f = dist * 1.15 * dark;
       let s0 = f | 0; const frac = f - s0;
       if (s0 >= SH - 1) s0 = SH - 1;
       const s1 = s0 + (frac > 0.5 && s0 < SH - 1 ? 1 : 0);
@@ -1718,7 +1774,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       let sh = shadeOf(perp) + (side === 1 ? 1 : 0);
       if (sh >= SH) sh = SH - 1;
       const t = tex[kind][sh];
-      const lineH = h / perp;
+      const lineH = ph / perp;
       let y0 = Math.floor(half - lineH / 2), y1 = Math.floor(half + lineH / 2);
       const step = TS / lineH;
       let tp = 0;
@@ -1779,7 +1835,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const set = (DP.look === 'vhs' && DP.spriteOverride && DP.spriteOverride[it.s.t]) || SPR[it.s.t] || SPR[base];
       if (!set) continue;
       const n = set.n || 16;
-      const cell = h / tY, size = cell * kind.size;
+      const cell = this.ph / tY, size = cell * kind.size;
       const cx = (w / 2) * (1 + tX / tY);
       let top = kind.at === 'floor' ? half + cell / 2 - size : kind.at === 'ceil' ? half - cell / 2 : half - size / 2;
       let sh = kind.glow ? 0 : shadeOf(tY);
@@ -1828,7 +1884,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   'use strict';
   const DP = setup.DP = setup.DP || {};
   if (typeof document === 'undefined' || !DP.Ray) return;
-  const Ray = DP.Ray, TV = 64, FOVK = DP.FOVK;
+  /* TL: 무늬를 짤 때의 기준 칸 수. TV: 실제로 굽는 칸 수(화면이 커져서 두 배로 촘촘하게 굽는다) */
+  const Ray = DP.Ray, TL = 64, TV = 128, TM = TV - 1, FOVK = DP.FOVK;
 
   /* ── 켜고 끄기 ── */
   const KEY = 'dp-look-2';
@@ -1858,39 +1915,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   const fbm = function (x, y, seed) {
     let v = 0, amp = 0.5, f = 4;
-    for (let o = 0; o < 4; o++) { v += amp * vnoise(x / TV * f, y / TV * f, f, seed + o); amp *= 0.5; f *= 2; }
+    for (let o = 0; o < 4; o++) { v += amp * vnoise(x / TL * f, y / TL * f, f, seed + o); amp *= 0.5; f *= 2; }
     return v / 0.9375;
   };
 
-  /* ── 표면 무늬 (64×64, 밝기 1.0 기준 RGB) ── */
+  /* ── 표면 무늬 (기준 64칸을 128×128로 굽는다. 밝기 1.0 기준 RGB) ── */
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function surface(kind, dark, light, seed) {
     const t = new Uint8Array(TV * TV * 3);
-    for (let y = 0; y < TV; y++) for (let x = 0; x < TV; x++) {
+    for (let Y = 0; Y < TV; Y++) for (let X = 0; X < TV; X++) {
+      const x = X * TL / TV, y = Y * TL / TV, xi = Math.floor(x), yi = Math.floor(y);
       let c;
       if (kind === 'quilt') {
         /* 누빈 천: 마름모 칸마다 볼록하고, 칸 사이에 바느질 골이 진다 */
-        const u = (x + y) / 16, v = (x - y + TV) / 16, fu = u - Math.floor(u), fv = v - Math.floor(v);
+        const u = (x + y) / 16, v = (x - y + TL) / 16, fu = u - Math.floor(u), fv = v - Math.floor(v);
         const puff = Math.sin(Math.PI * fu) * Math.sin(Math.PI * fv);
         const lit = 0.25 + 0.75 * Math.pow(puff, 0.6) + (fu - 0.5) * 0.25 + (fbm(x, y, seed) - 0.5) * 0.25;
         c = mix(dark, light, Math.max(0, Math.min(1, puff < 0.06 ? 0.05 : lit)));
       } else if (kind === 'shutter' || kind === 'sealed') {
-        const slat = y % 8 === 7 ? 0.2 : 0.85 - (y % 8) * 0.06;
+        const slat = yi % 8 === 7 ? 0.2 : 0.85 - (yi % 8) * 0.06;
         c = mix([20, 20, 24], [170, 170, 180], slat * (0.8 + 0.2 * fbm(x, y, seed)));
-        if (kind === 'shutter' && y >= 6 && y <= 13 && x >= 28 && x <= 35) c = [255, 50, 40];
-        if (kind === 'sealed' && (Math.abs(x - y) < 4 || Math.abs(x - (TV - 1 - y)) < 4)) c = [50, 50, 56];
+        if (kind === 'shutter' && yi >= 6 && yi <= 13 && xi >= 28 && xi <= 35) c = [255, 50, 40];
+        if (kind === 'sealed' && (Math.abs(x - y) < 4 || Math.abs(x - (TL - 1 - y)) < 4)) c = [50, 50, 56];
       } else {
         /* 살점 같은 바위: 굵은 얼룩 위에 잔주름이 진다 */
         const n = fbm(x, y, seed), f2 = fbm(x + 19, y + 7, seed + 9), ridge = 1 - Math.abs(2 * f2 - 1);
-        const blot = vnoise(x / TV * 3, y / TV * 3, 3, seed + 40);
+        const blot = vnoise(x / TL * 3, y / TL * 3, 3, seed + 40);
         let k = n * 0.5 + ridge * 0.5;
         k = (k - 0.3) / 0.5; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k * k * (3 - 2 * k);   /* 명암을 세게 */
-        k += (hash(x, y, seed + 77) - 0.5) * 0.22;                                     /* 잔 알갱이 */
+        k += (hash(X, Y, seed + 77) - 0.5) * 0.22;                                     /* 잔 알갱이 */
         if (blot < 0.4) k *= 0.3 + blot * 1.2;                                         /* 검붉은 얼룩 */
         if (Math.abs(fbm(x + 41, y + 3, seed + 21) - 0.5) < 0.035) k *= 0.25;          /* 갈라진 틈 */
         c = mix(dark, light, Math.max(0, Math.min(1, k)));
       }
-      const i = (y * TV + x) * 3;
+      const i = (Y * TV + X) * 3;
       t[i] = c[0]; t[i + 1] = c[1]; t[i + 2] = c[2];
     }
     return t;
@@ -2018,10 +2076,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random() - 0.5;
 
   Ray.prototype.renderVHS = function (v) {
-    const w = this.w, h = this.h, buf = this.buf, zb = this.zb, half = h / 2, L = looksFor(v.pal || 0);
+    const w = this.w, h = this.h, buf = this.buf, zb = this.zb, half = h / 2, ph = this.ph, L = looksFor(v.pal || 0);
     if (!this.clean) { this.clean = new Uint32Array(w * h); this.px8 = new Uint8ClampedArray(this.img.data.buffer); }
     const out = this.px8;
-    const dirX = Math.cos(v.a), dirY = Math.sin(v.a), plX = -dirY * FOVK, plY = dirX * FOVK;
+    const dirX = Math.cos(v.a), dirY = Math.sin(v.a), plX = -dirY * this.fov, plY = dirX * this.fov;
     const dark = v.dark || 1;
     /* 거리에 따른 밝기(0~256). 손전등 하나로 비추는 것처럼 가까운 곳만 밝다 */
     const light = (dist) => { const m = 300 / (1 + dist * dist * 0.22 * dark); return m > 256 ? 256 : m | 0; };
@@ -2029,12 +2087,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* 바닥과 천장 */
     const r0x = dirX - plX, r0y = dirY - plY, r1x = dirX + plX, r1y = dirY + plY;
     for (let y = Math.ceil(half); y < h; y++) {
-      const dist = half / (y - half + 0.5), m = light(dist);
+      const dist = ph / 2 / (y - half + 0.5), m = light(dist);
       const sx = dist * (r1x - r0x) / w, sy = dist * (r1y - r0y) / w;
       let fx = v.x + dist * r0x, fy = v.y + dist * r0y;
       let o = y * w * 4, o2 = (h - 1 - y) * w * 4;
       for (let x = 0; x < w; x++) {
-        const ti = ((((fy * TV) | 0) & 63) * TV + (((fx * TV) | 0) & 63)) * 3;
+        const ti = ((((fy * TV) | 0) & TM) * TV + (((fx * TV) | 0) & TM)) * 3;
         out[o] = L.floor[ti] * m >> 8; out[o + 1] = L.floor[ti + 1] * m >> 8; out[o + 2] = L.floor[ti + 2] * m >> 8; out[o + 3] = 255;
         out[o2] = L.ceil[ti] * m >> 8; out[o2 + 1] = L.ceil[ti + 1] * m >> 8; out[o2 + 2] = L.ceil[ti + 2] * m >> 8; out[o2 + 3] = 255;
         fx += sx; fy += sy; o += 4; o2 += 4;
@@ -2063,12 +2121,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if ((side === 0 && rdx > 0) || (side === 1 && rdy < 0)) tx = TV - tx - 1;
       const t = ch === 'G' ? L.shutter : ch === 'x' ? L.sealed : ch === '#' ? L.outer : L.wall;
       const m = (light(perp) * (side === 1 ? 200 : 256)) >> 8;
-      const lineH = h / perp, step = TV / lineH;
+      const lineH = ph / perp, step = TV / lineH;
       let y0 = Math.floor(half - lineH / 2), y1 = Math.floor(half + lineH / 2), tp = 0;
       if (y0 < 0) { tp = -y0 * step; y0 = 0; }
       if (y1 > h - 1) y1 = h - 1;
       for (let y = y0; y <= y1; y++) {
-        const ti = ((tp | 0) > 63 ? 63 : tp | 0) * TV * 3 + tx * 3, o = (y * w + x) * 4;
+        const ti = ((tp | 0) > TM ? TM : tp | 0) * TV * 3 + tx * 3, o = (y * w + x) * 4;
         out[o] = t[ti] * m >> 8; out[o + 1] = t[ti + 1] * m >> 8; out[o + 2] = t[ti + 2] * m >> 8;
         tp += step;
       }
@@ -2092,7 +2150,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
 
   /* ── 신호: 깨끗한 화면(clean)을 테이프를 거친 화면으로 바꿔 내보낸다 ── */
-  const rowY = new Float32Array(400), rowU = new Float32Array(400), rowV = new Float32Array(400);
+  const rowY = new Float32Array(1024), rowU = new Float32Array(1024), rowV = new Float32Array(1024);
   Ray.prototype.vhsFrame = function () {
     const w = this.w, h = this.h, src = new Uint8Array(this.clean.buffer), out = this.px8, g = this.glitch || 0;
     this.vhsT = (this.vhsT || 0) + 1;
@@ -2120,7 +2178,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* 색은 넓게 번지고(7칸 평균) 오른쪽으로 3칸 밀린다. 밝기는 조금만 흐려진다 */
       let su = 0, sv = 0;
       for (let x = 0; x < 7; x++) { su += rowU[x]; sv += rowV[x]; }
-      let ni = (Math.random() * 7800) | 0;
+      let ni = (Math.random() * (NOISE.length - w - 1)) | 0;
       const streak = Math.random() < 0.004 + 0.02 * g ? (Math.random() * w) | 0 : -1;
       for (let x = 0; x < w; x++) {
         const cx = x - 6;
@@ -2374,18 +2432,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for (let i = 0; i < max; i++) s += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     return s;
   }
-  function drawFace() {
-    const c = ui.face.getContext('2d'), lvl = Math.min(run.hp, run.mp);
-    const P = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * 2, y * 2, w * 2, h * 2); };
-    c.clearRect(0, 0, 32, 32);
-    const skin = lvl >= 4 ? '#d8d8e0' : lvl >= 2 ? '#b8b8a0' : '#a08080';
-    P(4, 1, 8, 1, '#000'); P(2, 2, 12, 1, '#000'); P(1, 3, 14, 10, '#000'); P(2, 13, 12, 1, '#000'); P(4, 14, 8, 1, '#000');
-    P(4, 2, 8, 1, skin); P(2, 3, 12, 10, skin); P(4, 13, 8, 1, skin);
-    P(4, 3, 3, 1, '#fff'); /* 구슬 같은 반짝임 */
-    if (lvl >= 4) { P(4, 6, 2, 2, '#000'); P(10, 6, 2, 2, '#000'); P(6, 10, 4, 1, '#000'); }
-    else if (lvl >= 2) { P(4, 7, 2, 1, '#000'); P(10, 7, 2, 1, '#000'); P(6, 10, 4, 1, '#000'); P(12, 4, 1, 2, '#55ffff'); }
-    else { P(4, 6, 1, 1, '#000'); P(5, 7, 1, 1, '#000'); P(5, 6, 1, 1, '#000'); P(10, 6, 2, 1, '#000'); P(10, 7, 1, 1, '#000'); P(6, 11, 4, 1, '#000'); P(7, 10, 2, 1, '#000'); P(12, 4, 1, 3, '#55ffff'); }
+  /* 상태를 글자 대신 그림으로 보여 준다. 점으로 찍은 그림을 SVG 네모로 옮긴다 */
+  const ICONS = {
+    heart: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
+    mind: ['..###.###..', '.####.####.', '#####.#####', '###.#.#.###', '#####.#####', '##.##.##.##', '.####.####.', '..###.###..'],
+    ball: ['..####..', '.######.', '##..####', '##.#####', '########', '########', '.######.', '..####..']
+  };
+  function icon(name) {
+    const rows = ICONS[name];
+    let s = '<svg class="ic ic-' + name + '" viewBox="0 0 ' + rows[0].length + ' ' + rows.length + '" shape-rendering="crispEdges" aria-hidden="true">';
+    rows.forEach(function (row, y) {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] !== '#') continue;
+        let x1 = x; while (row[x1 + 1] === '#') x1++;
+        s += '<rect x="' + x + '" y="' + y + '" width="' + (x1 - x + 1) + '" height="1"/>';
+        x = x1;
+      }
+    });
+    return s + '</svg>';
   }
+  const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9.2 8.2H.8z"/></svg>';
   function hud() {
     if (!ui) return;
     ui.hp.html(pips(run.hp, M.MAX_HP));
@@ -2403,10 +2469,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     ui.rank.html(st.rank + '<small>위</small>');
     ui.rank.toggleClass('first', st.rank === 1);
-    ui.remain.text('남은 ' + st.of + '명 중');
-    ui.lead.text(st.rank === 1 ? '내가 선두다' : '선두는 ' + (st.topFloor + 1) + '층' + (st.topFloor > run.floor ? ' ▼' : ''));
+    ui.remain.text('/ ' + st.of);
+    ui.lead.text(st.rank === 1 ? '' : '선두 ' + (st.topFloor + 1) + '층' + (st.topFloor > run.floor ? ' ▼' : ''));
     ui.lead.toggleClass('warn', st.topFloor > run.floor);
-    drawFace();
+    ui.hp.parent().toggleClass('low', run.hp <= 2);
+    ui.mp.parent().toggleClass('low', run.mp <= 2);
     DP.tab(st.rank + '위 · ' + (run.floor + 1) + '층 · 남은 ' + st.of + '명');
   }
   function flash(kind) {
@@ -2422,15 +2489,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     };
     return '앞: ' + name(0) + ' · 왼쪽: ' + name(-1) + ' · 오른쪽: ' + name(1);
   }
-  function say(t) { lines.push({ t: t, k: 'say' }); if (lines.length > 3) lines.shift(); }
-  function note(t) { lines.push({ t: t, k: 'pa' }); if (lines.length > 3) lines.shift(); if (mode === 'move') DP.sfx.pa(); }
+  let lineSeq = 0, shownSeq = 0;
+  function say(t) { if (!t) return; lines.push({ t: t, k: 'say' }); if (lines.length > 3) lines.shift(); lineSeq++; }
+  function note(t) { if (!t) return; lines.push({ t: t, k: 'pa' }); if (lines.length > 3) lines.shift(); lineSeq++; if (mode === 'move') DP.sfx.pa(); }
   function refresh() {
     if (!ui) return;
     hud(); drawMap();
     if (mode !== 'move') return;
-    let html = '';
-    lines.forEach(function (l, i) { html += '<p class="ln ln-' + l.k + (i === lines.length - 1 ? ' new' : '') + '">' + l.t + '</p>'; });
-    ui.text.html(html);
+    if (shownSeq !== lineSeq) {
+      /* 새로 생긴 줄만(많아야 두 줄) 자막으로 띄운다 */
+      const fresh = lines.slice(-Math.min(2, lineSeq - shownSeq, lines.length));
+      shownSeq = lineSeq;
+      if (fresh.length) {
+        ui.sub.removeClass('show').html(fresh.map((l) => '<span class="' + l.k + '">' + l.t + '</span>').join(''));
+        void ui.sub[0].offsetWidth;
+        ui.sub.addClass('show');
+      }
+    }
     const blocked = DP.isWall(cell(run.x + DX[run.dir], run.y + DY[run.dir]));
     ui.ctl.find('[data-act=fwd]').toggleClass('blocked', blocked);
   }
@@ -2472,6 +2547,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (c === 'g') {
       DP.sfx.drop();
       busy = true;
+      if (ui) ui.sub.removeClass('show');
       run.dir = 1; view.a = angleOf(1);
       const gy = run.y, fromY = view.y;
       run.y += 1; run.path.push(run.y * run.w + run.x);
@@ -2567,6 +2643,63 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     after();
   };
 
+  /* ── 화면 크기 ──
+     그림은 창을 가득 채운다. 창의 비율에 맞춰 그리는 점의 수를 정하고, 세로로 긴 화면에서는 보는 폭을 좁혀 벽이 너무 작아지지 않게 한다 */
+  function fit() {
+    if (!ui) return false;
+    const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+    const asp = Math.max(0.42, Math.min(2.4, vw / vh));
+    const budget = Math.max(66000, Math.min(120000, vw * vh / 9));
+    const w = Math.max(160, Math.round(Math.sqrt(budget * asp) / 4) * 4), h = Math.max(120, Math.round(w / asp / 2) * 2);
+    if (ray && ui.cv.width === w && ui.cv.height === h) return false;
+    ui.cv.width = w; ui.cv.height = h;
+    ray = new DP.Ray(ui.cv);
+    ray.fov = asp < 0.8 ? 0.54 : asp < 1.2 ? 0.66 : DP.FOVK;
+    ray.ph = Math.round(w * 0.468 / ray.fov);
+    return true;
+  }
+
+  /* ── 들어서는 순간 ──
+     흐릿한 미로 위에 글이 한 줄씩 뜬다. 누르면 다음 줄로 넘어가고, 마지막 줄이 옅어지면서 미로가 또렷해진다.
+     글은 「미로 입장」 장면의 <p>에서 가져온다 */
+  let introNext = null;
+  function intro(done) {
+    const steps = Story.has('미로 입장') ? $('<div></div>').wiki(Story.get('미로 입장').processText()).children('p').toArray().map((p) => p.textContent) : [];
+    if (DP.fast || !steps.length) { done(); return; }
+    mode = 'intro';
+    if (DP.scene) DP.scene('미로 입장');
+    hud(); drawMap();
+    ui.root.addClass('intro');
+    const $p = ui.intro.find('p');
+    let i = 0, closing = false;
+    const show = function (t) {
+      $p.removeClass('show').text(t);
+      void $p[0].offsetWidth;
+      $p.addClass('show');
+      ui.intro.toggleClass('last', i >= steps.length - 1);
+    };
+    const end = function () {
+      if (!ui || mode !== 'intro') return;
+      introNext = null;
+      ui.root.addClass('intro-out').removeClass('intro');
+      /* 글이 옅어지는 사이에 먼저 움직일 수 있게 하고, 글이 다 사라진 뒤에 첫 자막을 띄운다 */
+      setTimeout(function () { if (ui && mode === 'intro') { mode = 'move'; if (DP.scene) DP.scene('미로'); } }, 1100);
+      setTimeout(function () { if (ui) { ui.root.removeClass('intro-out'); if (mode === 'move') done(); } }, 2300);
+    };
+    introNext = function () {
+      if (closing || mode !== 'intro') return;
+      i++;
+      if (i >= steps.length) { closing = true; end(); return; }
+      DP.sfx.type();
+      show(steps[i]);
+      /* 마지막 줄은 잠깐 머문 뒤 저절로 옅어진다 */
+      if (i === steps.length - 1) { closing = true; setTimeout(end, 1900); }
+    };
+    ui.intro.on('click', function () { if (introNext) introNext(); });
+    DP.sfx.pa();
+    show(steps[0]);
+  }
+
   /* ── 붙이기 ── */
   M.mount = function (root) {
     run = State.variables.run;
@@ -2587,28 +2720,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<div class="dp-floor"></div><div class="dp-flash"></div><div class="dp-card"></div>' +
         '<div class="dp-osd"><span class="rec">● REC</span><span class="cam"></span><span class="tc"></span></div>' +
       '</div>' +
-      '<div class="dp-bar">' +
-        '<div class="st"><label>체력</label><div class="pips hp"></div></div>' +
-        '<div class="st"><label>멘탈</label><div class="pips mp"></div></div>' +
-        '<canvas class="dp-face" width="32" height="32"></canvas>' +
-        '<div class="st"><label>구슬</label><b class="balls"></b></div>' +
-        '<div class="st race"><label>순위</label><b class="rank"></b><small class="remain"></small><small class="lead"></small></div>' +
+      '<div class="dp-race"><b class="rank"></b><small class="remain"></small><small class="lead"></small></div>' +
+      '<div class="dp-hud">' +
+        '<div class="st">' + icon('heart') + '<div class="pips hp"></div></div>' +
+        '<div class="st">' + icon('mind') + '<div class="pips mp"></div></div>' +
+        '<div class="st">' + icon('ball') + '<b class="balls"></b></div>' +
       '</div>' +
+      '<p class="dp-sub"></p>' +
       '<div class="dp-text dp-flow"></div>' +
       '<div class="dp-ctl">' +
-        '<button type="button" data-act="left">◀ 왼쪽으로</button>' +
-        '<button type="button" data-act="fwd">▲ 앞으로</button>' +
-        '<button type="button" data-act="right">오른쪽으로 ▶</button>' +
-      '</div>'
+        '<button type="button" data-act="fwd" aria-label="앞으로">' + ARROW + '</button>' +
+        '<button type="button" data-act="left" aria-label="왼쪽으로 돌기">' + ARROW + '</button>' +
+        '<button type="button" data-act="back" aria-label="뒤로 돌기">' + ARROW + '</button>' +
+        '<button type="button" data-act="right" aria-label="오른쪽으로 돌기">' + ARROW + '</button>' +
+      '</div>' +
+      '<div class="dp-intro"><p></p><i>▼</i></div>'
     );
     ui = {
-      root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], face: $r.find('.dp-face')[0], art: $r.find('.dp-art')[0],
+      root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], art: $r.find('.dp-art')[0],
       hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), card: $r.find('.dp-card'), lead: $r.find('.lead'), rank: $r.find('.rank'),
-      remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash')
+      remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash'), sub: $r.find('.dp-sub'), intro: $r.find('.dp-intro')
     };
-    ray = new DP.Ray(ui.cv);
+    shownSeq = lineSeq;
+    ray = null; fit();
     view = { x: run.x + 0.5, y: run.y + 0.5, a: angleOf(run.dir) };
-    ui.ctl.on('click', 'button', function () { M.act($(this).attr('data-act')); });
+    ui.ctl.on('click', 'button', function () {
+      const b = $(this).addClass('on');
+      setTimeout(function () { b.removeClass('on'); }, 130);
+      this.blur();
+      M.act(b.attr('data-act'));
+    });
+    /* 창의 모양이 바뀌면 그림의 크기도 다시 맞춘다 */
+    let fitTimer = 0;
+    $(window).on('resize.dpmaze orientationchange.dpmaze', function () {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(function () { if (ui && fit()) draw(); }, 120);
+    });
     ui.text.on('dp:after', afterWiki);
     /* 화면을 좌우로 쓸면 돌고, 위로 쓸거나 누르면 나아간다 */
     let sx = 0, sy = 0;
@@ -2625,6 +2772,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     });
     $(document).on('keydown.dpmaze', function (e) {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (mode === 'intro') {
+        if (e.key === 'Enter' || e.key === ' ' || /^Arrow/.test(e.key)) { e.preventDefault(); if (!e.repeat && introNext) introNext(); }
+        return;
+      }
       if (mode === 'event') {
         const opts = ui.text.find('.dp-opt:not(:disabled)');
         let pick = -1;
@@ -2634,19 +2785,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       const key = { ArrowUp: 'fwd', w: 'fwd', W: 'fwd', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowDown: 'back', s: 'back', S: 'back' }[e.key];
-      if (key) { e.preventDefault(); M.act(key); }
+      if (key) { e.preventDefault(); ui.ctl.find('[data-act=' + key + ']').addClass('on'); M.act(key); }
     });
+    /* 누르고 있는 방향키는 화면의 방향키에도 눌린 채로 보인다 */
+    $(document).on('keyup.dpmaze', function () { if (ui) ui.ctl.find('.on').removeClass('on'); });
+    $(window).on('blur.dpmaze', function () { if (ui) ui.ctl.find('.on').removeClass('on'); });
     /* 화면 방식(픽셀 / VHS)을 바꾸면 바로 다시 그린다 */
     const applyLook = function () { if (ui) { ui.root.toggleClass('vhs', DP.look === 'vhs'); draw(); } };
     $(document).on('dp:look.dpmaze', applyLook);
     ui.root.toggleClass('vhs', DP.look === 'vhs');
-    $(document).one(':passageinit', function () { $(document).off('keydown.dpmaze dp:look.dpmaze'); ui = null; ray = null; });
+    $(document).one(':passageinit', function () { $(document).off('keydown.dpmaze keyup.dpmaze dp:look.dpmaze'); $(window).off('.dpmaze'); introNext = null; ui = null; ray = null; });
 
     see();
     say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || '');
-    draw(); refresh();
-    if (!run.intro) { run.intro = true; M.event('미로 입장'); }
+    draw();
+    if (!run.intro) { run.intro = true; intro(refresh); }
     else {
+      refresh();
       const c = cell(run.x, run.y);
       if (c === 'T') M.event(run.ev[run.y * run.w + run.x], function () { setCell(run.x, run.y, 't'); openGates(); });
     }
@@ -5080,8 +5235,8 @@ setup.DP.AMBIENT = [
 &lt;p&gt;입구는 벽에 뚫린 둥근 구멍이다. 패를 대자 불이 들어온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
-&lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 50분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
-&lt;p&gt;허리의 통에 구슬 410개가 쏟아진다. 옆 사람의 통에서는 서른 개 남짓한 소리가 난다. 그 사람이 내 통을 본다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
+&lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p&gt;제340회 데스 파친코에 오신 것을 환영합니다.&lt;/p&gt;
+&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다.”&lt;/p&gt;
 &lt;p&gt;백 년 전에 폐지된 방식의 질문이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“신청인은, 앞으로도 하고 싶은 게 있습니까?”&lt;/p&gt;
