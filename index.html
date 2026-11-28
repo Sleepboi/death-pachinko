@@ -421,7 +421,25 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .pm-handle, .pm-handle:hover, .pm-handle:focus, .pm-handle:active { background: transparent; border: 0; outline: none; }
 .pm-start:hover, .pm-start:focus { background: #ff9999; color: #000; border-color: var(--dr); outline: none; }
 .skip { border: 1px dashed var(--dg); padding: 8px 10px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.skip small { color: #888; font-size: 12px; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.skip small { color: #888; font-size: 12px; }
+
+/* ── 순위 ── */
+.dp-bar .race { line-height: 1.2; }
+.dp-bar .race .rank { color: var(--w); font-size: 26px; line-height: 1; }
+.dp-bar .race .rank small { display: inline; font-size: 13px; color: var(--lg); margin-left: 1px; }
+.dp-bar .race .rank.first { color: var(--y); }
+.dp-bar .race .rank.up { animation: rank-up 0.9s steps(4); }
+.dp-bar .race .rank.down { animation: rank-down 0.9s steps(4); }
+@keyframes rank-up { from { color: var(--g); transform: translateY(-3px); } }
+@keyframes rank-down { from { color: var(--r); transform: translateY(3px); } }
+.dp-bar .race .lead { color: var(--lg); }
+.dp-bar .race .lead.warn { color: var(--r); }
+.pips i { width: 9px; }
+#dp-scene { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50; font-size: 12px; color: var(--y); background: #000; border: 1px solid var(--br); padding: 2px 6px; pointer-events: none; }
+@media (max-width: 480px) {
+  .dp-bar .race { align-items: baseline; }
+  .dp-bar .race .rank { font-size: 20px; }
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -534,6 +552,24 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   [['theme-color', '#000000'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black']].forEach(function (m) {
     const el = document.createElement('meta'); el.name = m[0]; el.content = m[1]; document.head.appendChild(el);
   });
+
+  /* ── 장면 번호 표시: 주소 뒤에 ?scene 을 붙이면 켜지고(그 기기에 기억된다) ?scene=off 로 끈다 ──
+     패시지의 scene-012 같은 태그를 읽어 화면 왼쪽 아래에 #012 를 보여 준다. 고칠 곳을 번호로 말하기 위한 것이다. */
+  (function () {
+    const q = /[?&]scene(?:=(\w+))?(?:&|$)/.exec(location.search);
+    try {
+      if (q) localStorage.setItem('dp-scene-label', q[1] === 'off' ? 'off' : 'on');
+      DP.sceneOn = localStorage.getItem('dp-scene-label') === 'on';
+    } catch (e) { DP.sceneOn = !!q && q[1] !== 'off'; }
+    let el = null;
+    DP.scene = function (name) {
+      if (!DP.sceneOn || typeof Story === 'undefined' || !Story.has(name)) return;
+      const tag = Story.get(name).tags.find((x) => /^scene-\d+$/.test(x));
+      if (!el) { el = document.createElement('div'); el.id = 'dp-scene'; document.body.appendChild(el); }
+      el.textContent = tag ? '#' + tag.slice(6) + ' · ' + name : name;
+    };
+    jQuery(document).on(':passagedisplay', function () { DP.scene(State.passage); });
+  })();
 
   /* ── 탭 제목: 웹 게임이니까 탭도 화면의 일부로 쓴다 ── */
   DP.tab = function (s) { document.title = s ? s + ' · 데스 파친코' : '데스 파친코'; };
@@ -842,6 +878,127 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   };
 })();
 
+/* ───── engine/15-racers.js ───── */
+/* ═══ 데스 파친코 엔진 15 · 다른 참가자들 ═══
+   마흔아홉 명이 같은 미로를 실제로 걷는다. 내가 한 걸음 걸을 때마다 그들도 움직인다.
+   각자 시험 방으로 갔다가(시험을 치르는 동안 멈춘다) 셔터로 가서 아래층으로 떨어진다.
+   길은 층마다 미리 구해 둔 거리 지도를 따라 내려간다(시험 방까지의 거리, 셔터까지의 거리).
+   걷는 속도가 사람마다 다르고, 가끔 멈칫하고, 가끔 쓰러져 배출된다. */
+(function () {
+  'use strict';
+  const DP = setup.DP = setup.DP || {};
+  const R = DP.racers = {};
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+  /* ── 조절값 ── */
+  R.COUNT = 49;
+  R.SPEED = [0.38, 0.64];   /* 걸음마다 실제로 한 칸 나아갈 확률. 사람마다 이 범위에서 정해진다 */
+  R.TEST_WAIT = [8, 18];    /* 시험을 치르는 데 걸리는 걸음 수 */
+  R.STUMBLE = 0.035;        /* 걸음마다 멈칫할 확률 (3~8걸음 멈춘다) */
+  R.EJECT = 0.0022;         /* 걸음마다 배출될 확률. 층이 깊을수록 커진다 */
+  R.KEEP = 6;               /* 이 수 아래로는 배출되지 않는다 */
+
+  /* ── 거리 지도 ── */
+  let cache = { seed: null, f: null };
+  R.fields = function (run) {
+    if (cache.seed === run.seed && cache.f) return cache.f;
+    const W = run.w, N = run.w * run.h, last = run.floors.length - 1;
+    const solid = function (k) { const c = run.d[k]; return c === '#' || c === 'B' || c === 'G' || c === 'g' || c === 'x' || c === 'O' || c === 'H'; };
+    const flood = function (fl, sources) {
+      const d = new Int16Array(N).fill(-1), q = [];
+      let max = 1;
+      sources.forEach(function (s) { const k = s.y * W + s.x; d[k] = 0; q.push(k); });
+      for (let h = 0; h < q.length; h++) {
+        const k = q[h], x = k % W, y = (k - x) / W;
+        for (let i = 0; i < 4; i++) {
+          const nx = x + DIRS[i][0], ny = y + DIRS[i][1], nk = ny * W + nx;
+          if (ny <= fl.y0 || ny >= fl.y1 || d[nk] >= 0 || solid(nk)) continue;
+          d[nk] = d[k] + 1; if (d[nk] > max) max = d[nk];
+          q.push(nk);
+        }
+      }
+      return { d: d, max: max };
+    };
+    const f = run.floors.map(function (fl, i) {
+      const goal = i === last ? [{ x: run.mid, y: fl.y1 }] : fl.gates;
+      return { test: fl.test ? flood(fl, [fl.test]) : null, gate: flood(fl, goal) };
+    });
+    cache = { seed: run.seed, f: f };
+    return f;
+  };
+
+  /* ── 참가자 만들기 ── */
+  R.init = function (run) {
+    const st = run.rs, used = { 7: 1, 44: 1, 457: 1, 931: 1 }, tints = ['a', 'b', 'd', 'e'];
+    const start = { x: run.mid, y: 1 };
+    run.npcs = [];
+    for (let i = 0; i < R.COUNT; i++) {
+      let id;
+      do { id = 1 + DP.randInt(st, 998); } while (used[id]);
+      used[id] = 1;
+      run.npcs.push({
+        id: id, x: start.x, y: start.y, f: 0, s: run.floors[0].test ? 0 : 2,
+        w: 1 + DP.randInt(st, 16),                                     /* 줄 서서 차례로 들어온다 */
+        p: R.SPEED[0] + DP.rand(st) * (R.SPEED[1] - R.SPEED[0]),
+        t: tints[i % tints.length], out: 0
+      });
+    }
+    run.remain = R.COUNT + 1;
+  };
+
+  /* ── 한 걸음: 일어난 일을 돌려준다 [{type:'floor'|'eject'|'finish', npc}] ── */
+  R.tick = function (run) {
+    const F = R.fields(run), W = run.w, st = run.rs, last = run.floors.length - 1, events = [];
+    for (let i = 0; i < run.npcs.length; i++) {
+      const n = run.npcs[i];
+      if (n.out) continue;
+      if (run.remain > R.KEEP && DP.rand(st) < R.EJECT * (1 + n.f * 0.3)) { n.out = 1; run.remain--; events.push({ type: 'eject', npc: n }); continue; }
+      if (n.w > 0) { n.w--; if (n.w === 0 && n.s === 1) n.s = 2; continue; }
+      if (DP.rand(st) < R.STUMBLE) { n.w = 3 + DP.randInt(st, 6); continue; }
+      if (DP.rand(st) > n.p) continue;
+      const k = n.y * W + n.x, field = n.s === 0 ? F[n.f].test.d : F[n.f].gate.d, here = field[k];
+      if (here === 0) {
+        if (n.s === 0) { n.s = 1; n.w = R.TEST_WAIT[0] + DP.randInt(st, R.TEST_WAIT[1] - R.TEST_WAIT[0] + 1); continue; }
+        if (n.f === last) { n.out = 2; events.push({ type: 'finish', npc: n }); continue; }
+        /* 셔터 위에 섰다: 아래층으로 떨어진다 */
+        n.y += 1; n.f += 1; n.s = run.floors[n.f].test ? 0 : 2;
+        events.push({ type: 'floor', npc: n });
+        continue;
+      }
+      /* 거리가 줄어드는 이웃 칸으로 간다(여럿이면 아무거나) */
+      let best = -1, count = 0;
+      for (let d = 0; d < 4; d++) {
+        const nk = (n.y + DIRS[d][1]) * W + n.x + DIRS[d][0], v = field[nk];
+        if (v >= 0 && v < here) { count++; if (DP.randInt(st, count) === 0) best = d; }
+      }
+      if (best >= 0) { n.x += DIRS[best][0]; n.y += DIRS[best][1]; }
+    }
+    return events;
+  };
+
+  /* ── 얼마나 내려왔나: 층 + 그 층에서의 진행(0~1). 순위를 매기는 데 쓴다 ── */
+  R.score = function (run, who) {
+    const F = R.fields(run)[who.f], k = who.y * run.w + who.x;
+    if (!F.test) { const g = F.gate.d[k]; return who.f + 1 - (g < 0 ? F.gate.max : g) / (F.gate.max + 1); }
+    if (who.s === 0) { const t = F.test.d[k]; return who.f + 0.5 * (1 - (t < 0 ? F.test.max : t) / (F.test.max + 1)); }
+    if (who.s === 1) return who.f + 0.5;
+    const g = F.gate.d[k];
+    return who.f + 0.5 + 0.5 * (1 - (g < 0 ? F.gate.max : g) / (F.gate.max + 1));
+  };
+  /* 나의 순위, 가장 앞선 참가자 */
+  R.standing = function (run, me) {
+    const mine = R.score(run, me);
+    let ahead = 0, top = null, topScore = -1;
+    run.npcs.forEach(function (n) {
+      if (n.out) return;
+      const s = R.score(run, n);
+      if (s > mine) ahead++;
+      if (s > topScore) { topScore = s; top = n; }
+    });
+    return { rank: ahead + 1, of: run.remain, top: top, topFloor: top ? top.f : -1, mine: mine, topScore: topScore };
+  };
+})();
+
 /* ───── engine/20-raycaster.js ───── */
 /* ═══ 데스 파친코 엔진 20 · 1인칭 화면 (레이캐스터) ═══
    tinyraycaster(ssloy, WTFPL)가 보여 준 순서 그대로다: 기둥마다 광선을 쏘고 → 벽 높이를 정하고 →
@@ -852,6 +1009,14 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   'use strict';
   const DP = setup.DP = setup.DP || {};
   const TS = 32, SH = 8, FOVK = 0.78;
+
+  /* 8×8 Bayer 무늬: 디더에 쓰는 문턱값 */
+  const BAYER = [
+    0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26,
+    12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+    3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25,
+    15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21
+  ];
 
   const pack = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
@@ -1041,6 +1206,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     const p = DP.PALETTES[i];
     this.pal = p;
     this.tex = { outer: wallTex(p, 'outer'), pin: wallTex(p, 'pin'), plain: wallTex(p, 'plain'), neon: wallTex(p, 'neon'), door: wallTex(p, 'door'), sealed: wallTex(p, 'sealed') };
+    this.inkHi = pack(p.pin[0], p.pin[1], p.pin[2]);
+    this.inkLo = pack(clamp(p.ceil[0] * 0.4), clamp(p.ceil[1] * 0.4), clamp(p.ceil[2] * 0.4));
     this.floorSh = []; this.ceilSh = [];
     for (let s = 0; s < SH; s++) {
       const m = Math.pow(1 - s / SH, 1.35);
@@ -1140,6 +1307,20 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         }
       }
     }
+    /* 디더: 밝기를 Bayer 무늬에 견주어 두 가지 색의 점으로 바꾼다(raster-game-skill의 Bayer Dither와 같은 방식).
+       v.dither가 1보다 작으면 그 비율만큼의 점만 바뀌어서, 색이 조금씩 빠져나가는 것처럼 보인다. */
+    if (v.dither > 0) {
+      const hi = this.inkHi, lo = this.inkLo, amount = v.dither;
+      for (let y = 0; y < h; y++) {
+        const row = y * w, by = (y & 7) * 8, by2 = ((y + 3) & 7) * 8;
+        for (let x = 0; x < w; x++) {
+          if (amount < 1 && BAYER[by2 + ((x + 5) & 7)] / 64 >= amount) continue;
+          const c = buf[row + x];
+          const lum = ((c & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + ((c >> 16) & 255) * 0.11) / 255;
+          buf[row + x] = Math.min(1, lum * 1.5) > (BAYER[by + (x & 7)] + 0.5) / 64 ? hi : lo;
+        }
+      }
+    }
     this.ctx.putImageData(this.img, 0, 0);
   };
 
@@ -1171,10 +1352,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   const SNAP = 'dp-run-v1';
 
   /* ── 조절값 ── */
-  M.MAX_HP = 6;
-  M.MAX_MP = 6;
+  M.MAX_HP = 7;
+  M.MAX_MP = 7;
   M.START_BALLS = 410;                           /* 응모 41년 차 × 10 */
-  M.LEAD_TICKS = [25, 27, 40, 40, 40, 27, 21];   /* 1위 참가자가 층 하나를 지나는 데 걸리는 걸음 수 */
   M.DARK = [1, 1.05, 1.15, 1.25, 1.4, 1.5, 1.1]; /* 층별 어둠 */
 
   let run = null, ray = null, ui = null, busy = false, mode = 'move', evDone = null, view = null, lines = [];
@@ -1187,14 +1367,16 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     seed = (seed === undefined ? Math.floor(Math.random() * 1e9) : seed) | 0;
     const b = DP.genBoard(seed, DP.ENCOUNTERS);
     try { sessionStorage.removeItem(SNAP); } catch (e) { /* 무시 */ }
-    return {
+    const R = {
       seed: seed, w: b.w, h: b.h, d: b.d, floors: b.floors, ev: b.ev, mid: b.mid,
       x: b.start.x, y: b.start.y, dir: 1,
       hp: M.MAX_HP, mp: M.MAX_MP, balls: M.START_BALLS,
-      tick: 0, floor: 0, lead: 0, leadFloor: 0, remain: 50,
+      tick: 0, floor: 0, leadFloor: 0, remain: 50, rank: 1, npcs: [],
       seen: new Array(b.w * b.h).fill(0), path: [b.start.y * b.w + b.start.x],
       flags: {}, ans: {}, att: 0, out: null, intro: false, rs: { s: seed ^ 0x51ed270b }
     };
+    DP.racers.init(R);
+    return R;
   };
 
   const cell = (x, y) => run.d[y * run.w + x];
@@ -1206,19 +1388,36 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   M.roll = (p) => DP.rand(run.rs) < p;
   M.run = () => run;
 
-  /* ── 경쟁: 쉰 명 중 한 명만 나간다. 걸음마다 1위 참가자도 내려간다 ── */
+  /* ── 경쟁: 50명 중 한 명만 나간다. 내가 한 걸음 걸을 때마다 다른 참가자들도 움직인다 ── */
+  const num = (id) => String(id).padStart(4, '0');
+  const me = function () {
+    const t = run.floors[run.floor].test;
+    return { x: run.x, y: run.y, f: run.floor, s: !t || cell(t.x, t.y) === 't' ? 2 : 0 };
+  };
+  M.standing = () => DP.racers.standing(run, me());
   function raceTick(n) {
     for (let i = 0; i < n; i++) {
-      const f = Math.min(M.LEAD_TICKS.length - 1, Math.floor(run.lead));
-      run.lead += (0.6 + 0.8 * DP.rand(run.rs)) / M.LEAD_TICKS[f];
-      if (run.remain > 7 && DP.rand(run.rs) < 0.2) run.remain--;
+      DP.racers.tick(run).forEach(function (e) {
+        if (e.type === 'finish') { if (!run.out) { run.out = 'late'; run.winner = e.npc.id; } }
+        else if (e.type === 'floor') {
+          if (e.npc.f > run.leadFloor) {
+            run.leadFloor = e.npc.f;
+            if (e.npc.f > run.floor) note('방송 │ “선두 ' + num(e.npc.id) + '번 참가자가 ' + (e.npc.f + 1) + '층에 진입했습니다.”' + (e.npc.f === run.floors.length - 1 ? ' 데스 홀이 얼마 남지 않았다.' : ''));
+          }
+        } else if (e.type === 'eject' && e.npc.f === run.floor && DP.rand(run.rs) < 0.5) {
+          note('방송 │ “' + num(e.npc.id) + '번 참가자, 회복되셨습니다. 축하합니다.”');
+        }
+      });
     }
-    const lf = Math.floor(run.lead);
-    if (lf > run.leadFloor) {
-      run.leadFloor = lf;
-      if (lf >= run.floors.length) { if (!run.out) run.out = 'late'; }
-      else if (lf > run.floor) note('방송 │ “1위 참가자가 ' + (lf + 1) + '층에 진입했습니다.”' + (lf === run.floors.length - 1 ? ' 데스 홀이 얼마 남지 않았다.' : ''));
+  }
+  /* 셔터가 어느 쪽에 있는지: 시험을 치르고 나면 소리로 알려 준다 */
+  function gateSide() {
+    const d = DP.racers.fields(run)[run.floor].gate.d, here = d[run.y * run.w + run.x];
+    for (let rel = 0; rel < 4; rel++) {
+      const dir = (run.dir + rel) % 4, v = d[(run.y + DY[dir]) * run.w + run.x + DX[dir]];
+      if (v >= 0 && v < here) return ['앞쪽', '오른쪽', '뒤쪽', '왼쪽'][rel];
     }
+    return '';
   }
 
   /* ── 수치 변화 ── */
@@ -1231,8 +1430,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       if (v < 0) { DP.sfx.hurt(); flash('hurt'); if (navigator.vibrate) navigator.vibrate(60); } else DP.sfx.heal();
       if (run.hp <= 0 && !run.out) run.out = 'hp';
     } else if (k === 'mp') {
+      const before = run.mp;
       run.mp = Math.max(0, Math.min(M.MAX_MP, run.mp + v));
       label = '멘탈 ' + sign(v);
+      if (before > 3 && run.mp <= 3 && run.mp > 0) say('색이 빠져나간다. 벽이 점으로 보이기 시작한다.');
+      else if (before <= 3 && run.mp > 3) say('색이 돌아온다.');
       if (v < 0) { DP.sfx.bump(); flash('mind'); } else DP.sfx.heal();
       if (run.mp <= 0 && !run.out) run.out = 'mp';
     } else if (k === 'balls') {
@@ -1284,6 +1486,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       c.fillStyle = '#2a2a55'; c.fillRect(px, py, cs, cs);
       if (MARK[ch]) { c.fillStyle = MARK[ch]; c.fillRect(px + 2, py + 2, cs - 4, cs - 4); }
     }
+    (run.npcs || []).forEach(function (n) {
+      const i = n.x - run.x, j = n.y - run.y;
+      if (n.out || Math.abs(i) > R || Math.abs(j) > R || !run.seen[n.y * run.w + n.x]) return;
+      c.fillStyle = '#aaaaaa'; c.fillRect((i + R) * cs + 3, (j + R) * cs + 3, 2, 2);
+    });
     /* 나: 바라보는 쪽으로 뾰족한 표시 */
     const p = R * cs;
     c.fillStyle = '#fff'; c.fillRect(p + 2, p + 2, 4, 4);
@@ -1306,11 +1513,18 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
     }
+    (run.npcs || []).forEach(function (n) {
+      if (n.out || n.y < y0 || n.y > y1 || (n.x === run.x && n.y === run.y)) return;
+      /* 같은 칸에 여럿이 겹치지 않게 조금씩 비껴 세운다 */
+      out.push({ x: n.x + 0.5 + ((n.id % 5) - 2) * 0.09, y: n.y + 0.5 + ((n.id % 3) - 1) * 0.09, t: (n.s === 1 || n.w > 3 ? 'sit_' : 'fig_') + n.t });
+    });
     return out;
   }
+  /* 멘탈이 3 이하로 떨어지면 화면이 두 가지 색의 점으로 무너진다 */
+  const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
   function draw() {
     if (!ray) return;
-    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites() });
+    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), dither: ditherOf() });
   }
   function tween(to, ms, done) {
     const from = { x: view.x, y: view.y, a: view.a };
@@ -1365,12 +1579,18 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     ui.mp.html(pips(run.mp, M.MAX_MP));
     ui.balls.text(DP.fmt(run.balls));
     ui.floor.text((run.floor + 1) + '층');
-    const lf = Math.min(run.floors.length, Math.floor(run.lead) + 1);
-    ui.lead.text(lf > run.floor + 1 ? lf + '층' : lf === run.floor + 1 ? '같은 층' : '당신');
-    ui.lead.toggleClass('warn', lf > run.floor + 1);
-    ui.remain.text('남은 참가자 ' + run.remain);
+    const st = M.standing();
+    if (st.rank !== run.rank) {
+      ui.rank.removeClass('up down').each(function () { void this.offsetWidth; }).addClass(st.rank < run.rank ? 'up' : 'down');
+      run.rank = st.rank;
+    }
+    ui.rank.html(st.rank + '<small>위</small>');
+    ui.rank.toggleClass('first', st.rank === 1);
+    ui.remain.text('남은 ' + st.of + '명 중');
+    ui.lead.text(st.rank === 1 ? '내가 선두다' : '선두는 ' + (st.topFloor + 1) + '층' + (st.topFloor > run.floor ? ' ▼' : ''));
+    ui.lead.toggleClass('warn', st.topFloor > run.floor);
     drawFace();
-    DP.tab((run.floor + 1) + '층 · 남은 참가자 ' + run.remain);
+    DP.tab(st.rank + '위 · ' + (run.floor + 1) + '층 · 남은 ' + st.of + '명');
   }
   function flash(kind) {
     if (!ui) return;
@@ -1410,7 +1630,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     run.dir = (run.dir + (a === 'left' ? 3 : a === 'right' ? 1 : 2)) % 4;
     DP.sfx.turn();
     tween({ x: view.x, y: view.y, a: angleOf(run.dir) }, a === 'back' ? 260 : 150, function () {
-      view.a = angleOf(run.dir); busy = false; refresh(); snapshot();
+      view.a = angleOf(run.dir); busy = false; after();
     });
   };
   function bump() {
@@ -1464,7 +1684,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     if (!fl.gates.length) return;
     fl.gates.forEach((g) => setCell(g.x, g.y, 'g'));
     DP.sfx.gate();
-    say('덜컹. 어디선가 셔터가 올라간다. 아래로 가는 길이 열렸다.');
+    const side = gateSide();
+    say('덜컹. ' + (side ? side + '에서' : '어디선가') + ' 셔터가 올라가는 소리가 난다. 아래로 가는 길이 열렸다.');
     see();
   }
   function after() {
@@ -1483,6 +1704,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   M.event = function (name, onDone) {
     if (!Story.has(name)) { if (onDone) onDone(); after(); return; }
     mode = 'event'; evDone = onDone || null;
+    if (DP.scene) DP.scene(name);
     ui.root.addClass('in-event');
     const art = EV_ART[name] || (name.indexOf('시험') === 0 ? 'term' : EV_SPRITE(name));
     ui.root.toggleClass('has-art', !!(art && DP.drawArt(ui.art, art)));
@@ -1508,6 +1730,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   }
   M.closeEvent = function () {
     mode = 'move';
+    if (DP.scene) DP.scene('미로');
     ui.root.removeClass('in-event has-art');
     ui.text.empty();
     const cb = evDone; evDone = null;
@@ -1524,6 +1747,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const s = JSON.parse(sessionStorage.getItem(SNAP) || 'null');
       if (s && s.seed === run.seed && s.tick >= run.tick) { Object.keys(s).forEach((k) => { run[k] = s[k]; }); }
     } catch (e) { /* 무시 */ }
+    if (!run.npcs || !run.npcs.length) DP.racers.init(run);
     M.leaving = false; busy = false; mode = 'move'; evDone = null; lines = [];
     const $r = $(root).addClass('dp-flow-host').html(
       '<div class="dp-view crt">' +
@@ -1537,7 +1761,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         '<div class="st"><label>멘탈</label><div class="pips mp"></div></div>' +
         '<canvas class="dp-face" width="32" height="32"></canvas>' +
         '<div class="st"><label>구슬</label><b class="balls"></b></div>' +
-        '<div class="st race"><label>1위</label><b class="lead"></b><small class="remain"></small></div>' +
+        '<div class="st race"><label>순위</label><b class="rank"></b><small class="remain"></small><small class="lead"></small></div>' +
       '</div>' +
       '<div class="dp-text dp-flow"></div>' +
       '<div class="dp-ctl">' +
@@ -1549,7 +1773,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     );
     ui = {
       root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], face: $r.find('.dp-face')[0], art: $r.find('.dp-art')[0],
-      hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), lead: $r.find('.lead'),
+      hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), lead: $r.find('.lead'), rank: $r.find('.rank'),
       remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash')
     };
     ray = new DP.Ray(ui.cv);
@@ -1623,14 +1847,12 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     });
     c.stroke();
     /* 다른 구슬들(남은 참가자) */
-    const st = { s: R.seed ^ 0x2545f491 }, open = [];
-    R.d.forEach((ch, k) => { if (ch === '.' || ch === 'e' || ch === 't') open.push(k); });
-    for (let i = 0; i < Math.min(R.remain - 1, open.length); i++) {
-      const k = open.splice(DP.randInt(st, open.length), 1)[0];
-      const px = (k % R.w) * cs + cs / 2, py = Math.floor(k / R.w) * cs + cs / 2;
+    (R.npcs || []).forEach(function (n) {
+      if (n.out) return;
+      const px = n.x * cs + cs / 2 + ((n.id % 5) - 2) * 1.5, py = n.y * cs + cs / 2 + ((n.id % 3) - 1) * 1.5;
       c.fillStyle = '#aaaaaa'; c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fill();
       c.fillStyle = '#fff'; c.fillRect(px - 2, py - 2, 2, 2);
-    }
+    });
     /* 나 */
     const mx = R.x * cs + cs / 2, my = R.y * cs + cs / 2;
     c.fillStyle = '#ff55ff'; c.beginPath(); c.arc(mx, my, 4.5, 0, 7); c.fill();
@@ -1852,9 +2074,56 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         });
       };
 
+      /* ── 불꽃 갈기: Doom의 불 알고리즘 ──
+         칸마다 열기(0~36)를 갖는다. 불씨 줄은 늘 뜨겁고, 나머지 칸은 이웃 칸의 열기에서 조금 식은 값을 물려받는다.
+         양옆은 기계 옆면이 불씨라서 바깥으로 번지며 위로 눕고, 머리 위는 기계 윗면이 불씨라서 위로 타오른다. */
+      const FW = 21, FY = 22, FH = 228, TW = 172, TH = 28;
+      const fireL = new Uint8Array(FW * FH), fireR = new Uint8Array(FW * FH), fireT = new Uint8Array(TW * TH);
+      const fireCv = document.createElement('canvas');
+      fireCv.width = W; fireCv.height = H;
+      const fireCtx = fireCv.getContext('2d'), fireImg = fireCtx.createImageData(W, H), firePx = new Uint32Array(fireImg.data.buffer);
+      const rgba = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      const HEAT = [rgba(85, 0, 0), rgba(170, 0, 0), rgba(255, 85, 85), rgba(255, 170, 0), rgba(255, 255, 85), rgba(255, 255, 255)];
+      const heat = (v) => HEAT[v < 5 ? 0 : v < 11 ? 1 : v < 18 ? 2 : v < 25 ? 3 : v < 32 ? 4 : 5];
+      let fireAt = 0;
+      const stepFire = function (now, hot) {
+        const sideStep = function (g, phase) {
+          for (let y = 0; y < FH; y++) {
+            /* 불씨는 옆면 가운데가 가장 뜨겁고, 위아래 끝으로 갈수록 약하다. 맨 위 몇 줄에는 불씨가 없어 올라온 불만 보인다 */
+            const k = (y - 24) / (FH - 24), env = k < 0 ? 0 : Math.sqrt(Math.sin(Math.PI * Math.min(1, k)));
+            const wave = 0.5 + 0.3 * Math.sin(y * 0.11 + now * 0.004 + phase) + 0.2 * Math.sin(y * 0.37 - now * 0.007);
+            g[y * FW] = Math.round((hot ? 36 : 12 + 20 * wave) * env);
+            for (let x = 1; x < FW; x++) {
+              const sy = Math.min(FH - 1, y + 1 + (Math.random() * 2 | 0));
+              const v = g[x - 1 + sy * FW] - (Math.random() * 5 | 0);
+              g[x + y * FW] = v > 0 ? v : 0;
+            }
+          }
+        };
+        sideStep(fireL, 0); sideStep(fireR, 2.1);
+        for (let x = 0; x < TW; x++) fireT[x + (TH - 1) * TW] = hot ? 36 : 10 + Math.round(18 * (0.5 + 0.3 * Math.sin(x * 0.09 - now * 0.003) + 0.2 * Math.sin(x * 0.31 + now * 0.006)));
+        for (let y = 0; y < TH - 1; y++) for (let x = 0; x < TW; x++) {
+          const sx = Math.max(0, Math.min(TW - 1, x + (Math.random() * 3 | 0) - 1));
+          const v = fireT[sx + (y + 1) * TW] - (Math.random() * 4 | 0);
+          fireT[x + y * TW] = v > 0 ? v : 0;
+        }
+        firePx.fill(0);
+        for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+          const l = fireL[x + y * FW], r = fireR[x + y * FW];
+          if (l) firePx[(FY + y) * W + 23 - x] = heat(l);
+          if (r) firePx[(FY + y) * W + 196 + x] = heat(r);
+        }
+        for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+          const v = fireT[x + y * TW];
+          if (v) firePx[(41 - TH + y) * W + 24 + x] = heat(v);
+        }
+        fireCtx.putImageData(fireImg, 0, 0);
+      };
+
       const frame = function (now) {
         if (!alive) return;
         if (now - last > 95) { last = now; stepBalls(now); }
+        if (now - fireAt > 45) { fireAt = now; stepFire(now, now < hitUntil); }
         const hit = now < hitUntil, beat = Math.floor(now / 90);
         $m.toggleClass('hit', hit);
         c.clearRect(0, 0, W, H);
@@ -1863,14 +2132,10 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         px(24, 40, 172, 256, '#16161e'); px(24, 40, 172, 2, '#555555'); px(24, 40, 2, 256, '#555555'); px(194, 40, 2, 256, '#333333');
         px(30, 296, 24, 8, '#333333'); px(166, 296, 24, 8, '#333333');
 
-        /* 양옆의 불꽃 갈기 */
-        for (let y = 46; y < 246; y++) {
-          const f = 4 + 4 * Math.sin(y * 0.23 + now * 0.006) + 2.5 * Math.sin(y * 0.61 - now * 0.011);
-          const w = Math.max(1, f);
-          px(22 - w, y, w + 9, 1, '#aa0000'); px(189, y, w + 9, 1, '#aa0000');
-          px(24 - w * 0.5, y, 5 + w * 0.5, 1, '#ff5555'); px(191, y, 5 + w * 0.5, 1, '#ff5555');
-          if ((y + beat) % 5 < 2) { px(27, y, 2, 1, '#ffff55'); px(191, y, 2, 1, '#ffff55'); }
-        }
+        /* 불꽃 갈기(위에서 구한 불)와, 옆면을 따라 켜지는 등 */
+        c.drawImage(fireCv, 0, 0);
+        px(26, 46, 5, 200, '#aa0000'); px(189, 46, 5, 200, '#aa0000');
+        for (let y = 46; y < 246; y++) if ((y + beat) % 5 < 2) { px(28, y, 2, 1, '#ffff55'); px(190, y, 2, 1, '#ffff55'); }
 
         /* 뿔과 간판 */
         horn(40, 44, 20, 42, -12); horn(180, 44, 20, 42, 12);
@@ -2600,7 +2865,7 @@ setup.DP.AMBIENT = [
   "통 속에서 구슬이 찰랑거린다. 41년 치의 소리.",
   "복도 끝에서 그림자 하나가 꺾여 사라진다.",
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
-];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title" position="150,25" size="100,100">&lt;div class=&quot;title&quot;&gt;
+];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;div class=&quot;title&quot;&gt;
 &lt;&lt;machine &quot;뉴스&quot;&gt;&gt;
 &lt;span class=&quot;l0&quot;&gt;4 · 4 · 4&lt;/span&gt;
 &lt;span class=&quot;l1&quot;&gt;축하드립니다&lt;/span&gt;
@@ -2610,46 +2875,46 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;tag&quot;&gt;모두가 죽음을 바란다.&lt;br&gt;죽으려면, 죽음보다 힘든 길을 살아서 통과해야 한다.&lt;/p&gt;
 &lt;&lt;found&gt;&gt;
 &lt;p class=&quot;credit&quot;&gt;소리가 납니다 · 한 판에 15분쯤&lt;/p&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv" position="275,25" size="100,100">&lt;&lt;tv&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;tv&gt;&gt;
 &lt;p&gt;벽걸이 TV 아래, 내 자리 전화기에 불이 들어와 있다.&lt;/p&gt;
 &lt;p&gt;제7관할 추첨청 통보과. 오늘 내 몫의 안내 전화는 세 통 남았다.&lt;/p&gt;
 &lt;&lt;go &quot;콜센터&quot; &quot;헤드셋을 쓴다&quot;&gt;&gt;
 &lt;&lt;/tv&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="책상" tags="" position="400,25" size="100,100">&lt;div class=&quot;desk&quot;&gt;
 &lt;div class=&quot;idcard&quot;&gt;&lt;b&gt;통보과 상담원 L7-4471&lt;/b&gt;재직 4년 7개월 · 특례까지 95년 5개월&lt;/div&gt;
 &lt;div class=&quot;todo&quot;&gt;제340회 당첨 안내&lt;br&gt;&lt;b&gt;&lt;&lt;= $done&gt;&gt;&lt;/b&gt; / 50 완료&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="" position="525,25" size="100,100">&lt;&lt;set $done to 47&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;set $done to 47&gt;&gt;
 &lt;&lt;include &quot;책상&quot;&gt;&gt;
 &lt;&lt;skipcalls &quot;준비 3&quot; &quot;통화를 건너뛰고 7일 뒤 저녁으로 ▶&quot;&gt;&gt;
 &lt;p&gt;추첨청 직원은 응모할 수 없다. 대신 백 년을 채우면 추첨도 미로도 없이 마침표를 받는다. 직원 특례다.&lt;/p&gt;
 &lt;p&gt;95년 5개월. 나는 매일 아침 그 숫자부터 본다.&lt;/p&gt;
-&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="" position="650,25" size="100,100">&lt;&lt;set $done to 48&gt;&gt;
+&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;set $done to 48&gt;&gt;
 &lt;&lt;include &quot;책상&quot;&gt;&gt;
-&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="" position="775,25" size="100,100">&lt;&lt;set $done to 49&gt;&gt;
+&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;set $done to 49&gt;&gt;
 &lt;&lt;include &quot;책상&quot;&gt;&gt;
 &lt;p&gt;오늘의 마지막 번호.&lt;/p&gt;
-&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="" position="900,25" size="100,100">&lt;&lt;include &quot;책상&quot;&gt;&gt;
+&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;include &quot;책상&quot;&gt;&gt;
 &lt;p&gt;통화는 끝났다. 남은 건 입력뿐이다.&lt;/p&gt;
-&lt;&lt;registry&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
+&lt;&lt;registry&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;now&quot;&gt;D-7&lt;/i&gt;&lt;i&gt;D-6&lt;/i&gt;&lt;i&gt;D-5&lt;/i&gt;&lt;i&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다. 사번을 대자 창구 직원이 봉투를 내민다.&lt;/p&gt;
 &lt;p&gt;“대리 수령이시네요. 여기 서명요.” 묻는 건 그게 전부다.&lt;/p&gt;
 &lt;p&gt;입장 패. 손바닥만 한 금속판이다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;0457-2291&lt;small&gt;응모 41년 차 · 지급 구슬 410개&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;미로 안에서 쓰는 구슬은 응모 연차만큼 나온다. 410개면 내가 통보해 본 사람들 중에서도 많은 편이다.&lt;/p&gt;
 &lt;p&gt;신청한 적이 없다던 사람이, 41년 동안 해마다 응모를 갱신했다.&lt;/p&gt;
-&lt;&lt;go &quot;준비 2&quot; &quot;서랍에 넣는다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="10" name="준비 2" tags="" position="150,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;past&quot;&gt;D-7&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-6&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-5&lt;/i&gt;&lt;i class=&quot;now&quot;&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
+&lt;&lt;go &quot;준비 2&quot; &quot;서랍에 넣는다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="10" name="준비 2" tags="scene-008" position="150,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;past&quot;&gt;D-7&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-6&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-5&lt;/i&gt;&lt;i class=&quot;now&quot;&gt;D-4&lt;/i&gt;&lt;i&gt;D-3&lt;/i&gt;&lt;i&gt;D-2&lt;/i&gt;&lt;i&gt;D-1&lt;/i&gt;&lt;i&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;나흘째. 다른 당첨자들에게 사전 안내를 돌리는 중에, 내 자리 전화가 먼저 울린다.&lt;/p&gt;
-&lt;&lt;dialog &quot;다시 걸려 온 전화&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="준비 3" tags="" position="275,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;past&quot;&gt;D-7&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-6&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-5&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-4&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-3&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-2&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-1&lt;/i&gt;&lt;i class=&quot;now&quot;&gt;당일&lt;/i&gt;&lt;/div&gt;
+&lt;&lt;dialog &quot;다시 걸려 온 전화&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="준비 3" tags="scene-009" position="275,150" size="100,100">&lt;div class=&quot;days&quot;&gt;&lt;i class=&quot;past&quot;&gt;D-7&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-6&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-5&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-4&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-3&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-2&lt;/i&gt;&lt;i class=&quot;past&quot;&gt;D-1&lt;/i&gt;&lt;i class=&quot;now&quot;&gt;당일&lt;/i&gt;&lt;/div&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 재직 4년 7개월 7일.&lt;/p&gt;
 &lt;p&gt;미로의 입구는 관할청 지하에 있다. 직원 통로가 아니라 당첨자 통로로 내려가는 건 처음이다.&lt;/p&gt;
 &lt;p&gt;50명이 줄을 서 있다. 아무도 말하지 않는다. 모두 표정이 밝다.&lt;/p&gt;
 &lt;p&gt;입구는 벽에 뚫린 둥근 구멍이다. 구슬을 넣는 구멍처럼 생겼다. 패를 대자 불이 들어온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
-&lt;&lt;startmaze &quot;들어간다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 50분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
+&lt;&lt;startmaze &quot;들어간다&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p class=&quot;pa&quot;&gt;“제340회 데스 파친코에 오신 것을 환영합니다. 참가자는 50분, 데스 홀은 하나입니다. 가장 먼저 닿으신 한 분이 그 자리에서 마침표를 찍습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“층마다 시험이 있습니다. 시험을 치르면 아래로 가는 셔터가 열립니다. 한번 내려가면 올라올 수 없습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“다치셔도 걱정하지 마십시오. 이곳에서는 아무도 죽지 않습니다. 끝에 닿기 전까지는.”&lt;/p&gt;
 &lt;p&gt;허리의 통에 구슬 410개가 쏟아진다. 옆 사람의 통에서는 서른 개 남짓한 소리가 난다. 그 사람이 내 통을 본다.&lt;/p&gt;
-&lt;p&gt;체력이든 멘탈이든, 어느 쪽이 바닥나면 회복실로 실려 나간다. 살아서.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
+&lt;p&gt;체력이든 멘탈이든, 어느 쪽이 바닥나면 회복실로 실려 나간다. 살아서.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다.”&lt;/p&gt;
 &lt;p&gt;백 년 전에 폐지된 방식의 질문이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“신청인은, 앞으로도 하고 싶은 게 있습니까?”&lt;/p&gt;
@@ -2671,11 +2936,11 @@ setup.DP.AMBIENT = [
 &lt;p&gt;한참 뒤에야 스피커가 말한다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“무응답. 기록합니다.”&lt;/p&gt;
 &lt;&lt;fx hp -1 tick 4&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 2" tags="" position="775,150" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 2" tags="scene-012" position="775,150" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“영원히 산다면, 오늘의 당신은 몇 번째 당신입니까?”&lt;/p&gt;
 &lt;p&gt;기둥 사이의 틈은 돌 때마다 열렸다 닫힌다.&lt;/p&gt;
 &lt;&lt;opt &quot;틈이 열릴 때 뛰어든다&quot;&gt;&gt;
-&lt;&lt;if setup.DP.maze.roll(0.55)&gt;&gt;
+&lt;&lt;if setup.DP.maze.roll(0.65)&gt;&gt;
 &lt;p&gt;어깨가 스친다. 그래도 빠져나온다. 등 뒤에서 틈이 닫힌다.&lt;/p&gt;
 &lt;&lt;else&gt;&gt;
 &lt;p&gt;기둥 사이에 낀다. 갈비뼈에서 소리가 난다. 기둥은 나를 뱉어 내고 계속 돈다.&lt;/p&gt;
@@ -2692,7 +2957,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;“첫 번째.” 말하고 나니 거짓말 같다. 거울마다 내가 너무 많다.&lt;/p&gt;
 &lt;p&gt;대답을 들은 기둥들이 잠깐 멈춘다. 그 틈으로 걸어 나간다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 3" tags="" position="900,150" size="100,100">&lt;p&gt;불이 꺼진다. 완전한 어둠.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 3" tags="scene-013" position="900,150" size="100,100">&lt;p&gt;불이 꺼진다. 완전한 어둠.&lt;/p&gt;
 &lt;p&gt;그리고 목소리.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“저는, 잘 지내거든요.”&lt;/p&gt;
 &lt;p&gt;한서윤이다. 며칠 전의 통화가 그대로 재생된다. 미로는 패 주인의 기록을 가지고 있다.&lt;/p&gt;
@@ -2711,7 +2976,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;벽에 두 번 부딪힌다. 세 번째에 문이 열린다.&lt;/p&gt;
 &lt;p&gt;손을 떼도 목소리가 귀에 남아 있다.&lt;/p&gt;
 &lt;&lt;fx hp -1 mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 4" tags="" position="25,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 4" tags="scene-014" position="25,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“백 년을 더 산다면, 무엇을 하겠습니까? 답을 적으면 문이 열립니다.”&lt;/p&gt;
 &lt;p&gt;문은 두 개다. 아래로 가는 문은 닫혀 있고, 다른 문에는 초록색으로 ‘출구’라고 적혀 있다.&lt;/p&gt;
 &lt;&lt;ask &quot;hundred&quot; &quot;백 년 동안 할 일&quot;&gt;&gt;
@@ -2735,7 +3000,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;초록색 문은 열리지 않는다. 아래로 가는 문이, 아주 느리게 열린다.&lt;/p&gt;
 &lt;&lt;fx tick 6&gt;&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="18" name="시험 5" tags="" position="150,275" size="100,100">&lt;p&gt;허리까지 물이 찬 통로. 수면에 장면들이 떠 있다. 전부 내 것이다.&lt;/p&gt;
+&lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="18" name="시험 5" tags="scene-015" position="150,275" size="100,100">&lt;p&gt;허리까지 물이 찬 통로. 수면에 장면들이 떠 있다. 전부 내 것이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“지킬 기억 하나를 고르십시오. 고르지 않은 것은 물이 가져갑니다.”&lt;/p&gt;
 &lt;p&gt;오래 서 있으면 물이 몸을 위로 밀어 올린다.&lt;/p&gt;
 &lt;&lt;opt &quot;넉 달 전, 내가 “축하드립니다”라고 말했던 통화&quot;&gt;&gt;
@@ -2755,11 +3020,11 @@ setup.DP.AMBIENT = [
 &lt;p&gt;가벼워진다. 가벼워진 만큼 물이 나를 위로 밀어 올린다. 벽을 붙잡고 버틴다.&lt;/p&gt;
 &lt;&lt;set $run.flags.keep to &quot;none&quot;&gt;&gt;
 &lt;&lt;fx hp -1 mp 1 tick 3&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="19" name="시험 6" tags="" position="275,275" size="100,100">&lt;p&gt;천장에 거대한 튤립 모양의 입상구가 달려 있다. 꽃잎이 열렸다 닫힌다. 아래로 가는 길은 저 꽃잎 사이뿐이다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="19" name="시험 6" tags="scene-016" position="275,275" size="100,100">&lt;p&gt;천장에 거대한 튤립 모양의 입상구가 달려 있다. 꽃잎이 열렸다 닫힌다. 아래로 가는 길은 저 꽃잎 사이뿐이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“여기서 멈추면, 지금까지의 길만 남습니다. 멈추시겠습니까?”&lt;/p&gt;
 &lt;p&gt;꽃잎 옆에 작은 문이 있다. ‘회복실’.&lt;/p&gt;
 &lt;&lt;opt &quot;꽃잎이 열릴 때 뛰어든다&quot;&gt;&gt;
-&lt;&lt;if setup.DP.maze.roll(0.5)&gt;&gt;
+&lt;&lt;if setup.DP.maze.roll(0.6)&gt;&gt;
 &lt;p&gt;꽃잎이 닫히기 직전에 몸이 빠져나간다.&lt;/p&gt;
 &lt;&lt;else&gt;&gt;
 &lt;p&gt;꽃잎이 다리를 문다. 놓아줄 때까지 세 번을 더 열렸다 닫힌다.&lt;/p&gt;
@@ -2780,18 +3045,18 @@ setup.DP.AMBIENT = [
 &lt;p&gt;꽃잎이 열린다. 뛴다. 스친다.&lt;/p&gt;
 &lt;&lt;fx mp -1 hp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="튤립" tags="" position="400,275" size="100,100">&lt;p&gt;벽에 튤립 모양의 작은 입상구가 붙어 있다. 구슬을 넣으면 꽃잎이 열린다.&lt;/p&gt;
-&lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="튤립 메뉴" tags="" position="525,275" size="100,100">&lt;&lt;opt &quot;회복 주사 · 체력 +2&quot; 60&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="튤립" tags="scene-017" position="400,275" size="100,100">&lt;p&gt;벽에 튤립 모양의 작은 입상구가 붙어 있다. 구슬을 넣으면 꽃잎이 열린다.&lt;/p&gt;
+&lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="튤립 메뉴" tags="scene-017" position="525,275" size="100,100">&lt;&lt;opt &quot;회복 주사 · 체력 +2&quot; 50&gt;&gt;
 &lt;p&gt;딱. 꽃잎이 열리고 주사기가 굴러 나온다.&lt;/p&gt;
 &lt;&lt;fx hp 2&gt;&gt;
 &lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
-&lt;&lt;opt &quot;진정제 · 멘탈 +2&quot; 60&gt;&gt;
+&lt;&lt;opt &quot;진정제 · 멘탈 +2&quot; 50&gt;&gt;
 &lt;p&gt;딱. 알약 두 개. 쓴맛이 난다.&lt;/p&gt;
 &lt;&lt;fx mp 2&gt;&gt;
 &lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
-&lt;&lt;opt &quot;이 층의 지도&quot; 40&gt;&gt;
+&lt;&lt;opt &quot;이 층의 지도&quot; 30&gt;&gt;
 &lt;p&gt;딱. 꽃잎 안쪽에 지도가 켜진다. 눈에 담는다.&lt;/p&gt;
 &lt;&lt;fx map 1&gt;&gt;
 &lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;
@@ -2808,7 +3073,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나간다&quot;&gt;&gt;
 &lt;p&gt;꽃잎이 닫힌다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="데스 홀" tags="" position="650,275" size="100,100">&lt;p&gt;바닥 한가운데 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="데스 홀" tags="scene-028" position="650,275" size="100,100">&lt;p&gt;바닥 한가운데 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀입니다. 가장 먼저 닿으셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
 &lt;p&gt;내 이름이 아니다.&lt;/p&gt;
 &lt;p&gt;등 뒤에서 발소리가 멈춘다. 번호표 0007. 숨이 턱까지 차 있다. 일곱 번 만에 처음으로 여기까지 온 얼굴이다.&lt;/p&gt;
@@ -2824,7 +3089,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
 &lt;p&gt;구멍을 등진다. 벽에 초록색 불이 켜진 배출구가 보인다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 1&quot; &quot;turn&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="배출구" tags="" position="775,275" size="100,100">&lt;p&gt;벽에 뚫린 미끄럼틀 입구. 초록색 표지판에 ‘배출구’라고 적혀 있다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="배출구" tags="scene-029" position="775,275" size="100,100">&lt;p&gt;벽에 뚫린 미끄럼틀 입구. 초록색 표지판에 ‘배출구’라고 적혀 있다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“이쪽으로 내려가시면 회복 후 귀가하실 수 있습니다. 수고하셨습니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;미끄럼틀로 내려간다&quot;&gt;&gt;
 &lt;p&gt;미끄럼틀은 따뜻하다.&lt;/p&gt;
@@ -2832,7 +3097,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
 &lt;p&gt;돌아선다. 구멍은 가운데에 있다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="만남 낙서" tags="" position="900,275" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="만남 낙서" tags="scene-018" position="900,275" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘세 번째. 이번엔 3층까지.’&lt;br&gt;‘셔터는 시험 방 다음에 열림’&lt;br&gt;‘회복실 밥 맛있음’&lt;br&gt;‘엄마 미안’&lt;/p&gt;
 &lt;p&gt;맨 아래, 가장 깊게 파인 한 줄.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘죽는 게 이렇게 힘들 줄 알았으면 그냥 살걸.’&lt;/p&gt;
@@ -2843,7 +3108,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;읽지 않은 척 지나간다. 문장이 등에 붙어서 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="만남 첫 도전자" tags="" position="25,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="만남 첫 도전자" tags="scene-019" position="25,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“괜찮아요. 안 죽어요. 그냥 아파요.”&lt;/p&gt;
 &lt;p&gt;웃으려고 한다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“처음인데, 벌써 이러네요.”&lt;/p&gt;
@@ -2864,7 +3129,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“괜찮아요.”&lt;/p&gt;
 &lt;p&gt;등 뒤에서 한 번 더 들린다. 나한테 하는 말인지는 모르겠다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 승부사" tags="" position="150,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 승부사" tags="scene-020" position="150,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“나는 죽으러 온 게 아니야. 이기러 왔지. 50명 중에 일 등. 순위라는 게 마지막으로 있었던 게 언젠지 알아?”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“지나가려면 구슬을 내. 아니면 밀고 가 보든가.”&lt;/p&gt;
 &lt;&lt;opt &quot;구슬을 낸다&quot; 120&gt;&gt;
@@ -2872,7 +3137,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“많네. 오래 기다렸나 봐.”&lt;/p&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;밀고 지나간다&quot;&gt;&gt;
-&lt;&lt;if setup.DP.maze.roll(0.5)&gt;&gt;
+&lt;&lt;if setup.DP.maze.roll(0.6)&gt;&gt;
 &lt;p&gt;어깨를 넣고 민다. 둘 다 넘어진다. 내가 먼저 일어난다.&lt;/p&gt;
 &lt;&lt;fx hp -1&gt;&gt;
 &lt;&lt;else&gt;&gt;
@@ -2886,7 +3151,7 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“……알아. 근데 이 등은 아무것도 아니잖아.”&lt;/p&gt;
 &lt;p&gt;팔짱이 풀린다. 그 옆을 지나간다. 0931은 나보다 먼저 다시 달리기 시작한다.&lt;/p&gt;
 &lt;&lt;fx mp 1 tick 3&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="만남 삼백 년" tags="" position="275,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="만남 삼백 년" tags="scene-021" position="275,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“삼백 년쯤 살면 말이지, 시험이 하나도 안 어려워. 하고 싶은 거? 없어. 지킬 기억? 없어. 답이 다 나와.”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“근데 이상하지. 답이 쉬우니까, 다리가 안 움직여.”&lt;/p&gt;
 &lt;&lt;opt &quot;옆에 잠깐 앉는다&quot;&gt;&gt;
@@ -2902,20 +3167,20 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;구슬 굴러가는 소리가 한참 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="만남 핀 복도" tags="" position="400,400" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="만남 핀 복도" tags="scene-022" position="400,400" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
 &lt;&lt;opt &quot;박자를 읽고 걷는다&quot;&gt;&gt;
 &lt;p&gt;딱. 한 걸음. 딱. 한 걸음. 딱딱. 멈춤.&lt;/p&gt;
 &lt;p&gt;지나오고 나서야 숨을 쉰다.&lt;/p&gt;
 &lt;&lt;fx tick 3&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;달린다&quot;&gt;&gt;
-&lt;&lt;if setup.DP.maze.roll(0.45)&gt;&gt;
+&lt;&lt;if setup.DP.maze.roll(0.55)&gt;&gt;
 &lt;p&gt;못이 옷자락만 뚫는다.&lt;/p&gt;
 &lt;&lt;else&gt;&gt;
 &lt;p&gt;못 하나가 허벅지를 뚫는다. 뽑히자마자 상처가 닫히기 시작한다. 아픈 건 그대로다.&lt;/p&gt;
 &lt;&lt;fx hp -2&gt;&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 구슬" tags="" position="525,400" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 구슬" tags="scene-023" position="525,400" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
 &lt;p&gt;어차피 내 통의 구슬도 내 번호가 아니다.&lt;/p&gt;
 &lt;&lt;opt &quot;줍는다&quot;&gt;&gt;
 &lt;p&gt;남의 번호들이 내 통에서 섞인다.&lt;/p&gt;
@@ -2924,7 +3189,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;둔다&quot;&gt;&gt;
 &lt;p&gt;그대로 둔다. 주인이 찾으러 올 리는 없지만.&lt;/p&gt;
 &lt;&lt;fx mp 1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 회복 드론" tags="" position="650,400" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 회복 드론" tags="scene-024" position="650,400" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“부상과 피로가 감지되었습니다. 지금 회복하시겠습니까? 회복하시면 참가는 종료됩니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;거절한다&quot;&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“언제든 불러 주십시오. 저희는 여러분을 포기하지 않습니다.”&lt;/p&gt;
@@ -2932,7 +3197,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;fx mp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;주사기만 빼앗는다&quot;&gt;&gt;
-&lt;&lt;if setup.DP.maze.roll(0.5)&gt;&gt;
+&lt;&lt;if setup.DP.maze.roll(0.6)&gt;&gt;
 &lt;p&gt;팔을 꺾어 주사기를 뽑는다. 내 허벅지에 꽂는다. 기계는 항의하지 않는다.&lt;/p&gt;
 &lt;&lt;fx hp 2&gt;&gt;
 &lt;&lt;else&gt;&gt;
@@ -2943,7 +3208,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;회복을 받는다&quot;&gt;&gt;
 &lt;p&gt;주삿바늘은 아프지 않다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 1&quot; &quot;drone&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 일곱 번째" tags="" position="775,400" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 일곱 번째" tags="scene-025" position="775,400" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
 &lt;p&gt;번호표 0007. 전화로 들었던 목소리다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“직원은 응모 못 한다면서요.”&lt;/p&gt;
 &lt;p&gt;일곱 번째는 내 번호표를 본다. 0457. 더 묻지 않는다.&lt;/p&gt;
@@ -2958,9 +3223,9 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“만족스러운 마침표 찍으세요.”&lt;/p&gt;
 &lt;p&gt;내가 하던 말이다. 등 뒤에서 들으니 이상하다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 방송" tags="" position="900,400" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 방송" tags="scene-026" position="900,400" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 힘내십시오. 죽음이 얼마 남지 않았습니다.”&lt;/p&gt;
-&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 기울어진 바닥" tags="" position="25,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
+&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 기울어진 바닥" tags="scene-027" position="25,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
 &lt;&lt;opt &quot;통을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;통은 지켰다. 대신 손목이 꺾였다.&lt;/p&gt;
 &lt;&lt;fx hp -1&gt;&gt;
@@ -2968,13 +3233,13 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;난간을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
 &lt;p&gt;통보 결과: 거절. 저장.&lt;/p&gt;
 &lt;p&gt;도전권 0457-2291이 목록에서 사라진다. 다시 배정되지 않는다. 이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
 &lt;p&gt;헤드셋을 벗는다. 벽걸이 TV에서는 다음 달 추첨 일정이 흘러간다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="" position="275,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
 &lt;&lt;switch $run.out&gt;&gt;
 &lt;&lt;case &quot;hp&quot;&gt;&gt;
 &lt;p&gt;무릎이 먼저 꺾인다. 바닥이 차갑다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
@@ -3001,7 +3266,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 2" tags="" position="400,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 2" tags="scene-032" position="400,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
 &lt;p&gt;뛰어든다.&lt;/p&gt;
 &lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
@@ -3020,7 +3285,7 @@ setup.DP.AMBIENT = [
 &lt;&lt;/if&gt;&gt;
 &lt;p&gt;명부에서 그 사람은 어젯밤에 죽었다. 죽은 사람은 다시 신청할 수 없다.&lt;/p&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 3" tags="" position="525,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 3" tags="scene-033" position="525,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
 &lt;p class=&quot;say&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;일곱 번째가 묻는다.&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
@@ -3033,7 +3298,7 @@ setup.DP.AMBIENT = [
 &lt;p&gt;헤드셋을 쓴다. 첫 번호를 누르기 전에 0007-1164의 기록을 연다. 상태: 사망. 통보 이력: 일곱 번.&lt;/p&gt;
 &lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 4" tags="" position="650,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 4" tags="scene-034" position="650,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
 &lt;p&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
 &lt;p&gt;주머니를 뒤져도 종이는 없다. 미로가 가져갔다. 그래도 뭐라고 적었는지는 안다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;/p&gt;
