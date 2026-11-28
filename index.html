@@ -151,11 +151,12 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .dp-opt.dp-next { border-color: var(--y); box-shadow: 3px 3px 0 var(--br); width: auto; margin-left: auto; }
 .dp-opt.dp-next::before { content: ""; }
 .dp-opt.no { text-decoration: line-through; }
-#dp-sound {
+#dp-menu {
   position: fixed; right: 8px; bottom: 8px; z-index: 50; font-size: 12px; color: var(--dg);
   background: #000; border: 1px solid var(--dg); padding: 2px 6px; cursor: pointer;
 }
-#dp-sound:hover { color: var(--w); border-color: var(--w); }
+#dp-menu:hover { color: var(--w); border-color: var(--w); }
+#dp-menu[hidden] { display: none; }
 
 /* ── 글의 종류 ── */
 .pa { color: var(--y); border-left: 3px solid var(--y); padding-left: 10px; }
@@ -325,7 +326,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
 button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #story { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-#dp-sound { bottom: calc(8px + env(safe-area-inset-bottom)); }
+#dp-menu { bottom: calc(8px + env(safe-area-inset-bottom)); }
 /* 손가락으로 누르는 기기: 단추를 크게, 마우스를 올렸을 때의 반전은 끈다(누른 뒤에 색이 남는다) */
 @media (hover: none) {
   .dp-btn, .dp-opt { padding: 11px 14px; min-height: 44px; }
@@ -708,6 +709,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .slot.zoom .mview { filter: blur(0.6cqw) brightness(1.5) saturate(1.6); }
 .slot.zoom .sl-white { opacity: 1; transition: opacity 0.5s 0.65s; }
 .sl-art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+.sl-idle-title { position: absolute; inset: 0; display: grid; place-items: center; color: #ffdb87; font: italic 900 3.8cqw Impact, "Arial Black", sans-serif; text-shadow: 3px 3px #9c1942; }
+.slot.win .sl-idle-title, .asset-slot .sl-idle-title { display: none; }
 .asset-slot .sl-bg, .asset-slot .sl-horn, .asset-slot .sl-leds, .asset-slot .sl-reels, .asset-slot .sl-lamps,
 .asset-slot .sl-track, .asset-slot .sl-arm, .asset-slot .sl-disp::before { display: none; }
 .asset-slot .sl-cab { inset: 0; width: auto; height: auto; pointer-events: none; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -723,18 +726,15 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
 /* ── 말풍선 장면: 검은 화면, 아래쪽 말풍선 하나 ── */
 .talk { position: fixed; inset: 0; z-index: 45; background: #000; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px max(34px, 7vh); }
-.talk-box { position: relative; width: min(100%, 860px); min-height: 4.6em; box-sizing: border-box; padding: 0.7em 1em 1em; background: #000; border: 3px solid #fff; color: #fff;
-  font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: clamp(18px, 3vw, 28px); line-height: 1.45; letter-spacing: 0.04em; -webkit-font-smoothing: none; text-shadow: 0 0 3px rgba(255, 255, 255, 0.3); }
-.talk-box::after { content: ""; position: absolute; left: 2.2em; bottom: -0.62em; width: 1em; height: 1em; background: #000; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) skew(12deg, 12deg); }
+.talk-box { width: min(100%, 860px); width: round(down, min(100%, 860px), 1ch); min-height: 5.4em; box-sizing: border-box; padding: 1.35em 2.5ch 1.3em; background: #000; color: #fff;
+  font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: clamp(18px, 3vw, 28px); line-height: 1.45; letter-spacing: 0; -webkit-font-smoothing: none; text-shadow: 0 0 3px rgba(255, 255, 255, 0.3); }
 .talk-line { margin: 0; min-height: 1.45em; white-space: pre-wrap; }
-.talk-box.say { border-color: #00e5ff; color: #00e5ff; } .talk-box.say::after { border-color: #00e5ff; left: auto; right: 2.2em; }
-.talk-box.pa { border-color: #ffee00; color: #ffee00; } .talk-box.pa::after { display: none; }
-.talk-box.obj { border-color: #cfd3dc; color: #cfd3dc; text-align: center; letter-spacing: 0.1em; } .talk-box.obj::after { display: none; }
-.talk-box.me, .talk-box.picking { border-color: #fff; }
-.talk-more { position: absolute; right: 0.8em; bottom: 0.3em; font-style: normal; font-size: 0.7em; opacity: 0; }
-.talk-box.ready .talk-more { opacity: 1; animation: blink2 0.9s steps(2) infinite; }
+.talk-box.ready .talk-line::after { content: "█"; margin-left: 0.3ch; animation: blink2 0.9s steps(2) infinite; }
+.talk-box.say { color: #00e5ff; }
+.talk-box.pa { color: #ffee00; }
+.talk-box.obj { color: #cfd3dc; text-align: center; }
 .talk-picks button { display: block; width: 100%; text-align: left; margin: 0.15em 0; padding: 0.15em 0.4em; background: none; border: 0; color: #ffee00; font-family: inherit; font-size: 1em; line-height: 1.4; letter-spacing: inherit; cursor: pointer; text-shadow: inherit; }
-.talk-picks button::before { content: "▶ "; }
+.talk-picks button::before { content: "> "; }
 .talk-picks button:hover, .talk-picks button:focus { background: #ffee00; color: #000; text-shadow: none; outline: none; border: 0; }
 .talk-box.picking .talk-line { display: none; }
 
@@ -846,7 +846,51 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .dp-intro.last i { visibility: hidden; }
 .dp-maze.intro-out .dp-intro { pointer-events: none; opacity: 0; transition: opacity 1.7s ease-in; }
 .dp-maze .dp-osd, .dp-maze .dp-map, .dp-race, .dp-hud, .dp-ctl { transition: opacity 1.3s ease 0.6s; }
-.dp-maze.intro .dp-osd, .dp-maze.intro .dp-map, .dp-maze.intro .dp-race, .dp-maze.intro .dp-hud, .dp-maze.intro .dp-ctl, .dp-maze.intro .dp-sub { opacity: 0; transition: none; pointer-events: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.dp-maze.intro .dp-osd, .dp-maze.intro .dp-map, .dp-maze.intro .dp-race, .dp-maze.intro .dp-hud, .dp-maze.intro .dp-ctl, .dp-maze.intro .dp-sub { opacity: 0; transition: none; pointer-events: none; }
+
+/* ── 글자로 그린 테두리(DP.asciiFrame): 선 대신 + - | 를 두른다 ── */
+.abox { position: relative; border: 0; --ab-bg: #000; }
+.abox > .ab { position: absolute; overflow: hidden; line-height: 1; letter-spacing: 0; text-align: left; pointer-events: none; font-style: normal; -webkit-user-select: none; user-select: none; }
+.abox > .ab-t, .abox > .ab-b { left: 0; right: 0; height: 1em; white-space: nowrap; }
+.abox > .ab-t { top: 0; } .abox > .ab-b { bottom: 0; }
+.abox > .ab-t::after, .abox > .ab-b::after { content: "+"; position: absolute; right: 0; top: 0; background: var(--ab-bg); }
+.abox > .ab-l, .abox > .ab-r { top: 1em; bottom: 1em; width: 1ch; white-space: normal; word-break: break-all; overflow-wrap: anywhere; }
+.abox > .ab-l { left: 0; } .abox > .ab-r { right: 0; }
+
+/* ── 일시정지 메뉴 ── */
+#dp-menu { z-index: 90; font-family: NeoDunggeunmo, var(--font); letter-spacing: 1px; }
+#dp-pause { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.74); font-family: NeoDunggeunmo, Galmuri11, monospace; font-size: clamp(17px, 2.3vw, 23px); line-height: 1.4; color: #fff; -webkit-font-smoothing: none; }
+#dp-pause[hidden] { display: none; }
+.pz-box { width: 34ch; max-width: calc(100vw - 20px); box-sizing: border-box; padding: 2em 3ch 1.9em; background: #000; }
+.pz-title { margin: 0 0 1.1em; text-align: center; letter-spacing: 0.25em; animation: blink2 1.2s steps(2) infinite; }
+.pz-ask { margin: 0 0 0.8em; text-align: center; color: #cfd3dc; }
+.pz-item { position: relative; display: flex; align-items: center; gap: 1ch; width: 100%; box-sizing: border-box; margin: 0; padding: 0.22em 0 0.22em 2ch; background: none; border: 0; color: #9aa0ac; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.pz-item.sel { color: #ffee00; }
+.pz-item.sel::before { content: ">"; position: absolute; left: 0; }
+.pz-item:focus { outline: none; }
+.pz-vol .pz-label { flex: 1; }
+.pz-vol button { margin: 0; padding: 0 0.4ch; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.pz-vol button:hover { color: #fff; }
+
+/* ── 신문: 옛 세로짜기 신문의 서체 ──
+   큰 제목은 굵은 고딕(Black Han Sans), 제호와 작은 제목은 굵은 명조(Song Myung), 본문은 명조(Noto Serif KR).
+   .np-tcy 는 두 자리 숫자를 한 칸에 나란히, .np-up 은 긴 숫자를 한 글자씩 세운다(47-office.js가 붙인다) */
+.zoom-card.paper { font-family: "Noto Serif KR", "Nanum Myeongjo", Batang, serif; font-weight: 500; color: #16150f; }
+.paper .np-tcy { -webkit-text-combine: horizontal; text-combine-upright: all; }
+.paper .np-up { text-orientation: upright; }
+.paper .np-name { font-family: "Song Myung", "Noto Serif KR", serif; font-weight: 400; }
+.paper .np-lead h3 { font-family: "Black Han Sans", "Noto Sans KR", sans-serif; font-weight: 400; letter-spacing: 0; line-height: 1.12; }
+.paper .np-cols h4 { font-family: "Song Myung", "Noto Serif KR", serif; font-weight: 400; font-size: 18px; letter-spacing: -0.02em; }
+.paper p.np-deck { font-family: "Black Han Sans", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 13px; padding: 5px 2px; background: radial-gradient(#1b1a1650 30%, transparent 33%) 0 0 / 3px 3px, #d8d2bf; }
+.paper p { text-align: justify; }
+.paper .np-lead h3 { padding: 6px 0; border-block: 2px solid #1b1a16; }
+.paper p.np-deck { font-size: 14px; letter-spacing: 0.04em; padding: 6px 3px; }
+@media (hover: none) { #dp-menu { padding: 7px 12px; font-size: 14px; } }
+@media (max-width: 430px) {
+  .paper .np-cols h4 { font-size: 15px; }
+  .paper .np-cols p { font-size: 10.5px; }
+  .paper p.np-deck { font-size: 12px; letter-spacing: 0; padding: 4px 1px; }
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -878,8 +922,26 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   if (!hasDOM) return;
 
   /* ── 소리: 파일 없이 WebAudio로 만든다 ── */
-  const A = DP.audio = { ctx: null, gain: null, on: true };
-  try { A.on = localStorage.getItem('dp-sound') !== 'off'; } catch (e) { /* 저장소를 못 쓰면 켠 채로 */ }
+  /* 음량은 배경음(bgm)과 효과음(sfx)을 따로 0~10으로 둔다. 일시정지 메뉴에서 바꾼다 */
+  const A = DP.audio = { ctx: null, gain: null, bgmGain: null, on: true, vol: { bgm: 6, sfx: 7 } };
+  const VKEY = 'dp-vol-v1', lvl = (n) => Math.max(0, Math.min(10, Math.round(Number(n)) || 0));
+  try {
+    const saved = JSON.parse(localStorage.getItem(VKEY) || 'null');
+    if (saved) { A.vol.bgm = lvl(saved.bgm); A.vol.sfx = lvl(saved.sfx); }
+    else if (localStorage.getItem('dp-sound') === 'off') { A.vol.bgm = 0; A.vol.sfx = 0; }   /* 예전의 켬/끔 설정 */
+  } catch (e) { /* 저장소를 못 쓰면 기본 크기로 */ }
+  A.on = A.vol.sfx > 0;
+  const applyVol = function () {
+    if (!A.ctx) return;
+    A.gain.gain.value = 0.08 * A.vol.sfx;
+    A.bgmGain.gain.setTargetAtTime(0.2 * A.vol.bgm, A.ctx.currentTime, 0.05);
+  };
+  A.setVol = function (kind, n) {
+    A.vol[kind] = lvl(n);
+    A.on = A.vol.sfx > 0;
+    applyVol();
+    try { localStorage.setItem(VKEY, JSON.stringify(A.vol)); } catch (e) { /* 무시 */ }
+  };
   A.init = function () {
     if (A.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -887,18 +949,16 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     try {
       A.ctx = new AC();
       A.gain = A.ctx.createGain();
-      A.gain.gain.value = 0.55;
       A.gain.connect(A.ctx.destination);
+      A.bgmGain = A.ctx.createGain();
+      A.bgmGain.gain.value = 0;
+      A.bgmGain.connect(A.ctx.destination);
+      applyVol();
     } catch (e) { A.ctx = null; }
   };
   A.resume = function () {
     A.init();
     if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
-  };
-  A.toggle = function () {
-    A.on = !A.on;
-    try { localStorage.setItem('dp-sound', A.on ? 'on' : 'off'); } catch (e) { /* 무시 */ }
-    return A.on;
   };
   A.tone = function (f, d, type, vol, f2, when) {
     if (!A.on || !A.ctx) return;
@@ -949,7 +1009,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     end: () => [392, 330, 262, 196].forEach((f, i) => A.tone(f, 0.5, 'triangle', 0.08, 0, i * 0.28))
   };
   /* 브라우저는 사용자가 한 번 누른 뒤에야 소리를 허용한다 */
-  const wake = () => A.resume();
+  const wake = () => { A.resume(); if (DP.bgm) DP.bgm.kick(); };
   document.addEventListener('pointerdown', wake, true);
   document.addEventListener('keydown', wake, true);
 
@@ -980,6 +1040,17 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
   /* ── 탭 제목: 웹 게임이니까 탭도 화면의 일부로 쓴다 ── */
   DP.tab = function (s) { document.title = s ? s + ' · 데스 파친코' : '데스 파친코'; };
+
+  /* ── 글자로 그린 테두리: + - | 로 네모를 두른다(.abox). 말풍선과 일시정지 메뉴가 쓴다 ── */
+  DP.asciiFrame = function (el) {
+    el.classList.add('abox');
+    [['t', '+' + '-'.repeat(400)], ['b', '+' + '-'.repeat(400)], ['l', '|'.repeat(160)], ['r', '|'.repeat(160)]].forEach(function (p) {
+      const s = document.createElement('span');
+      s.className = 'ab ab-' + p[0]; s.setAttribute('aria-hidden', 'true'); s.textContent = p[1];
+      el.appendChild(s);
+    });
+    return el;
+  };
 
   /* ── 타자 효과 ── */
   DP.type = function (el, text, opt) {
@@ -1053,6 +1124,192 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   link.rel = 'stylesheet';
   link.href = 'https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css';
   document.head.appendChild(link);
+})();
+
+/* ───── engine/05-bgm.js ───── */
+/* ═══ 데스 파친코 엔진 05 · 배경음 ═══
+   파일 없이 WebAudio로 만든다. 장면마다 분위기가 하나씩 있고, 장면이 바뀌면 앞의 소리가 옅어지는 동안 다음 소리가 올라온다.
+     title    제목        새벽의 파친코 가게. 낮게 깔린 소리 위에 구슬 같은 높은 음
+     news     방송        목소리가 들리도록 낮은 소리만
+     office   사무실      형광등 우는 소리와, 늘어진 테이프로 트는 대기실 음악
+     descent  내려가는 길  심장 소리뿐
+     maze     미로        층을 내려갈수록 낮아지고 빨라진다. 마지막 층은 텅 빈 밝은 소리
+     ending   끝          느리게 내려오는 오르골
+   음량은 일시정지 메뉴에서 바꾼다(DP.audio.setVol). 어느 장면이 어느 분위기인지는 맨 아래 moodOf 에 있다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const A = DP.audio, $ = jQuery;
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const any = (arr) => arr[(Math.random() * arr.length) | 0];
+
+  /* ── 소리 한 겹 ── */
+  function Layer(cfg) {
+    const c = A.ctx, t = c.currentTime, L = this;
+    L.cfg = cfg; L.live = []; L.next = t + 0.4; L.n = 0;
+    L.out = c.createGain();
+    L.out.gain.setValueAtTime(0.0001, t);
+    L.out.gain.exponentialRampToValueAtTime(1, t + (cfg.fade || 2.5));
+    L.out.connect(A.bgmGain);
+    /* 테이프가 늘어진 것처럼 음높이가 느리게 흔들린다 */
+    const wow = c.createOscillator(), wg = c.createGain();
+    wow.frequency.value = 0.31; wg.gain.value = cfg.wow == null ? 6 : cfg.wow;
+    wow.connect(wg); wow.start(); L.wow = wg; L.live.push(wow);
+    /* 메아리 */
+    L.echo = c.createDelay(2); L.echo.delayTime.value = cfg.echo || 0.44;
+    const fb = c.createGain(), lp = c.createBiquadFilter();
+    fb.gain.value = cfg.fb == null ? 0.4 : cfg.fb; lp.type = 'lowpass'; lp.frequency.value = 1400;
+    L.echo.connect(lp); lp.connect(fb); fb.connect(L.echo); lp.connect(L.out);
+    /* 깔리는 소리: [배수, 파형, 크기] */
+    if (cfg.drone) {
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cfg.cut; f.Q.value = 1.5; f.connect(L.out);
+      const lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 0.06; lg.gain.value = cfg.cut * 0.4; lfo.connect(lg); lg.connect(f.frequency); lfo.start(); L.live.push(lfo);
+      cfg.drone.forEach(function (d) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = d[1]; o.frequency.value = cfg.root * d[0]; g.gain.value = d[2];
+        wg.connect(o.detune); o.connect(g); g.connect(f); o.start(); L.live.push(o);
+      });
+    }
+    /* 테이프 잡음 */
+    if (cfg.hiss) {
+      const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), ch = b.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+      const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = b; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.6; g.gain.value = cfg.hiss;
+      s.connect(bp); bp.connect(g); g.connect(L.out); s.start(); L.live.push(s);
+    }
+  }
+  /* 음 하나. send 만큼 메아리로도 보낸다 */
+  Layer.prototype.note = function (f, t, dur, type, vol, atk, send) {
+    const c = A.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); this.wow.connect(o.detune);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.out);
+    if (send) { const s = c.createGain(); s.gain.value = send; g.connect(s); s.connect(this.echo); }
+    o.start(t); o.stop(t + dur + 0.05);
+  };
+  /* 낮게 쿵 하는 소리 */
+  Layer.prototype.thump = function (t, vol) {
+    const c = A.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.16);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.3);
+  };
+  Layer.prototype.stop = function (fade) {
+    const t = A.ctx.currentTime, L = this;
+    L.out.gain.cancelScheduledValues(t);
+    L.out.gain.setValueAtTime(Math.max(0.0001, L.out.gain.value), t);
+    L.out.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+    setTimeout(function () {
+      L.live.forEach(function (n) { try { n.stop(); } catch (e) { /* 이미 멈춤 */ } });
+      try { L.out.disconnect(); } catch (e) { /* 무시 */ }
+    }, fade * 1000 + 250);
+  };
+
+  /* ── 분위기 ── step(L, t)은 t 시각에 낼 소리를 예약하고, 다음 박까지의 초를 돌려준다 */
+  const MOODS = {
+    title: () => ({
+      root: 55, cut: 360, wow: 9, hiss: 0.006,
+      drone: [[1, 'sawtooth', 0.05], [1.498, 'triangle', 0.035], [2.006, 'sawtooth', 0.02]],
+      step: function (L, t) {
+        const sc = [69, 72, 74, 76, 79, 81, 84];
+        if (Math.random() < 0.7) L.note(mtof(any(sc)), t, rnd(1.4, 2.6), 'sine', 0.035, 0.012, 0.6);
+        if (Math.random() < 0.22) L.note(mtof(any(sc) + 12), t + 0.11, 0.8, 'triangle', 0.014, 0.005, 0.8);
+        return any([0.55, 0.55, 1.1, 1.1, 1.65, 2.2]);
+      }
+    }),
+    news: () => ({
+      root: 49, cut: 260, wow: 5, hiss: 0.008,
+      drone: [[1, 'sawtooth', 0.035], [2, 'triangle', 0.02], [3.01, 'sine', 0.012]],
+      step: function (L, t) {
+        if (L.n++ % 4 === 0) { L.note(mtof(67), t, 2.6, 'sine', 0.018, 0.4, 0.5); L.note(mtof(74), t + 0.5, 2.4, 'sine', 0.014, 0.4, 0.5); }
+        return 2.4;
+      }
+    }),
+    office: () => ({
+      root: 60, cut: 300, wow: 16, fb: 0.3, hiss: 0.007,
+      drone: [[1, 'sawtooth', 0.009], [2, 'sine', 0.012]],
+      step: function (L, t) {
+        const ch = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 53, 60, 64], [43, 50, 59, 62]][L.n++ % 4];
+        ch.forEach(function (m, k) { L.note(mtof(m + 12), t + k * 0.07, 6.4, k ? 'sine' : 'triangle', 0.032, 1.4, 0.25); });
+        [1.5, 3, 4.5].forEach(function (d) { if (Math.random() < 0.55) L.note(mtof(any(ch) + 24), t + d, 1.8, 'sine', 0.03, 0.02, 0.5); });
+        return 6;
+      }
+    }),
+    descent: () => ({
+      root: 36.71, cut: 200, wow: 4,
+      drone: [[1, 'sawtooth', 0.06], [2.01, 'sawtooth', 0.02], [3, 'triangle', 0.012]],
+      step: function (L, t) { L.thump(t, 0.16); L.thump(t + 0.28, 0.1); return 1.25; }
+    }),
+    maze: function (floor) {
+      const last = floor >= 6, base = last ? 50 : 38 - floor, beat = last ? 2.4 : 1.5 - floor * 0.11;
+      const sc = floor >= 3 ? [0, 1, 3, 6, 7, 8, 10] : [0, 2, 3, 5, 7, 8, 10];
+      return {
+        root: mtof(base), cut: last ? 900 : 300 + floor * 30, wow: 6 + floor * 2, hiss: 0.006, echo: 0.5, fb: 0.5,
+        drone: last ? [[1, 'sine', 0.05], [2, 'sine', 0.03], [3, 'sine', 0.015]]
+          : [[1, 'sawtooth', 0.05], [floor >= 4 ? 1.414 : 1.498, 'triangle', 0.03], [2.008, 'sawtooth', 0.02]],
+        step: function (L, t) {
+          L.n++;
+          if (!last) { L.thump(t, 0.12); if (floor >= 2 && L.n % 2 === 0) L.thump(t + beat * 0.5, 0.06); }
+          if (Math.random() < (last ? 0.5 : 0.32)) L.note(mtof(base + 36 + any(sc)), t + rnd(0, 0.3), rnd(2.2, 4), 'sine', 0.028, 0.5, 0.8);
+          if (floor >= 4 && !last && Math.random() < 0.12) L.note(mtof(base + 48 + any([1, 6])), t, 3, 'sawtooth', 0.006, 1.2, 0.6);
+          return beat;
+        }
+      };
+    },
+    ending: () => ({
+      root: 65.41, cut: 300, wow: 10, fb: 0.5, echo: 0.6,
+      drone: [[1, 'sine', 0.04], [1.5, 'sine', 0.02]],
+      step: function (L, t) {
+        const sc = [84, 81, 79, 76, 74, 72, 69, 67], m = sc[L.n++ % sc.length];
+        L.note(mtof(m), t, 2.2, 'triangle', 0.03, 0.006, 0.7);
+        if (Math.random() < 0.3) L.note(mtof(m - 12), t + 0.02, 2.6, 'sine', 0.02, 0.01, 0.4);
+        return any([0.9, 0.9, 1.8, 2.7]);
+      }
+    })
+  };
+
+  /* ── 틀기 ── */
+  const B = DP.bgm = { mood: '', arg: 0, layer: null, playing: '' };
+  B.set = function (mood, arg) {
+    B.mood = mood || ''; B.arg = arg || 0;
+    B.kick();
+  };
+  /* 브라우저가 소리를 허락한 뒤(첫 입력 뒤)에야 실제로 난다. 그 전에 정해 둔 분위기는 그때 시작한다 */
+  B.kick = function () {
+    if (DP.fast || !A.ctx) return;
+    const want = B.mood + ':' + B.arg;
+    if (want === B.playing) return;
+    B.playing = want;
+    if (B.layer) { B.layer.stop(2.2); B.layer = null; }
+    if (MOODS[B.mood]) B.layer = new Layer(MOODS[B.mood](B.arg));
+  };
+  B.floor = function (n) { if (B.mood === 'maze' && n !== B.arg) B.set('maze', n); };
+  setInterval(function () {
+    const L = B.layer, c = A.ctx;
+    if (!L || !c || c.state !== 'running' || !L.cfg.step) return;
+    if (L.next < c.currentTime) L.next = c.currentTime + 0.05;
+    while (L.next < c.currentTime + 0.6) L.next += L.cfg.step(L, L.next);
+  }, 200);
+
+  const moodOf = function (name) {
+    if (name === '시작') return 'title';
+    if (name === '뉴스') return 'news';
+    if (/^(사무실|콜센터|통화|명부)/.test(name)) return 'office';
+    if (/^준비/.test(name)) return 'descent';
+    if (name === '미로') return 'maze';
+    if (/^(엔딩|마지막 기록)/.test(name)) return 'ending';
+    return '';
+  };
+  $(document).on(':passagedisplay', function () {
+    const name = State.passage, run = State.variables.run;
+    B.set(moodOf(name), name === '미로' && run ? run.floor : 0);
+  });
 })();
 
 /* ───── engine/10-board.js ───── */
@@ -2359,6 +2616,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     ui.mp.html(pips(run.mp, M.MAX_MP));
     ui.balls.text(DP.fmt(run.balls));
     ui.floor.text((run.floor + 1) + '층');
+    if (DP.bgm) DP.bgm.floor(run.floor);
     /* VHS 화면의 글자: 층은 카메라 번호, 걸음 수는 테이프의 시간 */
     const sec = run.tick * 7;
     ui.root.find('.dp-osd .cam').text('CAM ' + String(run.floor + 1).padStart(2, '0'));
@@ -2887,14 +3145,6 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
   /* 패시지를 떠날 때 한 번 실행할 정리 함수 등록 */
   const onLeave = (fn) => $(document).one(':passageinit', fn);
-
-  /* 소리 켬/끔 단추 (화면 구석에 늘 있다) */
-  $(function () {
-    const $b = $('<button id="dp-sound" type="button"></button>').appendTo(document.body);
-    const paint = () => $b.text(DP.audio.on ? '♪ 소리 켬' : '♪ 소리 끔');
-    $b.on('click', function () { DP.audio.toggle(); paint(); });
-    paint();
-  });
 
   /* ══ 제목 화면: 도깨비 얼굴을 한 파친코 기계 ══
      뿔 사이의 간판, 눈(등), 벌린 입(구슬판), 송곳니, 호랑이 가죽 무늬의 턱(구슬 받이), 방망이 모양 손잡이.
@@ -3697,6 +3947,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
      그러면 위 화면에 글이 번쩍이며 뜨고, 그 화면으로 빨려 들어가듯 커지면서 다음 장면(방송)으로 넘어간다.
      뒤에는 기계 영상(media/machine-loop.mp4)이 조명처럼 깔린다. 안내 문구는 없고, 레버의 손잡이가 까딱거릴 뿐이다. */
   const SYMS = ['☠', '▣', '6', 'BAR', '☯', '●', '6', '♥', '⌛', '6'];
+  const WIN_CENTERS = [2, 6, 9];
   const SLOT_ART = ['plate.jpg', 'plate-b.jpg', 'plate-hit.jpg', 'reel.png', 'reel-blur.png',
     'glass.png', 'display-glass.png', 'lever-knob.png', 'lever-arm.png'];
   function loadSlotArt() {
@@ -3706,6 +3957,67 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       image.onerror = reject;
       image.src = 'media/slot-' + name;
     })));
+  }
+  function slotScreen(c, [x,y,w,h], win, t, motion, titles) {
+    const cx = x + w / 2, cy = y + h / 2;
+    c.save();
+    c.beginPath(); c.rect(x,y,w,h); c.clip();
+    const lit = c.createRadialGradient(cx,cy,8,cx,cy,w*.64);
+    lit.addColorStop(0, win ? '#e26122' : '#761b32');
+    lit.addColorStop(.53, win ? '#920e27' : '#261037');
+    lit.addColorStop(1, '#080b21');
+    c.fillStyle = lit; c.fillRect(x,y,w,h);
+    for (let i = 0; i < 37; i++) {
+      const a = i * Math.PI * 2 / 37;
+      const spread = .014 + i % 4 * .008;
+      const near = .23 + i % 7 * .044;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * w * near, cy + Math.sin(a) * h * near);
+      c.lineTo(cx + Math.cos(a - spread) * w, cy + Math.sin(a - spread) * h);
+      c.lineTo(cx + Math.cos(a + spread) * w, cy + Math.sin(a + spread) * h);
+      c.fillStyle = win ? (i % 3 ? '#ffc53a65' : '#fff2b68b') : (i % 3 ? '#e5475155' : '#6d56aa74');
+      c.fill();
+    }
+    const pulse = motion ? Math.sin(t / 190) * 6 : 0;
+    c.setLineDash([6, 9]); c.lineWidth = 3;
+    c.strokeStyle = win ? '#ffe3a7b4' : '#9d53628d';
+    c.strokeRect(x+13,y+13,w-26,h-26); c.setLineDash([]);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    function title(text, at, font, colors, thickness) {
+      const color = c.createLinearGradient(0,at-65,0,at+60);
+      colors.forEach((v,i) => color.addColorStop(i/(colors.length-1),v));
+      c.font = font;
+      c.lineWidth = thickness + 8; c.strokeStyle = '#250d23';
+      c.strokeText(text,cx+5,at+9,w-50);
+      c.lineWidth = thickness; c.strokeStyle = win ? '#fff0c1' : '#ffc774';
+      c.strokeText(text,cx,at,w-50);
+      c.fillStyle = color; c.fillText(text,cx,at,w-50);
+    }
+    if (win) {
+      title(titles[0],y+h*.39,'900 108px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',['#fff9df','#ffe086','#f19b2a'],6);
+      title(titles[1],y+h*.68,'bold 48px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',['#fff9e3','#ffefbf'],4);
+    } else {
+      title('DEATH',y+h*.32-pulse*.24,'italic 900 154px Impact, "Arial Black", sans-serif',['#fff8da','#ffb54c','#c61f37'],9);
+      title('PACHINKO!',y+h*.68+pulse*.24,'italic 900 126px Impact, "Arial Black", sans-serif',['#fff6d4','#fbbc65','#e44d2f'],8);
+    }
+    c.restore();
+  }
+  function slotLights(c, t) {
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 30; i++) {
+      const a = i * Math.PI * 2 / 30;
+      const x = 960 + 776 * Math.cos(a), y = 530 + 463 * Math.sin(a);
+      const life = Math.max(0, Math.sin(t / (109 + (i % 5) * 36) + i * 1.35)) ** 3;
+      const r = 6 + life * (13 + (i % 4) * 6);
+      c.globalAlpha = life * .76;
+      c.strokeStyle = i % 3 ? '#ffe490' : '#fba8c8'; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x-r,y); c.lineTo(x+r,y); c.moveTo(x,y-r*.64); c.lineTo(x,y+r*.64);
+      c.stroke();
+      c.fillStyle = '#fff7d7'; c.fillRect(x-2,y-2,4,4);
+    }
+    c.restore();
   }
   Macro.add('slot', {
     tags: null,
@@ -3717,7 +4029,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
           '<video class="sl-bg" muted playsinline loop autoplay poster="media/machine.jpg" src="media/machine-loop.mp4"></video>' +
           '<div class="sl-cab">' +
             '<div class="sl-horn l"></div><div class="sl-horn r"></div>' +
-            '<div class="sl-disp"><div class="sl-disp-in"></div></div>' +
+            '<div class="sl-disp"><div class="sl-idle-title">DEATH PACHINKO!</div><div class="sl-disp-in"></div></div>' +
             '<div class="sl-leds l"></div><div class="sl-leds r"></div>' +
             '<div class="sl-reels"><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-reel"><div class="sl-strip">' + strip + '</div></div><div class="sl-line"></div></div>' +
             '<div class="sl-lamps"><i></i><i></i><i></i></div>' +
@@ -3728,6 +4040,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       ).appendTo(document.body);
       $s.find('.sl-disp-in').wiki(body);
       $s.find('.sl-disp-in br').replaceWith(' ');
+      const titles = ['.l1', '.l2'].map(sel => $s.find(sel).text());
       $s.find('.sl-leds').each(function () { $(this).html('<i></i>'.repeat(9)); });
       const N = SYMS.length, $strips = $s.find('.sl-strip');
       const reels = [0, 1, 2].map((i) => ({ pos: i * 3 + 1, v: 0, stop: null }));
@@ -3746,8 +4059,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       };
       if (layout) loadSlotArt().then(function ([plate, alt, hit, strip, blurred, glass, visor, handle, arm]) {
         if (!alive) return;
-        const pixels = 384, rows = 216;
-        const art = $('<canvas class="sl-art" width="384" height="216" aria-hidden="true"></canvas>').prependTo($s.find('.mview'))[0];
+        const pixels = 480, rows = 270;
+        const art = $('<canvas class="sl-art" width="480" height="270" aria-hidden="true"></canvas>').prependTo($s.find('.mview'))[0];
         const source = document.createElement('canvas'); source.width = pixels; source.height = rows;
         const sc = source.getContext('2d', { willReadFrequently: true }), ctx = art.getContext('2d');
         const img = ctx.createImageData(pixels, rows);
@@ -3762,7 +4075,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         drawArt = function (now) {
           if (now - painted < 33) return;
           painted = now;
-          sc.setTransform(.2, 0, 0, .2, 0, 0);
+          sc.setTransform(.25, 0, 0, .25, 0, 0);
           const alternate = !reduced && Math.floor(now / (state === 'spin' ? 125 : 470)) % 2;
           sc.drawImage(state === 'win' ? hit : alternate ? alt : plate, 0, 0, 1920, 1080);
           reels.forEach(function (r,i) {
@@ -3774,13 +4087,8 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
             if (sourceHeight < 960) sc.drawImage(image, 0,0,320,960-sourceHeight,x,y+height,w,h-height);
           });
           sc.drawImage(glass,0,0,1920,1080);
-          if (state === 'win') {
-            sc.textAlign = 'center'; sc.textBaseline = 'middle';
-            sc.font = 'bold 55px "Malgun Gothic", sans-serif';
-            sc.fillStyle = '#ffeb64'; sc.fillText($s.find('.l1').text(), dx + dw / 2, dy + dh * .32, dw - 10);
-            sc.font = 'bold 34px "Malgun Gothic", sans-serif';
-            sc.fillStyle = '#e9edff'; sc.fillText($s.find('.l2').text(), dx + dw / 2, dy + dh * .75, dw - 10);
-          }
+          slotScreen(sc, layout.display, state === 'win', now, !reduced, titles);
+          if (state === 'win' && !reduced) slotLights(sc, now);
           sc.drawImage(visor,0,0,1920,1080);
           const L = layout.lever;
           const x = L.top[0] + (L.bottom[0] - L.top[0]) * pull, y = L.top[1] + (L.bottom[1] - L.top[1]) * pull;
@@ -3817,7 +4125,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const stopReel = function (i, ms) {
         const r = reels[i];
         let to = Math.ceil(r.pos) + 3;
-        while (SYMS[(((to + 1) % N) + N) % N] !== '6') to++;
+        while (((to + 1) % N) !== WIN_CENTERS[i]) to++;
         if (DP.fast) { r.pos = to; r.stop = null; r.v = 0; return; }
         r.stop = { t0: performance.now(), ms: ms, from: r.pos, to: to };
         setTimeout(function () { if (alive) { DP.sfx.stamp(); $s.find('.sl-lamps i').eq(i).addClass('on'); } }, ms);
@@ -4026,7 +4334,11 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       let alive = true, i = -1, t0 = performance.now(), cut = null, cutUntil = 0, nextCut = 0, ended = false, timer = null, startAt = performance.now();
       const speak = function (text, done) {
         let fired = false;
-        const fin = function () { if (fired) return; fired = true; clearTimeout(timer); done(); };
+        const fin = function () {
+          if (fired) return;
+          if (DP.paused) { $(document).one('dp:resume', fin); return; }   /* 일시정지 중이면 풀릴 때까지 기다린다 */
+          fired = true; clearTimeout(timer); done();
+        };
         timer = setTimeout(fin, DP.ms(1600 + text.length * 135));
         try {
           if (!DP.audio.on || DP.fast || !window.speechSynthesis) return;
@@ -4118,6 +4430,40 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     image.src = 'media/' + name;
     return image;
   });
+
+  /* ── 사번 ──
+     게임을 새로 시작할 때마다 다시 뽑는다. 끝 네 자리가 업무용 단말의 접속 번호다 */
+  DP.employeeId = function () {
+    const v = State.variables;
+    if (!v.employeeId) v.employeeId = (DP.office.idPrefix || '') + String(1000 + Math.floor(Math.random() * 9000));
+    return v.employeeId;
+  };
+  $(document).on(':passagestart', function () { if (State.passage === '시작') delete State.variables.employeeId; });
+
+  /* ── 신문 ──
+     서체는 옛 세로짜기 신문처럼: 큰 제목은 굵은 고딕, 작은 제목은 굵은 명조, 본문은 명조.
+     세로로 짜면 숫자가 옆으로 눕는다. 두 자리까지는 한 칸에 나란히 세우고, 그보다 길면 한 글자씩 세워 쌓는다 */
+  const press = document.createElement('link');
+  press.rel = 'stylesheet';
+  press.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&display=swap';
+  document.head.appendChild(press);
+  function uprightDigits(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      if (!/[0-9]/.test(n.nodeValue) || n.parentNode.closest('.np-date, figcaption, .np-foot')) return;
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/([0-9]+)/).forEach(function (part) {
+        if (!part) return;
+        if (!/^[0-9]+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        const sp = document.createElement('span');
+        sp.className = part.length <= 2 ? 'np-tcy' : 'np-up';
+        sp.textContent = part;
+        frag.appendChild(sp);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
 
   /* ── 방 그림 ── */
   function drawRoom(c, t, st) {
@@ -4243,6 +4589,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       const show = function (html, cls) {
         const labels = { paper: '신문', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', login: '추첨청 인트라넷' };
         const $card = $('<div class="zoom-card ' + cls + '" tabindex="-1"></div>').html(html);
+        if (cls === 'paper') uprightDigits($card[0]);
         $zoom.empty().attr('aria-label', labels[cls]).prop('hidden', false).append($card);
         $zoom.append('<button type="button" class="office-close" aria-label="내려놓기">×</button>');
         $view.prop('inert', true);
@@ -4270,7 +4617,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         DP.sfx.type();
         $zoom.find('.lg-box i').each(function (i) { $(this).text(typed[i] || ''); });
         if (typed.length < 4) return;
-        if (typed === String(T.password)) {
+        if (typed === DP.employeeId().slice(-4)) {
           st.solved = true; DP.sfx.heal();
           $zoom.find('.login').addClass('ok');
           setTimeout(function () { Engine.play(to); }, DP.ms(700));
@@ -4284,7 +4631,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         inspected = this;
         const k = $(this).attr('data-k');
         if (k === 'monitor') login();
-        else if (k === 'drawer') { if (!st.drawer) { st.drawer = true; DP.sfx.gate(); } else show(T.card, 'idcard'); }
+        else if (k === 'drawer') { if (!st.drawer) { st.drawer = true; DP.sfx.gate(); } else show(T.card.replace('{id}', DP.employeeId()), 'idcard'); }
         else if (k === 'paper') show(T.paper, 'paper');
         else if (k === 'note') show(T.note, 'note');
         else if (k === 'frame') show(T.frame, 'photo');
@@ -4336,7 +4683,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
           '<div class="pc-big">WINNER NOTICE</div>' +
           '<div class="pc-rows">' + rows + '</div>' +
           '<div class="pc-body dp-flow"></div>' +
-          '<div class="pc-foot"><span class="r">' + T.login.id + '</span><span class="g">' + done + '/50</span><span class="y">제340회</span>' +
+          '<div class="pc-foot"><span class="r">' + DP.employeeId() + '</span><span class="g">' + done + '/50</span><span class="y">제340회</span>' +
             (canSkip ? '<button type="button" class="c pc-skip" aria-label="건너뛰기">▶▶</button>' : '<span class="c">340</span>') + '</div>' +
         '</div></div>'
       ).appendTo(this.output);
@@ -4368,8 +4715,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 })();
 
 /* ───── engine/48-talk.js ───── */
-/* ═══ 데스 파친코 엔진 48 · 말풍선 장면 ═══
-   <<talk "다음">>…<</talk>> : 검은 화면 아래쪽의 말풍선 하나로만 진행한다. 누르면 다음 줄로 넘어간다.
+/* ═══ 데스 파친코 엔진 48 · 글 상자 장면 ═══
+   <<talk "다음">>…<</talk>> : 검은 화면 아래쪽의 글 상자 하나로만 진행한다. 누르면 다음 줄로 넘어간다.
+   상자의 테두리는 선이 아니라 + - | 글자다(DP.asciiFrame).
    안쪽에는 <p>를 한 줄에 하나씩 쓴다. 한 <p>가 말풍선 한 번이다.
      <p>…</p>                지문
      <p class="say">…</p>     다른 사람의 말
@@ -4389,8 +4737,9 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
     handler: function () {
       const to = String(this.args[0]);
       const steps = $('<div></div>').wiki(this.payload[0].contents).children('p').toArray();
-      const $o = $('<div class="talk"><div class="talk-box"><p class="talk-line"></p><div class="talk-picks"></div><i class="talk-more">▼</i></div></div>').appendTo(document.body);
+      const $o = $('<div class="talk"><div class="talk-box"><p class="talk-line"></p><div class="talk-picks"></div></div></div>').appendTo(document.body);
       const $line = $o.find('.talk-line'), $picks = $o.find('.talk-picks'), $box = $o.find('.talk-box');
+      DP.asciiFrame($box[0]);
       let i = -1, typer = null, alive = true, choosing = false;
 
       const leave = function () {
@@ -4408,7 +4757,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
       };
       const say = function (text, cls) {
         $picks.empty(); choosing = false;
-        $box.attr('class', 'talk-box ' + (cls || ''));
+        $box.attr('class', 'talk-box abox ' + (cls || ''));
         typer = DP.type($line[0], text, { cps: 42, done: function () { typer = null; $box.addClass('ready'); } });
       };
       const next = function () {
@@ -4423,7 +4772,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
         while (i < steps.length && steps[i].classList.contains('pick')) group.push(steps[i++]);
         i--;
         choosing = true;
-        $box.attr('class', 'talk-box picking'); $line.text('');
+        $box.attr('class', 'talk-box abox picking'); $line.text('');
         group.forEach(function (g) {
           $('<button type="button"></button>').text(g.textContent).on('click', function (e) {
             e.stopPropagation();
@@ -4739,6 +5088,125 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   });
 })();
 
+/* ───── engine/55-pause.js ───── */
+/* ═══ 데스 파친코 엔진 55 · 일시정지 ═══
+   Esc(또는 화면 오른쪽 아래의 || 단추)를 누르면 게임이 멈추고 메뉴가 뜬다: 돌아가기, 다시 시작, 배경음과 효과음의 크기.
+   멈춘 동안에는 자판 입력이 게임으로 넘어가지 않고, 영상과 목소리가 멈춘다. 방송 장면은 dp:resume 을 기다렸다가 다음 문장으로 넘어간다.
+   사무실에서 물건을 들여다보는 중에는 Esc가 물건을 내려놓는 데 먼저 쓰인다.
+   위아래 키로 고르고, 좌우 키로 소리 크기를 바꾸고, Enter로 누른다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery, A = DP.audio;
+  DP.paused = false;
+  let $m = null, $btn = null, sel = 0, asking = false, held = [];
+
+  const bar = (n) => '[' + '#'.repeat(n) + '-'.repeat(10 - n) + ']';
+  const vol = (k, label) => '<div class="pz-item pz-vol" data-k="' + k + '"><span class="pz-label">' + label + '</span>' +
+    '<button type="button" data-d="-1" aria-label="' + label + ' 줄이기">&lt;</button><span class="pz-bar">' + bar(A.vol[k]) + '</span>' +
+    '<button type="button" data-d="1" aria-label="' + label + ' 키우기">&gt;</button></div>';
+  function paint() {
+    const $list = $m.find('.pz-list');
+    if (asking) {
+      $list.html('<p class="pz-ask">처음부터 다시 시작합니다</p>' +
+        '<button type="button" class="pz-item" data-k="yes">예</button><button type="button" class="pz-item" data-k="no">아니오</button>');
+    } else {
+      $list.html('<button type="button" class="pz-item" data-k="resume">돌아가기</button><button type="button" class="pz-item" data-k="restart">다시 시작</button>' +
+        vol('bgm', '배경음') + vol('sfx', '효과음'));
+    }
+    const $items = $list.find('.pz-item');
+    sel = Math.max(0, Math.min($items.length - 1, sel));
+    $items.eq(sel).addClass('sel');
+  }
+  const items = () => $m.find('.pz-item');
+  const move = function (d) { const n = items().length; sel = (sel + d + n) % n; DP.sfx.type(); paint(); };
+  const adjust = function (k, d) {
+    A.setVol(k, A.vol[k] + d);
+    paint();
+    if (k === 'sfx') DP.sfx.pick();
+  };
+  const act = function (k) {
+    if (k === 'resume') close();
+    else if (k === 'restart') { asking = true; sel = 1; DP.sfx.pick(); paint(); }
+    else if (k === 'no') { asking = false; sel = 1; DP.sfx.pick(); paint(); }
+    else if (k === 'yes') {
+      try { sessionStorage.removeItem('dp-run-v1'); } catch (e) { /* 무시 */ }
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      Engine.restart();
+    }
+  };
+
+  function open() {
+    if (DP.paused) return;
+    DP.paused = true; asking = false; sel = 0;
+    /* 돌아가던 것을 세운다 */
+    held = Array.from(document.querySelectorAll('video')).filter((v) => !v.paused);
+    held.forEach((v) => v.pause());
+    try { window.speechSynthesis && speechSynthesis.pause(); } catch (e) { /* 무시 */ }
+    if (!$m) {
+      $m = $('<div id="dp-pause" role="dialog" aria-modal="true" aria-label="일시정지"><div class="pz-box"><div class="pz-title">|| PAUSE</div><div class="pz-list"></div></div></div>').appendTo(document.body);
+      DP.asciiFrame($m.find('.pz-box')[0]);
+      $m.on('click', function (e) {
+        const $t = $(e.target);
+        if (e.target === $m[0]) { close(); return; }
+        const $it = $t.closest('.pz-item');
+        if (!$it.length) return;
+        sel = items().index($it);
+        const k = $it.attr('data-k');
+        if ($it.hasClass('pz-vol')) { const d = Number($t.attr('data-d')); if (d) adjust(k, d); else paint(); }
+        else act(k);
+      });
+    }
+    paint();
+    $m.prop('hidden', false);
+    $btn.prop('hidden', true);
+    DP.sfx.pick();
+    $(document).trigger('dp:pause');
+  }
+  function close() {
+    if (!DP.paused) return;
+    DP.paused = false;
+    $m.prop('hidden', true);
+    $btn.prop('hidden', false);
+    held.forEach(function (v) { if (v.isConnected) v.play().catch(function () {}); });
+    held = [];
+    try { window.speechSynthesis && speechSynthesis.resume(); } catch (e) { /* 무시 */ }
+    DP.sfx.pick();
+    $(document).trigger('dp:resume');
+  }
+  DP.pause = open; DP.resume = close;
+
+  /* 자판: 게임의 어떤 처리보다도 먼저 받는다 */
+  window.addEventListener('keydown', function (e) {
+    if (!DP.paused) {
+      if (e.key !== 'Escape' || e.isComposing) return;
+      if (document.querySelector('.office-zoom:not([hidden])')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      open();
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.key === 'Tab') { e.preventDefault(); move(e.shiftKey ? -1 : 1); return; }
+    const k = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', Enter: 'ok', ' ': 'ok', Escape: 'esc' }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    const $it = items().eq(sel), key = $it.attr('data-k');
+    if (k === 'esc') { if (asking) act('no'); else close(); }
+    else if (k === 'up') move(-1);
+    else if (k === 'down') move(1);
+    else if ($it.hasClass('pz-vol')) { if (k !== 'ok') adjust(key, k === 'left' ? -1 : 1); }
+    else if (k === 'ok') act(key);
+  }, true);
+  window.addEventListener('keyup', function (e) { if (DP.paused) e.stopImmediatePropagation(); }, true);
+
+  /* 자판이 없는 기기를 위한 단추 */
+  $(function () {
+    $btn = $('<button id="dp-menu" type="button" aria-label="일시정지">||</button>').appendTo(document.body);
+    $btn.on('click', function (e) { e.stopPropagation(); open(); });
+  });
+})();
+
 /* ───── engine/60-dev.js ───── */
 /* ═══ 데스 파친코 엔진 60 · 개발자 모드 ═══
    주소 뒤에 ?dev 를 붙이면 켜지고(그 기기에 기억된다) ?dev=off 로 끈다.
@@ -4909,7 +5377,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
   });
 })();
 
-setup.DP.slotLayout = {"display":[572,385,700,112],"reels":[[624,519,168,504],[816,519,168,504],[1008,519,168,504]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
+setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -4997,10 +5465,10 @@ setup.DP.broadcast = [
   { t: "나온 사람은 그 자리에서 삶을 마칩니다.", clip: "news", tag: "추첨", head: "제340회 당첨자 50명 확정", ticker: "응모자 3억 8천만 명 · 당첨 확률 0.0000132% · 출생 허가 대기 평균 204년" },
   { t: "당첨되신 분께는 오늘, 추첨청에서 전화를 드립니다. 축하드립니다.", clip: "news", tag: "추첨", head: "“축하드립니다. 죽을 기회를 얻으셨습니다”", ticker: "내일 날씨 맑음, 어제와 같음" }
 ];
-/* 업무용 단말의 초기 로그인 번호는 직원증에 인쇄된 사번 끝 네 자리다. */
-const officeEmployeeId = "L7-4471";
+/* 사번은 게임을 새로 시작할 때마다 바뀐다(idPrefix 뒤에 네 자리가 붙는다). 업무용 단말의 초기 로그인 번호는 그 끝 네 자리다.
+   card 의 {id} 자리에 사번이 들어간다. */
 setup.DP.office = {
-  password: officeEmployeeId.slice(-4),
+  idPrefix: "L7-",
   login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
   rosterFrom: 44,
   roster: [
@@ -5019,7 +5487,7 @@ setup.DP.office = {
     '<div class="ic-print"><header class="ic-org"><span>사원증</span><span>제7관할 추첨청</span></header>' +
     '<img class="ic-face" src="media/office-id.jpg" alt="사원증의 증명사진">' +
     '<div class="ic-identity"><input class="ic-name" type="text" aria-label="본인 이름" placeholder="이름을 적으세요" maxlength="24" autocomplete="off" spellcheck="false"><div class="ic-role">통보 담당</div></div>' +
-    '<dl><div><dt>사번</dt><dd class="ic-number">' + officeEmployeeId + '</dd></div><div><dt>입사일</dt><dd>2227. 04. 01</dd></div></dl></div>',
+    '<dl><div><dt>사번</dt><dd class="ic-number">{id}</dd></div><div><dt>입사일</dt><dd>2227. 04. 01</dd></div></dl></div>',
   note: '<img class="note-ink" src="media/office-note.png" alt="비번 또 초기화됨. 사번 끝 네 자리.">',
   frame:
     '<figure class="ph-print"><img class="ph-img" src="media/office-pair.jpg" alt="나란히 선 두 사람의 오래된 인화 사진"></figure>' +
