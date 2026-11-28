@@ -4030,9 +4030,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         rolled = true;
         DP.sfx.bump();
         v.loop = false; v.src = 'media/ball-roll.mp4';
+        v.defaultPlaybackRate = 2; v.playbackRate = 2;     /* 굴러가는 영상은 두 배 빠르게 */
         v.addEventListener('ended', out);
         v.play().catch(out);
-        [600, 1300, 1900, 2600, 3200, 3900, 4500].forEach((ms) => setTimeout(function () { if (!gone) DP.sfx.pin(); }, ms));
+        [300, 650, 950, 1300, 1600, 1950, 2250].forEach((ms) => setTimeout(function () { if (!gone) DP.sfx.pin(); }, ms));
         setTimeout(out, 9000);
       });
       onLeave(function () { gone = true; $v.remove(); });
