@@ -1186,7 +1186,63 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 컷씬 아래에 뜨는 한 줄 */
 .cut-sub { position: absolute; left: 9%; right: 9%; bottom: 11%; z-index: 6; margin: 0; text-align: center; color: #fff; font-family: NeoDunggeunmo, var(--font); font-size: clamp(16px, 2.4vw, 27px); line-height: 1.55; word-break: keep-all;
   text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; animation: ef-in 0.5s ease-out 0.4s both; }
-@media (orientation: portrait) { .cut-sub { bottom: auto; top: calc(50% + 28.125vw + 16px); left: 6%; right: 6%; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (orientation: portrait) { .cut-sub { bottom: auto; top: calc(50% + 28.125vw + 16px); left: 6%; right: 6%; } }
+
+/* ── 사무실: 잠긴 서랍, 가진 열쇠, 달력, 액자의 뒷면 (47-office.js) ── */
+.office-view.locked { animation: office-locked 0.28s steps(4); }
+@keyframes office-locked {
+  25% { transform: translate3d(calc(var(--look-x, 0px) + 4px), var(--look-y, 0px), 0) scale(1.035); }
+  75% { transform: translate3d(calc(var(--look-x, 0px) - 4px), var(--look-y, 0px), 0) scale(1.035); }
+}
+/* 오래 헤매면 액자가 가끔 반짝인다(글로 알려 주지 않는다) */
+.office .spot.glint { animation: office-glint 5s ease-in-out infinite; }
+@keyframes office-glint { 0%, 78%, 100% { box-shadow: inset 0 0 0 0 transparent; } 88% { box-shadow: inset 0 0 20px 3px #fff6c466, 0 0 16px 3px #fff6c440; } }
+.office-inv { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9; box-sizing: border-box; width: 78px; padding: 9px 10px; background: #0a0c09b8; border: 1px solid #e6e1d355; color: #d9b45a; pointer-events: none; }
+.office-inv[hidden] { display: none; }
+.office-inv img, .office-inv svg, .fb-key img, .fb-key svg { display: block; width: 100%; height: auto; }
+.key-svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.ph-flip, .ph-flip:hover, .ph-flip:focus { position: absolute; right: -8px; bottom: -8px; z-index: 3; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #0a0c09c4; color: #e6e1d3; font: 24px/1 Arial, sans-serif; cursor: pointer; }
+.ph-flip:focus-visible { outline: 1px solid #e6dd9f; }
+/* 사원증의 남은 날 */
+.idcard .ic-count { padding: 1px 7px; border-radius: 2px; background: #17231d; color: #9be8b4; font: 700 12px/1.5 "Courier New", monospace; letter-spacing: 1px; }
+
+/* 달력: 사진(office-calendar.jpg)이 있으면 그것을, 없으면 아래의 그림을 쓴다. 좁은 화면에서는 끌어서 본다 */
+.zoom-card.calendar { --prop-angle: 0.6deg; width: min(96vw, 1000px, calc(86dvh * 1.4545)); padding: 0; background: #f1ecdc; color: #2b2a26; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+.calendar .cal-img { display: block; width: 100%; min-width: 760px; height: auto; }
+.cal { box-sizing: border-box; min-width: 760px; padding: 18px 22px 22px; background: linear-gradient(100deg, #fffdf533, transparent 40%), repeating-linear-gradient(0deg, #00000006 0 1px, transparent 1px 3px), #f1ecdc; }
+.cal header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 3px solid #2b2a26; }
+.cal header b { font-size: 34px; letter-spacing: 2px; }
+.cal header span { font-size: 12px; color: #5a574c; }
+.cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; }
+.cal-m h4 { margin: 0 0 4px; font-size: 16px; }
+.cal-d { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; font-size: 12px; }
+.cal-d i { margin-bottom: 2px; padding-bottom: 2px; border-bottom: 1px solid #b9b39f; color: #8a8676; font-size: 10px; font-style: normal; }
+.cal-d i:first-child { color: #b33; }
+.cal-d span { position: relative; display: flex; flex-direction: column; align-items: center; height: 36px; }
+.cal-d span b { width: 20px; height: 20px; border-radius: 50%; font-weight: 500; line-height: 20px; }
+.cal-d .lot b { color: #c22; font-weight: 700; box-shadow: 0 0 0 1.5px #c22; }
+.cal-d .lot small { margin-top: 4px; color: #c22; font-size: 10.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.cal-d .x::after { content: ""; position: absolute; left: 20%; right: 20%; top: 9px; height: 1.6px; background: #1f2a5acc; transform: rotate(-52deg); }
+.cal-d .marked b { box-shadow: 0 0 0 1.5px #c22, 0 0 0 4px #1f2a5a, 0 0 0 5.5px #f1ecdc, 0 0 0 7px #1f2a5acc; }
+
+/* 액자의 뒷면: 번호 자물쇠가 달린 작은 칸. 사진(office-frame-back*.jpg)과 자리(office-frame.json)가 있으면 그 위에 숫자와 열쇠를 얹는다 */
+.zoom-card.frameback { --prop-angle: 1deg; width: min(94vw, 700px, calc(80dvh * 1.3333)); padding: 0; background: none; overflow: visible; }
+.fb { position: relative; box-sizing: border-box; aspect-ratio: 4 / 3; border: 14px solid #2a1c14; background: linear-gradient(120deg, #5a4130, #3a281d 60%, #4b3626) center / cover no-repeat; box-shadow: inset 0 0 0 2px #6b4d38, inset 0 0 40px #0008; }
+.fb.has-img { border: 0; box-shadow: none; }
+.fb-lid { position: absolute; left: 50%; top: 50%; display: flex; gap: 8px; padding: 18px 22px; transform: translate(-50%, -50%); background: linear-gradient(#6a5340, #4a382a); border: 2px solid #2a1c14; box-shadow: 0 3px 8px #000a; }
+.fb.has-img .fb-lid { inset: 0; display: block; padding: 0; transform: none; background: none; border: 0; box-shadow: none; }
+.fb .dial, .fb .dial:hover, .fb .dial:focus { width: 54px; height: 72px; margin: 0; padding: 0; border: 2px solid #5b4516; border-radius: 6px; background: linear-gradient(#b99a4a, #e7d08a 45%, #9c7d34); color: #20170a; font: 700 40px/1 "Courier New", monospace; cursor: pointer; box-shadow: inset 0 6px 6px #fff5, inset 0 -8px 8px #0005; }
+.fb.has-img .dial, .fb.has-img .dial:hover, .fb.has-img .dial:focus { position: absolute; display: block; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* 창은 작아도 누르는 자리는 넉넉하게: 위아래로 넓힌다(위쪽을 누르면 올라가고 아래쪽을 누르면 내려간다) */
+.fb.has-img .dial::before { content: ""; position: absolute; inset: -75% -14%; }
+.fb.has-img .dial svg { display: block; width: 100%; height: 100%; }
+.fb.has-img .dial text { fill: #ecdca6; font: 700 34px "Courier New", monospace; }
+.fb .dial:focus-visible { outline: 2px solid #fff6c4; outline-offset: 1px; }
+.fb.open:not(.has-img)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46%; height: 30%; transform: translate(-50%, -50%); background: #14100d; border: 2px solid #2a1c14; box-shadow: inset 0 0 18px #000; }
+.fb-key, .fb-key:hover, .fb-key:focus { position: absolute; left: 50%; top: 50%; z-index: 2; width: 34%; margin: 0; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; color: #d9b45a; cursor: pointer; filter: drop-shadow(0 2px 2px #000a); }
+.fb.has-img .fb-key { display: flex; align-items: center; transform: none; }
+/* 좁은 화면: 달력을 크게 두고 끌어서 본다(회차 글씨가 읽혀야 한다) */
+@media (max-width: 700px) { .zoom-card.calendar { width: 96vw; } .calendar .cal-img, .cal { min-width: 1040px; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5143,8 +5199,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* ───── engine/47-office.js ───── */
 /* ═══ 데스 파친코 엔진 47 · 사무실과 컴퓨터 ═══
-   <<office "다음">>  직원의 눈으로 보는 방 한 칸. 책상 위의 물건을 눌러 들여다본다(신문, 서랍의 사원증, 액자, 쪽지).
-                     모니터를 누르면 비밀번호를 묻는다. 답은 방 안의 물건들을 맞춰 보면 나온다.
+   <<office "다음">>  직원의 눈으로 보는 방 한 칸. 책상 위의 물건을 눌러 들여다본다(달력, 액자, 쪽지, 서랍의 사원증).
+                     모니터를 누르면 접속 번호를 묻는다. 번호는 서랍 속 사원증에 있는데, 서랍은 잠겨 있다.
+                     열쇠는 액자 뒷면의 번호 자물쇠 칸에 있고, 그 번호는 통보 기록의 날짜를 달력에서 찾으면 나온다.
+                     엔딩을 한 번이라도 본 사람에게는 열쇠가 이미 서랍에 꽂혀 있다.
    <<pc 완료수 "다음에 걸 번호">>…<</pc>>  컴퓨터 화면. 통보 명단이 뜨고, 다음 줄을 누르면 안쪽 내용(통화)이 열린다.
    방 사진을 먼저 불러오고, 미로와 같은 VHS 신호 처리를 실시간으로 적용한다.
    물건의 글(신문 기사, 사원증, 쪽지)은 twee 쪽 [script] `글 · 사무실`에 있다. 안내 문구는 쓰지 않는다. */
@@ -5172,10 +5230,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* ── 신문 ──
      서체는 옛 세로짜기 신문처럼: 큰 제목은 굵은 고딕, 작은 제목은 굵은 명조, 본문은 명조.
      세로로 짜면 숫자가 옆으로 눕는다. 두 자리까지는 한 칸에 나란히 세우고, 그보다 길면 한 글자씩 세워 쌓는다 */
-  const press = document.createElement('link');
-  press.rel = 'stylesheet';
-  press.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&display=swap';
-  document.head.appendChild(press);
+  let pressLoaded = false;
+  function loadPress() {
+    if (pressLoaded) return;
+    pressLoaded = true;
+    const press = document.createElement('link');
+    press.rel = 'stylesheet';
+    press.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&display=swap';
+    document.head.appendChild(press);
+  }
   function uprightDigits(el) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -5247,7 +5310,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   const SPOTS = [
-    { k: 'monitor', label: '모니터', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', label: '메모', x: 252, y: 44, w: 28, h: 30 }, { k: 'paper', label: '신문', x: 22, y: 152, w: 108, h: 56 },
+    { k: 'monitor', label: '모니터', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', label: '메모', x: 252, y: 44, w: 28, h: 30 }, { k: 'calendar', label: '달력', x: 22, y: 152, w: 108, h: 56 },
     { k: 'drawer', label: '서랍', x: 300, y: 176, w: 84, h: 40 }, { k: 'frame', label: '사진과 통보 기록', x: 294, y: 68, w: 44, h: 54 }
   ];
 
@@ -5257,13 +5320,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $o = $(
         '<div class="office"><div class="office-view crt is-waiting"><canvas width="' + W + '" height="' + H + '" aria-hidden="true"></canvas>' +
         SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
-        '</div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div></div>'
+        '</div><div class="office-inv" hidden></div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div></div>'
       ).appendTo(document.body);
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const sc = src.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H);
       const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
-      const st = { drawer: false, solved: false };
+      /* drawer: 서랍이 열렸다, key: 열쇠를 가졌다, box: 액자 뒷면의 칸이 열렸다, dial: 자물쇠의 숫자 */
+      const veteran = DP.endings.list().some((id) => id !== 0);
+      const st = { drawer: false, solved: false, key: veteran, box: false, dial: [0, 0, 0], at: 0 };
+      const has = (file) => !!(DP.MEDIA && DP.MEDIA.indexOf(file) >= 0);
+      const KEY = '<svg class="key-svg" viewBox="0 0 64 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M19 12H58M46 12v7M53 12v6"/></svg>';
+      const keyPic = () => (has('office-key.png') ? '<img src="media/office-key.png" alt="">' : KEY);
+      const $inv = $o.find('.office-inv');
+      let hintTimer = 0;
       const $view = $o.find('.office-view');
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const allowSignal = location.protocol !== 'file:';
@@ -5316,9 +5386,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (inspected) inspected.focus();
       };
       const show = function (html, cls) {
-        const labels = { paper: '신문', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', login: '추첨청 인트라넷' };
+        const labels = { paper: '신문', calendar: '달력', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', frameback: '액자의 뒷면', login: '추첨청 인트라넷' };
         const $card = $('<div class="zoom-card ' + cls + '" tabindex="-1"></div>').html(html);
-        if (cls === 'paper') uprightDigits($card[0]);
+        if (cls === 'paper') { loadPress(); uprightDigits($card[0]); }
         $zoom.empty().attr('aria-label', labels[cls]).prop('hidden', false).append($card);
         $zoom.append('<button type="button" class="office-close" aria-label="내려놓기">×</button>');
         $view.prop('inert', true);
@@ -5356,14 +5426,96 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           setTimeout(function () { typed = ''; $c.removeClass('no').find('.lg-box i').text(''); }, 450);
         }
       };
+      /* ── 달력 ── 사진이 있으면 그것을, 없으면 `글 · 사무실` 의 calendar 로 그린다 */
+      const calendar = function () {
+        const C = T.calendar, round = (m) => C.firstRound + m - C.from;
+        if (has('office-calendar.jpg')) {
+          show('<img class="cal-img" src="media/office-calendar.jpg" alt="' + C.year + '년 달력. 매달 ' + C.day + '일에 회차가 적혀 있다. ' + C.marked[0] + '월 ' + C.marked[1] + '일, 제' + round(C.marked[0]) + '회에 볼펜으로 여러 번 동그라미를 쳤다.">', 'calendar');
+          return;
+        }
+        let html = '<div class="cal"><header><b>' + C.year + '</b><span>' + C.title + '</span></header><div class="cal-grid">';
+        for (let m = C.from; m <= C.to; m++) {
+          const first = new Date(C.year, m - 1, 1).getDay(), n = new Date(C.year, m, 0).getDate();
+          html += '<section class="cal-m"><h4>' + m + '월</h4><div class="cal-d">' + '일월화수목금토'.split('').map((w) => '<i>' + w + '</i>').join('');
+          for (let k = 0; k < first; k++) html += '<span></span>';
+          for (let d = 1; d <= n; d++) {
+            const past = m < C.today[0] || (m === C.today[0] && d < C.today[1]), lot = d === C.day, mark = m === C.marked[0] && d === C.marked[1];
+            html += '<span class="' + (past ? 'x ' : '') + (lot ? 'lot ' : '') + (mark ? 'marked' : '') + '"><b>' + d + '</b>' + (lot ? '<small>제' + round(m) + '회</small>' : '') + '</span>';
+          }
+          html += '</div></section>';
+        }
+        show(html + '</div></div>', 'calendar');
+      };
+      /* ── 액자 ── 앞: 사진과 통보 기록. 뒤집으면 번호 자물쇠가 달린 작은 칸 */
+      const frameFront = function () { show(T.frame + '<button type="button" class="ph-flip" data-to="back" aria-label="뒤집기">↻</button>', 'photo'); };
+      /* 숫자 바퀴 하나. 사진 위에 얹을 때는 창의 크기를 따라가도록 SVG 글자로 쓴다 */
+      const digit = (d, img) => (img ? '<svg viewBox="0 0 70 43" aria-hidden="true"><text x="35" y="34" text-anchor="middle">' + d + '</text></svg>' : String(d));
+      const frameBack = function () {
+        const L = DP.LAYOUTS && DP.LAYOUTS['office-frame'];
+        const img = !!(L && L.size && L.dial && L.key && has('office-frame-back.jpg') && has('office-frame-back-open.jpg'));
+        let style = '', at = null;
+        if (img) {
+          /* 사진 전체가 아니라 자물쇠와 칸 주변만 4:3으로 잘라 크게 보여 준다(숫자 창이 작아서) */
+          const all = L.dial.concat([L.key]), W0 = L.size[0], H0 = L.size[1];
+          const x0 = Math.min.apply(null, all.map((r) => r[0])), x1 = Math.max.apply(null, all.map((r) => r[0] + r[2]));
+          const y0 = Math.min.apply(null, all.map((r) => r[1])), y1 = Math.max.apply(null, all.map((r) => r[1] + r[3]));
+          const vw = Math.min(W0, Math.max((x1 - x0) * 2.3, 520)), vh = Math.min(H0, vw * 0.75);
+          const vx = Math.max(0, Math.min(W0 - vw, (x0 + x1) / 2 - vw / 2)), vy = Math.max(0, Math.min(H0 - vh, (y0 + y1) / 2 - vh / 2));
+          at = (r) => ' style="left:' + ((r[0] - vx) / vw * 100).toFixed(2) + '%;top:' + ((r[1] - vy) / vh * 100).toFixed(2) + '%;width:' + (r[2] / vw * 100).toFixed(2) + '%;height:' + (r[3] / vh * 100).toFixed(2) + '%"';
+          style = ' style="background-image:url(media/office-frame-back' + (st.box ? '-open' : '') + '.jpg);background-size:' + (W0 / vw * 100).toFixed(2) + '% ' + (H0 / vh * 100).toFixed(2) + '%;' +
+            'background-position:' + (W0 > vw ? vx / (W0 - vw) * 100 : 0).toFixed(2) + '% ' + (H0 > vh ? vy / (H0 - vh) * 100 : 0).toFixed(2) + '%"';
+        }
+        let html = '<div class="fb' + (img ? ' has-img' : '') + (st.box ? ' open' : '') + '"' + style + '>';
+        if (!st.box) {
+          html += '<div class="fb-lid">' + st.dial.map(function (d, i) {
+            return '<button type="button" class="dial" data-i="' + i + '" aria-label="' + (i + 1) + '번째 숫자"' + (img ? at(L.dial[i]) : '') + '>' + digit(d, img) + '</button>';
+          }).join('') + '</div>';
+        } else if (!st.key) html += '<button type="button" class="fb-key" aria-label="열쇠"' + (img ? at(L.key) : '') + '>' + keyPic() + '</button>';
+        show(html + '</div><button type="button" class="ph-flip" data-to="front" aria-label="뒤집기">↻</button>', 'frameback');
+      };
+      /* 숫자가 맞으면 저절로 열린다. 틀린 숫자에는 아무 일도 일어나지 않는다 */
+      const turned = function () {
+        $zoom.find('.dial').each(function (i) { const t = this.querySelector('text'); if (t) t.textContent = st.dial[i]; else this.textContent = st.dial[i]; });
+        DP.sfx.type();
+        if (st.dial.join('') !== String(T.lock)) return;
+        st.box = true;
+        DP.sfx.gate();
+        setTimeout(function () { if (alive && $zoom.find('.fb').length) frameBack(); }, DP.ms(420));
+      };
+      $zoom.on('click', '.dial', function (e) {
+        if (st.box) return;
+        const i = Number(this.getAttribute('data-i')), r = this.getBoundingClientRect();
+        /* 위쪽 절반을 누르면 올라가고 아래쪽 절반을 누르면 내려간다 */
+        st.dial[i] = (st.dial[i] + (e.clientY && e.clientY - r.top > r.height / 2 ? 9 : 1)) % 10;
+        st.at = i + 1;
+        turned();
+      });
+      $zoom.on('click', '.fb-key', function () {
+        st.key = true;
+        DP.sfx.coin();
+        $inv.html(keyPic()).prop('hidden', false);
+        clearTimeout(hintTimer);
+        $o.find('.spot.glint').removeClass('glint');
+        frameBack();
+      });
+      $zoom.on('click', '.ph-flip', function () { DP.sfx.turn(); if (this.getAttribute('data-to') === 'back') frameBack(); else frameFront(); });
       $o.on('click', '.spot', function () {
         inspected = this;
         const k = $(this).attr('data-k');
         if (k === 'monitor') login();
-        else if (k === 'drawer') { if (!st.drawer) { st.drawer = true; DP.sfx.gate(); } else show(T.card.replace('{id}', DP.employeeId()), 'idcard'); }
-        else if (k === 'paper') show(T.paper, 'paper');
+        else if (k === 'drawer') {
+          if (st.drawer) show(T.card.replace('{id}', DP.employeeId()), 'idcard');
+          else if (st.key) { st.drawer = true; DP.sfx.gate(); $inv.prop('hidden', true); }
+          else {
+            /* 잠겨 있다: 덜컹 */
+            DP.sfx.bump();
+            $view.removeClass('locked'); void $view[0].offsetWidth; $view.addClass('locked');
+            if (!hintTimer) hintTimer = setTimeout(function () { if (alive && !st.key) $o.find('.spot[data-k=frame]').addClass('glint'); }, DP.ms(70000));
+          }
+        }
+        else if (k === 'calendar') calendar();
         else if (k === 'note') show(T.note, 'note');
-        else if (k === 'frame') show(T.frame, 'photo');
+        else if (k === 'frame') frameFront();
       });
       $zoom.on('click', function (e) {
         const d = $(e.target).attr('data-d');
@@ -5377,8 +5529,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (/^[0-9]$/.test(e.key)) key(e.key);
           else if (e.key === 'Backspace') { e.preventDefault(); key('x'); }
         }
+        /* 자물쇠: 자판의 숫자를 누르면 왼쪽 바퀴부터 차례로 들어간다 */
+        else if (!$zoom.prop('hidden') && $zoom.find('.dial').length && !st.box && /^[0-9]$/.test(e.key)) {
+          st.dial[st.at % 3] = Number(e.key); st.at++;
+          turned();
+        }
       });
-      onLeave(function () { alive = false; clearTimeout(timeout); $(document).off('keydown.dpoffice'); $o.remove(); });
+      onLeave(function () { alive = false; clearTimeout(timeout); clearTimeout(hintTimer); $(document).off('keydown.dpoffice'); $o.remove(); });
       DP.tab('');
       frame();
     }
@@ -6509,8 +6666,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
-setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1.mp4","end-0-2.mp4","end-1-1.mp4","end-1-2.mp4","end-2-1.mp4","end-2-2.mp4","end-2-3.mp4","end-3-1.mp4","end-3-2.mp4","end-3-3.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3.mp4","end-5-1.mp4","end-7-1.mp4","end-7-2.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-id.jpg","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
+setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1.mp4","end-0-2.mp4","end-1-1.mp4","end-1-2.mp4","end-2-1.mp4","end-2-2.mp4","end-2-3.mp4","end-3-1.mp4","end-3-2.mp4","end-3-3.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3.mp4","end-5-1.mp4","end-7-1.mp4","end-7-2.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-calendar.jpg","office-frame-back-open.jpg","office-frame-back.jpg","office-frame.json","office-id.jpg","office-key.png","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
 setup.DP.TRACKS = {"end-hand":{"face":[[0,0.4124,0.4018,0.1586,6.5,0.27],[0.083,0.4032,0.3225,0.1288,7.2,0.424],[0.167,0.4274,0.3383,0.1523,8.5,0.579],[0.25,0.436,0.3581,0.1383,6.3,0.733],[0.333,0.4442,0.3752,0.1375,2.8,0.886],[0.417,0.4417,0.3778,0.1411,4.8,1],[0.5,0.4357,0.3723,0.1471,2.8,1],[0.583,0.4358,0.3657,0.1583,2.2,1],[0.667,0.434,0.3615,0.1527,1.9,1],[0.75,0.4409,0.3784,0.1508,0.2,1],[0.833,0.44,0.3647,0.1485,1.8,1],[0.917,0.4446,0.3662,0.1413,1.1,1],[1,0.4374,0.3592,0.1531,2.2,1],[1.083,0.4413,0.3562,0.1461,-0.5,1],[1.167,0.4436,0.3621,0.1413,-1.1,1],[1.25,0.4485,0.3649,0.149,-0.1,1],[1.333,0.4342,0.359,0.1506,6,1],[1.417,0.4447,0.3717,0.1504,2.1,1],[1.5,0.4401,0.3669,0.159,0.5,1],[1.583,0.4545,0.3649,0.1363,-2.9,1],[1.667,0.4532,0.3641,0.144,-1.3,1],[1.75,0.4546,0.364,0.1397,-2.3,1],[1.833,0.4434,0.365,0.1453,3.6,1],[1.917,0.4376,0.3699,0.1505,3.2,1],[2,0.4414,0.3606,0.1478,0.7,1],[2.083,0.4503,0.3682,0.1439,1.3,1],[2.167,0.4533,0.3669,0.1372,0.2,1],[2.25,0.4535,0.3596,0.1546,-2.3,1],[2.333,0.4567,0.3706,0.1523,-0.6,1],[2.417,0.4571,0.372,0.1461,0.1,1],[2.5,0.4605,0.3705,0.1435,1.9,1],[2.583,0.4606,0.3682,0.1518,-3.1,1],[2.667,0.4631,0.3654,0.144,-1.3,1],[2.75,0.4632,0.3523,0.1466,-1.1,1],[2.833,0.4625,0.3606,0.1543,1,1],[2.917,0.4659,0.3628,0.1478,-0.8,1],[3,0.4599,0.3613,0.1436,1.4,1],[3.083,0.466,0.3653,0.1416,2.1,1],[3.167,0.4635,0.3631,0.1525,-0.5,1],[3.25,0.4588,0.3631,0.1573,0.2,1],[3.333,0.4572,0.3561,0.1529,-0.1,1],[3.417,0.4676,0.3645,0.1503,1.3,1],[3.5,0.4643,0.3565,0.1461,2.1,1],[3.583,0.4571,0.3695,0.1593,4.8,1],[3.667,0.4529,0.3644,0.1563,3.5,1],[3.75,0.4573,0.3706,0.1591,3.2,1],[3.833,0.4536,0.3655,0.1619,2.8,1],[3.917,0.4643,0.3665,0.1465,1,1],[4,0.4582,0.3688,0.1544,2.5,1],[4.083,0.4532,0.3688,0.1451,3.9,1],[4.167,0.4579,0.368,0.1443,2.3,1],[4.25,0.4473,0.3576,0.1614,3.7,1],[4.333,0.4459,0.3649,0.158,3.1,1],[4.417,0.4425,0.3701,0.1618,2.5,1],[4.5,0.4485,0.3692,0.1606,0.7,1],[4.583,0.4502,0.3647,0.1521,2.4,1],[4.667,0.4487,0.3661,0.1556,2,1],[4.75,0.4508,0.3678,0.1587,5.6,1],[4.833,0.4434,0.3665,0.1573,4.3,1],[4.917,0.4477,0.3709,0.1514,4.6,0.829],[5,0.4539,0.3719,0.1517,5,0.644],[5.083,0.4471,0.3782,0.1676,7.9,0.46],[5.167,0.4485,0.3828,0.1712,9,0.273],[5.25,0.4577,0.4009,0.1968,8,0.089],[5.333,0.4577,0.4009,0.1968,8,0],[5.417,0.4577,0.4009,0.1968,8,0],[5.5,0.4577,0.4009,0.1968,8,0],[5.583,0.4577,0.4009,0.1968,8,0],[5.667,0.4577,0.4009,0.1968,8,0],[5.75,0.4577,0.4009,0.1968,8,0],[5.833,0.4577,0.4009,0.1968,8,0],[5.917,0.4577,0.4009,0.1968,8,0],[6,0.4577,0.4009,0.1968,8,0]]},"end-rest":{"face":[[0,0.5016,0.6572,0.1727,-5.9,0.27],[0.083,0.4957,0.6578,0.169,3.2,0.424],[0.167,0.4978,0.6512,0.1702,-0.7,0.579],[0.25,0.5027,0.6557,0.173,3,0.733],[0.333,0.504,0.6538,0.1713,2.5,0.886],[0.417,0.502,0.661,0.1841,5,1],[0.5,0.5023,0.6589,0.1796,4.6,1],[0.583,0.5052,0.651,0.182,3.5,1],[0.667,0.5055,0.6437,0.1849,-4.6,1],[0.75,0.5016,0.6448,0.1767,-6.9,1],[0.833,0.5054,0.6405,0.1768,1.7,1],[0.917,0.5026,0.635,0.1737,1.8,1],[1,0.5076,0.6454,0.1733,5.7,1],[1.083,0.5044,0.6198,0.1829,-0.8,1],[1.167,0.5105,0.6132,0.1841,1.1,1],[1.25,0.4985,0.5933,0.1815,-4.1,1],[1.333,0.4988,0.5757,0.1741,-6.3,1],[1.417,0.5012,0.5737,0.1779,-4.8,1],[1.5,0.4974,0.5646,0.1739,-4.3,1],[1.583,0.5018,0.5447,0.1789,-2.7,1],[1.667,0.4963,0.5375,0.1736,1.5,1],[1.75,0.5011,0.5114,0.1772,-1.7,1],[1.833,0.4984,0.4911,0.1813,-2.2,1],[1.917,0.5008,0.4774,0.1803,-3.7,1],[2,0.5028,0.4677,0.168,-2.3,1],[2.083,0.4993,0.4433,0.1768,-2.5,1],[2.167,0.4987,0.4375,0.1716,-4,1],[2.25,0.5013,0.4156,0.1784,-7.2,1],[2.333,0.4957,0.3968,0.1878,-5.4,1],[2.417,0.4997,0.3772,0.1785,-0.7,1],[2.5,0.4937,0.3477,0.1703,-7.8,1],[2.583,0.4985,0.34,0.1706,1.2,1],[2.667,0.5074,0.3289,0.1822,6.5,1],[2.75,0.5022,0.2814,0.1761,-8.2,1],[2.833,0.5108,0.2695,0.1856,-4.4,1],[2.917,0.4978,0.262,0.1786,-5.9,1],[3,0.4896,0.2446,0.1623,-2.5,1],[3.083,0.5004,0.221,0.1653,-5.8,1],[3.167,0.5106,0.2238,0.1711,6.4,1],[3.25,0.5045,0.1931,0.1617,-0.9,1],[3.333,0.5005,0.1858,0.1515,1.1,1],[3.417,0.503,0.1724,0.1484,-9.5,1],[3.5,0.5017,0.1778,0.1302,-6.8,0.893],[3.583,0.4994,0.1833,0.1073,-13.4,0.596],[3.667,0.5004,0.1887,0.0951,-3.3,0],[3.75,0.4977,0.1749,0.076,-11,0],[3.833,0.4989,0.1635,0.0752,-20,0],[3.917,0.5012,0.1637,0.0883,9.3,0],[4,0.5012,0.1637,0.0883,9.3,0],[4.083,0.4636,0.5609,0.0906,-81.2,0],[4.167,0.5235,0.6522,0.0535,19.8,0],[4.25,0.4737,0.5935,0.0855,66.7,0],[4.333,0.4737,0.5935,0.0855,66.7,0],[4.417,0.4737,0.5935,0.0855,66.7,0],[4.5,0.4737,0.5935,0.0855,66.7,0],[4.583,0.4737,0.5935,0.0855,66.7,0],[4.667,0.4737,0.5935,0.0855,66.7,0],[4.75,0.4737,0.5935,0.0855,66.7,0],[4.833,0.4737,0.5935,0.0855,66.7,0],[4.917,0.4737,0.5935,0.0855,66.7,0],[5,0.4737,0.5935,0.0855,66.7,0],[5.083,0.4737,0.5935,0.0855,66.7,0],[5.167,0.4737,0.5935,0.0855,66.7,0],[5.25,0.4737,0.5935,0.0855,66.7,0],[5.333,0.4737,0.5935,0.0855,66.7,0],[5.417,0.4737,0.5935,0.0855,66.7,0],[5.5,0.4737,0.5935,0.0855,66.7,0],[5.583,0.4737,0.5935,0.0855,66.7,0],[5.667,0.4737,0.5935,0.0855,66.7,0],[5.75,0.4737,0.5935,0.0855,66.7,0],[5.833,0.4737,0.5935,0.0855,66.7,0],[5.917,0.4737,0.5935,0.0855,66.7,0],[6,0.4737,0.5935,0.0855,66.7,0]]},"end-wings":{"face":[[0,0.4561,0.376,0.1537,10.8,0.27],[0.083,0.4524,0.3197,0.1404,12.7,0.424],[0.167,0.4686,0.3086,0.1464,10.6,0.579],[0.25,0.4649,0.3026,0.1338,-3,0.733],[0.333,0.4602,0.3002,0.1448,-7.7,0.886],[0.417,0.4392,0.3106,0.1397,-12.7,1],[0.5,0.4473,0.3305,0.1436,-17.9,1],[0.583,0.466,0.3038,0.1422,-9.5,1],[0.667,0.4767,0.2854,0.1214,-11.8,1],[0.75,0.4493,0.2915,0.1367,-15.1,1],[0.833,0.4424,0.3032,0.1386,-16.8,1],[0.917,0.4569,0.2807,0.132,-13,1],[1,0.4553,0.2855,0.1371,-6.8,1],[1.083,0.4837,0.2456,0.1327,-7.4,1],[1.167,0.4589,0.2579,0.1269,-11.8,1],[1.25,0.4691,0.3071,0.1377,-7.4,1],[1.333,0.4772,0.3047,0.1412,-0.8,1],[1.417,0.4755,0.3038,0.1471,-9.1,1],[1.5,0.47,0.2907,0.1497,-10.3,1],[1.583,0.462,0.3201,0.152,-8.9,1],[1.667,0.4647,0.3183,0.1465,-9.3,1],[1.75,0.4585,0.3089,0.145,-13.2,1],[1.833,0.4835,0.2773,0.1443,-7.5,1],[1.917,0.4733,0.2943,0.1427,-5.6,1],[2,0.4775,0.305,0.1442,-2.5,1],[2.083,0.4705,0.3175,0.1443,-12.8,1],[2.167,0.4856,0.2929,0.1384,-10.3,1],[2.25,0.4869,0.3242,0.1355,-9.1,1],[2.333,0.4854,0.3078,0.1362,-12,1],[2.417,0.4783,0.3181,0.1427,-4.4,1],[2.5,0.3236,0.8864,0.1813,58.5,0],[2.583,0.4681,0.3064,0.1323,-11.7,1],[2.667,0.4886,0.3299,0.1378,-12.6,1],[2.75,0.4679,0.3221,0.1441,-14.9,1],[2.833,0.4758,0.3231,0.1357,-15,1],[2.917,0.4764,0.3282,0.1365,-18.9,1],[3,0.4826,0.3135,0.1396,-12.3,1],[3.083,0.4915,0.2892,0.1338,-3.8,1],[3.167,0.4833,0.2904,0.1341,-6.4,1],[3.25,0.5023,0.2781,0.1383,-1,1],[3.333,0.5095,0.2903,0.1352,0.2,1],[3.417,0.5309,0.2714,0.1301,3.1,1],[3.5,0.4867,0.2763,0.1408,5.4,1],[3.583,0.4833,0.2962,0.1366,7.9,1],[3.667,0.5104,0.2947,0.1485,4.5,1],[3.75,0.4803,0.2909,0.1338,-3.9,1],[3.833,0.5071,0.2832,0.1357,2.4,1],[3.917,0.4929,0.294,0.1324,-1.7,1],[4,0.4982,0.2962,0.1253,-10,1],[4.083,0.4893,0.3025,0.1239,-3.7,1],[4.167,0.5253,0.2931,0.1269,4,1],[4.25,0.5191,0.2992,0.1324,9.2,1],[4.333,0.5292,0.3034,0.1287,8.2,1],[4.417,0.5042,0.3019,0.1343,6.4,1],[4.5,0.4979,0.305,0.1294,-4,1],[4.583,0.4934,0.3079,0.1332,-1.2,1],[4.667,0.5048,0.3067,0.1331,2.6,1],[4.75,0.5202,0.3042,0.136,-0.5,1],[4.833,0.5199,0.2932,0.1327,0.3,0.882],[4.917,0.5448,0.286,0.1286,0.9,0.696],[5,0.4925,0.2768,0.1223,5.4,0.511],[5.083,0.5091,0.2852,0.1242,1.2,0.327],[5.167,0.5044,0.2663,0.1161,16.7,0.14],[5.25,0.5044,0.2663,0.1161,16.7,0],[5.333,0.5044,0.2663,0.1161,16.7,0],[5.417,0.5044,0.2663,0.1161,16.7,0],[5.5,0.5044,0.2663,0.1161,16.7,0],[5.583,0.5044,0.2663,0.1161,16.7,0],[5.667,0.5044,0.2663,0.1161,16.7,0],[5.75,0.5044,0.2663,0.1161,16.7,0],[5.833,0.5044,0.2663,0.1161,16.7,0],[5.917,0.5044,0.2663,0.1161,16.7,0],[6,0.5044,0.2663,0.1161,16.7,0]]}};
+setup.DP.LAYOUTS = {"office-frame":{"size":[1200,900],"dial":[[473,481,70,43],[565,481,70,43],[657,481,70,43]],"key":[477,434,246,109]}};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -6599,15 +6757,21 @@ setup.DP.broadcast = [
   { t: "당첨되신 분께는 오늘, 추첨청에서 전화를 드립니다. 축하드립니다.", clip: "news", tag: "추첨", head: "“축하드립니다. 죽을 기회를 얻으셨습니다”", ticker: "내일 날씨 맑음, 어제와 같음" }
 ];
 /* 사번은 게임을 새로 시작할 때마다 바뀐다(idPrefix 뒤에 네 자리가 붙는다). 업무용 단말의 초기 로그인 번호는 그 끝 네 자리다.
-   card 의 {id} 자리에 사번이 들어간다. */
+   card 의 {id} 자리에 사번이 들어간다.
+   방의 문제: 서랍은 잠겨 있다 → 액자 앞의 통보 기록에 날짜(7월 28일)가 있다 → 달력에서 그날의 회차를 읽는다(336)
+   → 액자를 뒤집어 번호 자물쇠에 넣는다(lock) → 열쇠 → 서랍 → 사원증 → 모니터. 오늘의 회차(340)는 함정이다.
+   달력의 회차는 firstRound 부터 한 달에 하나씩 는다. lock 은 marked 날짜의 회차와 같아야 한다. */
 setup.DP.office = {
   idPrefix: "L7-",
+  lock: "336",
+  calendar: { year: 2231, from: 7, to: 12, day: 28, firstRound: 336, today: [11, 28], marked: [7, 28], title: "제7관할 추첨청 · 하반기 업무 달력" },
   login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
   rosterFrom: 44,
   roster: [
     ["0388-1042", "문가온"], ["0291-5567", "서이든"], ["0519-3308", "류하람"], ["0102-8845", "차은설"],
     ["0412-7730", "오세린"], ["0007-1164", "편도진"], ["0457-2291", "한서윤"]
   ],
+  /* 신문: 지금은 방에 없다(달력으로 바꿨다). 다른 장면에서 쓸 수 있게 글은 남겨 둔다 */
   paper:
     '<header class="np-mast"><div class="np-date"><time>2231년 11월 28일</time><span>제74512호　1면</span></div></header><div class="np-sheet"><div class="np-name">제7관할일보</div>' +
     '<article class="np-lead"><h3>제340회 도전권, 50명 확정</h3><div class="np-lead-body"><figure><img src="media/office-news.jpg" alt="관할청 추첨을 지켜보는 방청객"><figcaption>제340회 추첨이 열린 제7관할청 강당.</figcaption></figure>' +
@@ -6620,11 +6784,11 @@ setup.DP.office = {
     '<div class="ic-print"><header class="ic-org"><span>사원증</span><span>제7관할 추첨청</span></header>' +
     '<img class="ic-face" src="media/office-id.jpg" alt="사원증의 증명사진">' +
     '<div class="ic-identity"><input class="ic-name" type="text" aria-label="본인 이름" placeholder="이름을 적으세요" maxlength="24" autocomplete="off" spellcheck="false"><div class="ic-role">통보 담당</div></div>' +
-    '<dl><div><dt>사번</dt><dd class="ic-number">{id}</dd></div><div><dt>입사일</dt><dd>2227. 04. 01</dd></div></dl></div>',
+    '<dl><div><dt>사번</dt><dd class="ic-number">{id}</dd></div><div><dt>입사일</dt><dd>2227. 04. 01</dd></div><div><dt>특례까지</dt><dd><span class="ic-count">34,822일</span></dd></div></dl></div>',
   note: '<img class="note-ink" src="media/office-note.png" alt="비번 또 초기화됨. 사번 끝 네 자리.">',
   frame:
     '<figure class="ph-print"><img class="ph-img" src="media/office-pair.jpg" alt="나란히 선 두 사람의 오래된 인화 사진"></figure>' +
-    '<aside class="ph-slip"><span>제336회 통보 기록</span><dl><dt>담당</dt><dd>제7관할 통보과</dd><dt>결과</dt><dd class="ph-result">탈출</dd></dl></aside>'
+    '<aside class="ph-slip"><span>통보 기록 2231. 07. 28</span><dl><dt>담당</dt><dd>제7관할 통보과</dd><dt>결과</dt><dd class="ph-result">탈출</dd></dl></aside>'
 };
 /* step: {ring:횟수} {them:"상대"} {me:"나"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[…]}]} {hang:true} {goto:"패시지", label:"단추"} */
 setup.DP.calls = {
