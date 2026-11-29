@@ -1387,7 +1387,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* ── 엔딩 기록 (브라우저에 저장) ── */
   const EKEY = 'dp-endings-v1';
   DP.endings = {
-    total: 7,
+    total: 8,
     list: function () {
       try { return JSON.parse(localStorage.getItem(EKEY) || '[]'); } catch (e) { return []; }
     },
@@ -6181,12 +6181,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           '<button type="button" class="go" data-k="e2cover">#032 엔딩 2 · 남의 이름으로 (눈을 가린다)</button>' +
           '<button type="button" class="go" data-k="e5">#037 엔딩 5 · 빛 (손을 잡는다, 열린 결말)</button>' +
           '<button type="button" class="go" data-k="e6">#038 엔딩 6 · 가장자리 (고르지 못함, 열린 결말)</button>' +
+          '<button type="button" class="go" data-k="e7">#039 엔딩 7 · 판의 뒷면 (배출구로 내려감, 반전)</button>' +
           '<button type="button" class="go" data-k="e3">#033 엔딩 3 · 양보</button>' +
           '<button type="button" class="go" data-k="e4">#034 엔딩 4 · 백 년의 방</button>' +
           '<button type="button" class="go" data-k="e1">#031 엔딩 1 · 회복되셨습니다</button>' +
           '<label>엔딩 1의 이유 <select class="dev-out">' +
             '<option value="hp">체력이 바닥남</option><option value="mp">멘탈이 바닥남</option><option value="late">누가 먼저 도착함</option>' +
-            '<option value="rest">회복실에 누움</option><option value="drone">회복 드론</option><option value="chute">배출구로 내려감</option><option value="turn">데스 홀에서 돌아섬</option>' +
+            '<option value="rest">회복실에 누움</option><option value="drone">회복 드론</option>' +
           '</select></label>' +
           '<button type="button" class="go" data-k="e0">#030 엔딩 0 · 95년 5개월</button>' +
           '<button type="button" class="go" data-k="hole">#028 데스 홀 앞 (마지막 선택부터)</button>' +
@@ -6219,11 +6220,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       else if (k === 'e2cover') go('엔딩 2', 'hole', { pose: 'cover' });
       else if (k === 'e5') go('엔딩 5', 'hole', { pose: 'hand' });
       else if (k === 'e6') go('엔딩 6', 'hole', { pose: 'edge' });
+      else if (k === 'e7') go('엔딩 7', 'outlet');
       else if (k === 'e3') go('엔딩 3', 'hole');
       else if (k === 'e4') go('엔딩 4', 'test4');
       else if (k === 'e1') {
         const out = $w.find('.dev-out').val();
-        go('엔딩 1', out === 'chute' ? 'outlet' : out === 'turn' ? 'hole' : 'mid', { out: out });
+        go('엔딩 1', 'mid', { out: out });
       } else if (k === 'e0') go('엔딩 0');
       else if (k === 'hole') {
         /* 데스 홀 바로 앞 칸에 세운다. 한 걸음 내려가면 마지막 선택이 나온다 */
@@ -6720,13 +6722,13 @@ setup.DP.AMBIENT = [
 &lt;&lt;end &quot;엔딩 3&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
-&lt;p&gt;구멍을 등진다. 벽에 초록색 불이 켜진 배출구가 보인다.&lt;/p&gt;
-&lt;&lt;end &quot;엔딩 1&quot; &quot;turn&quot;&gt;&gt;
+&lt;p&gt;구멍을 등진다. 벽에 초록색 불이 켜진 배출구가 보인다. 걸어가서, 미끄럼틀에 몸을 싣는다.&lt;/p&gt;
+&lt;&lt;end &quot;엔딩 7&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="배출구" tags="scene-029" position="775,275" size="100,100">&lt;p&gt;벽에 뚫린 미끄럼틀 입구. 초록색 표지판에 ‘배출구’라고 적혀 있다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“이쪽으로 내려가시면 회복 후 귀가하실 수 있습니다. 수고하셨습니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;미끄럼틀로 내려간다&quot;&gt;&gt;
 &lt;p&gt;미끄럼틀은 따뜻하다.&lt;/p&gt;
-&lt;&lt;end &quot;엔딩 1&quot; &quot;chute&quot;&gt;&gt;
+&lt;&lt;end &quot;엔딩 7&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
 &lt;p&gt;돌아선다. 구멍은 가운데에 있다.&lt;/p&gt;
@@ -6888,10 +6890,6 @@ setup.DP.AMBIENT = [
 &lt;p&gt;누운 채로 천장을 본다. 기계 팔들이 이불처럼 내려온다.&lt;/p&gt;
 &lt;&lt;case &quot;drone&quot;&gt;&gt;
 &lt;p&gt;기계가 나를 안아 올린다. 미로가 발밑에서 멀어진다.&lt;/p&gt;
-&lt;&lt;case &quot;chute&quot;&gt;&gt;
-&lt;p&gt;미끄럼틀은 길다. 내려가는 동안, 누군가 구멍에 닿았다는 방송이 들린다.&lt;/p&gt;
-&lt;&lt;case &quot;turn&quot;&gt;&gt;
-&lt;p&gt;배출구까지 걷는 동안, 등 뒤에서 일곱 번째가 뛰어드는 소리가 난다.&lt;/p&gt;
 &lt;&lt;/switch&gt;&gt;
 &lt;p&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
@@ -6964,6 +6962,27 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫히기까지 10초 남았습니다.”&lt;/p&gt;
 &lt;p&gt;하나.&lt;/p&gt;
 &lt;p&gt;둘.&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 7" tags="scene-039" position="150,650" size="100,100">&lt;&lt;cutscene &quot;end-7&quot;&gt;&gt;
+&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
+&lt;p&gt;미끄럼틀은 길다. 등 뒤에서 누군가 구멍으로 뛰어드는 소리가 난다.&lt;/p&gt;
+&lt;p&gt;벽이 끊기고, 판의 뒷면이 보인다. 못의 뿌리들. 그 아래로 레일 하나가 지나간다. 데스 홀에서 내려오는 레일이다.&lt;/p&gt;
+&lt;p&gt;방금 뛰어든 사람이 레일을 타고 내려온다. 숨을 쉬고 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0007-1164 편도진 님. 회복을 시작합니다. 회복 범위, 전부.”&lt;/p&gt;
+&lt;p&gt;기계 팔들이 그를 받는다. 주사. 흉터가 지워진다. 주름이 지워진다. 그다음은 키가, 그다음은 얼굴이 지워진다. 일곱 번의 기억이 어디쯤에서 지워지는지는 보이지 않는다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“축하합니다. 태어나셨습니다.”&lt;/p&gt;
+&lt;p&gt;아기가 운다.&lt;/p&gt;
+&lt;p&gt;레일 옆의 벽에는 지나간 구슬의 번호가 찍혀 있다. 한 달에 한 줄. 넉 달 전의 줄에서 그 사람의 번호를 찾는다.&lt;/p&gt;
+&lt;p class=&quot;record&quot;&gt;제336회 탈출&lt;small&gt;출생 · 생후 4개월 · 응모 기록 승계 (매년 갱신)&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;줄은 위로 한참 이어진다. 41년 전의 줄에 아는 번호가 있다.&lt;/p&gt;
+&lt;p class=&quot;record&quot;&gt;0457-2291&lt;small&gt;2190년 탈출 · 출생 · 성명 한서윤 · 응모 기록 승계 (41년 차 · 매년 갱신)&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;신청한 적이 없다는 말은 사실이었다. 신청한 사람은 41년 전에 이 레일을 내려왔다. 그리고 한서윤이 되었다.&lt;/p&gt;
+&lt;p&gt;마지막으로 사람이 죽은 것은 152년 전입니다. 방송은 거짓말을 한 적이 없다.&lt;/p&gt;
+&lt;p&gt;미끄럼틀이 끝난다. 하얀 천장.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
+&lt;p&gt;다음 날 출근한다. 헤드셋을 쓰기 전에 그 사람의 번호를 조회한다. 상태: 응모 중. 주소가 있다. 보호자의 이름이 있다.&lt;/p&gt;
+&lt;p&gt;언젠가 이 번호가 명단에 뜨면, 전화를 거는 사람은 나다.&lt;/p&gt;
+&lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
+&lt;p class=&quot;plate&quot;&gt;특례까지 95년 4개월 23일&lt;small&gt;그 사람 · 생후 4개월&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata></tw-storydata>
 	<script id="script-sugarcube" type="text/javascript">
 	/*! SugarCube JS */
