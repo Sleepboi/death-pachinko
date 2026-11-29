@@ -921,6 +921,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .asset-slot .sl-knob, .asset-slot .sl-knob:hover, .asset-slot .sl-knob:focus { width: max(4.9cqw, 28px); height: max(4.9cqw, 28px); transform: translate(-50%, -50%); border: 0; background: transparent; box-shadow: none; pointer-events: auto; animation: none; transition: none; }
 .asset-slot .sl-knob:focus-visible { outline: 1px solid #ffdfbc; }
 .asset-slot.spinning .sl-knob, .asset-slot.win .sl-knob { pointer-events: none; }
+@media (any-pointer: coarse) {
+  /* Keep the artwork and drag travel in place while making the lever easier to grab. */
+  .slot:not(.spinning):not(.win) .sl-knob::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
 .asset-slot .sl-white { background: #060a30; }
 @media (prefers-reduced-motion: reduce) { .slot .mview { transition: none; } .sl-leds i, .sl-knob { animation: none; } }
 
@@ -1105,26 +1117,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .cut.playing .cut-v, .cut.drawn .cut-c { opacity: 1; }
 @media (orientation: portrait) { .cut-v { object-fit: contain; } }
 
-/* ── 마지막 자세: 설명 글 대신 자세 그림 네 개 ── */
+/* ── 마지막 기록: 고른다 → 스캔한다 ── */
 .pose { position: fixed; inset: 0; z-index: 85; overflow: hidden; background: #000; color: #fff; font-family: NeoDunggeunmo, var(--font); -webkit-user-select: none; user-select: none; }
 .pose [hidden] { display: none; }
-.pose-cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.25) brightness(0.7) blur(0.6px); }
-.pose-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.pose-line { position: absolute; left: 8%; right: 8%; top: 24%; margin: 0; text-align: center; color: #ffee00; font-size: clamp(18px, 3vw, 30px); line-height: 1.5; text-shadow: 2px 2px 0 #000, 0 0 6px #000; }
-.pose.live .pose-line { top: 13%; }
-.pose-row { position: absolute; left: 0; right: 0; bottom: max(72px, 12vh); display: flex; justify-content: center; gap: clamp(8px, 2.4vw, 26px); padding: 0 12px; }
-.pose-pick { position: relative; box-sizing: border-box; width: clamp(62px, 17vw, 124px); aspect-ratio: 3 / 4; margin: 0; padding: 8px; color: #fff; background: rgba(8, 10, 14, 0.62); border: 2px solid rgba(255, 255, 255, 0.55); cursor: pointer; }
-.pose-pick svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.pose-pick svg path { fill: none; }
-.pose-pick:hover, .pose-pick:focus-visible { border-color: #fff; background: rgba(255, 255, 255, 0.14); outline: none; }
-.pose-pick.hit { color: #ffee00; border-color: #ffee00; }
-.pose-pick i { position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--hold, 0) * 100%); background: #ffee00; }
-.pose-camera { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 14px; background: none; border: 0; color: #cfd3dc; font: inherit; font-size: clamp(15px, 2vw, 20px); cursor: pointer; }
-.pose-camera::before { content: "● "; color: #ff5a4a; }
-.pose-camera:hover, .pose-camera:focus-visible { color: #fff; background: none; outline: none; }
-.pose.taken .pose-row, .pose.taken .pose-line, .pose.taken .pose-camera, .pose.taken .pose-cam { display: none; }
+.pose-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pose-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pose-line { position: absolute; left: 8%; right: 8%; top: 22%; margin: 0; text-align: center; color: #ffee00; font-size: clamp(18px, 3vw, 30px); line-height: 1.5; text-shadow: 2px 2px 0 #000, 0 0 6px #000; }
+.pose.scanning .pose-line { top: 12%; }
+.pose-row { position: absolute; left: 0; right: 0; bottom: max(56px, 10vh); display: flex; justify-content: center; gap: clamp(8px, 2.4vw, 26px); padding: 0 12px; }
+.pose-pick { box-sizing: border-box; width: clamp(66px, 17vw, 128px); margin: 0; padding: 8px 6px 6px; color: #fff; background: rgba(8, 10, 14, 0.62); border: 2px solid rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; }
+.pose-pick svg, .pose-want { display: block; width: 100%; aspect-ratio: 3 / 4; fill: currentColor; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pose-pick svg path, .pose-want path { fill: none; }
+.pose-pick b { display: block; margin-top: 6px; font-weight: 400; font-size: clamp(12px, 1.5vw, 17px); line-height: 1.25; word-break: keep-all; }
+.pose-pick:hover, .pose-pick:focus-visible { color: #ffee00; border-color: #ffee00; background: rgba(255, 238, 0, 0.1); outline: none; }
+/* 스캔: 오른쪽에 해야 할 몸동작과 버틴 만큼 차는 띠 */
+.pose-scan { position: absolute; right: max(4%, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); width: clamp(64px, 11vw, 120px); }
+.pose-want { box-sizing: border-box; padding: 6px; color: #ffee00; background: rgba(8, 10, 14, 0.62); border: 2px solid #ffee00; }
+.pose-bar { height: 8px; margin-top: 8px; border: 2px solid #fff; background: rgba(0, 0, 0, 0.5); }
+.pose-bar i { display: block; width: 0; height: 100%; background: #ffee00; }
+.pose-foot { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; padding: 0 max(5%, 16px); }
+.pose-foot button { margin: 0; padding: 6px 10px; background: none; border: 0; color: #cfd3dc; font: inherit; font-size: clamp(15px, 2vw, 20px); cursor: pointer; text-shadow: 2px 2px 0 #000; }
+.pose-foot button:hover, .pose-foot button:focus-visible { color: #fff; background: none; outline: none; }
+.pose.taken .pose-row, .pose.taken .pose-line, .pose.taken .pose-scan, .pose.taken .pose-foot, .pose.taken .pose-view { display: none; }
 .pose.taken .pose-shot { animation: pose-flash 0.5s steps(4); }
-@keyframes pose-flash { from { filter: brightness(6); } to { filter: brightness(1); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@keyframes pose-flash { from { filter: brightness(6); } to { filter: brightness(1); } }
+/* 컷씬 영상 위에 얹는 플레이어의 얼굴. 자리는 52-cutscene.js 가 프레임마다 옮긴다 */
+.cut-face { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; filter: contrast(1.15) saturate(0.85) blur(0.8px); will-change: transform, left, top; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3997,7 +4015,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $w.find('select').on('change', function () { st.recv = this.value; DP.sfx.pick(); think(st.recv); sync(); });
       $w.find('.tagbtn').on('click', function () {
         st.tag = true; DP.sfx.heal();
-        $proxy.find('input').val(T.myId);
+        $proxy.find('input').val(DP.employeeId());
         $(this).prop('disabled', true).text('▣ 인식됨');
         think('tag'); sync();
       });
@@ -4164,6 +4182,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if (typeof document === 'undefined') return;
   const $ = jQuery;
   const onLeave = (fn) => $(document).one(':passageinit', fn);
+  const isBallKey = (e) => (e.key === 'Enter' || e.key === ' ') && !e.originalEvent?.repeat &&
+    !e.altKey && !e.ctrlKey && !e.metaKey && !e.isDefaultPrevented() &&
+    !$(e.target).closest('button, a, input, select, textarea, [contenteditable]').length;
 
   /* ══ 쇠구슬 ══ */
   Macro.add('ball', {
@@ -4176,9 +4197,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '</div>').appendTo(document.body);
       const [idle, roll] = $v.find('video').get();
       let rolled = false, gone = false;
-      const out = function () { if (gone) return; gone = true; idle.pause(); $v.addClass('out'); setTimeout(function () { $v.remove(); }, 900); };
-      idle.addEventListener('error', function () { if (gone || rolled) return; gone = true; $v.remove(); canvasBall(); });
-      $v.on('pointerdown', function () {
+      const out = function () { if (gone) return; gone = true; $(document).off('keydown.dpintroball'); idle.pause(); $v.addClass('out'); setTimeout(function () { $v.remove(); }, 900); };
+      idle.addEventListener('error', function () { if (gone || rolled) return; gone = true; $(document).off('keydown.dpintroball'); $v.remove(); canvasBall(); });
+      const start = function () {
         if (gone || rolled) return;
         rolled = true;
         DP.sfx.bump();
@@ -4200,8 +4221,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const startRoll = function () { if (!gone) roll.play().catch(out); };
         if (DP.touch) setTimeout(startRoll, 280); else startRoll();
         setTimeout(out, 9000);
+      };
+      $v.on('pointerdown', start);
+      $(document).on('keydown.dpintroball', function (e) {
+        if (!isBallKey(e)) return;
+        e.preventDefault();
+        start();
       });
-      onLeave(function () { gone = true; $v.remove(); });
+      onLeave(function () { gone = true; $(document).off('keydown.dpintroball'); $v.remove(); });
       const canvasBall = function () {
       const $o = $('<div class="ball-stage"><canvas></canvas></div>').appendTo(document.body);
       const cv = $o.find('canvas')[0], c = cv.getContext('2d');
@@ -4221,17 +4248,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const finish = function () {
         if (done) return;
         done = true;
+        $(document).off('keydown.dpintroball');
         $o.addClass('out');
         setTimeout(function () { alive = false; $(window).off('.dpball'); $o.remove(); }, DP.ms(900));
       };
-      $o.on('pointerdown', function (e) {
-        const dx = b.x - e.clientX, dy = b.y - e.clientY, d = Math.hypot(dx, dy);
+      const push = function (x, y) {
+        if (done) return;
+        const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
         if (d > b.r * 3.2) return;
         const k = 15 + pushes * 2.5, ax = d < 4 ? 0 : dx / d, ay = d < 4 ? -1 : dy / d;
         b.vx += ax * k; b.vy += ay * k - 3;
         pushes++;
         DP.sfx.bump();
         if (pushes >= 6) setTimeout(finish, DP.ms(1300));
+      };
+      $o.on('pointerdown', function (e) { push(e.clientX, e.clientY); });
+      $(document).on('keydown.dpintroball', function (e) {
+        if (done || !isBallKey(e)) return;
+        e.preventDefault();
+        push(b.x, b.y);
       });
       const frame = function (now) {
         if (!alive) return;
@@ -4589,6 +4624,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       $(document).on('keydown.dpslot', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+        if (e.originalEvent?.repeat || e.isDefaultPrevented() || document.querySelector('.ball-stage:not(.out)')) return;
         e.preventDefault();
         if (state !== 'idle') return;
         $lever.addClass('held'); setPull(1);
@@ -5408,16 +5444,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 /* ───── engine/50-pose-ending.js ───── */
-/* ═══ 데스 파친코 엔진 50 · 마지막 자세 ═══
-   <<poseEnding>> : 데스 홀 앞에서, 마지막 자세를 기록한다. 자세가 결말을 정한다.
-     fall   양팔을 앞으로 뻗는다        → 뛰어든다                  → 엔딩 2
-     rest   두 손을 가슴에 포갠다       → 눕는다                    → 엔딩 2
-     open   양팔을 옆으로 벌린다        → 빛이 올라온다(열린 결말)   → 엔딩 5
-     cover  두 손으로 얼굴을 가린다     → 가장자리에 선다(열린 결말) → 엔딩 6
-   화면에는 설명 글 대신 자세 그림 네 개가 있다. 카메라를 켜면 몸의 자세를 읽어(MediaPipe) 맞는 그림에 불이 들어오고,
-   1.5초를 버티면 기록된다. 그림을 직접 눌러도 된다(카메라가 없거나 쓰고 싶지 않을 때).
-   기록되면 찍힌 몸의 윤곽이 잠깐 뜨고, 그 자세의 컷씬(media/end-<자세>.mp4)이 나온 뒤 엔딩으로 간다.
-   컷씬 영상이 아직 없으면 아래의 scene()이 대신 그린다. 카메라 영상은 기기 밖으로 나가지 않는다. */
+/* ═══ 데스 파친코 엔진 50 · 마지막 기록 ═══
+   <<poseEnding>> : 데스 홀 앞에서, 어떻게 끝낼지를 고르고 그 몸동작을 한다. 몸동작이 스캔되고 얼굴이 찍힌다.
+   그 뒤에 나오는 컷씬(media/end-<자세>.mp4)의 인물 얼굴 자리에 찍힌 얼굴이 얹힌다.
+
+   순서
+     1. 고른다      자세 그림 네 장 가운데 하나를 누른다.
+     2. 스캔한다    카메라가 켜지고, 몸의 점과 선이 화면에 그려진다(MediaPipe). 고른 몸동작을 1.5초 버티면 기록된다.
+                    얼굴은 그 사이에 정면으로 잘 보이는 순간의 것을 잘라 둔다.
+     3. 컷씬        찍힌 몸의 윤곽과 얼굴이 잠깐 뜨고 → 그 자세의 영상 → 엔딩.
+   카메라를 쓸 수 없거나 쓰기 싫으면 "카메라 없이"로 넘어간다(얼굴은 얹히지 않는다).
+   카메라 영상과 얼굴 사진은 이 기기 안에서만 쓰고, 어디로도 보내지 않으며, 엔딩을 떠나면 사라진다.
+
+   자세와 결말 (바꾸려면 아래 POSES 와, 엔딩 패시지를 함께 고친다)
+     fall   양팔을 앞으로 뻗는다      뛰어든다               → 엔딩 2
+     rest   두 손을 가슴에 포갠다     눕는다                 → 엔딩 2
+     open   양팔을 옆으로 벌린다      빛에 안긴다(열린 결말)  → 엔딩 5
+     cover  두 손으로 얼굴을 가린다   눈을 가린다(열린 결말)  → 엔딩 6
+   컷씬 영상이 아직 없으면 scene()이 대신 그린다. 영상의 얼굴 자리는 media/end-<자세>.json 에 있다(52-cutscene.js). */
 (function () {
   'use strict';
   const DP = setup.DP;
@@ -5430,18 +5474,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* 자세 그림: 머리(원)와 선 몇 개. 48×64 칸 */
   const BODY = '<circle cx="24" cy="11" r="6"/><path d="M24 18V42M24 42 17 61M24 42 31 61"/>';
   const POSES = {
-    fall: { to: '엔딩 2', ms: 2400, label: '양팔을 앞으로 뻗는다',
+    fall: { to: '엔딩 2', ms: 2400, name: '뛰어든다', ask: '양팔을 앞으로 뻗어 주십시오.', head: [18, 11],
       icon: '<circle cx="18" cy="11" r="6"/><path d="M18 18V42M18 42 12 61M18 42 25 61M18 24H42M18 29H42"/>' },
-    rest: { to: '엔딩 2', ms: 2600, label: '두 손을 가슴에 포갠다',
+    rest: { to: '엔딩 2', ms: 2600, name: '눕는다', ask: '두 손을 가슴에 포개 주십시오.', head: [24, 11],
       icon: BODY + '<path d="M24 23 15 31 29 28M24 23 33 31 19 28"/>' },
-    open: { to: '엔딩 5', ms: 3200, label: '양팔을 옆으로 벌린다',
+    open: { to: '엔딩 5', ms: 3200, name: '안긴다', ask: '양팔을 옆으로 벌려 주십시오.', head: [24, 11],
       icon: BODY + '<path d="M3 24H45"/>' },
-    cover: { to: '엔딩 6', ms: 3400, label: '두 손으로 얼굴을 가린다',
+    cover: { to: '엔딩 6', ms: 3400, name: '눈을 가린다', ask: '두 손으로 얼굴을 가려 주십시오.', head: [24, 11],
       icon: BODY + '<path d="M24 23 14 28 20 12M24 23 34 28 28 12"/>' }
   };
   DP.POSES = POSES;
 
-  /* ── 자세 읽기 ── points: MediaPipe의 몸 33점(0 코, 11·12 어깨, 15·16 손목). 좌표는 화면 크기에 대한 비율 */
+  /* ── 자세 읽기 ── points: MediaPipe의 몸 33점(0 코, 2·5 눈, 7·8 귀, 11·12 어깨, 13·14 팔꿈치, 15·16 손목, 23·24 골반).
+     좌표는 화면 크기에 대한 비율 */
   function classify(points, aspect) {
     if (!points) return null;
     const nose = points[0], ls = points[11], rs = points[12], lw = points[15], rw = points[16];
@@ -5464,6 +5509,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   DP.classifyPose = classify;
 
+  /* ── 얼굴 ── 몸의 점 가운데 얼굴 것(코, 눈, 귀)으로 얼굴의 자리와 기울기를 구한다. 가려졌거나 옆을 보면 null */
+  function faceBox(points, vw, vh) {
+    const nose = points[0], le = points[2], re = points[5], lear = points[7], rear = points[8];
+    if ([nose, le, re].some((p) => !p || (p.visibility ?? 1) < 0.6)) return null;
+    const eyes = Math.hypot((le.x - re.x) * vw, (le.y - re.y) * vh);
+    if (eyes < 12) return null;
+    const ears = lear && rear && (lear.visibility ?? 1) > 0.5 && (rear.visibility ?? 1) > 0.5 ? Math.hypot((lear.x - rear.x) * vw, (lear.y - rear.y) * vh) : 0;
+    const w = Math.max(eyes * 2.5, ears * 1.12), wrists = [points[15], points[16]];
+    /* 손이 얼굴 앞에 있으면 쓰지 않는다 */
+    if (wrists.some((p) => p && (p.visibility ?? 1) > 0.5 && Math.hypot((p.x - nose.x) * vw, (p.y - nose.y) * vh) < w * 0.75)) return null;
+    return { x: nose.x, y: nose.y - (w * 0.04) / vh, w: w / vw, h: (w * 1.36) / vh, roll: Math.atan2((le.y - re.y) * vh, (le.x - re.x) * vw) };
+  }
+  /* 얼굴만 잘라, 가장자리가 흐려지는 타원으로 남긴다(192×260) */
+  function grabFace(video, box) {
+    const cv = document.createElement('canvas');
+    cv.width = 192; cv.height = 260;
+    const c = cv.getContext('2d'), vw = video.videoWidth, vh = video.videoHeight, s = cv.width / (box.w * vw);
+    c.save();
+    c.translate(cv.width / 2, cv.height / 2); c.rotate(-box.roll); c.scale(s, s);
+    c.drawImage(video, -box.x * vw, -box.y * vh);
+    c.restore();
+    const g = c.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in';
+    c.save(); c.translate(cv.width / 2, cv.height / 2); c.scale(cv.width / 2, cv.height / 2); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+    c.globalCompositeOperation = 'source-over';
+    return cv;
+  }
+
   /* 찍힌 몸의 윤곽만 남긴다 */
   function takeSilhouette(mask) {
     if (!mask) return null;
@@ -5479,19 +5553,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return cutout;
   }
 
-  /* ── 컷씬 영상이 없을 때 대신 그리는 그림 ── */
-  function figure(ctx, pose, silhouette) {
-    if (silhouette) {
-      const scale = Math.min(246 / silhouette.width, 206 / silhouette.height);
-      const w = silhouette.width * scale, h = silhouette.height * scale;
+  /* ── 컷씬 영상이 없을 때 대신 그리는 그림 ── shot: { silhouette, face, box } (없을 수 있다) */
+  function figure(ctx, pose, shot) {
+    shot = shot || {};
+    const sil = shot.silhouette;
+    if (sil) {
+      const scale = Math.min(246 / sil.width, 206 / sil.height), w = sil.width * scale, h = sil.height * scale, top = (HEIGHT - h) / 2 + 5;
       ctx.save();
-      ctx.translate(WIDTH / 2, (HEIGHT - h) / 2 + 5);
-      ctx.scale(-1, 1);
-      ctx.drawImage(silhouette, -w / 2, 0, w, h);
+      ctx.translate(WIDTH / 2, top); ctx.scale(-1, 1);
+      ctx.drawImage(sil, -w / 2, 0, w, h);
+      /* 윤곽의 머리 자리에 얼굴을 얹는다(윤곽과 같은 좌표다) */
+      if (shot.face && shot.box) {
+        const fw = shot.box.w * w, fh = fw * shot.face.height / shot.face.width;
+        ctx.translate((shot.box.x - 0.5) * w, shot.box.y * h); ctx.rotate(shot.box.roll);
+        ctx.drawImage(shot.face, -fw / 2, -fh / 2, fw, fh);
+      }
       ctx.restore();
       return;
     }
-    /* 윤곽이 없으면(그림을 눌러 골랐으면) 자세 그림을 크게 그린다 */
+    /* 윤곽이 없으면 자세 그림을 크게 그린다 */
     ctx.save();
     ctx.translate(WIDTH / 2 - 60, 18); ctx.scale(2.5, 2.5);
     ctx.strokeStyle = '#b0dacb'; ctx.fillStyle = '#b0dacb'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -5501,11 +5581,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.beginPath(); ctx.arc(n[0], n[1], n[2], 0, 7); ctx.fill();
     });
     (svg.match(/d="[^"]*"/g) || []).forEach(function (d) { ctx.stroke(new Path2D(d.slice(3, -1))); });
+    if (shot.face) { const h = POSES[pose].head; ctx.drawImage(shot.face, h[0] - 6.5, h[1] - 8.5, 13, 17.6); }
     ctx.restore();
   }
-  function scene(canvas, pose, silhouette, t) {
+  function scene(canvas, pose, shot, t) {
     const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
     ctx.fillStyle = '#070b0c';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     if (pose === 'rest') {
@@ -5516,13 +5597,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#745144'; ctx.lineWidth = 3; ctx.stroke();
       ctx.save(); ctx.clip();
-      figure(ctx, pose, silhouette);
+      figure(ctx, pose, shot);
       ctx.fillStyle = '#1b1413';
       ctx.fillRect(99, 21, 186, Math.max(0, t - 0.30) * 165);
       ctx.restore();
     } else if (pose === 'open') {
       /* 아래에서 빛이 올라와 몸을 덮는다. 끝은 하얗다 */
-      figure(ctx, pose, silhouette);
+      figure(ctx, pose, shot);
       const top = HEIGHT - t * t * (HEIGHT + 120);
       const g = ctx.createLinearGradient(0, top, 0, top + 120);
       g.addColorStop(0, 'rgba(255,250,235,0)'); g.addColorStop(1, 'rgba(255,250,235,1)');
@@ -5530,7 +5611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.fillStyle = '#fffaeb'; ctx.fillRect(0, top + 120, WIDTH, HEIGHT);
     } else if (pose === 'cover') {
       /* 구멍의 가장자리에 선 채로, 화면이 조금씩 어두워진다. 끝까지 뛰지 않는다 */
-      figure(ctx, pose, silhouette);
+      figure(ctx, pose, shot);
       ctx.fillStyle = '#000'; ctx.fillRect(0, 190, WIDTH, 26);
       ctx.fillStyle = '#ffee00';
       for (let i = 0; i < 10; i++) if (i >= Math.floor(t * 10)) ctx.fillRect(132 + i * 12, 199, 8, 8);
@@ -5546,41 +5627,46 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         ctx.fillStyle = '#375a54'; ctx.fillRect(0, y, 101, 3); ctx.fillRect(283, y, 101, 3);
         ctx.fillStyle = '#9ebfb3'; ctx.fillText('B' + String(i + 7).padStart(2, '0'), 48, y - 6);
       }
-      figure(ctx, pose, silhouette);
+      figure(ctx, pose, shot);
     }
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     for (let y = 0; y < HEIGHT; y += 3) ctx.fillRect(0, y, WIDTH, 1);
   }
 
+  /* 스캔 화면에 그리는 몸의 선 */
+  const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
+
   Macro.add('poseEnding', {
     handler: function () {
-      const picks = Object.keys(POSES).map(function (k) {
-        return '<button type="button" class="pose-pick" data-pose="' + k + '" aria-label="' + POSES[k].label + '">' +
-          '<svg viewBox="0 0 48 64" aria-hidden="true">' + POSES[k].icon + '</svg><i></i></button>';
+      const cards = Object.keys(POSES).map(function (k) {
+        return '<button type="button" class="pose-pick" data-pose="' + k + '"><svg viewBox="0 0 48 64" aria-hidden="true">' + POSES[k].icon + '</svg><b>' + POSES[k].name + '</b></button>';
       }).join('');
       const $o = $(
         '<div class="pose crt">' +
-          '<video class="pose-cam" autoplay muted playsinline hidden></video>' +
+          '<canvas class="pose-view" hidden></canvas>' +
           '<canvas class="pose-shot" width="' + WIDTH + '" height="' + HEIGHT + '" hidden></canvas>' +
           '<div class="bc-osd"><span class="a">● REC</span><span class="b">CAM 07</span></div>' +
-          '<p class="pose-line">“마지막 자세를 기록합니다.”</p>' +
-          '<div class="pose-row">' + picks + '</div>' +
-          '<button type="button" class="pose-camera">카메라</button>' +
+          '<p class="pose-line">“어떤 마침표를 찍으시겠습니까?”</p>' +
+          '<div class="pose-row">' + cards + '</div>' +
+          '<div class="pose-scan" hidden><svg class="pose-want" viewBox="0 0 48 64" aria-hidden="true"></svg><div class="pose-bar"><i></i></div></div>' +
+          '<div class="pose-foot" hidden><button type="button" class="pose-back">◀</button><button type="button" class="pose-skip">카메라 없이</button></div>' +
         '</div>'
       ).appendTo(document.body);
-      const video = $o.find('video')[0], shot = $o.find('canvas')[0], $picks = $o.find('.pose-pick'), $cam = $o.find('.pose-camera');
-      let active = true, attempt = 0, stream = null, detector = null, animation = 0, recorded = false;
+      const view = $o.find('.pose-view')[0], vctx = view.getContext('2d'), shotCv = $o.find('.pose-shot')[0];
+      const $line = $o.find('.pose-line'), $bar = $o.find('.pose-bar i');
+      const video = document.createElement('video');
+      video.muted = true; video.playsInline = true; video.setAttribute('playsinline', '');
+      let active = true, attempt = 0, stream = null, detector = null, animation = 0, recorded = false, want = null, lastFace = null;
 
       const stopCamera = function () {
         attempt++;
         cancelAnimationFrame(animation);
         if (stream) stream.getTracks().forEach((track) => track.stop());
-        stream = null;
-        video.srcObject = null; video.hidden = true;
+        stream = null; video.srcObject = null;
         if (detector) { try { detector.close(); } catch (e) { /* 무시 */ } }
         detector = null;
+        view.hidden = true;
         $o.removeClass('live');
-        $picks.removeClass('hit').css('--hold', 0);
       };
       const leave = function () {
         active = false;
@@ -5589,41 +5675,88 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         $(document).off(':passageinit', leave);
         $o.remove();
       };
-      /* 기록: 윤곽이 잠깐 뜨고 → 컷씬 → 엔딩 */
-      const record = function (pose, silhouette) {
+      /* 1. 고르는 화면 */
+      const choose = function () {
+        stopCamera();
+        want = null; lastFace = null;
+        $o.removeClass('scanning');
+        $o.find('.pose-row').prop('hidden', false);
+        $o.find('.pose-scan, .pose-foot').prop('hidden', true);
+        $line.text('“어떤 마침표를 찍으시겠습니까?”');
+      };
+      /* 3. 기록: 윤곽과 얼굴이 잠깐 뜨고 → 컷씬 → 엔딩 */
+      const record = function (pose, shot) {
         if (recorded || !active) return;
         recorded = true;
         stopCamera();
         if (State.variables.run) State.variables.run.lastPose = pose;
         $o.addClass('taken');
-        shot.hidden = false;
-        const ctx = shot.getContext('2d');
+        shotCv.hidden = false;
+        const ctx = shotCv.getContext('2d');
         ctx.fillStyle = '#070b0c'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-        figure(ctx, pose, silhouette);
+        figure(ctx, pose, shot);
         DP.sfx.stamp();
         setTimeout(function () {
           if (!active) return;
           if (pose === 'fall') DP.audio.noise(1.65, 0.16, 0.28, 1100);
           if (pose === 'rest') { DP.audio.noise(0.45, 0.18, 1.2, 320); DP.audio.noise(0.32, 0.16, 1.8, 660); }
-          DP.cutscene('end-' + pose, { draw: function (cv, t) { scene(cv, pose, silhouette, t); }, ms: POSES[pose].ms }).then(function () {
+          DP.cutscene('end-' + pose, { face: shot && shot.face, draw: function (cv, t) { scene(cv, pose, shot, t); }, ms: POSES[pose].ms }).then(function () {
             if (active) Engine.play(POSES[pose].to);
           });
-          $o.addClass('gone');
-        }, DP.ms(900));
+        }, DP.ms(1100));
       };
-      const cameraOff = function () { stopCamera(); $cam.prop('hidden', false); };
-      const startCamera = async function () {
+      /* 카메라 화면을 창에 가득 차게(거울처럼 뒤집어) 그리고, 그 위에 몸의 선을 얹는다 */
+      const paint = function (points, matched, hold) {
+        const vw = video.videoWidth, vh = video.videoHeight;
+        if (!vw) return;
+        const W = 480, H = Math.max(200, Math.min(900, Math.round(W * window.innerHeight / Math.max(1, window.innerWidth))));
+        if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+        const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
+        vctx.save();
+        vctx.translate(W, 0); vctx.scale(-1, 1);
+        vctx.filter = 'grayscale(1) contrast(1.2) brightness(0.62)';
+        vctx.drawImage(video, ox, oy, dw, dh);
+        vctx.filter = 'none';
+        if (points) {
+          const X = (p) => ox + p.x * dw, Y = (p) => oy + p.y * dh, ok = (p) => p && (p.visibility ?? 1) > 0.45;
+          vctx.strokeStyle = matched ? '#ffee00' : '#7df0d0'; vctx.fillStyle = vctx.strokeStyle; vctx.lineWidth = 2.5; vctx.lineCap = 'round';
+          BONES.forEach(function (b) {
+            const p = points[b[0]], q = points[b[1]];
+            if (!ok(p) || !ok(q)) return;
+            vctx.beginPath(); vctx.moveTo(X(p), Y(p)); vctx.lineTo(X(q), Y(q)); vctx.stroke();
+          });
+          [0, 11, 12, 13, 14, 15, 16, 23, 24].forEach(function (i) { const p = points[i]; if (ok(p)) vctx.fillRect(X(p) - 3, Y(p) - 3, 6, 6); });
+          /* 얼굴이 읽히면 네모로 둘러 보여 준다 */
+          const fb = faceBox(points, vw, vh);
+          if (fb) {
+            vctx.lineWidth = 1.5;
+            vctx.strokeRect(ox + (fb.x - fb.w / 2) * dw, oy + (fb.y - fb.h / 2) * dh, fb.w * dw, fb.h * dh);
+          }
+          /* 맞는 동작을 버티는 동안 스캔 선이 몸을 훑는다 */
+          if (matched) { vctx.fillStyle = 'rgba(255,238,0,0.75)'; vctx.fillRect(0, H * hold, W, 3); }
+        }
+        vctx.restore();
+      };
+      /* 2. 스캔하는 화면 */
+      const scan = async function (pose) {
         stopCamera();
+        want = pose;
         const current = attempt;
-        $cam.prop('hidden', true);
+        $o.addClass('scanning');
+        $o.find('.pose-row').prop('hidden', true);
+        $o.find('.pose-scan, .pose-foot').prop('hidden', false);
+        $o.find('.pose-want').html(POSES[pose].icon);
+        $bar.css('width', 0);
+        $line.text('“' + POSES[pose].ask + '”');
         try {
           const input = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
           if (!active || current !== attempt) { input.getTracks().forEach((track) => track.stop()); return; }
           stream = input;
-          video.srcObject = stream; video.hidden = false;
-          $o.addClass('live');
+          video.srcObject = stream;
           await video.play();
           if (!active || current !== attempt) return;
+          view.hidden = false; $o.addClass('live');
+          paint(null, false, 0);
           const { FilesetResolver, PoseLandmarker } = await import(VISION + '/vision_bundle.mjs');
           if (!active || current !== attempt) return;
           const assets = await FilesetResolver.forVisionTasks(VISION + '/wasm');
@@ -5633,36 +5766,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           });
           if (!active || current !== attempt) { model.close(); return; }
           detector = model;
-          let previousFrame = -1, lastTime = -Infinity, candidate = null, since = 0, matches = 0;
+          let previousFrame = -1, lastTime = -Infinity, since = 0, matches = 0, wasOn = false, faceAt = 0, points = null, hold = 0;
           const track = function (now) {
             let captured = null;
             if (now - lastTime >= 83 && video.currentTime !== previousFrame) {
               previousFrame = video.currentTime; lastTime = now;
               try {
                 detector.detectForVideo(video, now, function (result) {
-                  const pose = classify(result.landmarks[0], video.videoWidth / video.videoHeight);
-                  if (pose !== candidate) { candidate = pose; since = now; matches = 0; }
-                  /* 읽힌 자세의 그림에 불이 들어오고, 버티는 만큼 테두리가 찬다 */
-                  $picks.each(function () {
-                    const on = this.getAttribute('data-pose') === pose;
-                    this.classList.toggle('hit', on);
-                    this.style.setProperty('--hold', on ? Math.min(1, (now - since) / HOLD).toFixed(2) : 0);
-                  });
-                  if (pose && ++matches >= 5 && now - since >= HOLD) captured = { pose: pose, silhouette: takeSilhouette(result.segmentationMasks && result.segmentationMasks[0]) };
+                  points = result.landmarks[0] || null;
+                  const found = points ? (DP.poseForce || classify(points, video.videoWidth / video.videoHeight)) : null, on = found === want;
+                  if (on !== wasOn) { wasOn = on; since = now; matches = 0; }
+                  hold = on ? Math.min(1, (now - since) / HOLD) : 0;
+                  /* 얼굴이 정면으로 잘 보일 때마다 새로 잘라 둔다(얼굴을 가리는 동작이어도 그 전의 얼굴이 남는다) */
+                  if (points && now - faceAt > 350) {
+                    const fb = faceBox(points, video.videoWidth, video.videoHeight);
+                    if (fb) { lastFace = { face: grabFace(video, fb), box: fb }; faceAt = now; }
+                  }
+                  if (on && ++matches >= 5 && now - since >= HOLD) {
+                    captured = { silhouette: takeSilhouette(result.segmentationMasks && result.segmentationMasks[0]), face: lastFace && lastFace.face, box: lastFace && lastFace.box };
+                  }
                 });
-              } catch (e) { cameraOff(); return; }
+              } catch (e) { stopCamera(); return; }
             }
-            if (captured) record(captured.pose, captured.silhouette);
+            paint(points, hold > 0, hold);
+            $bar.css('width', (hold * 100).toFixed(0) + '%');
+            if (captured) record(want, captured);
             else animation = requestAnimationFrame(track);
           };
           animation = requestAnimationFrame(track);
         } catch (e) {
-          if (active && current === attempt) cameraOff();
+          /* 카메라를 쓸 수 없다: 화면은 그대로 두고, "카메라 없이"로 넘어갈 수 있다 */
+          if (active && current === attempt) stopCamera();
         }
       };
 
-      $picks.on('click', function () { DP.sfx.pick(); record(this.getAttribute('data-pose'), null); });
-      $cam.on('click', function () { DP.sfx.pick(); startCamera(); });
+      $o.find('.pose-pick').on('click', function () { DP.sfx.pick(); scan(this.getAttribute('data-pose')); });
+      $o.find('.pose-back').on('click', function () { DP.sfx.pick(); choose(); });
+      $o.find('.pose-skip').on('click', function () { DP.sfx.pick(); record(want, lastFace ? { face: lastFace.face, box: null } : null); });
       $(document).one(':passageinit', leave);
       window.addEventListener('pagehide', leave);
       DP.sfx.pa();
@@ -5676,9 +5816,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* ───── engine/52-cutscene.js ───── */
 /* ═══ 데스 파친코 엔진 52 · 컷씬 ═══
    엔딩 앞에 나오는 짧은 영상. 화면을 가득 채우고 한 번 재생된 뒤, 옅어지면서 아래의 글이 드러난다.
-     <<cutscene "end-1">>             media/end-1.mp4 를 튼다. 엔딩 패시지 맨 위에 쓴다.
-     DP.cutscene(이름, { draw, ms })  코드에서 부를 때. 끝나면 풀리는 Promise를 돌려준다.
-                                      draw(canvas, 0~1): 영상이 없을 때 대신 그릴 그림. ms: 그 그림의 길이
+     <<cutscene "end-1">>                  media/end-1.mp4 를 튼다. 엔딩 패시지 맨 위에 쓴다.
+     DP.cutscene(이름, { face, draw, ms })  코드에서 부를 때. 끝나면 풀리는 Promise를 돌려준다.
+        face  플레이어의 얼굴을 잘라 둔 그림(canvas). 영상 속 인물의 얼굴 자리에 얹는다.
+              얼굴 자리는 media/<이름>.json 에 있다: { "face": [[초, x, y, 폭, 기울기(도), 진하기], …] }
+              x·y·폭은 영상 크기에 대한 비율(0~1), x·y는 얼굴의 한가운데(코). 사이의 시간은 이어서 채운다.
+              tools/face-track.html 이 영상에서 이 파일을 만들어 준다.
+        draw(canvas, 0~1)  영상이 없을 때 대신 그릴 그림.  ms  그 그림의 길이
    영상이 아직 없으면(빌드할 때 만든 목록 DP.MEDIA 에 없으면) 검은 화면 없이 바로 넘어간다. draw 가 있으면 그것을 보여 준다.
    화면을 누르면 건너뛴다. 영상에는 소리가 없고, 배경음이 그대로 이어진다. 영상의 내용은 footage-brief.md 6장에 있다. */
 (function () {
@@ -5689,6 +5833,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   DP.hasMedia = function (file) { return !DP.MEDIA || DP.MEDIA.indexOf(file) >= 0; };
 
+  /* 얼굴 자리: 그 시각의 값을 앞뒤 기록 사이에서 이어 구한다 */
+  function faceAt(track, t) {
+    if (t <= track[0][0]) return track[0];
+    for (let i = 1; i < track.length; i++) {
+      if (t > track[i][0]) continue;
+      const a = track[i - 1], b = track[i], k = (t - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return a.map((v, j) => v + (b[j] - v) * k);
+    }
+    return track[track.length - 1];
+  }
+
   DP.cutscene = function (id, opt) {
     opt = opt || {};
     const file = id + '.mp4', hasVideo = DP.MEDIA ? DP.MEDIA.indexOf(file) >= 0 : true;
@@ -5698,11 +5853,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<canvas class="cut-c" width="' + W + '" height="' + H + '"></canvas>' +
         '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div></div>').appendTo(document.body);
       const v = $o.find('video')[0], cv = $o.find('canvas')[0], t0 = performance.now();
-      let over = false, raf = 0, clock = 0, watchdog = 0, drawing = false;
+      const track = hasVideo && opt.face && DP.TRACKS && DP.TRACKS[id] && DP.TRACKS[id].face;
+      let over = false, raf = 0, clock = 0, watchdog = 0, drawing = false, faceLoop = 0;
       const finish = function (played) {
         if (over) return;
         over = true;
-        cancelAnimationFrame(raf); clearInterval(clock); clearTimeout(watchdog);
+        cancelAnimationFrame(raf); cancelAnimationFrame(faceLoop); clearInterval(clock); clearTimeout(watchdog);
         try { v.pause(); } catch (e) { /* 무시 */ }
         $(document).off('keydown.dpcut :passageinit.dpcut');
         $o.addClass('out');
@@ -5726,6 +5882,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         /* 창이 가려져 있으면 그림 갱신 신호가 오지 않는다. 그래도 끝은 나게 한다 */
         watchdog = setTimeout(function () { opt.draw(cv, 1); finish(true); }, ms + 1500);
       };
+      /* 영상 속 인물의 얼굴 자리에 플레이어의 얼굴을 얹는다. 영상이 창에 맞춰 잘리거나 띠로 나와도 같은 자리에 오도록 계산한다 */
+      if (track && track.length) {
+        const face = opt.face;
+        face.className = 'cut-face';
+        $(face).insertAfter(v);
+        const place = function () {
+          if (over) return;
+          const vw = v.videoWidth, vh = v.videoHeight;
+          if (vw && !drawing) {
+            const bw = $o[0].clientWidth, bh = $o[0].clientHeight, cover = getComputedStyle(v).objectFit === 'cover';
+            const s = cover ? Math.max(bw / vw, bh / vh) : Math.min(bw / vw, bh / vh), ox = (bw - vw * s) / 2, oy = (bh - vh * s) / 2;
+            const k = faceAt(track, v.currentTime), w = k[3] * vw * s, h = w * face.height / face.width;
+            face.style.width = w.toFixed(1) + 'px'; face.style.height = h.toFixed(1) + 'px';
+            face.style.left = (ox + k[1] * vw * s - w / 2).toFixed(1) + 'px'; face.style.top = (oy + k[2] * vh * s - h / 2).toFixed(1) + 'px';
+            face.style.transform = 'rotate(' + k[4].toFixed(2) + 'deg)';
+            face.style.opacity = $o.hasClass('playing') ? Math.max(0, Math.min(1, k[5])).toFixed(2) : 0;
+          } else face.style.opacity = 0;
+          faceLoop = requestAnimationFrame(place);
+        };
+        faceLoop = requestAnimationFrame(place);
+      }
       clock = setInterval(function () {
         const sec = Math.floor((performance.now() - t0) / 1000);
         $o.find('.bc-osd .b').text('0:00:' + String(sec).padStart(2, '0'));
@@ -6056,6 +6233,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
 setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-id.jpg","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-700c9270.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-cc240383.mp3"];
+setup.DP.TRACKS = {};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -6236,7 +6414,6 @@ setup.DP.calls = {
   }
 };
 setup.DP.registry = {
-  myId: "L7-4471",
   onAccept: "준비 1",
   onRefuse: "엔딩 0",
   info: [
