@@ -5446,22 +5446,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* ───── engine/50-pose-ending.js ───── */
 /* ═══ 데스 파친코 엔진 50 · 마지막 기록 ═══
    <<poseEnding>> : 데스 홀 앞에서, 어떻게 끝낼지를 고르고 그 몸동작을 한다. 몸동작이 스캔되고 얼굴이 찍힌다.
-   그 뒤에 나오는 컷씬(media/end-<자세>.mp4)의 인물 얼굴 자리에 찍힌 얼굴이 얹힌다.
+   그 뒤에 그 방식의 컷씬(media/end-<방식>.mp4)이 나온다. 얼굴을 쓰는 방식이면 영상 속 인물의 얼굴 자리에 찍힌 얼굴이 얹힌다.
 
    순서
-     1. 고른다      자세 그림 네 장 가운데 하나를 누른다.
+     1. 고른다      방식 그림 네 장 가운데 하나를 누른다.
      2. 스캔한다    카메라가 켜지고, 몸의 점과 선이 화면에 그려진다(MediaPipe). 고른 몸동작을 1.5초 버티면 기록된다.
                     얼굴은 그 사이에 정면으로 잘 보이는 순간의 것을 잘라 둔다.
-     3. 컷씬        찍힌 몸의 윤곽과 얼굴이 잠깐 뜨고 → 그 자세의 영상 → 엔딩.
+     3. 컷씬        찍힌 몸의 윤곽과 얼굴이 잠깐 뜨고 → 그 방식의 영상 → 엔딩.
    카메라를 쓸 수 없거나 쓰기 싫으면 "카메라 없이"로 넘어간다(얼굴은 얹히지 않는다).
    카메라 영상과 얼굴 사진은 이 기기 안에서만 쓰고, 어디로도 보내지 않으며, 엔딩을 떠나면 사라진다.
 
-   자세와 결말 (바꾸려면 아래 POSES 와, 엔딩 패시지를 함께 고친다)
-     fall   양팔을 앞으로 뻗는다      뛰어든다               → 엔딩 2
-     rest   두 손을 가슴에 포갠다     눕는다                 → 엔딩 2
-     open   양팔을 옆으로 벌린다      빛에 안긴다(열린 결말)  → 엔딩 5
-     cover  두 손으로 얼굴을 가린다   눈을 가린다(열린 결말)  → 엔딩 6
-   컷씬 영상이 아직 없으면 scene()이 대신 그린다. 영상의 얼굴 자리는 media/end-<자세>.json 에 있다(52-cutscene.js). */
+   방식과 결말 (바꾸려면 아래 POSES 와 classify, 엔딩 패시지, footage-brief.md 6-1을 함께 고친다)
+     rest   관에 눕는다           가슴에 양손을 교차해 올린다       얼굴을 얹는다    → 엔딩 2
+     wings  날개를 펴고 떨어진다   양팔을 양옆 위로 펼친다           얼굴을 얹는다    → 엔딩 2
+     cover  눈을 가리고 넘어간다   두 손으로 눈을 가린다             얼굴은 쓰지 않는다 → 엔딩 2
+     hand   손을 잡는다           한 손을 앞으로 내민다             얼굴을 얹는다    → 엔딩 5 (열린 결말)
+     edge   (고르는 카드가 아니다) 45초 동안 아무 동작도 끝내지 않으면 → 엔딩 6 (열린 결말)
+   컷씬 영상이 아직 없으면 scene()이 대신 그린다. 영상의 얼굴 자리는 media/end-<방식>.json 에 있다(52-cutscene.js). */
 (function () {
   'use strict';
   const DP = setup.DP;
@@ -5469,47 +5470,53 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const $ = jQuery;
   const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
   const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-  const WIDTH = 384, HEIGHT = 216, HOLD = 1500;
+  const WIDTH = 384, HEIGHT = 216, HOLD = 1500, WAIT = 45000, WARN = 35000;
 
-  /* 자세 그림: 머리(원)와 선 몇 개. 48×64 칸 */
+  /* 방식 그림: 머리(원)와 선 몇 개. 48×64 칸. head 는 그림 속 머리의 자리(얼굴을 얹을 곳) */
   const BODY = '<circle cx="24" cy="11" r="6"/><path d="M24 18V42M24 42 17 61M24 42 31 61"/>';
   const POSES = {
-    fall: { to: '엔딩 2', ms: 2400, name: '뛰어든다', ask: '양팔을 앞으로 뻗어 주십시오.', head: [18, 11],
-      icon: '<circle cx="18" cy="11" r="6"/><path d="M18 18V42M18 42 12 61M18 42 25 61M18 24H42M18 29H42"/>' },
-    rest: { to: '엔딩 2', ms: 2600, name: '눕는다', ask: '두 손을 가슴에 포개 주십시오.', head: [24, 11],
+    rest: { to: '엔딩 2', ms: 2600, name: '관에 눕는다', ask: '두 손을 가슴에 포개 주십시오.', head: [24, 11],
       icon: BODY + '<path d="M24 23 15 31 29 28M24 23 33 31 19 28"/>' },
-    open: { to: '엔딩 5', ms: 3200, name: '안긴다', ask: '양팔을 옆으로 벌려 주십시오.', head: [24, 11],
-      icon: BODY + '<path d="M3 24H45"/>' },
-    cover: { to: '엔딩 6', ms: 3400, name: '눈을 가린다', ask: '두 손으로 얼굴을 가려 주십시오.', head: [24, 11],
-      icon: BODY + '<path d="M24 23 14 28 20 12M24 23 34 28 28 12"/>' }
+    wings: { to: '엔딩 2', ms: 2600, name: '날개를 편다', ask: '양팔을 날개처럼 위로 펼쳐 주십시오.', head: [24, 11],
+      icon: BODY + '<path d="M24 24 5 9M24 24 43 9"/>' },
+    cover: { to: '엔딩 2', ms: 2800, name: '눈을 가린다', ask: '두 손으로 눈을 가려 주십시오.', head: [24, 11], face: false,
+      icon: BODY + '<path d="M24 23 14 28 20 12M24 23 34 28 28 12"/>' },
+    hand: { to: '엔딩 5', ms: 3200, name: '손을 잡는다', ask: '한 손을 앞으로 내밀어 주십시오.', head: [18, 11],
+      icon: '<circle cx="18" cy="11" r="6"/><path d="M18 18V42M18 42 12 61M18 42 25 61M18 25 42 19M18 25 14 40"/>' },
+    edge: { to: '엔딩 6', ms: 3400, card: false, face: false, head: [24, 11],
+      icon: BODY + '<path d="M24 23 17 38M24 23 31 38"/>' }
   };
   DP.POSES = POSES;
 
-  /* ── 자세 읽기 ── points: MediaPipe의 몸 33점(0 코, 2·5 눈, 7·8 귀, 11·12 어깨, 13·14 팔꿈치, 15·16 손목, 23·24 골반).
-     좌표는 화면 크기에 대한 비율 */
+  /* ── 몸동작 읽기 ── points: MediaPipe의 몸 33점(0 코, 2·5 눈, 7·8 귀, 11·12 어깨, 15·16 손목, 23·24 골반).
+     좌표는 화면 크기에 대한 비율이고 z 는 카메라 쪽이 작다 */
   function classify(points, aspect) {
     if (!points) return null;
+    const vis = (p) => p && (p.visibility ?? 1) >= 0.5;
     const nose = points[0], ls = points[11], rs = points[12], lw = points[15], rw = points[16];
-    if ([ls, rs, lw, rw].some((p) => !p || (p.visibility ?? 1) < 0.5)) return null;
+    if (!vis(ls) || !vis(rs)) return null;
     const width = Math.abs(ls.x - rs.x);
     if (width < 0.08) return null;
     const center = (ls.x + rs.x) / 2, level = (ls.y + rs.y) / 2, tall = width * aspect;   /* 어깨 폭만큼의 세로 길이 */
-    const hands = [lw, rw], shoulders = [ls, rs];
-    /* 얼굴을 가린다: 두 손목이 코 가까이(머리 위로 든 손은 아니다) */
-    if (nose && hands.every((p) => Math.hypot(p.x - nose.x, (p.y - nose.y) / aspect) < width * 0.8 && p.y < level + tall * 0.15 && p.y > nose.y - tall * 0.35)) return 'cover';
-    /* 옆으로 벌린다: 두 손목이 어깨 높이에서 바깥쪽으로 멀리 */
-    if (hands.every((p, i) => Math.abs(p.x - shoulders[i].x) > width * 0.85 && Math.abs(p.x - center) > Math.abs(shoulders[i].x - center) &&
-      Math.abs(p.y - level) < tall * 0.6)) return 'open';
-    /* 앞으로 뻗는다: 두 손목이 어깨보다 카메라 쪽에, 어깨 높이로 */
-    if (hands.every((p, i) => p.z < shoulders[i].z - width * 0.40 && Math.abs(p.y - level) < tall * 0.75) &&
-      Math.abs(lw.x - rw.x) > width * 0.42) return 'fall';
+    const hands = [lw, rw], shoulders = [ls, rs], both = vis(lw) && vis(rw);
+    /* 눈을 가린다: 두 손목이 코 가까이(머리 위로 든 손은 아니다) */
+    if (both && nose && hands.every((p) => Math.hypot(p.x - nose.x, (p.y - nose.y) / aspect) < width * 0.8 && p.y < level + tall * 0.15 && p.y > nose.y - tall * 0.35)) return 'cover';
+    /* 날개를 편다: 두 손목이 어깨보다 위에서, 바깥쪽으로 멀리 */
+    if (both && hands.every((p, i) => p.y < level - tall * 0.25 && Math.abs(p.x - center) > Math.abs(shoulders[i].x - center) + width * 0.3) &&
+      Math.abs(lw.x - rw.x) > width * 1.5) return 'wings';
+    /* 손을 내민다: 한 손목만 어깨 높이에서 카메라 쪽으로 나와 있고, 다른 손은 내려가 있다(또는 보이지 않는다) */
+    const forward = hands.map((p, i) => vis(p) && p.z < shoulders[i].z - width * 0.35 && Math.abs(p.y - level) < tall * 0.6 && Math.abs(p.x - shoulders[i].x) < width * 0.7);
+    const down = hands.map((p) => !vis(p) || p.y > level + tall * 0.8);
+    if ((forward[0] && down[1]) || (forward[1] && down[0])) return 'hand';
     /* 가슴에 포갠다: 두 손목이 가슴 한가운데에 모여 있다 */
+    if (!both) return null;
     const atChest = hands.every((p) => Math.abs(p.x - center) < width * 0.39 && p.y > level - tall * 0.12 && p.y < level + tall * 0.73);
     return atChest && Math.hypot(lw.x - rw.x, (lw.y - rw.y) / aspect) < width * 0.38 ? 'rest' : null;
   }
   DP.classifyPose = classify;
 
-  /* ── 얼굴 ── 몸의 점 가운데 얼굴 것(코, 눈, 귀)으로 얼굴의 자리와 기울기를 구한다. 가려졌거나 옆을 보면 null */
+  /* ── 얼굴 ── 몸의 점 가운데 얼굴 것(코, 눈, 귀)으로 얼굴의 자리와 기울기를 구한다. 가려졌거나 옆을 보면 null.
+     tools/face-track.html 의 measure() 와 같은 셈법이어야 영상 속 얼굴 자리와 맞는다 */
   function faceBox(points, vw, vh) {
     const nose = points[0], le = points[2], re = points[5], lear = points[7], rear = points[8];
     if ([nose, le, re].some((p) => !p || (p.visibility ?? 1) < 0.6)) return null;
@@ -5571,7 +5578,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.restore();
       return;
     }
-    /* 윤곽이 없으면 자세 그림을 크게 그린다 */
+    /* 윤곽이 없으면 방식 그림을 크게 그린다 */
     ctx.save();
     ctx.translate(WIDTH / 2 - 60, 18); ctx.scale(2.5, 2.5);
     ctx.strokeStyle = '#b0dacb'; ctx.fillStyle = '#b0dacb'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -5590,7 +5597,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ctx.fillStyle = '#070b0c';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     if (pose === 'rest') {
-      /* 누운 몸 위로 어둠이 덮인다 */
+      /* 관: 누운 몸 위로 뚜껑이 덮인다 */
       ctx.fillStyle = '#292020';
       ctx.beginPath();
       ctx.moveTo(147, 21); ctx.lineTo(237, 21); ctx.lineTo(285, 62); ctx.lineTo(258, 212); ctx.lineTo(126, 212); ctx.lineTo(99, 62);
@@ -5601,7 +5608,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.fillStyle = '#1b1413';
       ctx.fillRect(99, 21, 186, Math.max(0, t - 0.30) * 165);
       ctx.restore();
-    } else if (pose === 'open') {
+    } else if (pose === 'hand') {
       /* 아래에서 빛이 올라와 몸을 덮는다. 끝은 하얗다 */
       figure(ctx, pose, shot);
       const top = HEIGHT - t * t * (HEIGHT + 120);
@@ -5610,14 +5617,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.fillStyle = g; ctx.fillRect(0, top, WIDTH, 120);
       ctx.fillStyle = '#fffaeb'; ctx.fillRect(0, top + 120, WIDTH, HEIGHT);
     } else if (pose === 'cover') {
-      /* 구멍의 가장자리에 선 채로, 화면이 조금씩 어두워진다. 끝까지 뛰지 않는다 */
+      /* 눈을 가린 채 등 쪽으로 넘어간다 */
+      ctx.save();
+      ctx.translate(WIDTH / 2, HEIGHT - 6); ctx.rotate(-t * t * 1.25); ctx.translate(-WIDTH / 2, -(HEIGHT - 6));
+      figure(ctx, pose, shot);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,' + (0.85 * t * t).toFixed(3) + ')'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    } else if (pose === 'edge') {
+      /* 구멍의 가장자리에 선 채로, 남은 시간이 줄어든다. 끝까지 뛰지 않는다 */
       figure(ctx, pose, shot);
       ctx.fillStyle = '#000'; ctx.fillRect(0, 190, WIDTH, 26);
       ctx.fillStyle = '#ffee00';
       for (let i = 0; i < 10; i++) if (i >= Math.floor(t * 10)) ctx.fillRect(132 + i * 12, 199, 8, 8);
       ctx.fillStyle = 'rgba(0,0,0,' + (0.75 * t * t).toFixed(3) + ')'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
     } else {
-      /* 층 번호가 위로 지나간다 */
+      /* 날개: 층 번호가 위로 빠르게 지나간다 */
       ctx.strokeStyle = '#375a54'; ctx.lineWidth = 2;
       for (const x of [36, 73, 311, 348]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke(); }
       ctx.font = '12px monospace';
@@ -5638,7 +5652,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   Macro.add('poseEnding', {
     handler: function () {
-      const cards = Object.keys(POSES).map(function (k) {
+      const cards = Object.keys(POSES).filter((k) => POSES[k].card !== false).map(function (k) {
         return '<button type="button" class="pose-pick" data-pose="' + k + '"><svg viewBox="0 0 48 64" aria-hidden="true">' + POSES[k].icon + '</svg><b>' + POSES[k].name + '</b></button>';
       }).join('');
       const $o = $(
@@ -5657,6 +5671,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const video = document.createElement('video');
       video.muted = true; video.playsInline = true; video.setAttribute('playsinline', '');
       let active = true, attempt = 0, stream = null, detector = null, animation = 0, recorded = false, want = null, lastFace = null;
+      /* 망설이는 시간: 고를 수 있거나 몸동작을 할 수 있는 동안만 센다(카메라와 인식기를 기다리는 동안, 동작을 버티는 동안은 세지 않는다) */
+      let idle = 0, counting = true, warned = false, holding = false;
 
       const stopCamera = function () {
         attempt++;
@@ -5664,12 +5680,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (stream) stream.getTracks().forEach((track) => track.stop());
         stream = null; video.srcObject = null;
         if (detector) { try { detector.close(); } catch (e) { /* 무시 */ } }
-        detector = null;
+        detector = null; holding = false;
         view.hidden = true;
         $o.removeClass('live');
       };
       const leave = function () {
         active = false;
+        clearInterval(idleTimer);
         stopCamera();
         window.removeEventListener('pagehide', leave);
         $(document).off(':passageinit', leave);
@@ -5678,17 +5695,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* 1. 고르는 화면 */
       const choose = function () {
         stopCamera();
-        want = null; lastFace = null;
+        want = null; lastFace = null; counting = true;
         $o.removeClass('scanning');
         $o.find('.pose-row').prop('hidden', false);
         $o.find('.pose-scan, .pose-foot').prop('hidden', true);
-        $line.text('“어떤 마침표를 찍으시겠습니까?”');
+        if (!warned) $line.text('“어떤 마침표를 찍으시겠습니까?”');
       };
       /* 3. 기록: 윤곽과 얼굴이 잠깐 뜨고 → 컷씬 → 엔딩 */
       const record = function (pose, shot) {
         if (recorded || !active) return;
         recorded = true;
+        clearInterval(idleTimer);
         stopCamera();
+        if (POSES[pose].face === false && shot) shot = { silhouette: shot.silhouette };      /* 얼굴을 쓰지 않는 방식 */
         if (State.variables.run) State.variables.run.lastPose = pose;
         $o.addClass('taken');
         shotCv.hidden = false;
@@ -5698,13 +5717,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         DP.sfx.stamp();
         setTimeout(function () {
           if (!active) return;
-          if (pose === 'fall') DP.audio.noise(1.65, 0.16, 0.28, 1100);
+          if (pose === 'wings' || pose === 'cover') DP.audio.noise(1.65, 0.16, 0.28, 1100);
           if (pose === 'rest') { DP.audio.noise(0.45, 0.18, 1.2, 320); DP.audio.noise(0.32, 0.16, 1.8, 660); }
           DP.cutscene('end-' + pose, { face: shot && shot.face, draw: function (cv, t) { scene(cv, pose, shot, t); }, ms: POSES[pose].ms }).then(function () {
             if (active) Engine.play(POSES[pose].to);
           });
         }, DP.ms(1100));
       };
+      const idleTimer = setInterval(function () {
+        if (!active || recorded || DP.paused) return;
+        if (counting && !holding) idle += 250;
+        if (idle >= WARN && !warned) { warned = true; DP.sfx.pa(); $line.text('“데스 홀이 닫히기까지 10초 남았습니다.”'); }
+        if (idle >= WAIT) record('edge', null);
+      }, 250);
       /* 카메라 화면을 창에 가득 차게(거울처럼 뒤집어) 그리고, 그 위에 몸의 선을 얹는다 */
       const paint = function (points, matched, hold) {
         const vw = video.videoWidth, vh = video.videoHeight;
@@ -5742,12 +5767,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         stopCamera();
         want = pose;
         const current = attempt;
+        counting = false; idle = Math.min(idle, 15000);     /* 고르고 나면 적어도 30초는 몸동작을 할 시간이 있다 */
         $o.addClass('scanning');
         $o.find('.pose-row').prop('hidden', true);
         $o.find('.pose-scan, .pose-foot').prop('hidden', false);
         $o.find('.pose-want').html(POSES[pose].icon);
         $bar.css('width', 0);
-        $line.text('“' + POSES[pose].ask + '”');
+        if (idle < WARN) { warned = false; $line.text('“' + POSES[pose].ask + '”'); }
         try {
           const input = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
           if (!active || current !== attempt) { input.getTracks().forEach((track) => track.stop()); return; }
@@ -5766,6 +5792,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           });
           if (!active || current !== attempt) { model.close(); return; }
           detector = model;
+          counting = true;
           let previousFrame = -1, lastTime = -Infinity, since = 0, matches = 0, wasOn = false, faceAt = 0, points = null, hold = 0;
           const track = function (now) {
             let captured = null;
@@ -5777,6 +5804,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                   const found = points ? (DP.poseForce || classify(points, video.videoWidth / video.videoHeight)) : null, on = found === want;
                   if (on !== wasOn) { wasOn = on; since = now; matches = 0; }
                   hold = on ? Math.min(1, (now - since) / HOLD) : 0;
+                  holding = on;
                   /* 얼굴이 정면으로 잘 보일 때마다 새로 잘라 둔다(얼굴을 가리는 동작이어도 그 전의 얼굴이 남는다) */
                   if (points && now - faceAt > 350) {
                     const fb = faceBox(points, video.videoWidth, video.videoHeight);
@@ -5786,7 +5814,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     captured = { silhouette: takeSilhouette(result.segmentationMasks && result.segmentationMasks[0]), face: lastFace && lastFace.face, box: lastFace && lastFace.box };
                   }
                 });
-              } catch (e) { stopCamera(); return; }
+              } catch (e) { stopCamera(); counting = true; return; }
             }
             paint(points, hold > 0, hold);
             $bar.css('width', (hold * 100).toFixed(0) + '%');
@@ -5796,7 +5824,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           animation = requestAnimationFrame(track);
         } catch (e) {
           /* 카메라를 쓸 수 없다: 화면은 그대로 두고, "카메라 없이"로 넘어갈 수 있다 */
-          if (active && current === attempt) stopCamera();
+          if (active && current === attempt) { stopCamera(); counting = true; }
         }
       };
 
@@ -5807,8 +5835,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       window.addEventListener('pagehide', leave);
       DP.sfx.pa();
       DP.tab('마지막 기록');
-      /* 자동 검증: 첫 자세로 기록하고 바로 넘어간다 */
-      if (DP.fast) { if (State.variables.run) State.variables.run.lastPose = 'fall'; setTimeout(function () { if (active) Engine.play(POSES.fall.to); }, 0); }
+      /* 자동 검증: 첫 방식으로 기록하고 바로 넘어간다 */
+      if (DP.fast) { clearInterval(idleTimer); if (State.variables.run) State.variables.run.lastPose = 'wings'; setTimeout(function () { if (active) Engine.play(POSES.wings.to); }, 0); }
     }
   });
 })();
@@ -6147,11 +6175,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<button type="button" class="dev-tab">DEV</button>' +
         '<div class="dev-body">' +
           '<h4>엔딩 바로 보기</h4>' +
-          '<button type="button" class="go" data-k="pose">#035 마지막 기록 (자세 → 컷씬 → 엔딩 2 · 5 · 6)</button>' +
-          '<button type="button" class="go" data-k="e2fall">#032 엔딩 2 · 남의 이름으로 (떨어짐)</button>' +
-          '<button type="button" class="go" data-k="e2rest">#032 엔딩 2 · 남의 이름으로 (가슴에 손)</button>' +
-          '<button type="button" class="go" data-k="e5">#037 엔딩 5 · 빛 (양팔을 벌림, 열린 결말)</button>' +
-          '<button type="button" class="go" data-k="e6">#038 엔딩 6 · 가장자리 (얼굴을 가림, 열린 결말)</button>' +
+          '<button type="button" class="go" data-k="pose">#035 마지막 기록 (고른다 → 스캔 → 컷씬 → 엔딩 2 · 5 · 6)</button>' +
+          '<button type="button" class="go" data-k="e2rest">#032 엔딩 2 · 남의 이름으로 (관에 눕는다)</button>' +
+          '<button type="button" class="go" data-k="e2wings">#032 엔딩 2 · 남의 이름으로 (날개를 편다)</button>' +
+          '<button type="button" class="go" data-k="e2cover">#032 엔딩 2 · 남의 이름으로 (눈을 가린다)</button>' +
+          '<button type="button" class="go" data-k="e5">#037 엔딩 5 · 빛 (손을 잡는다, 열린 결말)</button>' +
+          '<button type="button" class="go" data-k="e6">#038 엔딩 6 · 가장자리 (고르지 못함, 열린 결말)</button>' +
           '<button type="button" class="go" data-k="e3">#033 엔딩 3 · 양보</button>' +
           '<button type="button" class="go" data-k="e4">#034 엔딩 4 · 백 년의 방</button>' +
           '<button type="button" class="go" data-k="e1">#031 엔딩 1 · 회복되셨습니다</button>' +
@@ -6185,10 +6214,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     $w.on('click', 'button.go', function () {
       const k = $(this).attr('data-k');
       if (k === 'pose') go('마지막 기록', 'hole');
-      else if (k === 'e2fall') go('엔딩 2', 'hole', { pose: 'fall' });
       else if (k === 'e2rest') go('엔딩 2', 'hole', { pose: 'rest' });
-      else if (k === 'e5') go('엔딩 5', 'hole', { pose: 'open' });
-      else if (k === 'e6') go('엔딩 6', 'hole', { pose: 'cover' });
+      else if (k === 'e2wings') go('엔딩 2', 'hole', { pose: 'wings' });
+      else if (k === 'e2cover') go('엔딩 2', 'hole', { pose: 'cover' });
+      else if (k === 'e5') go('엔딩 5', 'hole', { pose: 'hand' });
+      else if (k === 'e6') go('엔딩 6', 'hole', { pose: 'edge' });
       else if (k === 'e3') go('엔딩 3', 'hole');
       else if (k === 'e4') go('엔딩 4', 'test4');
       else if (k === 'e1') {
@@ -6871,13 +6901,17 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="scene-035" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
-&lt;&lt;if $run.lastPose === &quot;rest&quot;&gt;&gt;
-&lt;p&gt;구멍의 가장자리에 눕는다. 두 손을 가슴에 포갠다. 바닥이 기울어 있어서, 몸은 저절로 미끄러진다.&lt;/p&gt;
+&lt;&lt;switch $run.lastPose&gt;&gt;
+&lt;&lt;case &quot;rest&quot;&gt;&gt;
+&lt;p&gt;구멍의 가장자리에 눕는다. 두 손을 가슴에 포갠다. 관에 눕는 사람처럼. 바닥이 기울어 있어서, 몸은 저절로 미끄러진다.&lt;/p&gt;
 &lt;p&gt;마지막으로 들리는 건 방송이다.&lt;/p&gt;
-&lt;&lt;else&gt;&gt;
-&lt;p&gt;뛰어든다. 넉 달 늦었다.&lt;/p&gt;
-&lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
-&lt;&lt;/if&gt;&gt;
+&lt;&lt;case &quot;cover&quot;&gt;&gt;
+&lt;p&gt;두 손으로 눈을 가린다. 보지 않으면 한 걸음은 그냥 한 걸음이다. 등 쪽으로 몸을 넘긴다.&lt;/p&gt;
+&lt;p&gt;떨어지는 동안에도 손을 떼지 않는다. 방송이 들린다.&lt;/p&gt;
+&lt;&lt;default&gt;&gt;
+&lt;p&gt;양팔을 펼친다. 날개처럼. 발을 뗀다.&lt;/p&gt;
+&lt;p&gt;바람이 온몸을 받친다. 백 년 넘게 살면서 처음 겪는 속도다. 넉 달 늦었는데도 웃음이 난다. 방송이 들린다.&lt;/p&gt;
+&lt;&lt;/switch&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;빛. 그리고&lt;/p&gt;
 &lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
@@ -6915,14 +6949,15 @@ setup.DP.AMBIENT = [
 &lt;p&gt;다음 날 출근한다. 사원증의 숫자를 본다. 처음으로, 그 숫자가 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 5" tags="scene-037" position="900,525" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
-&lt;p&gt;양팔을 벌린다. 빛이 발밑에서 올라온다. 내가 뛰어든 건지, 빛이 올라와 덮은 건지 모르겠다.&lt;/p&gt;
+&lt;p&gt;한 손을 내민다. 빛이 발밑에서 올라온다.&lt;/p&gt;
+&lt;p&gt;손끝에 무언가 닿는다. 넉 달 전에 놓친 손 같기도 하고, 아무것도 아닌 것 같기도 하다. 내가 잡은 건지, 잡힌 건지 모르겠다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서—”&lt;/p&gt;
 &lt;p&gt;방송이 끊긴다.&lt;/p&gt;
 &lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 확인 중&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;전화는 계속 울린다.&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 6" tags="scene-038" position="25,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
-&lt;p&gt;두 손으로 얼굴을 가린다. 발끝이 구멍의 가장자리에 걸려 있다. 한 걸음이면 된다.&lt;/p&gt;
+&lt;p&gt;고르지 못한다. 발끝이 구멍의 가장자리에 걸려 있다. 한 걸음이면 된다.&lt;/p&gt;
 &lt;p&gt;넉 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
 &lt;p&gt;옆에 누가 와서 선다. 일곱 번째다. 뛰어들지 않는다. 나를 밀지도 않는다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“……같이 셀까요. 셋에.”&lt;/p&gt;
