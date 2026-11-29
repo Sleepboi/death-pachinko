@@ -1142,7 +1142,51 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pose.taken .pose-shot { animation: pose-flash 0.5s steps(4); }
 @keyframes pose-flash { from { filter: brightness(6); } to { filter: brightness(1); } }
 /* 컷씬 영상 위에 얹는 플레이어의 얼굴. 자리는 52-cutscene.js 가 프레임마다 옮긴다 */
-.cut-face { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; filter: contrast(1.15) saturate(0.85) blur(0.8px); will-change: transform, left, top; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.cut-face { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; filter: contrast(1.15) saturate(0.85) blur(0.8px); will-change: transform, left, top; }
+
+/* ── 엔딩 필름: 화면 가득한 영상(또는 정지 화면, 검은 화면) 위에 글이 한 줄씩 지나간다 (54-ending-film.js) ── */
+.ef { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: #000; color: #fff; cursor: pointer; font-family: NeoDunggeunmo, var(--font); -webkit-user-select: none; user-select: none; }
+.ef-v, .ef-still { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s linear; }
+.ef-v { display: block; object-fit: cover; }
+.ef-still { background: #000 center / cover no-repeat; filter: contrast(1.12) saturate(1.15) blur(0.6px); }
+.ef-v.on, .ef-still.on { opacity: 1; }
+.ef-still.on { animation: ef-zoom 16s linear both; }
+@keyframes ef-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
+.ef.ended .ef-v.on, .ef.ended .ef-still.on { opacity: 0.2; }
+/* 자막 */
+.ef-sub { position: absolute; left: 9%; right: 9%; bottom: 11%; z-index: 6; margin: 0; text-align: center; color: #fff; font-size: clamp(16px, 2.4vw, 27px); line-height: 1.55; word-break: keep-all;
+  text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+.ef-sub.pa { color: #ffee00; border: 0; padding: 0; }
+.ef-sub.say { color: #00e5ff; }
+.ef-sub.in { animation: ef-in 0.3s ease-out; }
+@keyframes ef-in { from { opacity: 0; } to { opacity: 1; } }
+/* 기록: 화면 가운데에 문서처럼 뜬다 */
+.ef-doc { position: absolute; left: 50%; top: 44%; z-index: 5; width: min(86vw, 660px); transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.ef-card { box-sizing: border-box; padding: 0.65em 1em 0.7em; background: rgba(10, 18, 196, 0.92); border: 3px solid #cfd6ff; color: #fff; font-size: clamp(15px, 2vw, 22px); line-height: 1.45; animation: ef-in 0.25s steps(3); }
+.ef-card small { display: block; margin-top: 0.3em; color: #9fe8ff; font-size: 0.8em; }
+.ef-card .ans { color: #ffee00; }
+.ef-card.plate { background: rgba(22, 22, 24, 0.94); border-color: #aaa; text-align: center; letter-spacing: 1px; }
+.ef-card.plate small { color: #aaa; }
+/* 건너뛰기, 마지막의 제목 */
+.ef-skip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 7; margin: 0; padding: 6px 10px; background: none; border: 0; color: #00e5ff; font: inherit; font-size: clamp(16px, 2vw, 22px); cursor: pointer; text-shadow: 2px 2px 0 #000; }
+.ef-skip:hover, .ef-skip:focus-visible { color: #fff; background: none; outline: none; }
+.ef [hidden] { display: none; }
+.ef-end { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6%; text-align: center; cursor: default; animation: ef-in 0.8s ease-out; }
+.ef-end .e-title { margin: 0; padding: 0; border: 0; }
+.ef-end .e-title span { font-size: clamp(13px, 1.6vw, 18px); }
+.ef-end .e-title h2 { font-size: clamp(34px, 7vw, 76px); }
+.ef-end .e-foot { margin-top: 2.2em; color: #9aa0ac; font-size: clamp(13px, 1.5vw, 17px); }
+/* 세로 화면: 영상은 가운데 띠로 나오고, 자막은 그 띠 바로 아래에 둔다 */
+@media (orientation: portrait) {
+  .ef-v { object-fit: contain; }
+  .ef-still { inset: calc(50% - 28.125vw) 0 auto 0; height: 56.25vw; }
+  .ef-sub { bottom: auto; top: calc(50% + 28.125vw + 16px); left: 6%; right: 6%; }
+  .ef-doc { top: 50%; }
+}
+/* 컷씬 아래에 뜨는 한 줄 */
+.cut-sub { position: absolute; left: 9%; right: 9%; bottom: 11%; z-index: 6; margin: 0; text-align: center; color: #fff; font-family: NeoDunggeunmo, var(--font); font-size: clamp(16px, 2.4vw, 27px); line-height: 1.55; word-break: keep-all;
+  text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; animation: ef-in 0.5s ease-out 0.4s both; }
+@media (orientation: portrait) { .cut-sub { bottom: auto; top: calc(50% + 28.125vw + 16px); left: 6%; right: 6%; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -4038,17 +4082,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     tags: null,
     handler: function () {
       const id = Number(this.args[0]), title = String(this.args[1]);
+      const seen = DP.endings.list().indexOf(id) >= 0;
       const found = DP.devPreview ? DP.endings.list() : DP.endings.add(id);
       try { sessionStorage.removeItem('dp-run-v1'); } catch (e) { /* 무시 */ }
       const $w = $('<div class="ending dp-flow"></div>').appendTo(this.output);
-      $w.wiki(this.payload[0].contents);
-      $('<div class="e-title"><span>엔딩 ' + id + '</span><h2></h2></div>').appendTo($w).find('h2').text(title);
-      const $f = $('<div class="e-foot"></div>').appendTo($w);
-      $f.append('<p>발견한 엔딩 ' + found.length + ' / ' + DP.endings.total + '</p>');
-      $('<button type="button" class="dp-btn">처음으로</button>').on('click', function () { Engine.restart(); }).appendTo($f);
-      /* 앞에 컷씬이 있으면(<<cutscene>>) 그것이 끝난 뒤에 마무리 소리를 낸다 */
-      (DP.cutWait || Promise.resolve()).then(function () { DP.sfx.end(); });
+      /* 안에 쓴 것은 한 줄씩 필름으로 지나간다(54-ending-film.js). 다 지나가면 제목이 뜬다 */
+      const lines = $('<div></div>').wiki(this.payload[0].contents).children().toArray();
       DP.tab('엔딩 ' + id + ' · ' + title);
+      $(document).one(':passagedisplay', function () {
+        DP.endingFilm(lines, { id: id, title: title, found: found.length, total: DP.endings.total, seen: seen, into: $w });
+      });
     }
   });
 
@@ -4086,45 +4129,73 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 /* ───── engine/44-voice.js ───── */
-/* ═══ 데스 파친코 엔진 44 · 방송 목소리 ═══
-   방송의 문장을 미리 만들어 둔 음원(media/tts-<해시>.mp3, tools/tts.mjs 가 만든다)으로 튼다.
-   휴대폰 브라우저는 읽어 주는 기능(speechSynthesis)이 막혀 있거나 소리가 안 나는 경우가 많다. 이 파일은 배경음, 효과음과
-   같은 길(WebAudio)로 나가므로 그것들이 들리는 기기에서는 목소리도 들린다. 크기는 효과음 크기를 따른다.
-     DP.voice.play(글, 끝나면)  그 글의 음원이 준비되어 있으면 틀고 길이(초)를 돌려준다. 없으면 0 (그때는 방송이 브라우저의 목소리로 읽는다)
+/* ═══ 데스 파친코 엔진 44 · 목소리 ═══
+   미리 만들어 둔 음원으로 문장을 읽는다. 배경음, 효과음과 같은 길(WebAudio)로 나가므로 그것들이 들리는 기기에서는 목소리도 들린다.
+   크기는 효과음 크기를 따른다. 일시정지하면 멈췄다가 그 자리에서 이어지고, 장면을 떠나면 멎는다.
+
+   음원은 두 가지다. 파일 이름은 누구의 목소리인지 + 문장의 해시다.
+     tts-<해시>.mp3   방송과 기계의 목소리. tools/tts.mjs 가 윈도우의 한국어 음성으로 만든다.
+                     여는 방송의 문장(`글 · 방송`)과, 엔딩 패시지의 <p class="pa"> 문장이 대상이다.
+     me-<해시>.mp3    주인공의 목소리(엔딩의 지문). 아직 없다. 만들어서 media 에 넣으면 그 줄에서 저절로 나온다.
+                     어떤 문장이 어떤 파일 이름인지는 `node tools/tts.mjs --me` 가 알려 준다.
+   해시는 따옴표와 끝의 줄표를 뗀 글(DP.voice.clean)로 구한다. tools/tts.mjs 와 같은 셈법이어야 한다.
+
+     DP.voice.play(글, 끝나면, 누구)  음원이 준비되어 있으면 틀고 길이(초)를 돌려준다. 없으면 0
+     DP.voice.say(글, 끝나면)         방송 목소리로 읽는다. 음원이 없으면 브라우저의 목소리로 읽는다(-1). 아무 소리도 못 내면 0
      DP.voice.stop()
-   일시정지하면 멈췄다가 그 자리에서 이어진다. 장면을 떠나면 멎는다.
    파일로 직접 연 경우(file://)에는 음원을 불러올 수 없어서 브라우저의 목소리를 쓴다. */
 (function () {
   'use strict';
   const DP = setup.DP;
   if (typeof document === 'undefined') return;
   const A = DP.audio, $ = jQuery, V = DP.voice = {};
-  const bufs = {};
-  let cur = null, asked = false;
+  const bufs = {}, asked = {};
+  let cur = null, queue = Promise.resolve(), speaking = false, endings = null;
 
-  /* tools/tts.mjs 의 key() 와 같아야 한다 */
   V.key = function (text) {
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
     return (h >>> 0).toString(16).padStart(8, '0');
   };
+  V.clean = (text) => String(text).replace(/[“”‘’"]/g, '').replace(/[—–-]+\s*$/, '').replace(/\s+/g, ' ').trim();
+  V.file = (text, who) => (who || 'tts') + '-' + V.key(V.clean(text)) + '.mp3';
 
-  /* 소리 장치가 생긴 뒤에 방송 문장들의 음원을 미리 받아 둔다.
-     쇠구슬 영상이 도는 동안에는 받지 않는다(휴대폰에서 영상을 받는 것과 겹치면 영상이 끊긴다). 그 뒤의 입력에서, 한 번에 하나씩 받는다 */
-  V.preload = function () {
-    if (asked || DP.fast || !A.ctx || !/^https?:$/.test(location.protocol) || !DP.broadcast) return;
-    if (document.querySelector('.ball-stage')) return;
-    asked = true;
-    DP.broadcast.reduce(function (chain, line) {
-      const k = V.key(line.t);
-      return chain.then(function () { return fetch('media/tts-' + k + '.mp3'); })
+  /* 음원을 한 번에 하나씩 받아 둔다. 빌드할 때 없던 파일(DP.MEDIA 에 없는 것)은 찾지 않는다 */
+  V.load = function (texts, who) {
+    if (DP.fast || !A.ctx || !/^https?:$/.test(location.protocol)) return;
+    texts.forEach(function (t) {
+      const f = V.file(t, who);
+      if (asked[f] || (DP.MEDIA && DP.MEDIA.indexOf(f) < 0)) return;
+      asked[f] = true;
+      queue = queue.then(function () { return fetch('media/' + f); })
         .then(function (r) { if (!r.ok) throw new Error('없음'); return r.arrayBuffer(); })
         .then(function (ab) { return new Promise(function (ok, no) { A.ctx.decodeAudioData(ab, ok, no); }); })
-        .then(function (b) { bufs[k] = b; })
-        .catch(function () { /* 이 문장은 브라우저의 목소리로 읽는다 */ });
-    }, Promise.resolve());
+        .then(function (b) { bufs[f] = b; })
+        .catch(function () { /* 이 문장은 목소리 없이 간다 */ });
+    });
   };
-  /* 방송이 시작될 때까지 아무것도 누르지 않은 경우(이어 하기 등)에도 받기 시작한다 */
+  /* 엔딩 패시지에서 읽을 문장을 찾는다. pa: 방송과 기계의 말(<p class="pa">), me: 주인공의 지문(class 없는 <p>, class="me") */
+  V.endingLines = function () {
+    if (endings) return endings;
+    endings = { pa: [], me: [] };
+    for (let n = 0; n < 20; n++) {
+      if (!Story.has('엔딩 ' + n)) continue;
+      const src = Story.get('엔딩 ' + n).text;
+      let m;
+      const pa = /<p class="pa"[^>]*>([^<]+)<\/p>/g, me = /<p(?:\s+data-[a-z]+(?:="[^"]*")?)*>([^<]+)<\/p>|<p class="me"[^>]*>([^<]+)<\/p>/g;
+      while ((m = pa.exec(src))) endings.pa.push(m[1]);
+      while ((m = me.exec(src))) endings.me.push(m[1] || m[2]);
+    }
+    return endings;
+  };
+  /* 소리 장치가 생긴 뒤에 미리 받아 둔다. 쇠구슬 영상이 도는 동안에는 받지 않는다(휴대폰에서 영상을 받는 것과 겹치면 영상이 끊긴다) */
+  V.preload = function () {
+    if (DP.fast || !A.ctx || document.querySelector('.ball-stage')) return;
+    if (DP.broadcast) V.load(DP.broadcast.map(function (l) { return l.t; }));
+    const e = V.endingLines();
+    V.load(e.pa); V.load(e.me, 'me');
+  };
+  /* 방송이나 엔딩이 시작될 때까지 아무것도 누르지 않은 경우(이어 하기 등)에도 받기 시작한다 */
   $(document).on(':passagedisplay', function () { if (State.passage !== '시작') V.preload(); });
 
   const start = function (offset) {
@@ -4138,16 +4209,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     s.start(0, offset);
     me.src = s; me.at = c.currentTime - offset;
   };
-  V.play = function (text, cb) {
+  V.play = function (text, cb, who) {
     V.stop();
     if (!A.on || DP.fast || !A.ctx || A.ctx.state !== 'running') return 0;
-    const b = bufs[V.key(text)];
+    const b = bufs[V.file(text, who)];
     if (!b) return 0;
     cur = { buf: b, cb: cb, held: false };
     start(0);
     return b.duration;
   };
+  V.say = function (text, cb) {
+    const d = V.play(text, cb);
+    if (d) return d;
+    /* 음원이 없다: 컴퓨터에서는 브라우저의 목소리로 읽는다(휴대폰은 이 기능이 막혀 있는 경우가 많아 쓰지 않는다) */
+    if (!A.on || DP.fast || DP.touch || !window.speechSynthesis) return 0;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(V.clean(text));
+      u.lang = 'ko-KR'; u.rate = 0.95; u.pitch = 0.75;
+      const v = speechSynthesis.getVoices().find(function (x) { return /^ko/i.test(x.lang); });
+      if (v) u.voice = v;
+      u.onend = function () { if (speaking) { speaking = false; if (cb) cb(); } };
+      speaking = true;
+      speechSynthesis.speak(u);
+      return -1;
+    } catch (e) { speaking = false; return 0; }
+  };
   V.stop = function () {
+    if (speaking) { speaking = false; try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
     if (!cur) return;
     const s = cur.src;
     cur = null;
@@ -4160,7 +4249,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
   $(document).on('dp:resume', function () {
     const me = cur;
-    /* 멈춘 사이에 방송이 다음 문장으로 넘어가기로 했다면 그쪽이 먼저다 */
+    /* 멈춘 사이에 다음 문장으로 넘어가기로 했다면 그쪽이 먼저다 */
     setTimeout(function () {
       if (cur !== me || !me || !me.held) return;
       me.held = false;
@@ -5719,7 +5808,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (!active) return;
           if (pose === 'wings' || pose === 'cover') DP.audio.noise(1.65, 0.16, 0.28, 1100);
           if (pose === 'rest') { DP.audio.noise(0.45, 0.18, 1.2, 320); DP.audio.noise(0.32, 0.16, 1.8, 660); }
-          DP.cutscene('end-' + pose, { face: shot && shot.face, draw: function (cv, t) { scene(cv, pose, shot, t); }, ms: POSES[pose].ms }).then(function () {
+          DP.cutscene('end-' + pose, { face: shot && shot.face, sub: DP.POSE_LINES && DP.POSE_LINES[pose], draw: function (cv, t) { scene(cv, pose, shot, t); }, ms: POSES[pose].ms }).then(function () {
             if (active) Engine.play(POSES[pose].to);
           });
         }, DP.ms(1100));
@@ -5850,7 +5939,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               얼굴 자리는 media/<이름>.json 에 있다: { "face": [[초, x, y, 폭, 기울기(도), 진하기], …] }
               x·y·폭은 영상 크기에 대한 비율(0~1), x·y는 얼굴의 한가운데(코). 사이의 시간은 이어서 채운다.
               tools/face-track.html 이 영상에서 이 파일을 만들어 준다.
-        draw(canvas, 0~1)  영상이 없을 때 대신 그릴 그림.  ms  그 그림의 길이
+        draw(canvas, 0~1)  영상이 없을 때 대신 그릴 그림.  ms  그 그림의 길이.  sub  아래에 띄울 한 줄
    영상이 아직 없으면(빌드할 때 만든 목록 DP.MEDIA 에 없으면) 검은 화면 없이 바로 넘어간다. draw 가 있으면 그것을 보여 준다.
    화면을 누르면 건너뛴다. 영상에는 소리가 없고, 배경음이 그대로 이어진다. 영상의 내용은 footage-brief.md 6장에 있다. */
 (function () {
@@ -5880,6 +5969,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $o = $('<div class="cut crt"><video class="cut-v" muted playsinline preload="auto"></video>' +
         '<canvas class="cut-c" width="' + W + '" height="' + H + '"></canvas>' +
         '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div></div>').appendTo(document.body);
+      if (opt.sub) $('<p class="cut-sub"></p>').text(opt.sub).appendTo($o);
       const v = $o.find('video')[0], cv = $o.find('canvas')[0], t0 = performance.now();
       const track = hasVideo && opt.face && DP.TRACKS && DP.TRACKS[id] && DP.TRACKS[id].face;
       let over = false, raf = 0, clock = 0, watchdog = 0, drawing = false, faceLoop = 0;
@@ -5964,6 +6054,161 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
     }
   });
+})();
+
+/* ───── engine/54-ending-film.js ───── */
+/* ═══ 데스 파친코 엔진 54 · 엔딩 필름 ═══
+   엔딩은 글 뭉치가 아니라 필름이다. 화면을 가득 채운 영상(또는 정지 화면, 또는 검은 화면) 위에 글이 한 줄씩 떴다가 넘어가고,
+   방송의 말은 목소리로 나오고, 기록은 문서처럼 화면에 뜬다. 다 지나가면 엔딩의 제목이 뜬다.
+   <<ending 번호 "제목">> 안에 쓴 것이 차례대로 한 장면(한 줄)이 된다. 글은 twee가 원본이다.
+
+     <p>지문</p>                         주인공의 지문. 자막으로 뜬다 (media/me-<해시>.mp3 가 있으면 목소리도 나온다)
+     <p class="pa">“방송”</p>            방송과 기계의 말. 노란 자막 + 방송 목소리(tools/tts.mjs 가 만든 음원)
+     <p class="say">“남의 말”</p>         다른 사람의 말. 하늘색 자막
+     <p class="record">기록<small>…</small></p>   화면 가운데에 문서로 뜬다. 다음 장면 전환까지 남아 있는다
+     <p class="plate">…</p>               마지막 명판(같은 자리에 뜬다)
+   줄에 붙이는 것
+     data-clip="end-7-2"      이 줄부터 media/end-7-2.mp4 를 배경으로 튼다(한 번 재생하고 마지막 화면에서 멈춘다). data-loop 를 붙이면 되풀이
+     data-still="office.jpg"  영상이 아직 없을 때 대신 깔 정지 화면
+                              둘 중 하나라도 붙은 줄은 장면 전환이다: 떠 있던 문서가 치워지고, 깔 것이 없으면 검은 화면이 된다
+     data-sfx="ring"          DP.sfx 의 소리 하나
+   목소리가 있는 줄은 목소리가 끝나면, 없는 줄은 읽을 만한 시간이 지나면 넘어간다. 누르면 바로 넘어간다.
+   이미 본 엔딩이면 오른쪽 아래에 ▶▶ 가 있어서 제목으로 건너뛸 수 있다. 영상의 내용은 footage-brief.md 6장에 있다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery;
+  const readMs = (n) => Math.min(9000, 1500 + n * 95);
+
+  /* els: 엔딩 안의 요소들. info: { id, title, found, total, seen, into(패시지 안의 자리) } */
+  DP.endingFilm = function (els, info) {
+    const fillCard = function ($c) {
+      $c.html('<div class="e-title"><span>엔딩 ' + info.id + '</span><h2></h2></div><div class="e-foot"><p>발견한 엔딩 ' + info.found + ' / ' + info.total + '</p>' +
+        '<button type="button" class="dp-btn">처음으로</button></div>');
+      $c.find('h2').text(info.title);
+      $c.find('button').on('click', function (e) { e.stopPropagation(); Engine.restart(); });
+    };
+    const beats = els.filter(function (el) { return el.nodeType === 1 && el.textContent.trim(); });
+    /* 자동 검증이거나 보여 줄 줄이 없으면 제목만 */
+    if (DP.fast || !beats.length) { fillCard(info.into); DP.sfx.end(); return; }
+
+    const $o = $(
+      '<div class="ef crt">' +
+        '<video class="ef-v" muted playsinline preload="auto"></video><video class="ef-v" muted playsinline preload="auto"></video>' +
+        '<div class="ef-still"></div>' +
+        '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div>' +
+        '<div class="ef-doc"></div><p class="ef-sub"></p>' +
+        '<button type="button" class="ef-skip" aria-label="건너뛰기"' + (info.seen ? '' : ' hidden') + '>▶▶</button>' +
+        '<div class="ef-end" hidden></div>' +
+      '</div>'
+    ).appendTo(document.body);
+    const vids = $o.find('.ef-v').get(), $still = $o.find('.ef-still'), $doc = $o.find('.ef-doc'), $sub = $o.find('.ef-sub'), t0 = performance.now();
+    let alive = true, ended = false, idx = -1, timer = 0, front = 1, bg = 0;
+
+    /* ── 배경 ── */
+    const black = function () { bg++; vids.forEach(function (v) { v.classList.remove('on'); v.pause(); }); $still.removeClass('on'); };
+    const showStill = function (file) {
+      bg++;
+      vids.forEach(function (v) { v.classList.remove('on'); v.pause(); });
+      $still.removeClass('on').css('background-image', 'url("media/' + file + '")');
+      void $still[0].offsetWidth;
+      $still.addClass('on');
+    };
+    /* 영상 화면 두 개를 번갈아 쓴다: 새 영상의 첫 장면이 준비된 뒤에 바꾼다 */
+    const showClip = function (name, loop, still) {
+      const token = ++bg, back = vids[1 - front], old = vids[front];
+      const swap = function () {
+        if (token !== bg || !alive) return;
+        back.classList.add('on'); old.classList.remove('on'); old.pause(); $still.removeClass('on');
+        front = 1 - front;
+      };
+      back.loop = !!loop;
+      back.onerror = function () { if (token === bg && alive) { if (still && DP.hasMedia(still)) showStill(still); else black(); } };
+      back.src = 'media/' + name + '.mp4';
+      back.addEventListener('loadeddata', swap, { once: true });
+      back.play().catch(function () {});
+    };
+
+    /* ── 한 줄씩 ── */
+    const advance = function () {
+      if (!alive || ended) return;
+      if (DP.paused) { $(document).one('dp:resume.dpef', advance); return; }     /* 일시정지 중이면 풀릴 때까지 기다린다 */
+      show(idx + 1);
+    };
+    const later = function (ms) { clearTimeout(timer); timer = setTimeout(advance, ms); };
+    const show = function (i) {
+      clearTimeout(timer);
+      DP.voice.stop();
+      if (i >= beats.length) { finish(); return; }
+      idx = i;
+      const el = beats[i], cls = ' ' + (el.className || '') + ' ';
+      const isDoc = cls.indexOf(' record ') >= 0 || cls.indexOf(' plate ') >= 0;
+      const kind = cls.indexOf(' pa ') >= 0 ? 'pa' : cls.indexOf(' say ') >= 0 ? 'say' : 'me';
+      const clip = el.getAttribute('data-clip'), still = el.getAttribute('data-still'), sfx = el.getAttribute('data-sfx');
+      if (clip !== null || still !== null) {
+        $doc.empty();
+        if (clip && DP.MEDIA && DP.MEDIA.indexOf(clip + '.mp4') >= 0) showClip(clip, el.hasAttribute('data-loop'), still);
+        else if (still && DP.hasMedia(still)) showStill(still);
+        else black();
+      }
+      if (sfx && DP.sfx[sfx]) DP.sfx[sfx]();
+      const text = el.textContent.trim();
+      if (isDoc) {
+        $sub.text('').attr('class', 'ef-sub');
+        $('<div class="ef-card' + (cls.indexOf(' plate ') >= 0 ? ' plate' : '') + '"></div>').html(el.innerHTML).appendTo($doc);
+        DP.sfx.pick();
+        later(2600 + text.length * 45);
+        return;
+      }
+      $sub.attr('class', 'ef-sub ' + kind).text(text);
+      void $sub[0].offsetWidth;
+      $sub.addClass('in');
+      /* 목소리가 끝나면 넘어가되, 읽을 시간은 지킨다 */
+      const least = performance.now() + Math.min(2200, readMs(text.length) * 0.5);
+      const done = function () { if (alive && !ended && idx === i) later(Math.max(500, least - performance.now())); };
+      const d = kind === 'pa' ? DP.voice.say(text, done) : kind === 'me' ? DP.voice.play(text, done, 'me') : 0;
+      later(d > 0 ? d * 1000 + 2500 : d < 0 ? 14000 : readMs(text.length));
+    };
+    const finish = function () {
+      if (ended || !alive) return;
+      ended = true;
+      clearTimeout(timer);
+      DP.voice.stop();
+      $sub.text(''); $doc.empty();
+      $o.addClass('ended').find('.bc-osd .a').text('STOP ■');
+      $o.find('.ef-skip').prop('hidden', true);
+      fillCard($o.find('.ef-end').prop('hidden', false));
+      DP.sfx.end();
+      $o.find('.ef-end button').trigger('focus');
+    };
+
+    /* 누르면 다음 줄로(들어오자마자 눌린 것은 빼고) */
+    $o.on('click', function (e) {
+      if (ended || $(e.target).closest('button').length || performance.now() - t0 < 600) return;
+      DP.sfx.type();
+      show(idx + 1);
+    });
+    $o.find('.ef-skip').on('click', function (e) { e.stopPropagation(); DP.sfx.pick(); finish(); });
+    $(document).on('keydown.dpef', function (e) {
+      if (ended || (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowRight' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      show(idx + 1);
+    });
+    const clock = setInterval(function () {
+      if (ended) return;
+      const sec = Math.floor((performance.now() - t0) / 1000);
+      $o.find('.bc-osd .b').text('0:' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'));
+    }, 250);
+    $(document).one(':passageinit', function () {
+      alive = false;
+      clearTimeout(timer); clearInterval(clock);
+      DP.voice.stop();
+      $(document).off('keydown.dpef dp:resume.dpef');
+      $o.remove();
+    });
+    show(0);
+  };
 })();
 
 /* ───── engine/55-pause.js ───── */
@@ -6264,7 +6509,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
-setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-id.jpg","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-700c9270.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-cc240383.mp3"];
+setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-id.jpg","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
 setup.DP.TRACKS = {};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
@@ -6504,7 +6749,15 @@ setup.DP.AMBIENT = [
   "통 속에서 구슬이 찰랑거린다. 41년 치의 소리.",
   "복도 끝에서 그림자 하나가 꺾여 사라진다.",
   "천장의 카메라가 나를 따라 돈다. 패의 번호를 읽는 것이다."
-];</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;&lt;ball&gt;&gt;
+];
+/* 마지막 방식을 고른 뒤, 그 컷씬 아래에 뜨는 한 줄 */
+setup.DP.POSE_LINES = {
+  rest: "관에 눕는 사람처럼, 두 손을 가슴에 포갠다. 기울어진 바닥이 몸을 데려간다.",
+  wings: "양팔을 펼친다. 날개처럼. 발을 뗀다. 넉 달 늦었는데도 웃음이 난다.",
+  cover: "두 손으로 눈을 가린다. 보지 않으면 한 걸음은 그냥 한 걸음이다.",
+  hand: "한 손을 내민다. 빛이 발밑에서 올라온다.",
+  edge: "고르지 못한다. 발끝이 구멍의 가장자리에 걸려 있다."
+};</script><tw-passagedata pid="1" name="StoryInit" tags="" position="25,25" size="100,100">&lt;&lt;set $flags to {}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="시작" tags="title scene-001" position="150,25" size="100,100">&lt;&lt;ball&gt;&gt;
 &lt;div class=&quot;title&quot;&gt;
 &lt;&lt;slot &quot;뉴스&quot;&gt;&gt;
 &lt;span class=&quot;l0&quot;&gt;6 · 6 · 6&lt;/span&gt;
@@ -6868,120 +7121,90 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;난간을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;cutscene &quot;end-0&quot;&gt;&gt;
-&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
-&lt;p&gt;통보 결과: 거절. 저장.&lt;/p&gt;
-&lt;p&gt;도전권 0457-2291이 목록에서 사라진다. 다시 배정되지 않는다. 이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
-&lt;p&gt;헤드셋을 벗는다. 책상 위의 사진을 본다. 넉 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
+&lt;p class=&quot;record&quot; data-clip=&quot;end-0-1&quot; data-still=&quot;office.jpg&quot;&gt;통보 결과: 거절&lt;small&gt;도전권 0457-2291 · 소멸 · 재배정 없음&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-0-2&quot; data-still=&quot;office-pair.jpg&quot;&gt;헤드셋을 벗는다. 사진 속에서, 넉 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;cutscene &quot;end-1&quot;&gt;&gt;
-&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
 &lt;&lt;switch $run.out&gt;&gt;
 &lt;&lt;case &quot;hp&quot;&gt;&gt;
-&lt;p&gt;무릎이 먼저 꺾인다. 바닥이 차갑다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
+&lt;p data-clip=&quot;&quot;&gt;무릎이 먼저 꺾인다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
 &lt;&lt;case &quot;mp&quot;&gt;&gt;
-&lt;p&gt;더는 한 걸음도 뗄 수 없다. 주저앉는다. 그게 전부다. 기계 팔들이 내려온다.&lt;/p&gt;
+&lt;p data-clip=&quot;&quot;&gt;더는 한 걸음도 뗄 수 없다. 주저앉는다. 기계 팔들이 내려온다.&lt;/p&gt;
 &lt;&lt;case &quot;late&quot;&gt;&gt;
-&lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫혔습니다. 이번 달의 마침표는 0931번 참가자께 돌아갔습니다.”&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분은 그 자리에서 기다려 주십시오. 곧 회복시켜 드리겠습니다.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot; data-clip=&quot;&quot;&gt;“데스 홀이 닫혔습니다. 이번 달의 마침표는 0931번 참가자께 돌아갔습니다.”&lt;/p&gt;
 &lt;p&gt;이기러 왔다던 사람이 이겼다. 일 등으로.&lt;/p&gt;
 &lt;&lt;case &quot;rest&quot;&gt;&gt;
-&lt;p&gt;누운 채로 천장을 본다. 기계 팔들이 이불처럼 내려온다.&lt;/p&gt;
+&lt;p data-clip=&quot;&quot;&gt;누운 채로 천장을 본다. 기계 팔들이 이불처럼 내려온다.&lt;/p&gt;
 &lt;&lt;case &quot;drone&quot;&gt;&gt;
-&lt;p&gt;기계가 나를 안아 올린다. 미로가 발밑에서 멀어진다.&lt;/p&gt;
+&lt;p data-clip=&quot;&quot;&gt;기계가 나를 안아 올린다. 미로가 발밑에서 멀어진다.&lt;/p&gt;
 &lt;&lt;/switch&gt;&gt;
-&lt;p&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
+&lt;p data-clip=&quot;end-1-1&quot;&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
-&lt;p&gt;몸에는 흉터 하나 없다. 아픈 데도 없다. 전부 없던 일이 된다. 넉 달 전의 일만 그대로다.&lt;/p&gt;
-&lt;p&gt;다음 날 출근한다. 아무도 묻지 않는다. 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남았다.&lt;/p&gt;
-&lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
+&lt;p&gt;흉터 하나 없다. 전부 없던 일이 된다. 넉 달 전의 일만 그대로다.&lt;/p&gt;
+&lt;p class=&quot;record&quot; data-clip=&quot;end-1-2&quot; data-still=&quot;office.jpg&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;제340회 참가 · 배출&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜬다.&lt;/p&gt;
+&lt;p&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="scene-035" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
-&lt;&lt;switch $run.lastPose&gt;&gt;
-&lt;&lt;case &quot;rest&quot;&gt;&gt;
-&lt;p&gt;구멍의 가장자리에 눕는다. 두 손을 가슴에 포갠다. 관에 눕는 사람처럼. 바닥이 기울어 있어서, 몸은 저절로 미끄러진다.&lt;/p&gt;
-&lt;p&gt;마지막으로 들리는 건 방송이다.&lt;/p&gt;
-&lt;&lt;case &quot;cover&quot;&gt;&gt;
-&lt;p&gt;두 손으로 눈을 가린다. 보지 않으면 한 걸음은 그냥 한 걸음이다. 등 쪽으로 몸을 넘긴다.&lt;/p&gt;
-&lt;p&gt;떨어지는 동안에도 손을 떼지 않는다. 방송이 들린다.&lt;/p&gt;
-&lt;&lt;default&gt;&gt;
-&lt;p&gt;양팔을 펼친다. 날개처럼. 발을 뗀다.&lt;/p&gt;
-&lt;p&gt;바람이 온몸을 받친다. 백 년 넘게 살면서 처음 겪는 속도다. 넉 달 늦었는데도 웃음이 난다. 방송이 들린다.&lt;/p&gt;
-&lt;&lt;/switch&gt;&gt;
-&lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
-&lt;p&gt;빛. 그리고&lt;/p&gt;
-&lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
-&lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 무단결근 1일 차. 책상 위에는 두 사람이 찍힌 사진이 그대로 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot; data-clip=&quot;&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
+&lt;p data-clip=&quot;end-2-1&quot;&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-2-2&quot; data-still=&quot;office.jpg&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 사망 (제340회 탈출) · 이에 따라 출생 허가 1건 발급&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;if $run.ans.hundred&gt;&gt;
 &lt;p class=&quot;record&quot;&gt;제340회 4층 답안 「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;small&gt;한서윤 님의 마지막 기록으로 보관됨&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;p&gt;같은 시각, 한서윤은 출근길 개찰구 앞에 서 있다. 카드가 찍히지 않는다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-2-3&quot;&gt;같은 시각, 한서윤은 출근길 개찰구 앞에 서 있다. 카드가 찍히지 않는다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“등록되지 않은 이용자입니다.”&lt;/p&gt;
 &lt;&lt;if $flags.lied&gt;&gt;
 &lt;p&gt;“착오로 확인되어 정리되었습니다.” 나흘 전에 내가 그렇게 말했다.&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;p&gt;명부에서 그 사람은 어젯밤에 죽었다. 죽은 사람은 다시 신청할 수 없다.&lt;/p&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;cutscene &quot;end-3&quot;&gt;&gt;
-&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
-&lt;p class=&quot;say&quot;&gt;“……왜요?”&lt;/p&gt;
-&lt;p&gt;일곱 번째가 묻는다.&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;p class=&quot;say&quot; data-clip=&quot;end-3-1&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
-&lt;p&gt;일곱 번째는 오래 나를 본다. 그리고 뛰어든다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-3-2&quot;&gt;일곱 번째는 오래 나를 본다. 그리고 뛰어든다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0007-1164 편도진 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
-&lt;p&gt;일곱 번 만이다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 곧 회복시켜 드리겠습니다. 축하합니다.”&lt;/p&gt;
-&lt;p&gt;다음 날, 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남는다. 한서윤의 삶에는 아무 일도 일어나지 않는다.&lt;/p&gt;
-&lt;p&gt;헤드셋을 쓴다. 첫 번호를 누르기 전에 0007-1164의 기록을 연다. 상태: 사망. 통보 이력: 일곱 번.&lt;/p&gt;
+&lt;p class=&quot;record&quot; data-clip=&quot;end-3-3&quot; data-still=&quot;office.jpg&quot;&gt;0007-1164 편도진&lt;small&gt;상태: 사망 · 통보 이력: 일곱 번&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다. 넉 달 전에도 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;cutscene &quot;end-4&quot;&gt;&gt;
-&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
-&lt;p&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
-&lt;p&gt;주머니를 뒤져도 종이는 없다. 미로가 가져갔다. 그래도 뭐라고 적었는지는 안다.&lt;/p&gt;
-&lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;/p&gt;
-&lt;p&gt;패를 반납함에 넣는다. 0457-2291. 제340회 참가 · 자진 퇴장.&lt;/p&gt;
-&lt;p&gt;다음 날 출근한다. 사원증의 숫자를 본다. 처음으로, 그 숫자가 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;p data-clip=&quot;end-4-1&quot;&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
+&lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;small&gt;제340회 4층 답안 · 종이는 미로가 가져갔다&lt;/small&gt;&lt;/p&gt;
+&lt;p data-clip=&quot;end-4-2&quot;&gt;패를 반납함에 넣는다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-4-3&quot; data-still=&quot;office.jpg&quot;&gt;다음 날, 사원증의 숫자를 본다. 처음으로, 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 5" tags="scene-037" position="900,525" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
-&lt;p&gt;한 손을 내민다. 빛이 발밑에서 올라온다.&lt;/p&gt;
-&lt;p&gt;손끝에 무언가 닿는다. 넉 달 전에 놓친 손 같기도 하고, 아무것도 아닌 것 같기도 하다. 내가 잡은 건지, 잡힌 건지 모르겠다.&lt;/p&gt;
+&lt;p data-clip=&quot;&quot;&gt;손끝에 무언가 닿는다. 내가 잡은 건지, 잡힌 건지 모르겠다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서—”&lt;/p&gt;
-&lt;p&gt;방송이 끊긴다.&lt;/p&gt;
-&lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-5-1&quot; data-still=&quot;office.jpg&quot; data-sfx=&quot;ring&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 확인 중&lt;/small&gt;&lt;/p&gt;
-&lt;p&gt;전화는 계속 울린다.&lt;/p&gt;
+&lt;p data-sfx=&quot;ring&quot;&gt;전화는 계속 울린다.&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 6" tags="scene-038" position="25,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
-&lt;p&gt;고르지 못한다. 발끝이 구멍의 가장자리에 걸려 있다. 한 걸음이면 된다.&lt;/p&gt;
-&lt;p&gt;넉 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-edge&quot; data-loop=&quot;1&quot;&gt;넉 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
 &lt;p&gt;옆에 누가 와서 선다. 일곱 번째다. 뛰어들지 않는다. 나를 밀지도 않는다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“……같이 셀까요. 셋에.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫히기까지 10초 남았습니다.”&lt;/p&gt;
 &lt;p&gt;하나.&lt;/p&gt;
 &lt;p&gt;둘.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 7" tags="scene-039" position="150,650" size="100,100">&lt;&lt;cutscene &quot;end-7&quot;&gt;&gt;
-&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
-&lt;p&gt;미끄럼틀은 길다. 등 뒤에서 누군가 구멍으로 뛰어드는 소리가 난다.&lt;/p&gt;
-&lt;p&gt;벽이 끊기고, 판의 뒷면이 보인다. 못의 뿌리들. 그 아래로 레일 하나가 지나간다. 데스 홀에서 내려오는 레일이다.&lt;/p&gt;
-&lt;p&gt;방금 뛰어든 사람이 레일을 타고 내려온다. 숨을 쉬고 있다.&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 7" tags="scene-039" position="150,650" size="100,100">&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
+&lt;p data-clip=&quot;end-7-1&quot;&gt;미끄럼틀은 길다. 등 뒤에서 누군가 구멍으로 뛰어든다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-7-2&quot;&gt;벽이 끊기고, 판의 뒷면이 보인다. 데스 홀에서 내려오는 레일. 방금 뛰어든 사람이 내려온다. 숨을 쉬고 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0007-1164 편도진 님. 회복을 시작합니다. 회복 범위, 전부.”&lt;/p&gt;
-&lt;p&gt;기계 팔들이 그를 받는다. 주사. 흉터가 지워진다. 주름이 지워진다. 그다음은 키가, 그다음은 얼굴이 지워진다. 일곱 번의 기억이 어디쯤에서 지워지는지는 보이지 않는다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-7-3&quot;&gt;흉터가 지워진다. 주름이 지워진다. 키가, 얼굴이 지워진다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 태어나셨습니다.”&lt;/p&gt;
-&lt;p&gt;아기가 운다.&lt;/p&gt;
-&lt;p&gt;레일 옆의 벽에는 지나간 구슬의 번호가 찍혀 있다. 한 달에 한 줄. 넉 달 전의 줄에서 그 사람의 번호를 찾는다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-7-4&quot;&gt;아기가 운다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-7-5&quot;&gt;레일 옆의 벽에는 지나간 번호가 찍혀 있다. 한 달에 한 줄.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;제336회 탈출&lt;small&gt;출생 · 생후 4개월 · 응모 기록 승계 (매년 갱신)&lt;/small&gt;&lt;/p&gt;
-&lt;p&gt;줄은 위로 한참 이어진다. 41년 전의 줄에 아는 번호가 있다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;0457-2291&lt;small&gt;2190년 탈출 · 출생 · 성명 한서윤 · 응모 기록 승계 (41년 차 · 매년 갱신)&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;신청한 적이 없다는 말은 사실이었다. 신청한 사람은 41년 전에 이 레일을 내려왔다. 그리고 한서윤이 되었다.&lt;/p&gt;
-&lt;p&gt;마지막으로 사람이 죽은 것은 152년 전입니다. 방송은 거짓말을 한 적이 없다.&lt;/p&gt;
-&lt;p&gt;미끄럼틀이 끝난다. 하얀 천장.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
-&lt;p&gt;다음 날 출근한다. 헤드셋을 쓰기 전에 그 사람의 번호를 조회한다. 상태: 응모 중. 주소가 있다. 보호자의 이름이 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot; data-clip=&quot;bc-02&quot; data-loop=&quot;1&quot;&gt;“마지막으로 사람이 죽은 것은 152년 전입니다.”&lt;/p&gt;
+&lt;p&gt;방송은 거짓말을 한 적이 없다.&lt;/p&gt;
+&lt;p data-clip=&quot;end-7-6&quot; data-still=&quot;office.jpg&quot;&gt;다음 날, 그 사람의 번호를 조회한다. 상태: 응모 중. 주소가 있다. 보호자의 이름이 있다.&lt;/p&gt;
 &lt;p&gt;언젠가 이 번호가 명단에 뜨면, 전화를 거는 사람은 나다.&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
+&lt;p&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;특례까지 95년 4개월 23일&lt;small&gt;그 사람 · 생후 4개월&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata></tw-storydata>
 	<script id="script-sugarcube" type="text/javascript">
