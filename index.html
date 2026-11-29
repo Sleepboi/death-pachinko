@@ -302,16 +302,6 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .record { border: 1px solid var(--lg); padding: 8px 12px; color: var(--w); font-size: 14px; margin: 0 0 1em; }
 .record small { color: var(--lg); display: block; }
 
-.pose-record { margin: 20px auto 0; border: 1px solid var(--dc); padding: 0 12px 12px; }
-.pose-record header { margin: 0 -12px 12px; padding: 4px 12px; color: var(--c); background: #00171b; }
-.pose-record h2 { margin: 10px 0; color: var(--w); font-size: clamp(17px, 4.3vw, 24px); }
-.pose-record .pose-status { min-height: 1.75em; color: var(--c); }
-.pose-guide { margin: 0 0 12px; padding-left: 1.55em; }
-.pose-video, .pose-frame { display: block; width: 100%; background: #070b0c; border: 1px solid var(--dc); }
-.pose-video { max-height: 40vh; object-fit: contain; transform: scaleX(-1); }
-.pose-frame { aspect-ratio: 16 / 9; }
-.pose-record [hidden] { display: none; }
-.pose-controls .dp-opt { min-height: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
   .tv-screen.zap, .dp-view.bump, .title .dp-opt, .tv-ticker span { animation: none; }
@@ -1100,7 +1090,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .paper .np-cols h4 { font-size: 15px; }
   .paper .np-cols p { font-size: 10.5px; }
   .paper p.np-deck { font-size: 12px; letter-spacing: 0; padding: 4px 1px; }
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+}
+
+/* ── 층 이름: 층이 바뀔 때 번호 아래에 뜬다 ── */
+.dp-card { flex-direction: column; }
+.dp-card small { display: block; margin-top: 0.5em; font-family: NeoDunggeunmo, var(--font); font-weight: 400; font-size: 0.4em; letter-spacing: 0.5em; text-indent: 0.5em; color: #ffee00; text-shadow: 2px 2px 0 #000; }
+
+/* ── 컷씬: 엔딩 앞의 짧은 영상 ── */
+.cut { position: fixed; inset: 0; z-index: 95; background: #000; cursor: pointer; transition: opacity 0.55s linear; }
+.cut.out { opacity: 0; pointer-events: none; }
+.cut-v, .cut-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.cut-v { object-fit: cover; }
+.cut-c { object-fit: contain; image-rendering: pixelated; }
+.cut.playing .cut-v, .cut.drawn .cut-c { opacity: 1; }
+@media (orientation: portrait) { .cut-v { object-fit: contain; } }
+
+/* ── 마지막 자세: 설명 글 대신 자세 그림 네 개 ── */
+.pose { position: fixed; inset: 0; z-index: 85; overflow: hidden; background: #000; color: #fff; font-family: NeoDunggeunmo, var(--font); -webkit-user-select: none; user-select: none; }
+.pose [hidden] { display: none; }
+.pose-cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.25) brightness(0.7) blur(0.6px); }
+.pose-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.pose-line { position: absolute; left: 8%; right: 8%; top: 24%; margin: 0; text-align: center; color: #ffee00; font-size: clamp(18px, 3vw, 30px); line-height: 1.5; text-shadow: 2px 2px 0 #000, 0 0 6px #000; }
+.pose.live .pose-line { top: 13%; }
+.pose-row { position: absolute; left: 0; right: 0; bottom: max(72px, 12vh); display: flex; justify-content: center; gap: clamp(8px, 2.4vw, 26px); padding: 0 12px; }
+.pose-pick { position: relative; box-sizing: border-box; width: clamp(62px, 17vw, 124px); aspect-ratio: 3 / 4; margin: 0; padding: 8px; color: #fff; background: rgba(8, 10, 14, 0.62); border: 2px solid rgba(255, 255, 255, 0.55); cursor: pointer; }
+.pose-pick svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pose-pick svg path { fill: none; }
+.pose-pick:hover, .pose-pick:focus-visible { border-color: #fff; background: rgba(255, 255, 255, 0.14); outline: none; }
+.pose-pick.hit { color: #ffee00; border-color: #ffee00; }
+.pose-pick i { position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--hold, 0) * 100%); background: #ffee00; }
+.pose-camera { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 14px; background: none; border: 0; color: #cfd3dc; font: inherit; font-size: clamp(15px, 2vw, 20px); cursor: pointer; }
+.pose-camera::before { content: "● "; color: #ff5a4a; }
+.pose-camera:hover, .pose-camera:focus-visible { color: #fff; background: none; outline: none; }
+.pose.taken .pose-row, .pose.taken .pose-line, .pose.taken .pose-camera, .pose.taken .pose-cam { display: none; }
+.pose.taken .pose-shot { animation: pose-flash 0.5s steps(4); }
+@keyframes pose-flash { from { filter: brightness(6); } to { filter: brightness(1); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1345,7 +1369,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* ── 엔딩 기록 (브라우저에 저장) ── */
   const EKEY = 'dp-endings-v1';
   DP.endings = {
-    total: 5,
+    total: 7,
     list: function () {
       try { return JSON.parse(localStorage.getItem(EKEY) || '[]'); } catch (e) { return []; }
     },
@@ -2972,7 +2996,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || (run.floor + 1) + '층.');
         raceTick(1); see();
         screenFx.mosaic = 48; screenFx.fade = 1; draw(); hud();
-        if (ui) ui.card.text((run.floor + 1) + '층').removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
+        if (ui) ui.card.html((run.floor + 1) + '층' + (DP.FLOOR_NAMES && DP.FLOOR_NAMES[run.floor] ? '<small>' + DP.FLOOR_NAMES[run.floor] + '</small>' : '')).removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
         later(650, function () {
           animate(750, function (k) {
             const r = 1 - k; screenFx.mosaic = 1 + Math.floor(r * r * 47); screenFx.fade = r * r * r; draw();
@@ -4004,7 +4028,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $f = $('<div class="e-foot"></div>').appendTo($w);
       $f.append('<p>발견한 엔딩 ' + found.length + ' / ' + DP.endings.total + '</p>');
       $('<button type="button" class="dp-btn">처음으로</button>').on('click', function () { Engine.restart(); }).appendTo($f);
-      DP.sfx.end();
+      /* 앞에 컷씬이 있으면(<<cutscene>>) 그것이 끝난 뒤에 마무리 소리를 낸다 */
+      (DP.cutWait || Promise.resolve()).then(function () { DP.sfx.end(); });
       DP.tab('엔딩 ' + id + ' · ' + title);
     }
   });
@@ -5383,57 +5408,78 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 /* ───── engine/50-pose-ending.js ───── */
-/* 마지막 기록: 카메라 입력, 자세 인식, 엔딩 합성. */
+/* ═══ 데스 파친코 엔진 50 · 마지막 자세 ═══
+   <<poseEnding>> : 데스 홀 앞에서, 마지막 자세를 기록한다. 자세가 결말을 정한다.
+     fall   양팔을 앞으로 뻗는다        → 뛰어든다                  → 엔딩 2
+     rest   두 손을 가슴에 포갠다       → 눕는다                    → 엔딩 2
+     open   양팔을 옆으로 벌린다        → 빛이 올라온다(열린 결말)   → 엔딩 5
+     cover  두 손으로 얼굴을 가린다     → 가장자리에 선다(열린 결말) → 엔딩 6
+   화면에는 설명 글 대신 자세 그림 네 개가 있다. 카메라를 켜면 몸의 자세를 읽어(MediaPipe) 맞는 그림에 불이 들어오고,
+   1.5초를 버티면 기록된다. 그림을 직접 눌러도 된다(카메라가 없거나 쓰고 싶지 않을 때).
+   기록되면 찍힌 몸의 윤곽이 잠깐 뜨고, 그 자세의 컷씬(media/end-<자세>.mp4)이 나온 뒤 엔딩으로 간다.
+   컷씬 영상이 아직 없으면 아래의 scene()이 대신 그린다. 카메라 영상은 기기 밖으로 나가지 않는다. */
 (function () {
   'use strict';
   const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery;
   const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
   const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-  const WIDTH = 384, HEIGHT = 216;
-  const poses = {
-    rest: { hint: '두 손을 가슴에 포갠다', duration: 2600 },
-    fall: { hint: '양팔을 어깨 높이로 앞으로 뻗는다', duration: 2400 }
-  };
+  const WIDTH = 384, HEIGHT = 216, HOLD = 1500;
 
+  /* 자세 그림: 머리(원)와 선 몇 개. 48×64 칸 */
+  const BODY = '<circle cx="24" cy="11" r="6"/><path d="M24 18V42M24 42 17 61M24 42 31 61"/>';
+  const POSES = {
+    fall: { to: '엔딩 2', ms: 2400, label: '양팔을 앞으로 뻗는다',
+      icon: '<circle cx="18" cy="11" r="6"/><path d="M18 18V42M18 42 12 61M18 42 25 61M18 24H42M18 29H42"/>' },
+    rest: { to: '엔딩 2', ms: 2600, label: '두 손을 가슴에 포갠다',
+      icon: BODY + '<path d="M24 23 15 31 29 28M24 23 33 31 19 28"/>' },
+    open: { to: '엔딩 5', ms: 3200, label: '양팔을 옆으로 벌린다',
+      icon: BODY + '<path d="M3 24H45"/>' },
+    cover: { to: '엔딩 6', ms: 3400, label: '두 손으로 얼굴을 가린다',
+      icon: BODY + '<path d="M24 23 14 28 20 12M24 23 34 28 28 12"/>' }
+  };
+  DP.POSES = POSES;
+
+  /* ── 자세 읽기 ── points: MediaPipe의 몸 33점(0 코, 11·12 어깨, 15·16 손목). 좌표는 화면 크기에 대한 비율 */
   function classify(points, aspect) {
     if (!points) return null;
-    const [ls, rs, le, re, lw, rw] = points.slice(11, 17);
-    if ([ls, rs, le, re, lw, rw].some(p => !p || (p.visibility ?? 1) < 0.55)) return null;
+    const nose = points[0], ls = points[11], rs = points[12], lw = points[15], rw = points[16];
+    if ([ls, rs, lw, rw].some((p) => !p || (p.visibility ?? 1) < 0.5)) return null;
     const width = Math.abs(ls.x - rs.x);
     if (width < 0.08) return null;
-    const center = (ls.x + rs.x) / 2, level = (ls.y + rs.y) / 2;
-    const hands = [lw, rw];
-    const armsForward = hands.every((p, i) =>
-      p.z < [ls, rs][i].z - width * 0.40 &&
-      Math.abs(p.y - level) < width * aspect * 0.75
-    );
-    if (armsForward && Math.abs(lw.x - rw.x) > width * 0.42) return 'fall';
-    const atChest = hands.every(p => Math.abs(p.x - center) < width * 0.39 &&
-      p.y > level - width * aspect * 0.12 && p.y < level + width * aspect * 0.73);
-    return atChest && Math.hypot(lw.x - rw.x, (lw.y - rw.y) / aspect) < width * 0.38
-      ? 'rest' : null;
+    const center = (ls.x + rs.x) / 2, level = (ls.y + rs.y) / 2, tall = width * aspect;   /* 어깨 폭만큼의 세로 길이 */
+    const hands = [lw, rw], shoulders = [ls, rs];
+    /* 얼굴을 가린다: 두 손목이 코 가까이(머리 위로 든 손은 아니다) */
+    if (nose && hands.every((p) => Math.hypot(p.x - nose.x, (p.y - nose.y) / aspect) < width * 0.8 && p.y < level + tall * 0.15 && p.y > nose.y - tall * 0.35)) return 'cover';
+    /* 옆으로 벌린다: 두 손목이 어깨 높이에서 바깥쪽으로 멀리 */
+    if (hands.every((p, i) => Math.abs(p.x - shoulders[i].x) > width * 0.85 && Math.abs(p.x - center) > Math.abs(shoulders[i].x - center) &&
+      Math.abs(p.y - level) < tall * 0.6)) return 'open';
+    /* 앞으로 뻗는다: 두 손목이 어깨보다 카메라 쪽에, 어깨 높이로 */
+    if (hands.every((p, i) => p.z < shoulders[i].z - width * 0.40 && Math.abs(p.y - level) < tall * 0.75) &&
+      Math.abs(lw.x - rw.x) > width * 0.42) return 'fall';
+    /* 가슴에 포갠다: 두 손목이 가슴 한가운데에 모여 있다 */
+    const atChest = hands.every((p) => Math.abs(p.x - center) < width * 0.39 && p.y > level - tall * 0.12 && p.y < level + tall * 0.73);
+    return atChest && Math.hypot(lw.x - rw.x, (lw.y - rw.y) / aspect) < width * 0.38 ? 'rest' : null;
   }
+  DP.classifyPose = classify;
 
+  /* 찍힌 몸의 윤곽만 남긴다 */
   function takeSilhouette(mask) {
     if (!mask) return null;
     const cutout = document.createElement('canvas');
-    cutout.width = mask.width;
-    cutout.height = mask.height;
-    const ctx = cutout.getContext('2d');
-    const values = mask.getAsFloat32Array();
-    const pixels = ctx.createImageData(mask.width, mask.height);
+    cutout.width = mask.width; cutout.height = mask.height;
+    const ctx = cutout.getContext('2d'), values = mask.getAsFloat32Array(), pixels = ctx.createImageData(mask.width, mask.height);
     for (let i = 0; i < values.length; i++) {
       if (values[i] < 0.58) continue;
       const k = i * 4;
-      pixels.data[k] = 176;
-      pixels.data[k + 1] = 218;
-      pixels.data[k + 2] = 203;
-      pixels.data[k + 3] = 255;
+      pixels.data[k] = 176; pixels.data[k + 1] = 218; pixels.data[k + 2] = 203; pixels.data[k + 3] = 255;
     }
     ctx.putImageData(pixels, 0, 0);
     return cutout;
   }
 
+  /* ── 컷씬 영상이 없을 때 대신 그리는 그림 ── */
   function figure(ctx, pose, silhouette) {
     if (silhouette) {
       const scale = Math.min(246 / silhouette.width, 206 / silhouette.height);
@@ -5445,63 +5491,60 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.restore();
       return;
     }
-    ctx.fillStyle = '#b0dacb';
-    ctx.beginPath();
-    ctx.ellipse(192, 78, 16, 20, 0, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(160, 114);
-    ctx.quadraticCurveTo(192, 95, 224, 114);
-    ctx.lineTo(220, 174);
-    ctx.lineTo(164, 174);
-    ctx.fill();
-    ctx.strokeStyle = pose === 'rest' ? '#527970' : '#b0dacb';
-    ctx.lineWidth = 9;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(163, 119);
-    ctx.lineTo(pose === 'rest' ? 166 : 143, pose === 'rest' ? 145 : 105);
-    ctx.lineTo(pose === 'rest' ? 198 : 146, pose === 'rest' ? 126 : 88);
-    ctx.moveTo(221, 119);
-    ctx.lineTo(pose === 'rest' ? 217 : 241, pose === 'rest' ? 144 : 105);
-    ctx.lineTo(pose === 'rest' ? 185 : 238, pose === 'rest' ? 127 : 88);
-    ctx.stroke();
+    /* 윤곽이 없으면(그림을 눌러 골랐으면) 자세 그림을 크게 그린다 */
+    ctx.save();
+    ctx.translate(WIDTH / 2 - 60, 18); ctx.scale(2.5, 2.5);
+    ctx.strokeStyle = '#b0dacb'; ctx.fillStyle = '#b0dacb'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const svg = POSES[pose].icon;
+    (svg.match(/<circle[^>]*>/g) || []).forEach(function (c) {
+      const n = c.match(/-?[\d.]+/g).map(Number);
+      ctx.beginPath(); ctx.arc(n[0], n[1], n[2], 0, 7); ctx.fill();
+    });
+    (svg.match(/d="[^"]*"/g) || []).forEach(function (d) { ctx.stroke(new Path2D(d.slice(3, -1))); });
+    ctx.restore();
   }
-
   function scene(canvas, pose, silhouette, t) {
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#070b0c';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     if (pose === 'rest') {
+      /* 누운 몸 위로 어둠이 덮인다 */
       ctx.fillStyle = '#292020';
       ctx.beginPath();
-      ctx.moveTo(147, 21); ctx.lineTo(237, 21); ctx.lineTo(285, 62);
-      ctx.lineTo(258, 212); ctx.lineTo(126, 212); ctx.lineTo(99, 62);
+      ctx.moveTo(147, 21); ctx.lineTo(237, 21); ctx.lineTo(285, 62); ctx.lineTo(258, 212); ctx.lineTo(126, 212); ctx.lineTo(99, 62);
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#745144';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.save();
-      ctx.clip();
+      ctx.strokeStyle = '#745144'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.clip();
       figure(ctx, pose, silhouette);
       ctx.fillStyle = '#1b1413';
       ctx.fillRect(99, 21, 186, Math.max(0, t - 0.30) * 165);
       ctx.restore();
+    } else if (pose === 'open') {
+      /* 아래에서 빛이 올라와 몸을 덮는다. 끝은 하얗다 */
+      figure(ctx, pose, silhouette);
+      const top = HEIGHT - t * t * (HEIGHT + 120);
+      const g = ctx.createLinearGradient(0, top, 0, top + 120);
+      g.addColorStop(0, 'rgba(255,250,235,0)'); g.addColorStop(1, 'rgba(255,250,235,1)');
+      ctx.fillStyle = g; ctx.fillRect(0, top, WIDTH, 120);
+      ctx.fillStyle = '#fffaeb'; ctx.fillRect(0, top + 120, WIDTH, HEIGHT);
+    } else if (pose === 'cover') {
+      /* 구멍의 가장자리에 선 채로, 화면이 조금씩 어두워진다. 끝까지 뛰지 않는다 */
+      figure(ctx, pose, silhouette);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 190, WIDTH, 26);
+      ctx.fillStyle = '#ffee00';
+      for (let i = 0; i < 10; i++) if (i >= Math.floor(t * 10)) ctx.fillRect(132 + i * 12, 199, 8, 8);
+      ctx.fillStyle = 'rgba(0,0,0,' + (0.75 * t * t).toFixed(3) + ')'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
     } else {
-      ctx.strokeStyle = '#375a54';
-      ctx.lineWidth = 2;
-      for (const x of [36, 73, 311, 348]) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
-      }
+      /* 층 번호가 위로 지나간다 */
+      ctx.strokeStyle = '#375a54'; ctx.lineWidth = 2;
+      for (const x of [36, 73, 311, 348]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke(); }
       ctx.font = '12px monospace';
       for (let i = 0; i < 9; i++) {
         const y = 175 + i * 72 - t * t * 580;
         if (y < -8 || y > HEIGHT + 30) continue;
-        ctx.fillStyle = '#375a54';
-        ctx.fillRect(0, y, 101, 3); ctx.fillRect(283, y, 101, 3);
-        ctx.fillStyle = '#9ebfb3';
-        ctx.fillText('B' + String(i + 7).padStart(2, '0'), 48, y - 6);
+        ctx.fillStyle = '#375a54'; ctx.fillRect(0, y, 101, 3); ctx.fillRect(283, y, 101, 3);
+        ctx.fillStyle = '#9ebfb3'; ctx.fillText('B' + String(i + 7).padStart(2, '0'), 48, y - 6);
       }
       figure(ctx, pose, silhouette);
     }
@@ -5511,158 +5554,209 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   Macro.add('poseEnding', {
     handler: function () {
-      const $root = $(
-        '<section class="pose-record">' +
-          '<header>추첨청 인트라넷 · 마지막 기록</header>' +
-          '<h2>어떤 자세로 마지막을 맞으시겠습니까?</h2>' +
-          '<p class="pose-status" role="status">기록할 자세를 취해 주십시오.</p>' +
-          '<ul class="pose-guide"><li>두 손을 가슴에 포갠다</li><li>양팔을 어깨 높이로 앞으로 뻗는다</li></ul>' +
-          '<video class="pose-video" autoplay muted playsinline hidden></video>' +
-          '<canvas class="pose-frame" width="384" height="216" role="img" hidden></canvas>' +
-          '<div class="pose-controls"></div>' +
-        '</section>'
-      ).appendTo(this.output);
-      const $controls = $root.find('.pose-controls'), $status = $root.find('.pose-status');
-      const $guide = $root.find('.pose-guide');
-      const video = $root.find('video')[0], canvas = $root.find('canvas')[0];
-      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let active = true, attempt = 0, stream = null, detector = null, animation = 0;
+      const picks = Object.keys(POSES).map(function (k) {
+        return '<button type="button" class="pose-pick" data-pose="' + k + '" aria-label="' + POSES[k].label + '">' +
+          '<svg viewBox="0 0 48 64" aria-hidden="true">' + POSES[k].icon + '</svg><i></i></button>';
+      }).join('');
+      const $o = $(
+        '<div class="pose crt">' +
+          '<video class="pose-cam" autoplay muted playsinline hidden></video>' +
+          '<canvas class="pose-shot" width="' + WIDTH + '" height="' + HEIGHT + '" hidden></canvas>' +
+          '<div class="bc-osd"><span class="a">● REC</span><span class="b">CAM 07</span></div>' +
+          '<p class="pose-line">“마지막 자세를 기록합니다.”</p>' +
+          '<div class="pose-row">' + picks + '</div>' +
+          '<button type="button" class="pose-camera">카메라</button>' +
+        '</div>'
+      ).appendTo(document.body);
+      const video = $o.find('video')[0], shot = $o.find('canvas')[0], $picks = $o.find('.pose-pick'), $cam = $o.find('.pose-camera');
+      let active = true, attempt = 0, stream = null, detector = null, animation = 0, recorded = false;
 
-      function button(label, action) {
-        return $('<button type="button" class="dp-opt"></button>').text(label).on('click', action).appendTo($controls);
-      }
-      function stopCamera() {
+      const stopCamera = function () {
         attempt++;
         cancelAnimationFrame(animation);
-        stream?.getTracks().forEach(track => track.stop());
+        if (stream) stream.getTracks().forEach((track) => track.stop());
         stream = null;
-        video.srcObject = null;
-        video.hidden = true;
-        detector?.close();
+        video.srcObject = null; video.hidden = true;
+        if (detector) { try { detector.close(); } catch (e) { /* 무시 */ } }
         detector = null;
-      }
-      function leave() {
+        $o.removeClass('live');
+        $picks.removeClass('hit').css('--hold', 0);
+      };
+      const leave = function () {
         active = false;
         stopCamera();
         window.removeEventListener('pagehide', leave);
         $(document).off(':passageinit', leave);
-      }
-      function play(pose, silhouette) {
+        $o.remove();
+      };
+      /* 기록: 윤곽이 잠깐 뜨고 → 컷씬 → 엔딩 */
+      const record = function (pose, silhouette) {
+        if (recorded || !active) return;
+        recorded = true;
         stopCamera();
-        $guide.hide();
-        $root.find('h2').text('마지막 기록');
-        $controls.empty();
-        $status.text('기록을 현상합니다.');
-        canvas.hidden = false;
-        canvas.setAttribute('aria-label', pose === 'rest'
-          ? '관 속 인물의 실루엣' : '미로의 층 번호 사이로 떨어지는 인물의 실루엣');
         if (State.variables.run) State.variables.run.lastPose = pose;
-        DP.sfx.pick();
-        const started = performance.now(), duration = reducedMotion ? 0 : DP.ms(poses[pose].duration);
-        if (duration && pose === 'fall') DP.audio.noise(1.65, 0.16, 0.28, 1100);
-        if (duration && pose === 'rest') {
-          DP.audio.noise(0.45, 0.18, 1.2, 320);
-          DP.audio.noise(0.32, 0.16, 1.8, 660);
-        }
-        function draw(now) {
-          const progress = duration ? Math.min(1, (now - started) / duration) : 1;
-          scene(canvas, pose, silhouette, progress);
-          if (progress < 1) { animation = requestAnimationFrame(draw); return; }
-          $status.text('0457-2291 · 한서윤 님의 마지막 기록');
-          button('계속 ▶', () => Engine.play('엔딩 2')).trigger('focus');
-          DP.sfx.stamp();
-        }
-        animation = requestAnimationFrame(draw);
-      }
-      function manual(message) {
-        stopCamera();
-        $guide.hide();
-        canvas.hidden = true;
-        $status.text(message || '기록할 자세를 버튼으로 고르십시오.');
-        $controls.empty();
-        for (const [pose, data] of Object.entries(poses)) button(data.hint, () => play(pose, null));
-        button('카메라로 자세 기록', startCamera);
-        $controls.find('button').first().trigger('focus');
-      }
-      function review(pose, silhouette) {
-        stopCamera();
-        $guide.hide();
-        canvas.hidden = false;
-        canvas.setAttribute('aria-label', '기록할 자세의 미리보기');
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = '#070b0c';
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        $o.addClass('taken');
+        shot.hidden = false;
+        const ctx = shot.getContext('2d');
+        ctx.fillStyle = '#070b0c'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
         figure(ctx, pose, silhouette);
-        $status.text('자세를 인식했습니다.');
-        $controls.empty();
-        button('이 자세로 기록한다', () => play(pose, silhouette)).trigger('focus');
-        button('다시 취한다', startCamera);
-        button('버튼으로 자세 선택', () => manual());
-      }
-      async function startCamera() {
+        DP.sfx.stamp();
+        setTimeout(function () {
+          if (!active) return;
+          if (pose === 'fall') DP.audio.noise(1.65, 0.16, 0.28, 1100);
+          if (pose === 'rest') { DP.audio.noise(0.45, 0.18, 1.2, 320); DP.audio.noise(0.32, 0.16, 1.8, 660); }
+          DP.cutscene('end-' + pose, { draw: function (cv, t) { scene(cv, pose, silhouette, t); }, ms: POSES[pose].ms }).then(function () {
+            if (active) Engine.play(POSES[pose].to);
+          });
+          $o.addClass('gone');
+        }, DP.ms(900));
+      };
+      const cameraOff = function () { stopCamera(); $cam.prop('hidden', false); };
+      const startCamera = async function () {
         stopCamera();
         const current = attempt;
-        $guide.show();
-        canvas.hidden = true;
-        $controls.empty();
-        button('버튼으로 자세 선택', () => manual()).trigger('focus');
-        $status.text('카메라 연결을 기다리고 있습니다.');
+        $cam.prop('hidden', true);
         try {
           const input = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-          if (!active || current !== attempt) { input.getTracks().forEach(track => track.stop()); return; }
+          if (!active || current !== attempt) { input.getTracks().forEach((track) => track.stop()); return; }
           stream = input;
-          video.srcObject = stream;
-          video.hidden = false;
+          video.srcObject = stream; video.hidden = false;
+          $o.addClass('live');
           await video.play();
           if (!active || current !== attempt) return;
-          $status.text('자세 인식기를 준비하고 있습니다.');
           const { FilesetResolver, PoseLandmarker } = await import(VISION + '/vision_bundle.mjs');
           if (!active || current !== attempt) return;
           const assets = await FilesetResolver.forVisionTasks(VISION + '/wasm');
           if (!active || current !== attempt) return;
           const model = await PoseLandmarker.createFromOptions(assets, {
-            baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO',
-            numPoses: 1, outputSegmentationMasks: true
+            baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO', numPoses: 1, outputSegmentationMasks: true
           });
           if (!active || current !== attempt) { model.close(); return; }
           detector = model;
-          $status.text('어깨와 두 손이 보이게 자세를 취해 주십시오.');
           let previousFrame = -1, lastTime = -Infinity, candidate = null, since = 0, matches = 0;
-          function track(now) {
+          const track = function (now) {
             let captured = null;
             if (now - lastTime >= 83 && video.currentTime !== previousFrame) {
-              previousFrame = video.currentTime;
-              lastTime = now;
+              previousFrame = video.currentTime; lastTime = now;
               try {
-                detector.detectForVideo(video, now, result => {
+                detector.detectForVideo(video, now, function (result) {
                   const pose = classify(result.landmarks[0], video.videoWidth / video.videoHeight);
-                  if (pose !== candidate) {
-                    candidate = pose;
-                    since = now;
-                    matches = 0;
-                    $status.text(pose ? '그 자세를 잠시 유지해 주십시오.' : '어깨와 두 손이 보이게 자세를 취해 주십시오.');
-                  }
-                  if (pose && ++matches >= 5 && now - since >= 1500) {
-                    captured = { pose, silhouette: takeSilhouette(result.segmentationMasks?.[0]) };
-                  }
+                  if (pose !== candidate) { candidate = pose; since = now; matches = 0; }
+                  /* 읽힌 자세의 그림에 불이 들어오고, 버티는 만큼 테두리가 찬다 */
+                  $picks.each(function () {
+                    const on = this.getAttribute('data-pose') === pose;
+                    this.classList.toggle('hit', on);
+                    this.style.setProperty('--hold', on ? Math.min(1, (now - since) / HOLD).toFixed(2) : 0);
+                  });
+                  if (pose && ++matches >= 5 && now - since >= HOLD) captured = { pose: pose, silhouette: takeSilhouette(result.segmentationMasks && result.segmentationMasks[0]) };
                 });
-              } catch (e) { manual('자세 인식을 계속할 수 없습니다. 버튼으로 자세를 고르십시오.'); return; }
+              } catch (e) { cameraOff(); return; }
             }
-            if (captured) review(captured.pose, captured.silhouette);
+            if (captured) record(captured.pose, captured.silhouette);
             else animation = requestAnimationFrame(track);
-          }
+          };
           animation = requestAnimationFrame(track);
         } catch (e) {
-          if (active && current === attempt) manual('카메라나 자세 인식기를 사용할 수 없습니다. 버튼으로 자세를 고르십시오.');
+          if (active && current === attempt) cameraOff();
         }
-      }
+      };
 
+      $picks.on('click', function () { DP.sfx.pick(); record(this.getAttribute('data-pose'), null); });
+      $cam.on('click', function () { DP.sfx.pick(); startCamera(); });
       $(document).one(':passageinit', leave);
       window.addEventListener('pagehide', leave);
-      button('카메라로 자세 기록', startCamera).trigger('focus');
-      button('버튼으로 자세 선택', () => manual());
+      DP.sfx.pa();
       DP.tab('마지막 기록');
+      /* 자동 검증: 첫 자세로 기록하고 바로 넘어간다 */
+      if (DP.fast) { if (State.variables.run) State.variables.run.lastPose = 'fall'; setTimeout(function () { if (active) Engine.play(POSES.fall.to); }, 0); }
+    }
+  });
+})();
+
+/* ───── engine/52-cutscene.js ───── */
+/* ═══ 데스 파친코 엔진 52 · 컷씬 ═══
+   엔딩 앞에 나오는 짧은 영상. 화면을 가득 채우고 한 번 재생된 뒤, 옅어지면서 아래의 글이 드러난다.
+     <<cutscene "end-1">>             media/end-1.mp4 를 튼다. 엔딩 패시지 맨 위에 쓴다.
+     DP.cutscene(이름, { draw, ms })  코드에서 부를 때. 끝나면 풀리는 Promise를 돌려준다.
+                                      draw(canvas, 0~1): 영상이 없을 때 대신 그릴 그림. ms: 그 그림의 길이
+   영상이 아직 없으면(빌드할 때 만든 목록 DP.MEDIA 에 없으면) 검은 화면 없이 바로 넘어간다. draw 가 있으면 그것을 보여 준다.
+   화면을 누르면 건너뛴다. 영상에는 소리가 없고, 배경음이 그대로 이어진다. 영상의 내용은 footage-brief.md 6장에 있다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery, W = 384, H = 216;
+
+  DP.hasMedia = function (file) { return !DP.MEDIA || DP.MEDIA.indexOf(file) >= 0; };
+
+  DP.cutscene = function (id, opt) {
+    opt = opt || {};
+    const file = id + '.mp4', hasVideo = DP.MEDIA ? DP.MEDIA.indexOf(file) >= 0 : true;
+    if (DP.fast || (!hasVideo && !opt.draw)) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      const $o = $('<div class="cut crt"><video class="cut-v" muted playsinline preload="auto"></video>' +
+        '<canvas class="cut-c" width="' + W + '" height="' + H + '"></canvas>' +
+        '<div class="bc-osd"><span class="a">PLAY ▶</span><span class="b"></span><span class="c">SP</span></div></div>').appendTo(document.body);
+      const v = $o.find('video')[0], cv = $o.find('canvas')[0], t0 = performance.now();
+      let over = false, raf = 0, clock = 0, watchdog = 0, drawing = false;
+      const finish = function (played) {
+        if (over) return;
+        over = true;
+        cancelAnimationFrame(raf); clearInterval(clock); clearTimeout(watchdog);
+        try { v.pause(); } catch (e) { /* 무시 */ }
+        $(document).off('keydown.dpcut :passageinit.dpcut');
+        $o.addClass('out');
+        setTimeout(function () { $o.remove(); }, 600);
+        resolve(played);
+      };
+      /* 영상이 없거나 못 틀 때: 대신 그린다 */
+      const drawInstead = function () {
+        if (over || drawing) return;
+        if (!opt.draw) { finish(false); return; }
+        drawing = true;
+        $o.addClass('drawn');
+        const ms = Math.max(600, opt.ms || 2400), s0 = performance.now();
+        const step = function (now) {
+          if (over) return;
+          const k = Math.min(1, (now - s0) / ms);
+          opt.draw(cv, k);
+          if (k < 1) raf = requestAnimationFrame(step); else setTimeout(function () { finish(true); }, 700);
+        };
+        raf = requestAnimationFrame(step);
+        /* 창이 가려져 있으면 그림 갱신 신호가 오지 않는다. 그래도 끝은 나게 한다 */
+        watchdog = setTimeout(function () { opt.draw(cv, 1); finish(true); }, ms + 1500);
+      };
+      clock = setInterval(function () {
+        const sec = Math.floor((performance.now() - t0) / 1000);
+        $o.find('.bc-osd .b').text('0:00:' + String(sec).padStart(2, '0'));
+      }, 250);
+      if (hasVideo) {
+        v.addEventListener('error', drawInstead);
+        v.addEventListener('ended', function () { setTimeout(function () { finish(true); }, 500); });
+        v.addEventListener('playing', function () { clearTimeout(watchdog); $o.addClass('playing'); }, { once: true });
+        v.src = 'media/' + file;
+        v.play().catch(drawInstead);
+        watchdog = setTimeout(drawInstead, 7000);      /* 너무 오래 뜨지 않으면 기다리지 않는다 */
+      } else drawInstead();
+      /* 누르면 건너뛴다(들어오자마자 눌린 것은 빼고) */
+      $o.on('click', function () { if (performance.now() - t0 > 900) finish(true); });
+      $(document).on('keydown.dpcut', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && performance.now() - t0 > 900) { e.preventDefault(); finish(true); }
+      });
+      $(document).on(':passageinit.dpcut', function () { finish(false); });
+    });
+  };
+
+  /* <<cutscene "이름">> : 이 패시지의 글보다 먼저 영상을 보여 준다. 엔딩의 마무리 소리는 영상이 끝난 뒤에 난다(DP.cutWait) */
+  DP.cutWait = null;
+  $(document).on(':passageinit', function () { DP.cutWait = null; });
+  Macro.add('cutscene', {
+    handler: function () {
+      const id = String(this.args[0] || '');
+      /* 패시지가 화면에 붙은 뒤에 시작한다(떠나는 패시지의 정리가 끝난 뒤) */
+      DP.cutWait = new Promise(function (resolve) {
+        $(document).one(':passagedisplay', function () { DP.cutscene(id).then(resolve); });
+      });
     }
   });
 })();
@@ -5876,9 +5970,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<button type="button" class="dev-tab">DEV</button>' +
         '<div class="dev-body">' +
           '<h4>엔딩 바로 보기</h4>' +
-          '<button type="button" class="go" data-k="pose">#035 마지막 기록 (자세) → 엔딩 2</button>' +
+          '<button type="button" class="go" data-k="pose">#035 마지막 기록 (자세 → 컷씬 → 엔딩 2 · 5 · 6)</button>' +
           '<button type="button" class="go" data-k="e2fall">#032 엔딩 2 · 남의 이름으로 (떨어짐)</button>' +
           '<button type="button" class="go" data-k="e2rest">#032 엔딩 2 · 남의 이름으로 (가슴에 손)</button>' +
+          '<button type="button" class="go" data-k="e5">#037 엔딩 5 · 빛 (양팔을 벌림, 열린 결말)</button>' +
+          '<button type="button" class="go" data-k="e6">#038 엔딩 6 · 가장자리 (얼굴을 가림, 열린 결말)</button>' +
           '<button type="button" class="go" data-k="e3">#033 엔딩 3 · 양보</button>' +
           '<button type="button" class="go" data-k="e4">#034 엔딩 4 · 백 년의 방</button>' +
           '<button type="button" class="go" data-k="e1">#031 엔딩 1 · 회복되셨습니다</button>' +
@@ -5914,6 +6010,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (k === 'pose') go('마지막 기록', 'hole');
       else if (k === 'e2fall') go('엔딩 2', 'hole', { pose: 'fall' });
       else if (k === 'e2rest') go('엔딩 2', 'hole', { pose: 'rest' });
+      else if (k === 'e5') go('엔딩 5', 'hole', { pose: 'open' });
+      else if (k === 'e6') go('엔딩 6', 'hole', { pose: 'cover' });
       else if (k === 'e3') go('엔딩 3', 'hole');
       else if (k === 'e4') go('엔딩 4', 'test4');
       else if (k === 'e1') {
@@ -5957,6 +6055,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
+setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-id.jpg","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-700c9270.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-cc240383.mp3"];
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -6183,6 +6282,9 @@ setup.DP.FLOOR_LINES = [
   "7층. 바닥이 한 점을 향해 기울어 있다. 모든 구슬이 가는 곳."
 ];
 
+/* 층의 이름: 그 층의 시험이 묻는 것(옛 마침표 심사의 여섯 항목). 층이 바뀔 때 층 번호 아래에 뜬다 */
+setup.DP.FLOOR_NAMES = ["권태", "정체", "상실", "내일", "망각", "미련", "데스 홀"];
+
 /* 걷는 동안 가끔 나오는 문장 */
 setup.DP.AMBIENT = [
   "딱. 어디선가 구슬이 못에 부딪히는 소리.",
@@ -6226,30 +6328,33 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
 &lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p&gt;제340회 데스 파친코에 오신 것을 환영합니다.&lt;/p&gt;
-&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 스피커가 앉아 있다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다.”&lt;/p&gt;
-&lt;p&gt;백 년 전에 폐지된 방식의 질문이다.&lt;/p&gt;
+&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 릴 녹음기가 앉아 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다. 심사 항목 1, 권태.”&lt;/p&gt;
+&lt;p&gt;백 년 전에 폐지된 심사다. 그때는 여섯 가지를 물어서, 죽어도 되는 사람을 골랐다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“신청인은, 앞으로도 하고 싶은 게 있습니까?”&lt;/p&gt;
+&lt;p&gt;하고 싶은 게 하나도 남지 않은 사람들이 이 방을 가장 쉽게 지나갔다고 한다. 나는 하나가 남아 있다. 그래서 왔다.&lt;/p&gt;
 &lt;p&gt;대답을 기다리는 동안 바닥이 문 쪽으로 조금씩 기운다.&lt;/p&gt;
 &lt;&lt;opt &quot;“없습니다.”&quot;&gt;&gt;
-&lt;p class=&quot;pa&quot;&gt;“기록합니다. 없음.”&lt;/p&gt;
-&lt;p&gt;바닥이 멈춘다. 너무 빨리 대답했다는 생각이 든다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“기록합니다. 없음. 항목 1 해당.”&lt;/p&gt;
+&lt;p&gt;바닥이 멈춘다. 거짓말이 제일 빨리 통과한다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
-&lt;&lt;opt &quot;“있습니다. 그래도 신청합니다.”&quot;&gt;&gt;
-&lt;p class=&quot;pa&quot;&gt;“……그게 있으면 신청할 수 없다고, 예전에는 답했습니다.”&lt;/p&gt;
+&lt;&lt;opt &quot;“있습니다. 한 사람을 따라가는 겁니다.”&quot;&gt;&gt;
+&lt;p class=&quot;pa&quot;&gt;“……하고 싶은 게 있는 신청인은 돌려보냈습니다. 예전에는.”&lt;/p&gt;
 &lt;p&gt;잡음. 같은 목소리가 덧붙인다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“지금은 기록만 합니다.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“지금은 기록만 합니다. 항목 1 해당 없음.”&lt;/p&gt;
 &lt;p&gt;발밑이 한 번 크게 기울었다가 돌아온다. 책상 모서리에 옆구리를 찧는다.&lt;/p&gt;
 &lt;&lt;fx hp -1 att 1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;대답하지 않는다&quot;&gt;&gt;
 &lt;p&gt;바닥이 계속 기운다. 책상이 미끄러져 벽에 부딪힌다. 나는 문틀을 붙잡고 버틴다.&lt;/p&gt;
-&lt;p&gt;한참 뒤에야 스피커가 말한다.&lt;/p&gt;
+&lt;p&gt;한참 뒤에야 녹음기가 말한다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“무응답. 기록합니다.”&lt;/p&gt;
 &lt;&lt;fx hp -1 tick 4&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 2" tags="scene-012" position="775,150" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“영원히 산다면, 오늘의 당신은 몇 번째 당신입니까?”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 2, 정체. 영원히 산다면, 오늘의 당신은 몇 번째 당신입니까?”&lt;/p&gt;
+&lt;p&gt;늙지 않는 얼굴은 어제와 오늘을 구별해 주지 않는다. 그게 견딜 수 없어진 사람들이 이 항목으로 통과했다.&lt;/p&gt;
+&lt;p&gt;나는 다른 걸 본다. 61년 동안 거울마다 내 옆에 서 있던 사람이, 어느 거울에도 없다.&lt;/p&gt;
 &lt;p&gt;기둥 사이의 틈은 돌 때마다 열렸다 닫힌다.&lt;/p&gt;
 &lt;&lt;opt &quot;틈이 열릴 때 뛰어든다&quot;&gt;&gt;
 &lt;&lt;if setup.DP.maze.roll(0.65)&gt;&gt;
@@ -6262,35 +6367,42 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;기둥이 도는 박자를 센다&quot;&gt;&gt;
 &lt;p&gt;하나, 둘, 셋. 일곱 바퀴를 세고 나서야 걷는다. 아무것도 스치지 않는다.&lt;/p&gt;
-&lt;p&gt;거울 속의 나는 전부 같은 박자로 걷는다.&lt;/p&gt;
+&lt;p&gt;거울 속의 나는 전부 같은 박자로 걷는다. 전부 혼자다.&lt;/p&gt;
 &lt;&lt;fx tick 5&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;거울 속의 나에게 대답한다&quot;&gt;&gt;
-&lt;p&gt;“첫 번째.” 말하고 나니 거짓말 같다. 거울마다 내가 너무 많다.&lt;/p&gt;
+&lt;p&gt;“모르겠습니다. 옆자리가 비고 나서는 세지 않았습니다.”&lt;/p&gt;
 &lt;p&gt;대답을 들은 기둥들이 잠깐 멈춘다. 그 틈으로 걸어 나간다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 3" tags="scene-013" position="900,150" size="100,100">&lt;p&gt;불이 꺼진다. 완전한 어둠.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 3, 상실. 먼저 떠난 사람이 있는 신청인을 위한 항목입니다. 지금은 해당자가 거의 없습니다.”&lt;/p&gt;
 &lt;p&gt;그리고 목소리.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“저는, 잘 지내거든요.”&lt;/p&gt;
-&lt;p&gt;한서윤이다. 며칠 전의 통화가 그대로 재생된다. 미로는 패 주인의 기록을 가지고 있다.&lt;/p&gt;
-&lt;p&gt;목소리가 바뀐다. 모르는 사람들이 차례로 한서윤을 부른다. 저녁 먹자고. 주말에 보자고. 생일 축하한다고.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“패의 주인을 기다리는 목소리입니다. 조명 사용료는 구슬 60개입니다.”&lt;/p&gt;
+&lt;p&gt;한서윤이다. 며칠 전의 통화다. 미로는 패 주인의 기록을 가지고 있다. 모르는 사람들이 차례로 한서윤을 부른다. 저녁 먹자고. 주말에 보자고. 생일 축하한다고.&lt;/p&gt;
+&lt;p&gt;아무도 잃어 본 적 없는 목소리들이다.&lt;/p&gt;
+&lt;p&gt;그 사이로, 미로가 틀지 않은 녹음이 하나 들린다. 넉 달 전, 제336회. 내가 건 전화다.&lt;/p&gt;
+&lt;p class=&quot;say&quot;&gt;“축하드립니다. 죽을 기회를 얻으셨습니다.”&lt;/p&gt;
+&lt;p class=&quot;say&quot;&gt;“……네가 걸어 줘서 다행이다.”&lt;/p&gt;
+&lt;p&gt;그 사람은 일주일 뒤에 이 미로를 끝까지 내려갔다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“조명 사용료는 구슬 60개입니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;손전등을 켠다&quot; 60&gt;&gt;
 &lt;p&gt;빛이 들어오자 목소리가 작아진다. 맞은편에 문이 보인다.&lt;/p&gt;
 &lt;p&gt;이 구슬도 한서윤의 것이다.&lt;/p&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;어둠 속을 더듬어 간다&quot;&gt;&gt;
 &lt;p&gt;목소리들 사이를 걷는다. 누군가 웃는다. 누군가 “서윤아” 하고 부른다.&lt;/p&gt;
-&lt;p&gt;나를 부르는 사람은 하나도 없다. 그게 편해야 하는데.&lt;/p&gt;
+&lt;p&gt;나를 부르는 사람은 하나도 없다. 부르던 사람은 넉 달 전에 내려갔다.&lt;/p&gt;
 &lt;&lt;fx mp -2 att 1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;귀를 막고 달린다&quot;&gt;&gt;
 &lt;p&gt;벽에 두 번 부딪힌다. 세 번째에 문이 열린다.&lt;/p&gt;
-&lt;p&gt;손을 떼도 목소리가 귀에 남아 있다.&lt;/p&gt;
+&lt;p&gt;손을 떼도 한 문장이 귀에 남아 있다. 다행이다.&lt;/p&gt;
 &lt;&lt;fx hp -1 mp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 4" tags="scene-014" position="25,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“백 년을 더 산다면, 무엇을 하겠습니까? 답을 적으면 문이 열립니다.”&lt;/p&gt;
-&lt;p&gt;문은 두 개다. 아래로 가는 문은 닫혀 있고, 다른 문에는 초록색으로 ‘출구’라고 적혀 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 4, 내일. 백 년을 더 산다면, 무엇을 하겠습니까? 답을 적으면 문이 열립니다.”&lt;/p&gt;
+&lt;p&gt;내일이 끝없이 남은 사람에게는 내일이 값이 없다. 그렇게 적고 통과한 사람이 많았다고 한다.&lt;/p&gt;
+&lt;p&gt;내게 남은 내일은 정확히 95년 5개월이다. 직원은 응모할 수 없고, 백 년을 채워야 추첨 없이 내려갈 수 있다. 그 사람의 번호가 뜨는 날, 남의 입으로 듣게 하고 싶지 않아서 들어간 직장이었다.&lt;/p&gt;
+&lt;p&gt;문은 두 개다. 아래로 가는 문은 닫혀 있고, 다른 문에는 초록색 불이 켜져 있다. 출구다.&lt;/p&gt;
 &lt;&lt;ask &quot;hundred&quot; &quot;백 년 동안 할 일&quot;&gt;&gt;
 &lt;&lt;if $run.ans.hundred&gt;&gt;
 &lt;p&gt;초록색 문이 소리 없이 열린다. 문밖에서 지상의 저녁 공기가 들어온다.&lt;/p&gt;
@@ -6303,21 +6415,22 @@ setup.DP.AMBIENT = [
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;내려간다&quot;&gt;&gt;
 &lt;p&gt;문이 열린다. 방금 적은 종이가 등 뒤에서 기계 속으로 빨려 들어간다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“기록되었습니다.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“기록되었습니다. 항목 4 해당 없음.”&lt;/p&gt;
 &lt;&lt;fx mp -1 att 1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;else&gt;&gt;
 &lt;p&gt;백지를 내려놓는다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“백지. 기록합니다.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“백지. 기록합니다. 항목 4 해당.”&lt;/p&gt;
 &lt;p&gt;초록색 문은 열리지 않는다. 아래로 가는 문이, 아주 느리게 열린다.&lt;/p&gt;
 &lt;&lt;fx tick 6&gt;&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="18" name="시험 5" tags="scene-015" position="150,275" size="100,100">&lt;p&gt;허리까지 물이 찬 통로. 수면에 장면들이 떠 있다. 전부 내 것이다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“지킬 기억 하나를 고르십시오. 고르지 않은 것은 물이 가져갑니다.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 5, 망각. 오래 산 사람의 기억은 넘칩니다. 지킬 기억 하나를 고르십시오. 고르지 않은 것은 물이 가져갑니다.”&lt;/p&gt;
+&lt;p&gt;그 사람의 얼굴이 떠 있다. 넉 달 만에 벌써 윤곽이 흐리다. 책상 위의 사진을 보지 않으면 떠올리지 못한다. 백 년 뒤에는 이름만 남을 것이다.&lt;/p&gt;
 &lt;p&gt;오래 서 있으면 물이 몸을 위로 밀어 올린다.&lt;/p&gt;
-&lt;&lt;opt &quot;넉 달 전, 내가 “축하드립니다”라고 말했던 통화&quot;&gt;&gt;
-&lt;p&gt;그 사람은 웃었다. “네가 걸어 줘서 다행이다.” 그리고 일주일 뒤에 미로를 끝까지 내려갔다.&lt;/p&gt;
-&lt;p&gt;그 목소리를 건져 품에 넣는다. 나머지가 물에 풀린다.&lt;/p&gt;
+&lt;&lt;opt &quot;넉 달 전의 통화. “네가 걸어 줘서 다행이다.”&quot;&gt;&gt;
+&lt;p&gt;그 목소리를 건져 품에 넣는다. 얼굴은 물에 풀린다.&lt;/p&gt;
+&lt;p&gt;목소리만 가지고 내려간다. 그거면 찾을 수 있다.&lt;/p&gt;
 &lt;&lt;set $run.flags.keep to &quot;voice&quot;&gt;&gt;
 &lt;&lt;fx hp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
@@ -6328,13 +6441,14 @@ setup.DP.AMBIENT = [
 &lt;&lt;fx mp -1 att 2&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;아무것도 지키지 않는다&quot;&gt;&gt;
-&lt;p&gt;물이 전부 가져간다. 첫 출근 날도, 헤드셋의 무게도, 95년 5개월이라는 숫자도.&lt;/p&gt;
+&lt;p&gt;물이 전부 가져간다. 첫 출근 날도, 헤드셋의 무게도, 95년 5개월이라는 숫자도, 그 얼굴도.&lt;/p&gt;
 &lt;p&gt;가벼워진다. 가벼워진 만큼 물이 나를 위로 밀어 올린다. 벽을 붙잡고 버틴다.&lt;/p&gt;
 &lt;&lt;set $run.flags.keep to &quot;none&quot;&gt;&gt;
 &lt;&lt;fx hp -1 mp 1 tick 3&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="19" name="시험 6" tags="scene-016" position="275,275" size="100,100">&lt;p&gt;천장에 거대한 튤립 모양의 입상구가 달려 있다. 꽃잎이 열렸다 닫힌다. 아래로 가는 길은 저 꽃잎 사이뿐이다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“여기서 멈추면, 지금까지의 길만 남습니다. 멈추시겠습니까?”&lt;/p&gt;
-&lt;p&gt;꽃잎 옆에 작은 문이 있다. ‘회복실’.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 6, 미련. 여기서 멈추면, 지금까지의 길만 남습니다. 멈추시겠습니까?”&lt;/p&gt;
+&lt;p&gt;마지막 항목은 이유를 묻지 않는다. 붙잡는 게 남았는지만 묻는다.&lt;/p&gt;
+&lt;p&gt;꽃잎 옆에 작은 문이 있다. 회복실이다. 그 사람도 넉 달 전에 이 문 앞에 섰을 것이다. 열어 보지 않았을 것이다.&lt;/p&gt;
 &lt;&lt;opt &quot;꽃잎이 열릴 때 뛰어든다&quot;&gt;&gt;
 &lt;&lt;if setup.DP.maze.roll(0.6)&gt;&gt;
 &lt;p&gt;꽃잎이 닫히기 직전에 몸이 빠져나간다.&lt;/p&gt;
@@ -6387,10 +6501,10 @@ setup.DP.AMBIENT = [
 &lt;p&gt;꽃잎이 닫힌다.&lt;/p&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="데스 홀" tags="scene-028" position="650,275" size="100,100">&lt;p&gt;바닥 한가운데 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀입니다. 가장 먼저 닿으셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
-&lt;p&gt;내 이름이 아니다.&lt;/p&gt;
+&lt;p&gt;내 이름이 아니다. 넉 달 전에는 여기서 그 사람의 이름이 불렸다.&lt;/p&gt;
 &lt;p&gt;등 뒤에서 발소리가 멈춘다. 번호표 0007. 숨이 턱까지 차 있다. 일곱 번 만에 처음으로 여기까지 온 얼굴이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“……먼저 왔네요.”&lt;/p&gt;
-&lt;&lt;opt &quot;뛰어든다&quot;&gt;&gt;
+&lt;&lt;opt &quot;구멍 앞에 선다&quot;&gt;&gt;
 &lt;p&gt;한 걸음.&lt;/p&gt;
 &lt;&lt;end &quot;마지막 기록&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
@@ -6545,13 +6659,15 @@ setup.DP.AMBIENT = [
 &lt;&lt;opt &quot;난간을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;cutscene &quot;end-0&quot;&gt;&gt;
+&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
 &lt;p&gt;통보 결과: 거절. 저장.&lt;/p&gt;
 &lt;p&gt;도전권 0457-2291이 목록에서 사라진다. 다시 배정되지 않는다. 이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
-&lt;p&gt;헤드셋을 벗는다. 벽걸이 TV에서는 다음 달 추첨 일정이 흘러간다.&lt;/p&gt;
+&lt;p&gt;헤드셋을 벗는다. 책상 위의 사진을 본다. 넉 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;cutscene &quot;end-1&quot;&gt;&gt;
+&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
 &lt;&lt;switch $run.out&gt;&gt;
 &lt;&lt;case &quot;hp&quot;&gt;&gt;
 &lt;p&gt;무릎이 먼저 꺾인다. 바닥이 차갑다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
@@ -6572,22 +6688,23 @@ setup.DP.AMBIENT = [
 &lt;&lt;/switch&gt;&gt;
 &lt;p&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
-&lt;p&gt;몸에는 흉터 하나 없다. 아픈 데도 없다. 전부 없던 일이 된다.&lt;/p&gt;
+&lt;p&gt;몸에는 흉터 하나 없다. 아픈 데도 없다. 전부 없던 일이 된다. 넉 달 전의 일만 그대로다.&lt;/p&gt;
 &lt;p&gt;다음 날 출근한다. 아무도 묻지 않는다. 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남았다.&lt;/p&gt;
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜰 것이다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="scene-035" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
-&lt;&lt;if !$run.lastPose or $run.lastPose === &quot;fall&quot;&gt;&gt;
-&lt;p&gt;뛰어든다.&lt;/p&gt;
-&lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
-&lt;&lt;else&gt;&gt;
+&lt;&lt;if $run.lastPose === &quot;rest&quot;&gt;&gt;
+&lt;p&gt;구멍의 가장자리에 눕는다. 두 손을 가슴에 포갠다. 바닥이 기울어 있어서, 몸은 저절로 미끄러진다.&lt;/p&gt;
 &lt;p&gt;마지막으로 들리는 건 방송이다.&lt;/p&gt;
+&lt;&lt;else&gt;&gt;
+&lt;p&gt;뛰어든다. 넉 달 늦었다.&lt;/p&gt;
+&lt;p&gt;떨어지는 동안 방송이 들린다.&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p&gt;빛. 그리고&lt;/p&gt;
 &lt;p&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
-&lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 무단결근 1일 차.&lt;/p&gt;
+&lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 무단결근 1일 차. 책상 위에는 두 사람이 찍힌 사진이 그대로 있다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 사망 (제340회 탈출) · 이에 따라 출생 허가 1건 발급&lt;/small&gt;&lt;/p&gt;
 &lt;&lt;if $run.ans.hundred&gt;&gt;
 &lt;p class=&quot;record&quot;&gt;제340회 4층 답안 「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;small&gt;한서윤 님의 마지막 기록으로 보관됨&lt;/small&gt;&lt;/p&gt;
@@ -6599,7 +6716,8 @@ setup.DP.AMBIENT = [
 &lt;&lt;/if&gt;&gt;
 &lt;p&gt;명부에서 그 사람은 어젯밤에 죽었다. 죽은 사람은 다시 신청할 수 없다.&lt;/p&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;cutscene &quot;end-3&quot;&gt;&gt;
+&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
 &lt;p class=&quot;say&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;일곱 번째가 묻는다.&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
@@ -6609,15 +6727,31 @@ setup.DP.AMBIENT = [
 &lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 곧 회복시켜 드리겠습니다. 축하합니다.”&lt;/p&gt;
 &lt;p&gt;다음 날, 명부에는 ‘한서윤 · 제340회 참가 · 배출’ 한 줄이 남는다. 한서윤의 삶에는 아무 일도 일어나지 않는다.&lt;/p&gt;
 &lt;p&gt;헤드셋을 쓴다. 첫 번호를 누르기 전에 0007-1164의 기록을 연다. 상태: 사망. 통보 이력: 일곱 번.&lt;/p&gt;
-&lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다.&lt;/p&gt;
+&lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다. 넉 달 전에도 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;cutscene &quot;end-4&quot;&gt;&gt;
+&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
 &lt;p&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
 &lt;p&gt;주머니를 뒤져도 종이는 없다. 미로가 가져갔다. 그래도 뭐라고 적었는지는 안다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;/p&gt;
 &lt;p&gt;패를 반납함에 넣는다. 0457-2291. 제340회 참가 · 자진 퇴장.&lt;/p&gt;
 &lt;p&gt;다음 날 출근한다. 사원증의 숫자를 본다. 처음으로, 그 숫자가 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 5" tags="scene-037" position="900,525" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
+&lt;p&gt;양팔을 벌린다. 빛이 발밑에서 올라온다. 내가 뛰어든 건지, 빛이 올라와 덮은 건지 모르겠다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서—”&lt;/p&gt;
+&lt;p&gt;방송이 끊긴다.&lt;/p&gt;
+&lt;p&gt;다음 날 아침, 제7관할 추첨청 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
+&lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 확인 중&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;전화는 계속 울린다.&lt;/p&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 6" tags="scene-038" position="25,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
+&lt;p&gt;두 손으로 얼굴을 가린다. 발끝이 구멍의 가장자리에 걸려 있다. 한 걸음이면 된다.&lt;/p&gt;
+&lt;p&gt;넉 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
+&lt;p&gt;옆에 누가 와서 선다. 일곱 번째다. 뛰어들지 않는다. 나를 밀지도 않는다.&lt;/p&gt;
+&lt;p class=&quot;say&quot;&gt;“……같이 셀까요. 셋에.”&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫히기까지 10초 남았습니다.”&lt;/p&gt;
+&lt;p&gt;하나.&lt;/p&gt;
+&lt;p&gt;둘.&lt;/p&gt;
 &lt;&lt;/ending&gt;&gt;</tw-passagedata></tw-storydata>
 	<script id="script-sugarcube" type="text/javascript">
 	/*! SugarCube JS */
