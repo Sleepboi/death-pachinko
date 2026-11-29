@@ -1242,7 +1242,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .fb-key, .fb-key:hover, .fb-key:focus { position: absolute; left: 50%; top: 50%; z-index: 2; width: 34%; margin: 0; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; color: #d9b45a; cursor: pointer; filter: drop-shadow(0 2px 2px #000a); }
 .fb.has-img .fb-key { display: flex; align-items: center; transform: none; }
 /* 좁은 화면: 달력을 크게 두고 끌어서 본다(회차 글씨가 읽혀야 한다) */
-@media (max-width: 700px) { .zoom-card.calendar { width: 96vw; } .calendar .cal-img, .cal { min-width: 1040px; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-width: 700px) { .zoom-card.calendar { width: 96vw; } .calendar .cal-img, .cal { min-width: 1040px; } }
+/* 자물쇠의 위아래 단추: 놋쇠로 찍어 낸 작은 세모 */
+.dial-arrow, .dial-arrow:hover, .dial-arrow:focus { position: relative; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 2px 1px #1a1109d9); -webkit-tap-highlight-color: transparent; }
+.dial-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1.25; transform: translate(-50%, -50%); background: linear-gradient(168deg, #f3e2a4, #c29c45 46%, #74571f); clip-path: polygon(50% 6%, 96% 94%, 4% 94%); }
+.dial-arrow.down::after { transform: translate(-50%, -50%) rotate(180deg); background: linear-gradient(348deg, #f3e2a4, #c29c45 46%, #74571f); }
+.dial-arrow:active::after { background: linear-gradient(168deg, #a8873a, #6d521c 55%, #43330f); }
+.dial-arrow:focus-visible { outline: 2px solid #fff6c4; outline-offset: 1px; }
+.fb.has-img .dial-arrow { position: absolute; }
+.fb.has-img .dial-arrow::before { content: ""; position: absolute; inset: -16% -8%; }
+.dial-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dial-col .dial-arrow { width: 54px; height: 30px; }
+/* 열쇠는 낡았다 */
+.fb-key img, .office-inv img { filter: sepia(0.4) saturate(0.7) brightness(0.8) contrast(1.15); }
+/* 방에서 뜨는 한 줄 */
+.office-msg { position: absolute; left: 6%; right: 6%; bottom: max(86px, 12%); z-index: 10; margin: 0; text-align: center; pointer-events: none; color: #fff; font-family: NeoDunggeunmo, var(--font); font-size: clamp(17px, 2.4vw, 26px); line-height: 1.5;
+  text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+.office-msg[hidden] { display: none; }
+.office-msg.in { animation: office-msg 2.8s linear both; }
+@keyframes office-msg { 0% { opacity: 0; } 7% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5202,7 +5220,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <<office "다음">>  직원의 눈으로 보는 방 한 칸. 책상 위의 물건을 눌러 들여다본다(달력, 액자, 쪽지, 서랍의 사원증).
                      모니터를 누르면 접속 번호를 묻는다. 번호는 서랍 속 사원증에 있는데, 서랍은 잠겨 있다.
                      열쇠는 액자 뒷면의 번호 자물쇠 칸에 있고, 그 번호는 통보 기록의 날짜를 달력에서 찾으면 나온다.
-                     엔딩을 한 번이라도 본 사람에게는 열쇠가 이미 서랍에 꽂혀 있다.
    <<pc 완료수 "다음에 걸 번호">>…<</pc>>  컴퓨터 화면. 통보 명단이 뜨고, 다음 줄을 누르면 안쪽 내용(통화)이 열린다.
    방 사진을 먼저 불러오고, 미로와 같은 VHS 신호 처리를 실시간으로 적용한다.
    물건의 글(신문 기사, 사원증, 쪽지)은 twee 쪽 [script] `글 · 사무실`에 있다. 안내 문구는 쓰지 않는다. */
@@ -5320,20 +5337,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $o = $(
         '<div class="office"><div class="office-view crt is-waiting"><canvas width="' + W + '" height="' + H + '" aria-hidden="true"></canvas>' +
         SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
-        '</div><div class="office-inv" hidden></div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div></div>'
+        '</div><div class="office-inv" hidden></div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div><p class="office-msg" role="status" hidden></p></div>'
       ).appendTo(document.body);
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const sc = src.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H);
       const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
       /* drawer: 서랍이 열렸다, key: 열쇠를 가졌다, box: 액자 뒷면의 칸이 열렸다, dial: 자물쇠의 숫자 */
-      const veteran = DP.endings.list().some((id) => id !== 0);
-      const st = { drawer: false, solved: false, key: veteran, box: false, dial: [0, 0, 0], at: 0 };
+      const st = { drawer: false, solved: false, key: false, box: false, dial: [0, 0, 0], at: 0 };
       const has = (file) => !!(DP.MEDIA && DP.MEDIA.indexOf(file) >= 0);
       const KEY = '<svg class="key-svg" viewBox="0 0 64 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M19 12H58M46 12v7M53 12v6"/></svg>';
       const keyPic = () => (has('office-key.png') ? '<img src="media/office-key.png" alt="">' : KEY);
-      const $inv = $o.find('.office-inv');
-      let hintTimer = 0;
+      const $inv = $o.find('.office-inv'), $msg = $o.find('.office-msg');
+      let hintTimer = 0, msgTimer = 0;
+      /* 화면 아래에 잠깐 뜨는 한 줄 */
+      const say = function (text) {
+        clearTimeout(msgTimer);
+        $msg.text(text).prop('hidden', false).removeClass('in');
+        void $msg[0].offsetWidth;
+        $msg.addClass('in');
+        msgTimer = setTimeout(function () { $msg.prop('hidden', true); }, 2800);
+      };
       const $view = $o.find('.office-view');
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const allowSignal = location.protocol !== 'file:';
@@ -5467,10 +5491,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         let html = '<div class="fb' + (img ? ' has-img' : '') + (st.box ? ' open' : '') + '"' + style + '>';
         if (!st.box) {
+          /* 숫자 창마다 위아래에 올리고 내리는 단추. 사진 위에서는 놋쇠 판의 바깥쪽에 둔다 */
+          const arrow = function (i, d) {
+            let pos = '';
+            if (img) { const r = L.dial[i], ah = r[3] * 1.25; pos = at([r[0] - r[2] * 0.05, d > 0 ? r[1] - r[3] * 0.84 - ah : r[1] + r[3] * 1.84, r[2] * 1.1, ah]); }
+            return '<button type="button" class="dial-arrow ' + (d > 0 ? 'up' : 'down') + '" data-i="' + i + '" data-d="' + d + '" aria-label="' + (i + 1) + '번째 숫자 ' + (d > 0 ? '올리기' : '내리기') + '"' + pos + '></button>';
+          };
           html += '<div class="fb-lid">' + st.dial.map(function (d, i) {
-            return '<button type="button" class="dial" data-i="' + i + '" aria-label="' + (i + 1) + '번째 숫자"' + (img ? at(L.dial[i]) : '') + '>' + digit(d, img) + '</button>';
+            const wheel = '<button type="button" class="dial" data-i="' + i + '" aria-label="' + (i + 1) + '번째 숫자"' + (img ? at(L.dial[i]) : '') + '>' + digit(d, img) + '</button>';
+            return img ? arrow(i, 1) + wheel + arrow(i, -1) : '<div class="dial-col">' + arrow(i, 1) + wheel + arrow(i, -1) + '</div>';
           }).join('') + '</div>';
-        } else if (!st.key) html += '<button type="button" class="fb-key" aria-label="열쇠"' + (img ? at(L.key) : '') + '>' + keyPic() + '</button>';
+        } else if (!st.key) html += '<button type="button" class="fb-key" aria-label="낡은 서랍 열쇠"' + (img ? at(L.key) : '') + '>' + keyPic() + '</button>';
         show(html + '</div><button type="button" class="ph-flip" data-to="front" aria-label="뒤집기">↻</button>', 'frameback');
       };
       /* 숫자가 맞으면 저절로 열린다. 틀린 숫자에는 아무 일도 일어나지 않는다 */
@@ -5490,9 +5521,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         st.at = i + 1;
         turned();
       });
+      $zoom.on('click', '.dial-arrow', function () {
+        if (st.box) return;
+        const i = Number(this.getAttribute('data-i'));
+        st.dial[i] = (st.dial[i] + Number(this.getAttribute('data-d')) + 10) % 10;
+        st.at = i + 1;
+        turned();
+      });
       $zoom.on('click', '.fb-key', function () {
         st.key = true;
         DP.sfx.coin();
+        say(T.keyMsg);
         $inv.html(keyPic()).prop('hidden', false);
         clearTimeout(hintTimer);
         $o.find('.spot.glint').removeClass('glint');
@@ -5535,7 +5574,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           turned();
         }
       });
-      onLeave(function () { alive = false; clearTimeout(timeout); clearTimeout(hintTimer); $(document).off('keydown.dpoffice'); $o.remove(); });
+      onLeave(function () { alive = false; clearTimeout(timeout); clearTimeout(hintTimer); clearTimeout(msgTimer); $(document).off('keydown.dpoffice'); $o.remove(); });
       DP.tab('');
       frame();
     }
@@ -6764,6 +6803,7 @@ setup.DP.broadcast = [
 setup.DP.office = {
   idPrefix: "L7-",
   lock: "336",
+  keyMsg: "서랍 열쇠를 획득했다.",
   calendar: { year: 2231, from: 7, to: 12, day: 28, firstRound: 336, today: [11, 28], marked: [7, 28], title: "제7관할 추첨청 · 하반기 업무 달력" },
   login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
   rosterFrom: 44,
