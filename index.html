@@ -1266,7 +1266,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes ef-drift { from { transform: scale(1); } to { transform: scale(var(--z, 1.07)); } }
 /* DEV 딱지는 어느 화면 위에서나 보이되, 열기 전에는 흐리게 */
 #dp-dev:not(.open) .dev-tab { opacity: 0.55; }
-#dp-dev:not(.open) .dev-tab:hover { opacity: 1; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+#dp-dev:not(.open) .dev-tab:hover { opacity: 1; }
+/* 오른쪽 아래의 두 단추: 소리 끄기, 일시정지 */
+#dp-sys { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: stretch; gap: 6px; }
+#dp-sys #dp-menu, #dp-mute { position: static; margin: 0; }
+#dp-mute, #dp-mute:focus { display: flex; align-items: center; padding: 2px 6px; color: var(--dg); background: #000; border: 1px solid var(--dg); cursor: pointer; outline: none; }
+#dp-mute svg { display: block; width: 17px; height: 11px; fill: currentColor; }
+#dp-mute:hover { color: var(--w); border-color: var(--w); background: #000; }
+#dp-mute.off, #dp-mute.off:hover { color: #ff5a4a; border-color: #ff5a4a; }
+@media (hover: none) { #dp-mute, #dp-mute:focus { padding: 7px 10px; } #dp-mute svg { width: 21px; height: 14px; } }
+/* 컴퓨터 화면의 아래 띠: 오른쪽 끝은 그 두 단추의 자리로 비워 둔다(건너뛰기 ▶▶ 와 겹치지 않게) */
+.pc-foot { padding-right: 78px; }
+@media (hover: none) { .pc-foot { padding-right: calc(106px + env(safe-area-inset-right)); } }
+/* 글 상자: 손가락으로 누르는 기기에서는 오른쪽 아래의 두 단추에 닿지 않게 조금 띄운다 */
+@media (hover: none) { .talk { padding-bottom: max(52px, 7vh, calc(50px + env(safe-area-inset-bottom))); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -1298,29 +1311,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if (!hasDOM) return;
 
   /* ── 소리: 파일 없이 WebAudio로 만든다 ── */
-  /* 음량은 배경음(bgm)과 효과음(sfx)을 따로 0~10으로 둔다. 일시정지 메뉴에서 바꾼다 */
-  const A = DP.audio = { ctx: null, gain: null, bgmGain: null, voiceGain: null, on: true, vol: { bgm: 6, sfx: 7 } };
+  /* 음량은 배경음(bgm)과 효과음(sfx)을 따로 0~10으로 둔다. 일시정지 메뉴에서 바꾼다.
+     음소거(muted)는 그 크기를 건드리지 않고 전부 끈다. 화면 오른쪽 아래의 스피커 단추, 일시정지 메뉴, M 키로 바꾼다 */
+  const A = DP.audio = { ctx: null, gain: null, bgmGain: null, voiceGain: null, on: true, muted: false, vol: { bgm: 6, sfx: 7 } };
   const VKEY = 'dp-vol-v1', lvl = (n) => Math.max(0, Math.min(10, Math.round(Number(n)) || 0));
   try {
     const saved = JSON.parse(localStorage.getItem(VKEY) || 'null');
     if (saved) { A.vol.bgm = lvl(saved.bgm); A.vol.sfx = lvl(saved.sfx); }
     else if (localStorage.getItem('dp-sound') === 'off') { A.vol.bgm = 0; A.vol.sfx = 0; }   /* 예전의 켬/끔 설정 */
+    A.muted = localStorage.getItem('dp-mute') === '1';
   } catch (e) { /* 저장소를 못 쓰면 기본 크기로 */ }
-  A.on = A.vol.sfx > 0;
+  A.on = !A.muted && A.vol.sfx > 0;
   const applyVol = function () {
     if (!A.ctx) return;
-    A.gain.gain.value = 0.08 * A.vol.sfx;
-    A.voiceGain.gain.value = 0.1 * A.vol.sfx;     /* 방송 목소리(44-voice.js)는 효과음 크기를 따른다 */
-    A.bgmGain.gain.setTargetAtTime(0.2 * A.vol.bgm * ducked, A.ctx.currentTime, 0.05);
+    const m = A.muted ? 0 : 1;
+    A.gain.gain.value = 0.08 * A.vol.sfx * m;
+    A.voiceGain.gain.value = 0.1 * A.vol.sfx * m;     /* 방송 목소리(44-voice.js)는 효과음 크기를 따른다 */
+    A.bgmGain.gain.setTargetAtTime(0.2 * A.vol.bgm * ducked * m, A.ctx.currentTime, 0.05);
   };
   /* 큰 효과음이 나는 동안 배경음을 잠깐 줄인다(1이면 원래대로) */
   let ducked = 1;
   A.duck = function (k) { ducked = k; applyVol(); };
   A.setVol = function (kind, n) {
     A.vol[kind] = lvl(n);
-    A.on = A.vol.sfx > 0;
+    A.on = !A.muted && A.vol.sfx > 0;
     applyVol();
     try { localStorage.setItem(VKEY, JSON.stringify(A.vol)); } catch (e) { /* 무시 */ }
+  };
+  A.setMute = function (b) {
+    A.muted = !!b;
+    A.on = !A.muted && A.vol.sfx > 0;
+    applyVol();
+    try { localStorage.setItem('dp-mute', A.muted ? '1' : '0'); } catch (e) { /* 무시 */ }
+    if (A.muted) { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+    jQuery(document).trigger('dp:mute');
   };
   A.init = function () {
     if (A.ctx) return;
@@ -1487,7 +1511,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (done) return;
       i++;
       el.textContent = text.slice(0, i);
-      if (i % 3 === 0) DP.sfx.type();
+      if (opt.onChar) opt.onChar(text.charAt(i - 1), i - 1);     /* 글자마다 낼 소리(웅얼거리는 목소리) */
+      if (!opt.quiet && i % 3 === 0) DP.sfx.type();
       if (i >= text.length) fin(); else timer = setTimeout(tick, gap);
     };
     tick();
@@ -1547,6 +1572,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      title    제목        새벽의 파친코 가게. 낮게 깔린 소리 위에 구슬 같은 높은 음
      news     방송        목소리가 들리도록 낮은 소리만
      office   사무실      형광등 우는 소리와, 늘어진 테이프로 트는 대기실 음악
+     pc       컴퓨터 화면  업무 프로그램에서 흘러나오는 통화 대기 음악. 밝고 기계적이다. 명부(1)에서는 같은 곡이 느리고 어둡게 뒤틀린다
      descent  내려가는 길  심장 소리뿐
      maze     미로        층을 내려갈수록 낮아지고 빨라진다. 마지막 층은 텅 빈 밝은 소리
      ending   끝          느리게 내려오는 오르골
@@ -1656,6 +1682,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return 6;
       }
     }),
+    pc: function (dark) {
+      /* 여덟 박 한 마디, 네 마디가 한 바퀴. 낮은 음, 삐삐거리는 분산화음, 가끔 얹히는 가락 */
+      const chords = dark ? [[45, 60, 64, 67], [41, 60, 65, 68], [38, 62, 65, 69], [40, 59, 64, 68]] : [[48, 64, 67, 71], [45, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 65]];
+      const beat = dark ? 0.36 : 0.25;
+      return {
+        root: dark ? 55 : 65.41, cut: dark ? 260 : 420, wow: dark ? 14 : 2, fb: 0.28, echo: beat * 1.5, hiss: dark ? 0.008 : 0.004,
+        drone: dark ? [[1, 'sawtooth', 0.03], [1.5, 'sine', 0.012]] : [[1, 'sine', 0.018]],
+        step: function (L, t) {
+          const s = L.n % 8, ch = chords[Math.floor(L.n / 8) % 4];
+          L.n++;
+          if (s === 0 || s === 5) L.note(mtof(ch[0]), t, beat * 2.2, 'triangle', 0.05, 0.008, 0);
+          L.note(mtof(ch[1 + (s * 2 + (s >> 2)) % 3] + 12), t, beat * 0.85, 'square', dark ? 0.008 : 0.011, 0.004, 0.35);
+          if (!dark && s % 2 === 1) L.note(mtof(96), t, 0.03, 'square', 0.004, 0.002, 0);
+          if ((s === 2 || s === 6) && Math.random() < (dark ? 0.3 : 0.55)) L.note(mtof(any(ch.slice(1)) + 24), t, beat * 3.5, 'sine', 0.022, 0.012, 0.5);
+          return beat;
+        }
+      };
+    },
     descent: () => ({
       root: 36.71, cut: 200, wow: 4,
       drone: [[1, 'sawtooth', 0.06], [2.01, 'sawtooth', 0.02], [3, 'triangle', 0.012]],
@@ -1715,7 +1759,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const moodOf = function (name) {
     if (name === '시작') return 'title';
     if (name === '뉴스') return 'news';
-    if (/^(사무실|콜센터|통화|명부)/.test(name)) return 'office';
+    if (name === '사무실') return 'office';
+    if (/^(콜센터|통화|명부)/.test(name)) return 'pc';
     if (/^준비/.test(name)) return 'descent';
     if (name === '미로') return 'maze';
     if (/^(엔딩|마지막 기록)/.test(name)) return 'ending';
@@ -1723,7 +1768,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   $(document).on(':passagedisplay', function () {
     const name = State.passage, run = State.variables.run;
-    B.set(moodOf(name), name === '미로' && run ? run.floor : 0);
+    B.set(moodOf(name), name === '미로' && run ? run.floor : name === '명부' ? 1 : 0);
   });
 })();
 
@@ -4011,7 +4056,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* ══ 전화 통화 ══
      DP.calls[이름] = { who: "번호 · 이름", steps: [...] }
      step: {ring:2} {them:"상대의 말"} {me:"내 말"} {note:"지문"} {pick:[{t:"고를 말", set:{깃발:값}, then:[step…]}]}
-           {hang:true} {goto:"패시지", label:"단추 글"} */
+           {hang:true} {goto:"패시지", label:"단추 글"}
+     상대의 말은 글자를 따라 웅얼거리는 목소리로 들린다(49-babble.js). 통화마다 voice: { pitch, size, cps } 로 목소리를 정한다.
+     them 에 mood:"cry" 같은 말투를, them 과 note 에 fx:"cry"(그 줄이 시작될 때 나는 감정 소리, fxDelay 밀리초 뒤에)를,
+     them 에 fxEnd:"joy"(말이 끝난 뒤에 나는 소리)를 붙일 수 있다. 내가 고른 말은 내 목소리로 짧게 난다. */
   Macro.add('dialog', {
     handler: function () {
       const D = DP.calls[String(this.args[0])];
@@ -4026,6 +4074,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $log = $w.find('.call-log'), $opts = $w.find('.call-opts'), $st = $w.find('.call-st');
       const wv = $w.find('.call-wave')[0].getContext('2d');
       let q = D.steps.slice(), alive = true, talking = false, typer = null, pend = null, sec = 0, clock = null;
+      const V = DP.babble, them = V.voice(Object.assign({ phone: true }, D.voice || {})), mine = V.voice({ pitch: 168, size: 1, vol: 0.75 });
 
       const wait = function (ms, fn) {
         if (!ms) { setTimeout(function () { if (alive) fn(); }, 0); return; }
@@ -4051,14 +4100,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             next();
           });
         } else if (s.them) {
-          talking = true;
-          typer = DP.type(line('them'), s.them, { cps: 32, done: function () { talking = false; typer = null; wait(DP.ms(420 + s.them.length * 10), next); } });
+          const speak = function () {
+            talking = true;
+            typer = DP.type(line('them'), s.them, {
+              cps: (D.voice && D.voice.cps) || 32, quiet: true,
+              onChar: function (ch, i) { V.char(them, ch, { mood: s.mood, ask: /^.{0,1}\?/.test(s.them.slice(i + 1)) }); },
+              done: function () {
+                talking = false; typer = null;
+                const d = s.fxEnd ? V.fx(them, s.fxEnd, 0.15) + 0.15 : 0;
+                wait(DP.ms(420 + s.them.length * 10 + d * 1000), next);
+              }
+            });
+          };
+          const d0 = s.fx ? V.fx(them, s.fx, 0) : 0;
+          if (d0) wait(DP.ms(d0 * 1000 + 120), speak); else speak();
         } else if (s.me) {
           line('me').textContent = s.me;
-          wait(DP.ms(520), next);
+          wait(DP.ms(Math.max(520, V.line(mine, s.me) * 1000 + 160)), next);
         } else if (s.note) {
           line('note').textContent = s.note;
-          wait(DP.ms(650 + s.note.length * 12), next);
+          const lag = (s.fxDelay || 0) / 1000, d = s.fx ? V.fx(them, s.fx, lag) : 0;
+          wait(DP.ms(Math.max(650 + s.note.length * 12, d ? (lag + d) * 1000 + 250 : 0)), next);
         } else if (s.pick) {
           s.pick.forEach(function (o) {
             $('<button type="button" class="dp-opt"></button>').text(o.t).on('click', function () {
@@ -4067,7 +4129,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               line('me').textContent = o.say || o.t;
               if (o.set) { Object.assign(State.variables.flags, o.set); DP.lastFlags.save(o.set); }
               if (o.then) q = o.then.concat(q);
-              wait(DP.ms(380), next);
+              wait(DP.ms(Math.max(380, V.line(mine, o.say || o.t) * 1000 + 160)), next);
             }).appendTo($opts);
           });
           const b = $opts[0];
@@ -5651,7 +5713,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    상자의 테두리는 선이 아니라 + - | 글자다(DP.asciiFrame).
    안쪽에는 <p>를 한 줄에 하나씩 쓴다. 한 <p>가 말풍선 한 번이다.
      <p>…</p>                지문
-     <p class="say">…</p>     다른 사람의 말
+     <p class="say">…</p>     다른 사람의 말. 따옴표로 시작하면 웅얼거리는 목소리가 난다(49-babble.js).
+                              data-pitch="205" 로 목소리의 높이를, data-phone 으로 전화기 너머의 소리를 정한다
      <p class="pa">…</p>      방송
      <p class="obj">…</p>     물건에 적힌 글
      <p class="pick" data-flag="lied" data-val="1">…</p>   고르는 말. 잇따라 쓴 것들이 한 묶음의 선택지가 된다.
@@ -5686,10 +5749,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         State.variables.flags[k] = v;
         const o = {}; o[k] = v; DP.lastFlags.save(o);
       };
-      const say = function (text, cls) {
+      const say = function (text, cls, el) {
         $picks.empty(); choosing = false;
         $box.attr('class', 'talk-box abox ' + (cls || ''));
-        typer = DP.type($line[0], text, { cps: 42, done: function () { typer = null; $box.addClass('ready'); } });
+        const speaks = /(^|\s)say(\s|$)/.test(cls || '') && /^[“"]/.test(text);
+        const v = speaks ? DP.babble.voice({ pitch: Number(el && el.getAttribute('data-pitch')) || 190, phone: !!(el && el.hasAttribute('data-phone')) }) : null;
+        if (cls === 'me') DP.babble.line(DP.babble.voice({ pitch: 168, vol: 0.75 }), text);
+        typer = DP.type($line[0], text, {
+          cps: 42, quiet: speaks,
+          onChar: speaks ? function (ch, i) { DP.babble.char(v, ch, { ask: /^.{0,1}\?/.test(text.slice(i + 1)) }); } : null,
+          done: function () { typer = null; $box.addClass('ready'); }
+        });
       };
       const next = function () {
         if (!alive || choosing) return;
@@ -5697,7 +5767,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         i++;
         if (i >= steps.length) { leave(); return; }
         const el = steps[i];
-        if (!el.classList.contains('pick')) { say(el.textContent, el.className); return; }
+        if (!el.classList.contains('pick')) { say(el.textContent, el.className, el); return; }
         /* 잇따른 선택지를 한 묶음으로 보여 준다 */
         const group = [];
         while (i < steps.length && steps[i].classList.contains('pick')) group.push(steps[i++]);
@@ -5732,6 +5802,183 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       next();
     }
   });
+})();
+
+/* ───── engine/49-babble.js ───── */
+/* ═══ 데스 파친코 엔진 49 · 웅얼거리는 목소리 ═══
+   통화와 글 상자에서 남이 말할 때, 알아들을 수 없는 빨리 감은 목소리가 글자를 따라 난다. 파일 없이 WebAudio로 만든다.
+   글자 하나가 짧은 소리 하나다: 톱니파를 모음에 맞는 두 개의 울림(포먼트)으로 걸러 낸다. 한글이면 그 글자의 모음을 따르고,
+   ㅅ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ 로 시작하면 앞에 바람 소리가 붙는다. 음높이는 글자마다 조금씩 다르고, 물음표 앞에서는 올라간다.
+
+     const v = DP.babble.voice({ pitch: 210, size: 1.05, phone: true })   말하는 사람. pitch 는 기본 음높이(Hz), size 는 울림의 크기(클수록 가는 목소리),
+                                                                         phone 이면 전화기 너머의 좁은 소리
+     DP.babble.char(v, "가", { mood: "cry", ask: false })   글자 하나(타자 효과의 글자마다 부른다. 너무 촘촘하면 알아서 거른다)
+     DP.babble.line(v, "문장")                              한 문장을 한꺼번에 빨리(내가 고른 말). 걸리는 초를 돌려준다
+     DP.babble.fx(v, "cry", 0.5)                            감정 소리: cry 울음, joy 기쁨, laugh 마른 웃음, sigh 한숨, gasp 숨 들이킴. 걸리는 초를 돌려준다
+   mood: cry(떨리고 꺾이는), bright(들뜬), flat(높낮이가 없는), low(가라앉은)
+   크기는 효과음 크기를 따른다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const A = DP.audio;
+  const LEVEL = 0.26;     /* 고르는 소리, 전화벨과 견주어 맞춘 크기 */
+  /* 모음의 울림 두 개(Hz) */
+  const VOWEL = { a: [820, 1250], e: [520, 1850], eo: [600, 1000], o: [440, 820], u: [340, 900], eu: [400, 1450], i: [300, 2250] };
+  /* 한글 가운뎃소리 21개 → 모음 */
+  const JUNG = ['a', 'e', 'a', 'e', 'eo', 'e', 'eo', 'e', 'o', 'a', 'e', 'e', 'o', 'u', 'eo', 'e', 'i', 'u', 'eu', 'eu', 'i'];
+  /* 바람 소리가 붙는 첫소리: ㅅ ㅆ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ */
+  const HISS = [9, 10, 12, 13, 14, 15, 16, 17, 18];
+  const MOOD = {
+    plain: {},
+    cry: { st: -1, bend: 0.86, wob: 1, crack: 0.16, slow: 1.3, range: 0.8 },
+    bright: { st: 3, range: 1.5, bend: 1.03 },
+    flat: { range: 0.3, bend: 0.94 },
+    low: { st: -2, range: 0.6, bend: 0.92 }
+  };
+  const ready = () => A.on && !DP.fast && A.ctx && A.ctx.state === 'running';
+
+  let plain = null, phone = null, nbuf = null;
+  const out = function (v) {
+    const c = A.ctx;
+    if (!plain) { plain = c.createGain(); plain.gain.value = LEVEL; plain.connect(A.gain); }
+    if (!v.phone) return plain;
+    if (!phone) {
+      phone = c.createBiquadFilter(); phone.type = 'highpass'; phone.frequency.value = 420;
+      const lp = c.createBiquadFilter(), g = c.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 2900; g.gain.value = 1.3;
+      phone.connect(lp); lp.connect(g); g.connect(plain);
+    }
+    return phone;
+  };
+  /* 바람 소리(숨, 치찰음) */
+  const hiss = function (v, t, dur, vol, freq, q, f2) {
+    const c = A.ctx;
+    if (!nbuf) {
+      nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const ch = nbuf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = nbuf; s.loop = true;
+    b.type = 'bandpass'; b.Q.value = q || 1;
+    b.frequency.setValueAtTime(freq, t);
+    if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.value = 0.0001;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.04, dur * 0.4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(b); b.connect(g); g.connect(out(v));
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.03);
+  };
+  /* 소리 하나: f0 높이의 톱니파를 모음의 울림으로 거른다. bend 는 끝날 때의 높이(처음의 몇 배), wob 이면 떨린다 */
+  const syl = function (v, t, f0, vowel, dur, vol, bend, wob) {
+    const c = A.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * (bend || 0.96), t + dur);
+    if (wob) {
+      const l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = 11; lg.gain.value = f0 * 0.05;
+      l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.03);
+    }
+    const F = VOWEL[vowel] || VOWEL.eo, size = v.size || 1;
+    F.forEach(function (f, k) {
+      const b = c.createBiquadFilter(), bg = c.createGain();
+      b.type = 'bandpass'; b.frequency.value = f * size; b.Q.value = k ? 8 : 5; bg.gain.value = k ? 0.8 : 1;
+      o.connect(b); b.connect(bg); bg.connect(g);
+    });
+    const peak = Math.max(0.0002, vol * (v.vol || 1));
+    g.gain.value = 0.0001;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.014, dur * 0.3));
+    g.gain.setValueAtTime(peak, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(out(v));
+    o.start(t); o.stop(t + dur + 0.03);
+  };
+  const parse = function (ch) {
+    const k = ch.charCodeAt(0);
+    if (k >= 0xAC00 && k <= 0xD7A3) {
+      const n = k - 0xAC00;
+      return { vowel: JUNG[Math.floor(n / 28) % 21], hiss: HISS.indexOf(Math.floor(n / 588)) >= 0, seed: n };
+    }
+    if (/[0-9A-Za-z]/.test(ch)) return { vowel: ['a', 'e', 'i', 'o', 'u', 'eo', 'eu'][k % 7], hiss: false, seed: k };
+    return null;
+  };
+  const semi = (st) => Math.pow(2, st / 12);
+  const tone = (p, v, m) => ((p.seed * 5 + 3) % 7 - 3) * (v.range || 1) * (m.range || 1) + (m.st || 0);
+
+  const B = DP.babble = {};
+  B.voice = function (cfg) { return Object.assign({ pitch: 200, size: 1, vol: 1, range: 1, phone: false, next: 0 }, cfg || {}); };
+  B.char = function (v, ch, opt) {
+    if (!ready()) return false;
+    const p = parse(ch);
+    if (!p) return false;
+    opt = opt || {};
+    const now = A.ctx.currentTime, m = MOOD[opt.mood] || MOOD.plain, step = (v.step || 0.068) * (m.slow || 1);
+    if (now < v.next) return false;
+    v.next = now + step;
+    let st = tone(p, v, m), bend = m.bend || 0.96;
+    if (opt.ask) { st += 3; bend = 1.16; }
+    if (m.crack && Math.random() < m.crack) st += 7;
+    if (p.hiss) hiss(v, now + 0.004, 0.035, 0.1 * (v.vol || 1), 4200 * (v.size || 1), 1.2);
+    syl(v, now + (p.hiss ? 0.02 : 0.005), v.pitch * semi(st), p.vowel, step * 1.3, 1, bend, m.wob);
+    return true;
+  };
+  B.line = function (v, text, opt) {
+    if (!ready()) return 0;
+    opt = opt || {};
+    const ps = Array.from(String(text)).map(parse).filter(Boolean).slice(0, opt.max || 14);
+    if (!ps.length) return 0;
+    const t0 = A.ctx.currentTime + 0.02, step = opt.step || 0.056, m = MOOD[opt.mood] || MOOD.plain, ask = /\?[”"’']?\s*$/.test(text);
+    ps.forEach(function (p, i) {
+      const last = i === ps.length - 1;
+      syl(v, t0 + i * step, v.pitch * semi(tone(p, v, m) + (last && ask ? 4 : 0)), p.vowel, last ? step * 2.2 : step * 1.3, 1, last ? (ask ? 1.18 : 0.84) : 0.97, m.wob);
+    });
+    return ps.length * step + step * 1.2;
+  };
+  /* 감정 소리. when 은 지금부터 몇 초 뒤에 낼지 */
+  B.fx = function (v, name, when) {
+    if (!ready()) return 0;
+    const t = A.ctx.currentTime + 0.02 + (when || 0), f = v.pitch;
+    if (name === 'cry') {
+      /* 흐윽, 흐윽: 짧게 들이쉬고, 떨리며 떨어지는 소리. 뒤로 갈수록 느려지고 낮아진다 */
+      let at = t;
+      for (let k = 0; k < 5; k++) {
+        hiss(v, at, 0.1, 0.16, 1500, 1.2, 2600);
+        syl(v, at + 0.1, f * semi(8 - k * 1.5), 'eu', 0.11, 0.9, 1.07, true);
+        syl(v, at + 0.2, f * semi(7 - k * 1.5), k % 2 ? 'eo' : 'u', 0.26 + k * 0.03, 1, 0.74, true);
+        at += 0.5 + k * 0.07;
+      }
+      return at - t + 0.1;
+    }
+    if (name === 'joy') {
+      /* 하핫: 빠르게 올라가는 밝은 소리 */
+      [0, 4, 7, 12].forEach(function (st, i) { syl(v, t + i * 0.085, f * semi(st + 3), i % 2 ? 'i' : 'a', 0.09, 0.95, 1.04); });
+      syl(v, t + 0.36, f * semi(14), 'a', 0.26, 1, 1.1);
+      return 0.7;
+    }
+    if (name === 'laugh') {
+      /* 허, 허: 마른 웃음 */
+      [0, -2, -4].forEach(function (st, i) {
+        hiss(v, t + i * 0.17, 0.05, 0.12, 2400, 1);
+        syl(v, t + i * 0.17 + 0.03, f * semi(st + 2), 'eo', 0.1, 0.8 - i * 0.15, 0.9);
+      });
+      return 0.6;
+    }
+    if (name === 'sigh') {
+      hiss(v, t, 0.62, 0.2, 2200, 0.8, 700);
+      syl(v, t + 0.05, f * semi(2), 'eo', 0.5, 0.35, 0.66);
+      return 0.7;
+    }
+    if (name === 'gasp') {
+      hiss(v, t, 0.2, 0.2, 1200, 1, 3600);
+      syl(v, t + 0.17, f * semi(6), 'eo', 0.09, 0.8, 1.1);
+      return 0.35;
+    }
+    return 0;
+  };
 })();
 
 /* ───── engine/50-pose-ending.js ───── */
@@ -6475,7 +6722,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* ───── engine/55-pause.js ───── */
 /* ═══ 데스 파친코 엔진 55 · 일시정지 ═══
-   Esc(또는 화면 오른쪽 아래의 || 단추)를 누르면 게임이 멈추고 메뉴가 뜬다: 돌아가기, 다시 시작, 배경음과 효과음의 크기.
+   Esc(또는 화면 오른쪽 아래의 || 단추)를 누르면 게임이 멈추고 메뉴가 뜬다: 돌아가기, 다시 시작, 배경음과 효과음의 크기, 소리 켬/끔.
+   || 단추의 왼쪽에는 스피커 단추가 있다: 누르면 모든 소리가 꺼지고(음소거), 다시 누르면 켜진다. M 키도 같다. 그 기기에 기억된다.
    멈춘 동안에는 자판 입력이 게임으로 넘어가지 않고, 영상과 목소리가 멈춘다. 방송 장면은 dp:resume 을 기다렸다가 다음 문장으로 넘어간다.
    사무실에서 물건을 들여다보는 중에는 Esc가 물건을 내려놓는 데 먼저 쓰인다.
    위아래 키로 고르고, 좌우 키로 소리 크기를 바꾸고, Enter로 누른다. */
@@ -6485,7 +6733,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if (typeof document === 'undefined') return;
   const $ = jQuery, A = DP.audio;
   DP.paused = false;
-  let $m = null, $btn = null, sel = 0, asking = false, held = [];
+  let $m = null, $btn = null, $mute = null, sel = 0, asking = false, held = [];
+  const ICON = {
+    on: '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 4h3l4-3.5v11L4 8H1z"/><path d="M10.5 3.6c1.5 1.3 1.5 3.5 0 4.8M12.8 1.6c2.8 2.5 2.8 6.3 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>',
+    off: '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 4h3l4-3.5v11L4 8H1z"/><path d="M11 3.2l5.6 5.6M16.6 3.2L11 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>'
+  };
+  const paintMute = function () {
+    if ($mute) $mute.html(A.muted ? ICON.off : ICON.on).toggleClass('off', A.muted).attr('aria-label', A.muted ? '소리 켜기' : '소리 끄기').attr('aria-pressed', A.muted ? 'true' : 'false');
+    if ($m && DP.paused) paint();
+  };
 
   const bar = (n) => '[' + '#'.repeat(n) + '-'.repeat(10 - n) + ']';
   const vol = (k, label) => '<div class="pz-item pz-vol" data-k="' + k + '"><span class="pz-label">' + label + '</span>' +
@@ -6498,7 +6754,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<button type="button" class="pz-item" data-k="yes">예</button><button type="button" class="pz-item" data-k="no">아니오</button>');
     } else {
       $list.html('<button type="button" class="pz-item" data-k="resume">돌아가기</button><button type="button" class="pz-item" data-k="restart">다시 시작</button>' +
-        vol('bgm', '배경음') + vol('sfx', '효과음'));
+        vol('bgm', '배경음') + vol('sfx', '효과음') +
+        '<button type="button" class="pz-item" data-k="mute">소리 ' + (A.muted ? '[꺼짐]' : '[켜짐]') + '</button>');
     }
     const $items = $list.find('.pz-item');
     sel = Math.max(0, Math.min($items.length - 1, sel));
@@ -6513,6 +6770,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   const act = function (k) {
     if (k === 'resume') close();
+    else if (k === 'mute') { A.setMute(!A.muted); DP.sfx.pick(); paint(); }
     else if (k === 'restart') { asking = true; sel = 1; DP.sfx.pick(); paint(); }
     else if (k === 'no') { asking = false; sel = 1; DP.sfx.pick(); paint(); }
     else if (k === 'yes') {
@@ -6565,6 +6823,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* 자판: 게임의 어떤 처리보다도 먼저 받는다 */
   window.addEventListener('keydown', function (e) {
     if (!DP.paused) {
+      /* M: 음소거. 글을 적는 칸에서는 글자로 둔다 */
+      if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) {
+        A.setMute(!A.muted); DP.sfx.pick();
+        return;
+      }
       if (e.key !== 'Escape' || e.isComposing) return;
       if (document.querySelector('.office-zoom:not([hidden])')) return;
       e.preventDefault(); e.stopImmediatePropagation();
@@ -6587,8 +6850,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* 자판이 없는 기기를 위한 단추 */
   $(function () {
-    $btn = $('<button id="dp-menu" type="button" aria-label="일시정지">||</button>').appendTo(document.body);
+    const $sys = $('<div id="dp-sys"></div>').appendTo(document.body);
+    $mute = $('<button id="dp-mute" type="button"></button>').appendTo($sys);
+    $mute.on('click', function (e) { e.stopPropagation(); A.setMute(!A.muted); DP.sfx.pick(); this.blur(); });
+    $btn = $('<button id="dp-menu" type="button" aria-label="일시정지">||</button>').appendTo($sys);
     $btn.on('click', function (e) { e.stopPropagation(); open(); });
+    $(document).on('dp:mute', paintMute);
+    paintMute();
   });
 })();
 
@@ -6772,7 +7040,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1475,545],"bottom":[1475,835],"knob":[94,94],"arm":27}};
-setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1.mp4","end-0-2.mp4","end-1-1.mp4","end-1-2.mp4","end-2-1.mp4","end-2-2.mp4","end-2-3.mp4","end-3-1.mp4","end-3-2.mp4","end-3-3.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3.mp4","end-5-1.mp4","end-7-1.mp4","end-7-2.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","office-calendar.jpg","office-frame-back-open.jpg","office-frame-back.jpg","office-frame.json","office-id.jpg","office-key.png","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
+setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1-idle.mp4","end-0-1.mp4","end-0-2-idle.mp4","end-0-2.mp4","end-1-1-idle.mp4","end-1-1.mp4","end-1-2-idle.mp4","end-1-2.mp4","end-2-1-idle.mp4","end-2-1.mp4","end-2-2-idle.mp4","end-2-2.mp4","end-2-3-idle.mp4","end-2-3.mp4","end-3-1-idle.mp4","end-3-1.mp4","end-3-2-idle.mp4","end-3-2.mp4","end-3-3-idle.mp4","end-3-3.mp4","end-4-1-idle.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3-idle.mp4","end-4-3.mp4","end-5-1-idle.mp4","end-5-1.mp4","end-7-1-idle.mp4","end-7-1.mp4","end-7-2-idle.mp4","end-7-2.mp4","end-7-3-idle.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5-idle.mp4","end-7-5.mp4","end-7-6-idle.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","me-04be6c9b.mp3","me-092cb876.mp3","me-1963d053.mp3","me-2c4ac2ac.mp3","me-2fa3e60b.mp3","me-338dc0f4.mp3","me-4ad2f74a.mp3","me-512394aa.mp3","me-52105f86.mp3","me-5441bd7e.mp3","me-55120a12.mp3","me-65a5469f.mp3","me-69a9b44b.mp3","me-77e74375.mp3","me-844a4661.mp3","me-8b805d6c.mp3","me-8f7788c5.mp3","me-91f20e37.mp3","me-92363a12.mp3","me-93189ec3.mp3","me-95fdf042.mp3","me-a03000e9.mp3","me-a5abce8a.mp3","me-a695d9b5.mp3","me-ab038e0a.mp3","me-ae29d7de.mp3","me-b0decbb9.mp3","me-c0252612.mp3","me-ca777cfb.mp3","me-ddf4eff5.mp3","me-e39bb42b.mp3","me-e3f05a22.mp3","me-eb575ff8.mp3","me-edc1f1dc.mp3","me-f1857826.mp3","me-f8bda939.mp3","me-fd47dce2.mp3","me-fd9b1ad3.mp3","me-ffba830d.mp3","office-calendar.jpg","office-frame-back-open.jpg","office-frame-back.jpg","office-frame.json","office-id.jpg","office-key.png","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
 setup.DP.TRACKS = {"end-hand":{"face":[[0,0.4124,0.4018,0.1586,6.5,0.27],[0.083,0.4032,0.3225,0.1288,7.2,0.424],[0.167,0.4274,0.3383,0.1523,8.5,0.579],[0.25,0.436,0.3581,0.1383,6.3,0.733],[0.333,0.4442,0.3752,0.1375,2.8,0.886],[0.417,0.4417,0.3778,0.1411,4.8,1],[0.5,0.4357,0.3723,0.1471,2.8,1],[0.583,0.4358,0.3657,0.1583,2.2,1],[0.667,0.434,0.3615,0.1527,1.9,1],[0.75,0.4409,0.3784,0.1508,0.2,1],[0.833,0.44,0.3647,0.1485,1.8,1],[0.917,0.4446,0.3662,0.1413,1.1,1],[1,0.4374,0.3592,0.1531,2.2,1],[1.083,0.4413,0.3562,0.1461,-0.5,1],[1.167,0.4436,0.3621,0.1413,-1.1,1],[1.25,0.4485,0.3649,0.149,-0.1,1],[1.333,0.4342,0.359,0.1506,6,1],[1.417,0.4447,0.3717,0.1504,2.1,1],[1.5,0.4401,0.3669,0.159,0.5,1],[1.583,0.4545,0.3649,0.1363,-2.9,1],[1.667,0.4532,0.3641,0.144,-1.3,1],[1.75,0.4546,0.364,0.1397,-2.3,1],[1.833,0.4434,0.365,0.1453,3.6,1],[1.917,0.4376,0.3699,0.1505,3.2,1],[2,0.4414,0.3606,0.1478,0.7,1],[2.083,0.4503,0.3682,0.1439,1.3,1],[2.167,0.4533,0.3669,0.1372,0.2,1],[2.25,0.4535,0.3596,0.1546,-2.3,1],[2.333,0.4567,0.3706,0.1523,-0.6,1],[2.417,0.4571,0.372,0.1461,0.1,1],[2.5,0.4605,0.3705,0.1435,1.9,1],[2.583,0.4606,0.3682,0.1518,-3.1,1],[2.667,0.4631,0.3654,0.144,-1.3,1],[2.75,0.4632,0.3523,0.1466,-1.1,1],[2.833,0.4625,0.3606,0.1543,1,1],[2.917,0.4659,0.3628,0.1478,-0.8,1],[3,0.4599,0.3613,0.1436,1.4,1],[3.083,0.466,0.3653,0.1416,2.1,1],[3.167,0.4635,0.3631,0.1525,-0.5,1],[3.25,0.4588,0.3631,0.1573,0.2,1],[3.333,0.4572,0.3561,0.1529,-0.1,1],[3.417,0.4676,0.3645,0.1503,1.3,1],[3.5,0.4643,0.3565,0.1461,2.1,1],[3.583,0.4571,0.3695,0.1593,4.8,1],[3.667,0.4529,0.3644,0.1563,3.5,1],[3.75,0.4573,0.3706,0.1591,3.2,1],[3.833,0.4536,0.3655,0.1619,2.8,1],[3.917,0.4643,0.3665,0.1465,1,1],[4,0.4582,0.3688,0.1544,2.5,1],[4.083,0.4532,0.3688,0.1451,3.9,1],[4.167,0.4579,0.368,0.1443,2.3,1],[4.25,0.4473,0.3576,0.1614,3.7,1],[4.333,0.4459,0.3649,0.158,3.1,1],[4.417,0.4425,0.3701,0.1618,2.5,1],[4.5,0.4485,0.3692,0.1606,0.7,1],[4.583,0.4502,0.3647,0.1521,2.4,1],[4.667,0.4487,0.3661,0.1556,2,1],[4.75,0.4508,0.3678,0.1587,5.6,1],[4.833,0.4434,0.3665,0.1573,4.3,1],[4.917,0.4477,0.3709,0.1514,4.6,0.829],[5,0.4539,0.3719,0.1517,5,0.644],[5.083,0.4471,0.3782,0.1676,7.9,0.46],[5.167,0.4485,0.3828,0.1712,9,0.273],[5.25,0.4577,0.4009,0.1968,8,0.089],[5.333,0.4577,0.4009,0.1968,8,0],[5.417,0.4577,0.4009,0.1968,8,0],[5.5,0.4577,0.4009,0.1968,8,0],[5.583,0.4577,0.4009,0.1968,8,0],[5.667,0.4577,0.4009,0.1968,8,0],[5.75,0.4577,0.4009,0.1968,8,0],[5.833,0.4577,0.4009,0.1968,8,0],[5.917,0.4577,0.4009,0.1968,8,0],[6,0.4577,0.4009,0.1968,8,0]]},"end-rest":{"face":[[0,0.5016,0.6572,0.1727,-5.9,0.27],[0.083,0.4957,0.6578,0.169,3.2,0.424],[0.167,0.4978,0.6512,0.1702,-0.7,0.579],[0.25,0.5027,0.6557,0.173,3,0.733],[0.333,0.504,0.6538,0.1713,2.5,0.886],[0.417,0.502,0.661,0.1841,5,1],[0.5,0.5023,0.6589,0.1796,4.6,1],[0.583,0.5052,0.651,0.182,3.5,1],[0.667,0.5055,0.6437,0.1849,-4.6,1],[0.75,0.5016,0.6448,0.1767,-6.9,1],[0.833,0.5054,0.6405,0.1768,1.7,1],[0.917,0.5026,0.635,0.1737,1.8,1],[1,0.5076,0.6454,0.1733,5.7,1],[1.083,0.5044,0.6198,0.1829,-0.8,1],[1.167,0.5105,0.6132,0.1841,1.1,1],[1.25,0.4985,0.5933,0.1815,-4.1,1],[1.333,0.4988,0.5757,0.1741,-6.3,1],[1.417,0.5012,0.5737,0.1779,-4.8,1],[1.5,0.4974,0.5646,0.1739,-4.3,1],[1.583,0.5018,0.5447,0.1789,-2.7,1],[1.667,0.4963,0.5375,0.1736,1.5,1],[1.75,0.5011,0.5114,0.1772,-1.7,1],[1.833,0.4984,0.4911,0.1813,-2.2,1],[1.917,0.5008,0.4774,0.1803,-3.7,1],[2,0.5028,0.4677,0.168,-2.3,1],[2.083,0.4993,0.4433,0.1768,-2.5,1],[2.167,0.4987,0.4375,0.1716,-4,1],[2.25,0.5013,0.4156,0.1784,-7.2,1],[2.333,0.4957,0.3968,0.1878,-5.4,1],[2.417,0.4997,0.3772,0.1785,-0.7,1],[2.5,0.4937,0.3477,0.1703,-7.8,1],[2.583,0.4985,0.34,0.1706,1.2,1],[2.667,0.5074,0.3289,0.1822,6.5,1],[2.75,0.5022,0.2814,0.1761,-8.2,1],[2.833,0.5108,0.2695,0.1856,-4.4,1],[2.917,0.4978,0.262,0.1786,-5.9,1],[3,0.4896,0.2446,0.1623,-2.5,1],[3.083,0.5004,0.221,0.1653,-5.8,1],[3.167,0.5106,0.2238,0.1711,6.4,1],[3.25,0.5045,0.1931,0.1617,-0.9,1],[3.333,0.5005,0.1858,0.1515,1.1,1],[3.417,0.503,0.1724,0.1484,-9.5,1],[3.5,0.5017,0.1778,0.1302,-6.8,0.893],[3.583,0.4994,0.1833,0.1073,-13.4,0.596],[3.667,0.5004,0.1887,0.0951,-3.3,0],[3.75,0.4977,0.1749,0.076,-11,0],[3.833,0.4989,0.1635,0.0752,-20,0],[3.917,0.5012,0.1637,0.0883,9.3,0],[4,0.5012,0.1637,0.0883,9.3,0],[4.083,0.4636,0.5609,0.0906,-81.2,0],[4.167,0.5235,0.6522,0.0535,19.8,0],[4.25,0.4737,0.5935,0.0855,66.7,0],[4.333,0.4737,0.5935,0.0855,66.7,0],[4.417,0.4737,0.5935,0.0855,66.7,0],[4.5,0.4737,0.5935,0.0855,66.7,0],[4.583,0.4737,0.5935,0.0855,66.7,0],[4.667,0.4737,0.5935,0.0855,66.7,0],[4.75,0.4737,0.5935,0.0855,66.7,0],[4.833,0.4737,0.5935,0.0855,66.7,0],[4.917,0.4737,0.5935,0.0855,66.7,0],[5,0.4737,0.5935,0.0855,66.7,0],[5.083,0.4737,0.5935,0.0855,66.7,0],[5.167,0.4737,0.5935,0.0855,66.7,0],[5.25,0.4737,0.5935,0.0855,66.7,0],[5.333,0.4737,0.5935,0.0855,66.7,0],[5.417,0.4737,0.5935,0.0855,66.7,0],[5.5,0.4737,0.5935,0.0855,66.7,0],[5.583,0.4737,0.5935,0.0855,66.7,0],[5.667,0.4737,0.5935,0.0855,66.7,0],[5.75,0.4737,0.5935,0.0855,66.7,0],[5.833,0.4737,0.5935,0.0855,66.7,0],[5.917,0.4737,0.5935,0.0855,66.7,0],[6,0.4737,0.5935,0.0855,66.7,0]]},"end-wings":{"face":[[0,0.4561,0.376,0.1537,10.8,0.27],[0.083,0.4524,0.3197,0.1404,12.7,0.424],[0.167,0.4686,0.3086,0.1464,10.6,0.579],[0.25,0.4649,0.3026,0.1338,-3,0.733],[0.333,0.4602,0.3002,0.1448,-7.7,0.886],[0.417,0.4392,0.3106,0.1397,-12.7,1],[0.5,0.4473,0.3305,0.1436,-17.9,1],[0.583,0.466,0.3038,0.1422,-9.5,1],[0.667,0.4767,0.2854,0.1214,-11.8,1],[0.75,0.4493,0.2915,0.1367,-15.1,1],[0.833,0.4424,0.3032,0.1386,-16.8,1],[0.917,0.4569,0.2807,0.132,-13,1],[1,0.4553,0.2855,0.1371,-6.8,1],[1.083,0.4837,0.2456,0.1327,-7.4,1],[1.167,0.4589,0.2579,0.1269,-11.8,1],[1.25,0.4691,0.3071,0.1377,-7.4,1],[1.333,0.4772,0.3047,0.1412,-0.8,1],[1.417,0.4755,0.3038,0.1471,-9.1,1],[1.5,0.47,0.2907,0.1497,-10.3,1],[1.583,0.462,0.3201,0.152,-8.9,1],[1.667,0.4647,0.3183,0.1465,-9.3,1],[1.75,0.4585,0.3089,0.145,-13.2,1],[1.833,0.4835,0.2773,0.1443,-7.5,1],[1.917,0.4733,0.2943,0.1427,-5.6,1],[2,0.4775,0.305,0.1442,-2.5,1],[2.083,0.4705,0.3175,0.1443,-12.8,1],[2.167,0.4856,0.2929,0.1384,-10.3,1],[2.25,0.4869,0.3242,0.1355,-9.1,1],[2.333,0.4854,0.3078,0.1362,-12,1],[2.417,0.4783,0.3181,0.1427,-4.4,1],[2.5,0.3236,0.8864,0.1813,58.5,0],[2.583,0.4681,0.3064,0.1323,-11.7,1],[2.667,0.4886,0.3299,0.1378,-12.6,1],[2.75,0.4679,0.3221,0.1441,-14.9,1],[2.833,0.4758,0.3231,0.1357,-15,1],[2.917,0.4764,0.3282,0.1365,-18.9,1],[3,0.4826,0.3135,0.1396,-12.3,1],[3.083,0.4915,0.2892,0.1338,-3.8,1],[3.167,0.4833,0.2904,0.1341,-6.4,1],[3.25,0.5023,0.2781,0.1383,-1,1],[3.333,0.5095,0.2903,0.1352,0.2,1],[3.417,0.5309,0.2714,0.1301,3.1,1],[3.5,0.4867,0.2763,0.1408,5.4,1],[3.583,0.4833,0.2962,0.1366,7.9,1],[3.667,0.5104,0.2947,0.1485,4.5,1],[3.75,0.4803,0.2909,0.1338,-3.9,1],[3.833,0.5071,0.2832,0.1357,2.4,1],[3.917,0.4929,0.294,0.1324,-1.7,1],[4,0.4982,0.2962,0.1253,-10,1],[4.083,0.4893,0.3025,0.1239,-3.7,1],[4.167,0.5253,0.2931,0.1269,4,1],[4.25,0.5191,0.2992,0.1324,9.2,1],[4.333,0.5292,0.3034,0.1287,8.2,1],[4.417,0.5042,0.3019,0.1343,6.4,1],[4.5,0.4979,0.305,0.1294,-4,1],[4.583,0.4934,0.3079,0.1332,-1.2,1],[4.667,0.5048,0.3067,0.1331,2.6,1],[4.75,0.5202,0.3042,0.136,-0.5,1],[4.833,0.5199,0.2932,0.1327,0.3,0.882],[4.917,0.5448,0.286,0.1286,0.9,0.696],[5,0.4925,0.2768,0.1223,5.4,0.511],[5.083,0.5091,0.2852,0.1242,1.2,0.327],[5.167,0.5044,0.2663,0.1161,16.7,0.14],[5.25,0.5044,0.2663,0.1161,16.7,0],[5.333,0.5044,0.2663,0.1161,16.7,0],[5.417,0.5044,0.2663,0.1161,16.7,0],[5.5,0.5044,0.2663,0.1161,16.7,0],[5.583,0.5044,0.2663,0.1161,16.7,0],[5.667,0.5044,0.2663,0.1161,16.7,0],[5.75,0.5044,0.2663,0.1161,16.7,0],[5.833,0.5044,0.2663,0.1161,16.7,0],[5.917,0.5044,0.2663,0.1161,16.7,0],[6,0.5044,0.2663,0.1161,16.7,0]]}};
 setup.DP.LAYOUTS = {"office-frame":{"size":[1200,900],"dial":[[473,481,70,43],[565,481,70,43],[657,481,70,43]],"key":[477,434,246,109]}};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
@@ -6901,21 +7169,22 @@ setup.DP.office = {
 setup.DP.calls = {
   "통화 1": {
     who: "0412-7730 · 오세린",
+    voice: { pitch: 250, size: 1.12, cps: 32 },
     steps: [
       { ring: 2 },
       { them: "여보세요?" },
       { pick: [{ t: "안녕하십니까, 제7관할 추첨청입니다. 오세린 님 본인 맞으십니까?" }] },
       { them: "네, 전데요. ……추첨청이요?" },
       { pick: [{ t: "축하드립니다. 이번 회차 도전권에 당첨되셨습니다." }] },
-      { note: "수화기 너머가 조용해진다. 그리고, 우는 소리." },
-      { them: "아. 아, 감사합니다. 감사합니다. 이백 년을 기다렸어요." },
+      { note: "수화기 너머가 조용해진다. 그리고, 우는 소리.", fx: "cry", fxDelay: 1300 },
+      { them: "아. 아, 감사합니다. 감사합니다. 이백 년을 기다렸어요.", mood: "cry", fxEnd: "joy" },
       { pick: [{ t: "입장 패는 등록하신 주소로 발송됩니다. 미로는 7일 뒤 저녁에 열립니다." }] },
       { them: "저기, 그런데요. 나올 수 있는 건 한 명뿐이라면서요." },
       { pick: [
         { t: "네. 한 달에 한 분입니다. 나머지 분들은 회복 후 귀가하십니다." },
         { t: "……네. 50분 중 한 분입니다." }
       ] },
-      { them: "그래도 갈게요. 가야죠. 50명 안에 든 것만 해도 어디예요." },
+      { them: "그래도 갈게요. 가야죠. 50명 안에 든 것만 해도 어디예요.", mood: "bright" },
       { pick: [{ t: "만족스러운 마침표를 찍으시길 바랍니다." }] },
       { hang: true },
       { note: "‘축하드립니다.’ 하루에 스무 번쯤 하는 말이다. 넉 달 전에는 한 번, 아는 사람에게 했다." },
@@ -6924,13 +7193,14 @@ setup.DP.calls = {
   },
   "통화 2": {
     who: "0007-1164 · 편도진",
+    voice: { pitch: 116, size: 0.9, cps: 27 },
     steps: [
       { ring: 1 },
-      { them: "아, 추첨청. 또 됐어요?" },
+      { them: "아, 추첨청. 또 됐어요?", fx: "sigh", mood: "low" },
       { pick: [{ t: "축하드립니다. 이번 회차 도전권에 당첨되셨습니다." }] },
       { them: "일곱 번째예요. 여섯 번 들어가서 여섯 번 회복됐죠. 그쪽은 들어가 본 적 없죠?" },
       { pick: [{ t: "직원은 응모할 수 없습니다." }, { t: "……없습니다." }] },
-      { them: "다행인 줄 알아요. 거긴 죽는 것보다 힘들어요. 죽으러 가는 길인데. 웃기죠." },
+      { them: "다행인 줄 알아요. 거긴 죽는 것보다 힘들어요. 죽으러 가는 길인데. 웃기죠.", fxEnd: "laugh" },
       { them: "하나 알려 줄까요. 층마다 시험이 있어요. 그걸 치러야 아래로 가는 셔터가 열려요. 처음 온 사람들은 그걸 몰라서 첫 층에서 헤매다 끝나요." },
       { pick: [{ t: "만족스러운 마침표를 찍으시길 바랍니다." }] },
       { them: "그 말도 일곱 번째 듣네요. 이번엔 끝까지 가요." },
@@ -6940,6 +7210,7 @@ setup.DP.calls = {
   },
   "통화 3": {
     who: "0457-2291 · 한서윤",
+    voice: { pitch: 205, size: 1.05, cps: 35 },
     steps: [
       { ring: 3 },
       { them: "네, 여보세요." },
@@ -7038,7 +7309,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;found&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;pc 47 &quot;통화 1&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;&lt;talk &quot;준비 2&quot;&gt;&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다.&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“대리 수령이시네요. 여기 서명요.”&lt;/p&gt;
+&lt;p class=&quot;say&quot; data-pitch=&quot;150&quot;&gt;“대리 수령이시네요. 여기 서명요.”&lt;/p&gt;
 &lt;p&gt;묻는 건 그게 전부다.&lt;/p&gt;
 &lt;p&gt;입장 패. 손바닥만 한 금속판이다.&lt;/p&gt;
 &lt;p class=&quot;obj&quot;&gt;0457-2291 · 응모 41년 차 · 지급 구슬 410개&lt;/p&gt;
@@ -7046,12 +7317,12 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;서랍에 넣는다.&lt;/p&gt;
 &lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="10" name="준비 2" tags="scene-008" position="150,150" size="100,100">&lt;&lt;talk &quot;준비 3&quot;&gt;&gt;
 &lt;p&gt;나흘 뒤. 내 자리 전화가 먼저 울린다.&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“저기, 며칠 전에 전화 주신 분 맞죠. 추첨청.”&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“그 뒤로 아무 연락이 없어서요. 그거, 정리된 거죠?”&lt;/p&gt;
+&lt;p class=&quot;say&quot; data-pitch=&quot;205&quot; data-phone=&quot;1&quot;&gt;“저기, 며칠 전에 전화 주신 분 맞죠. 추첨청.”&lt;/p&gt;
+&lt;p class=&quot;say&quot; data-pitch=&quot;205&quot; data-phone=&quot;1&quot;&gt;“그 뒤로 아무 연락이 없어서요. 그거, 정리된 거죠?”&lt;/p&gt;
 &lt;p class=&quot;pick&quot; data-flag=&quot;lied&quot; data-val=&quot;1&quot;&gt;“네. 착오로 확인되어 정리되었습니다.”&lt;/p&gt;
 &lt;p class=&quot;pick&quot; data-flag=&quot;lied&quot; data-val=&quot;0&quot;&gt;“……확인 중입니다. 곧 정리됩니다.”&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“다행이다. 사실 그날 밤에 잠이 안 왔어요. 제가 그런 걸 신청했을 리가 없는데, 자꾸 뭔가 떠오를 것 같아서.”&lt;/p&gt;
-&lt;p class=&quot;say&quot;&gt;“아니에요, 별거 아니에요. 수고하세요.”&lt;/p&gt;
+&lt;p class=&quot;say&quot; data-pitch=&quot;205&quot; data-phone=&quot;1&quot;&gt;“다행이다. 사실 그날 밤에 잠이 안 왔어요. 제가 그런 걸 신청했을 리가 없는데, 자꾸 뭔가 떠오를 것 같아서.”&lt;/p&gt;
+&lt;p class=&quot;say&quot; data-pitch=&quot;205&quot; data-phone=&quot;1&quot;&gt;“아니에요, 별거 아니에요. 수고하세요.”&lt;/p&gt;
 &lt;p&gt;수화기를 내려놓는다. 서랍 속에서 금속판이 차갑다.&lt;/p&gt;
 &lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="준비 3" tags="scene-009" position="275,150" size="100,100">&lt;&lt;talk &quot;미로&quot;&gt;&gt;
 &lt;p&gt;7일째 저녁. 퇴근 카드를 찍는다.&lt;/p&gt;
