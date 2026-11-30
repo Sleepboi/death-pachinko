@@ -1319,14 +1319,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media (hover: none) { #dp-skip, #dp-skip:focus { padding: 7px 11px; font-size: 14px; } }
 /* 가로로 눕힌 휴대폰의 사무실: 단추를 세로로 쌓아 방 사진 옆의 검은 띠에 둔다(서랍을 가리지 않게) */
 @media (orientation: landscape) and (max-height: 520px) { body:has(.office) #dp-sys { flex-direction: column; align-items: stretch; } }
-/* 설명패: 미술관의 작품 설명처럼. 흰 판, 가는 고딕, 넉넉한 여백 */
-.plq { margin: 0.1em 0 0.7em; padding: 0.8em 1.2em 0.7em; background: #f8f7f2; color: #1b1b1b; font-family: "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif; font-size: 0.82em; line-height: 1.55; letter-spacing: 0; text-shadow: none; box-shadow: 0 0 0 1px #d9d7cf, 3px 5px 0 #0008; animation: none; }
-.plq h4 { margin: 0; font-size: 1.35em; font-weight: 700; letter-spacing: 0.02em; }
-.plq small { display: block; color: #6c6b66; font-size: 0.86em; }
-.plq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.6em; margin: 0.55em 0 0.5em; padding: 0.55em 0; border-top: 1px solid #1b1b1b; border-bottom: 1px solid #c9c7bf; }
-.plq-two b { display: block; font-size: 1.12em; color: #1b1b1b; } .plq h4 { color: #1b1b1b; } .plq-two i { display: block; margin-bottom: 0.45em; color: #6c6b66; font-style: italic; font-size: 0.86em; }
-.dp-maze .dp-text .plq p, .plq p { margin: 0; }
-@media (max-width: 560px) { .plq-two { grid-template-columns: 1fr; gap: 0.8em 0; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+/* ══ 7층의 표지판 ══ 다가서면 판만 크게 보인다. 반은 천사(흰 바탕), 반은 악마(검은 바탕). 법랑을 입힌 철판처럼: 번들거림, 긁힌 자국, 네 귀의 나사, 귀퉁이의 녹 */
+.dp-maze.in-sign .dp-cv { filter: blur(3px) brightness(0.55); }
+.dp-maze.in-sign .dp-sub, .dp-maze.in-sign .dp-ctl { display: none; }
+.dp-sign { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(ellipse at center, #0b0c0d66, #050607c9); cursor: zoom-out; animation: office-look-in .23s ease-out both; }
+.sg { position: relative; width: min(92vw, 620px, calc(72dvh * 1.42)); cursor: default; filter: drop-shadow(5px 16px 20px #000c); }
+.sg-plate { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 2.4% / 3.6%; border: 3px solid #101012; container-type: inline-size; font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; text-shadow: none; }
+.sg-plate::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0.5cqw #ffffff3d, inset 0 0 3cqw #00000059;
+  background: linear-gradient(114deg, #fff0 28%, #ffffff47 40%, #ffffff12 46%, #fff0 58%), repeating-linear-gradient(101deg, #0000 0 5.7cqw, #0000000d 5.7cqw 5.9cqw), repeating-linear-gradient(83deg, #0000 0 9.3cqw, #ffffff14 9.3cqw 9.45cqw),
+    radial-gradient(circle at 3% 97%, #8a4f1a8c 0 3%, #8a4f1a2b 7%, #0000 12%), radial-gradient(circle at 98% 4%, #8a4f1a66 0 2%, #0000 9%); }
+.sg-half { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9cqw; min-width: 0; padding: 3.5cqw 2.5cqw 3cqw; text-align: center; }
+.sg-half.angel { background: #f1efe7; color: #131315; } .sg-half.devil { background: #131315; color: #f1efe7; }
+.sg-ico { display: block; width: 27cqw; aspect-ratio: 120 / 104; font-style: normal; } .sg-ico svg { display: block; width: 100%; height: 100%; }
+.sg-ico.pic { aspect-ratio: 1; width: 25cqw; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.sg-plate .sg-half b, .sg-plate .sg-half span, .sg-plate .sg-half small, .sg-plate .sg-half em, .sg-plate .sg-half i { color: inherit; }
+.sg-plate .sg-half b { font-size: 7.4cqw; font-weight: 900; line-height: 1.1; }
+.sg-half span { font-size: 3.7cqw; font-weight: 700; line-height: 1.2; }
+.sg-half small { font-size: 2.7cqw; opacity: 0.66; }
+.sg-half em { margin-top: 0.4cqw; font-style: normal; font-size: 9.5cqw; font-weight: 900; line-height: 0.9; }
+.sg-screw { position: absolute; z-index: 2; width: 2.4cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f4f0, #9a9b9f 55%, #4a4b50); box-shadow: 0 0.3cqw 0.4cqw #0009; }
+.sg-screw::after { content: ""; position: absolute; left: 18%; right: 18%; top: 44%; height: 12%; background: #2a2b2f; transform: rotate(38deg); }
+.sg-screw:nth-of-type(1) { left: 2.2cqw; top: 2.2cqw; } .sg-screw:nth-of-type(2) { right: 2.2cqw; top: 2.2cqw; } .sg-screw:nth-of-type(3) { left: 2.2cqw; bottom: 2.2cqw; } .sg-screw:nth-of-type(4) { right: 2.2cqw; bottom: 2.2cqw; }
+.sg-post { width: 3.4%; height: min(9dvh, 70px); margin: -2px auto 0; background: linear-gradient(90deg, #17181b, #55575d 45%, #1d1e21); }
+@media (prefers-reduced-motion: reduce) { .dp-sign { animation: none; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -2613,19 +2628,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const puff = Math.sin(Math.PI * fu) * Math.sin(Math.PI * fv);
         const lit = 0.25 + 0.75 * Math.pow(puff, 0.6) + (fu - 0.5) * 0.25 + (fbm(x, y, seed) - 0.5) * 0.25;
         c = mix(dark, light, Math.max(0, Math.min(1, puff < 0.06 ? 0.05 : lit)));
-      } else if (kind === 'plaster') {
-        /* 미술관의 흰 벽: 고른 흰색에 아주 옅은 얼룩, 사람 키쯤에 이음매 한 줄, 맨 아래에 걸레받이 */
-        let k = 0.9 + (fbm(x, y, seed) - 0.5) * 0.14 + (hash(X, Y, seed + 5) - 0.5) * 0.03;
-        if (yi === 20 || xi === 0) k -= 0.1;
+      } else if (kind === 'plaster' || kind === 'plasterUp') {
+        /* 흰 백룸의 벽: 흰 벽지에 아주 옅은 세로 줄과 얼룩. 맨 아래 칸(plaster)에만 낮은 걸레받이가 있다 */
+        let k = 0.93 + (fbm(x, y, seed) - 0.5) * 0.08 + (hash(X, Y, seed + 5) - 0.5) * 0.025;
+        if (xi % 8 === 0) k -= 0.03;
         c = mix(dark, light, Math.max(0, Math.min(1, k)));
-        if (yi >= 59) c = mix([120, 120, 116], [168, 168, 162], yi === 59 ? 1 : 0.55);
-      } else if (kind === 'tile' || kind === 'panel') {
-        /* 바닥의 큰 타일, 천장의 조명판: 반 칸짜리 네모와 가는 줄눈. 천장은 한 칸 건너 한 칸이 불 켜진 판이다 */
-        const gx = xi % 32, gy = yi % 32, joint = gx === 0 || gy === 0;
-        let k = 0.78 + (fbm(x, y, seed) - 0.5) * 0.16 + (hash(X, Y, seed + 5) - 0.5) * 0.03;
-        if (kind === 'panel') k = ((xi >> 5) + (yi >> 5)) % 2 === 0 ? 1 : 0.62 + (fbm(x, y, seed) - 0.5) * 0.08;
-        else k += (1 - Math.min(1, Math.hypot(gx - 9, gy - 9) / 14)) * 0.16;   /* 타일마다 비친 불빛 */
-        c = mix(dark, light, Math.max(0, Math.min(1, joint ? k * 0.55 : k)));
+        if (kind === 'plaster' && yi >= 60) c = mix([186, 186, 180], [236, 236, 230], yi === 60 ? 0.1 : 0.9);
+      } else if (kind === 'carpet') {
+        /* 바닥: 빛바랜 흰 카펫. 결이 고르고 칸의 경계가 보이지 않는다 */
+        const k = 0.8 + (fbm(x, y, seed) - 0.5) * 0.16 + (hash(X, Y, seed + 5) - 0.5) * 0.12;
+        c = mix(dark, light, Math.max(0, Math.min(1, k)));
+      } else if (kind === 'panel') {
+        /* 천장: 네 조각으로 나뉜 흰 흡음판. 칸마다 한 조각이 켜진 형광등 판이다 */
+        const gx = xi % 32, gy = yi % 32, lamp = xi > 3 && xi < 29 && yi > 3 && yi < 29;
+        let k = lamp ? 1 : 0.74 + (hash(X, Y, seed + 5) - 0.5) * 0.08;
+        if (gx === 0 || gy === 0) k = 0.52;
+        if (lamp && (xi === 4 || xi === 28 || yi === 4 || yi === 28)) k = 0.62;
+        c = mix(dark, light, Math.max(0, Math.min(1, k)));
       } else if (kind === 'shutter' || kind === 'sealed') {
         const slat = yi % 8 === 7 ? 0.2 : 0.85 - (yi % 8) * 0.06;
         c = mix([20, 20, 24], [170, 170, 180], slat * (0.8 + 0.2 * fbm(x, y, seed)));
@@ -2656,10 +2675,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     { wall: ['quilt', [80, 14, 50], [230, 120, 170]], floor: ['flesh', [60, 10, 40], [170, 70, 120]], ceil: ['quilt', [30, 6, 20], [110, 50, 80]] },
     { wall: ['flesh', [60, 6, 6], [220, 60, 40]], floor: ['flesh', [40, 4, 4], [150, 30, 24]], ceil: ['flesh', [16, 2, 2], [80, 16, 12]] },
     { wall: ['quilt', [40, 44, 10], [190, 200, 90]], floor: ['quilt', [40, 30, 8], [160, 130, 60]], ceil: ['flesh', [14, 16, 4], [70, 80, 30]] },
-    /* 7층: 미술관 같은 흰 방. flat 이면 바깥벽도 안쪽 벽과 같은 밝기로 굽는다 */
-    { wall: ['plaster', [196, 196, 190], [252, 252, 248]], floor: ['tile', [150, 150, 144], [232, 232, 226]], ceil: ['panel', [176, 176, 170], [255, 255, 252]], flat: true }
+    /* 7층: 흰 백룸. 환하고, 텅 비었고, 천장이 높다. flat: 바깥벽도 같은 밝기로, 셔터도 하얗게 / up: 걸레받이 없는 위쪽 벽 / side: 옆면의 밝기(256이 같은 밝기) */
+    { wall: ['plaster', [216, 216, 210], [255, 255, 252]], floor: ['carpet', [198, 198, 190], [247, 247, 241]], ceil: ['panel', [204, 204, 198], [255, 255, 255]], flat: true, up: 'plasterUp', side: 244 }
   ];
   const cache = {};
+  /* 흰 방의 셔터: 같은 무늬를 하얗게 바랜 색으로 */
+  const pale = function (t) { const o = new Uint8Array(t.length); for (let k = 0; k < t.length; k++) o[k] = t[k] * 0.28 + 182; return o; };
   function looksFor(i) {
     if (cache[i]) return cache[i];
     const L = LOOKS[Math.max(0, Math.min(LOOKS.length - 1, i))];
@@ -2668,7 +2689,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       outer: L.flat ? surface(L.wall[0], L.wall[1], L.wall[2], 23 + i * 7) : surface(L.wall[0], mix(L.wall[1], [0, 0, 0], 0.4), mix(L.wall[2], [0, 0, 0], 0.4), 23 + i * 7),
       floor: surface(L.floor[0], L.floor[1], L.floor[2], 37 + i * 7),
       ceil: surface(L.ceil[0], L.ceil[1], L.ceil[2], 53 + i * 7),
-      shutter: surface('shutter', null, null, 3), sealed: surface('sealed', null, null, 5)
+      up: L.up ? surface(L.up, L.wall[1], L.wall[2], 11 + i * 7) : null, side: L.side || 200,
+      shutter: L.flat ? pale(surface('shutter', null, null, 3)) : surface('shutter', null, null, 3), sealed: L.flat ? pale(surface('sealed', null, null, 5)) : surface('sealed', null, null, 5)
     };
     return cache[i];
   }
@@ -2770,13 +2792,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       c.fillStyle = '#3c4048'; c.fillRect(9, 30, 3, 33); c.fillRect(52, 30, 3, 33); c.fillRect(9, 30, 9, 3); c.fillRect(46, 30, 9, 3);
     },
     /* 설명패: 가는 기둥 위에 기울어 놓인 흰 판. 제목 한 줄과 잔글씨 */
+    /* 표지판: 가는 기둥 위의 판. 반은 희고(천사) 반은 검다(악마) */
     placard: function (c, glow) {
-      c.fillStyle = '#26272b'; c.fillRect(30, 30, 4, 30); c.fillRect(20, 60, 24, 3);
-      c.fillStyle = '#26272b'; c.fillRect(8, 9, 48, 25);
-      c.fillStyle = '#fbfaf5'; c.fillRect(10, 11, 44, 21); glow(10, 11, 44, 21);
-      c.fillStyle = '#17181a'; c.fillRect(14, 15, 20, 3);
-      c.fillStyle = '#8a8c90'; c.fillRect(14, 21, 15, 1); c.fillRect(14, 24, 16, 1); c.fillRect(14, 27, 12, 1); c.fillRect(34, 21, 15, 1); c.fillRect(34, 24, 16, 1); c.fillRect(34, 27, 11, 1);
-      c.fillStyle = '#c8261c'; c.fillRect(46, 15, 4, 3);
+      c.fillStyle = '#26272b'; c.fillRect(30, 32, 4, 28); c.fillRect(20, 60, 24, 3);
+      c.fillStyle = '#101012'; c.fillRect(6, 7, 52, 29);
+      c.fillStyle = '#f4f2ea'; c.fillRect(8, 9, 24, 25); c.fillStyle = '#17171a'; c.fillRect(32, 9, 24, 25); glow(8, 9, 24, 25);
+      c.strokeStyle = '#17171a'; c.lineWidth = 1.6; c.beginPath(); c.arc(20, 19, 5.5, 0, 7); c.stroke(); c.beginPath(); c.ellipse(20, 11.5, 4.5, 1.4, 0, 0, 7); c.stroke();
+      c.strokeStyle = '#f4f2ea'; c.beginPath(); c.arc(44, 19, 5.5, 0, 7); c.stroke(); c.beginPath(); c.moveTo(39.5, 15); c.lineTo(39, 11); c.lineTo(42, 14); c.moveTo(48.5, 15); c.lineTo(49, 11); c.lineTo(46, 14); c.stroke();
+      c.fillStyle = '#17171a'; c.fillRect(13, 28, 14, 2); c.fillStyle = '#f4f2ea'; c.fillRect(37, 28, 14, 2);
     }
   };
   function deviceSet(no, on) { return bake(DEVICES[no], on); }
@@ -2803,6 +2826,86 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   for (let no = 1; no <= 6; no++) { DP.spriteOverride['term_' + no] = deviceSet(no, true); DP.spriteOverride['termoff_' + no] = deviceSet(no, false); }
   Object.keys(THINGS).forEach(function (k) { DP.spriteOverride[k] = bake(THINGS[k], true); });
 
+  /* ── 7층 벽의 큰 얼굴 ── 벽 세 칸 너비, 벽 전체 높이(두 칸)에 붙는 그림. 가운데 칸의 아래 절반이 입이고, 그 칸으로 걸어 들어간다.
+     angel: 데스 홀(입 안에서 금빛이 올라온다) / devil: 배출구(혀가 미끄럼틀이다)
+     media/hall-angel.jpg, hall-devil.jpg 가 있으면 빌드가 게임 파일 안에 넣어 주고(DP.EMBED) 그것을 쓴다. 없으면 여기서 그린 것이 나온다 */
+  const MT = 256, MW = MT * 3, MH = MT * 2, murals = {};
+  function paintFace(c, devil) {
+    const cx = 192, cy = 138, r = 108;
+    c.fillStyle = '#f6f5f0'; c.fillRect(0, 0, 384, 256);
+    /* 벽에서 솟은 덩어리: 아래로 지는 그림자, 흰 면, 엷은 윤곽 */
+    const raised = function (shape) {
+      c.save(); c.shadowColor = 'rgba(70,70,82,0.5)'; c.shadowBlur = 9; c.shadowOffsetY = 7; c.fillStyle = '#fdfdfb'; c.beginPath(); shape(); c.fill(); c.restore();
+      c.strokeStyle = '#b6b6b1'; c.lineWidth = 1.5; c.beginPath(); shape(); c.stroke();
+    };
+    if (devil) {
+      [1, -1].forEach(function (s) {
+        raised(function () { c.moveTo(cx + s * 96, 120); c.lineTo(cx + s * 184, 58); c.lineTo(cx + s * 172, 104); c.lineTo(cx + s * 189, 122); c.lineTo(cx + s * 164, 134); c.lineTo(cx + s * 177, 160); c.lineTo(cx + s * 150, 158); c.lineTo(cx + s * 152, 188); c.lineTo(cx + s * 100, 170); c.closePath(); });
+        raised(function () { c.moveTo(cx + s * 50, 54); c.quadraticCurveTo(cx + s * 60, 14, cx + s * 100, 4); c.quadraticCurveTo(cx + s * 100, 42, cx + s * 84, 76); c.closePath(); });
+      });
+    } else {
+      [1, -1].forEach(function (s) {
+        [[152, 94, 40, 15, -0.5], [158, 126, 36, 14, -0.15], [150, 156, 30, 12, 0.22]].forEach(function (f) { raised(function () { c.ellipse(cx + s * f[0], f[1], f[2], f[3], s * f[4], 0, 7); }); });
+      });
+    }
+    raised(function () { c.arc(cx, cy, r, 0, 7); });
+    const g = c.createRadialGradient(cx - 30, cy - 56, 10, cx, cy, r);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,120,132,0.2)');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+    if (!devil) {
+      c.save(); c.shadowColor = 'rgba(70,70,82,0.5)'; c.shadowBlur = 6; c.shadowOffsetY = 5; c.strokeStyle = '#fdfdfb'; c.lineWidth = 9; c.beginPath(); c.ellipse(cx, 16, 56, 9, 0, 0, 7); c.stroke(); c.restore();
+      c.strokeStyle = '#b6b6b1'; c.lineWidth = 1; c.beginPath(); c.ellipse(cx, 16, 61, 13.5, 0, 0, 7); c.stroke();
+    }
+    c.strokeStyle = '#56575e'; c.lineWidth = 6; c.lineCap = 'round';
+    [1, -1].forEach(function (s) {
+      c.beginPath();
+      if (devil) { c.moveTo(cx + s * 24, 98); c.lineTo(cx + s * 66, 80); c.stroke(); c.beginPath(); c.arc(cx + s * 46, 100, 10, 0.1, 3.0); }
+      else c.arc(cx + s * 46, 84, 18, 0.35, 2.8);
+      c.stroke();
+    });
+    /* 입: 가운데 칸의 아래 절반. 바닥에 닿아 있다 */
+    const mouth = function () { c.moveTo(136, 256); c.lineTo(136, 198); c.bezierCurveTo(136, 128, 248, 128, 248, 198); c.lineTo(248, 256); c.closePath(); };
+    c.save(); c.shadowColor = 'rgba(70,70,82,0.45)'; c.shadowBlur = 6; c.shadowOffsetY = 4; c.strokeStyle = '#fdfdfb'; c.lineWidth = 12; c.beginPath(); mouth(); c.stroke(); c.restore();
+    let m;
+    if (devil) { m = c.createLinearGradient(0, 140, 0, 256); m.addColorStop(0, '#120204'); m.addColorStop(1, '#3c080d'); }
+    else { m = c.createRadialGradient(192, 262, 6, 192, 250, 122); m.addColorStop(0, '#fffbe0'); m.addColorStop(0.3, '#ffd65a'); m.addColorStop(0.66, '#8a5a10'); m.addColorStop(1, '#120c04'); }
+    c.fillStyle = m; c.beginPath(); mouth(); c.fill();
+    if (devil) {
+      c.fillStyle = '#fdfdfb';
+      [1, -1].forEach(function (s) { c.beginPath(); c.moveTo(192 + s * 40, 154); c.lineTo(192 + s * 22, 147); c.lineTo(192 + s * 27, 178); c.closePath(); c.fill(); });
+      c.fillStyle = '#c8323a'; c.beginPath(); c.moveTo(158, 208); c.quadraticCurveTo(192, 190, 226, 208); c.lineTo(242, 256); c.lineTo(142, 256); c.closePath(); c.fill();
+      c.fillStyle = '#e9666d'; c.beginPath(); c.moveTo(182, 201); c.lineTo(202, 201); c.lineTo(210, 256); c.lineTo(174, 256); c.closePath(); c.fill();
+      c.fillStyle = '#8f1d26'; c.fillRect(191, 201, 2, 55);
+    } else {
+      c.fillStyle = 'rgba(255,247,204,0.55)';
+      for (let x = 150; x <= 234; x += 12) c.fillRect(x, 150 + Math.abs(x - 192) * 0.5, 4, 106);
+      c.fillStyle = '#0a0806'; c.beginPath(); c.ellipse(192, 249, 46, 7, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff3b0'; c.beginPath(); c.ellipse(192, 250, 31, 4, 0, 0, 7); c.fill();
+    }
+  }
+  const texOf = function (cv) {
+    const d = cv.getContext('2d').getImageData(0, 0, MW, MH).data, t = new Uint8Array(MW * MH * 3);
+    for (let i = 0, k = 0; i < MW * MH; i++, k += 3) { t[k] = d[i * 4]; t[k + 1] = d[i * 4 + 1]; t[k + 2] = d[i * 4 + 2]; }
+    return t;
+  };
+  DP.hallMural = function (name) {
+    if (murals[name]) return murals[name];
+    const cv = document.createElement('canvas');
+    cv.width = MW; cv.height = MH;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.save(); c.scale(MW / 384, MH / 256); paintFace(c, name === 'devil'); c.restore();
+    murals[name] = texOf(cv);
+    const src = DP.EMBED && DP.EMBED['hall-' + name];
+    if (src) {
+      const im = new Image();
+      im.onload = function () {
+        try { c.drawImage(im, 0, 0, MW, MH); murals[name] = texOf(cv); jQuery(document).trigger('dp:look'); } catch (e) { /* 그린 것을 그대로 쓴다 */ }
+      };
+      im.src = src;
+    }
+    return murals[name];
+  };
+
   /* ── 그리기 ── */
   const NOISE = new Float32Array(8192);
   for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random() - 0.5;
@@ -2813,6 +2916,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const out = this.px8;
     const dirX = Math.cos(v.a), dirY = Math.sin(v.a), plX = -dirY * this.fov, plY = dirX * this.fov;
     const dark = v.dark || 1;
+    /* 큰 방(v.hall): 벽의 높이가 칸의 HC 배다. 데스 홀과 배출구의 칸은 벽으로 그리고, 그 자리에 큰 그림을 붙인다 */
+    const hall = v.hall || null, HC = hall ? hall.h : 1, sideM = hall ? L.side : 200;
     /* 거리에 따른 밝기(0~256). 손전등 하나로 비추는 것처럼 가까운 곳만 밝다 */
     const light = (dist) => { const m = 300 / (1 + dist * dist * 0.22 * dark); return m > 256 ? 256 : m | 0; };
 
@@ -2826,8 +2931,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       for (let x = 0; x < w; x++) {
         const ti = ((((fy * TV) | 0) & TM) * TV + (((fx * TV) | 0) & TM)) * 3;
         out[o] = L.floor[ti] * m >> 8; out[o + 1] = L.floor[ti + 1] * m >> 8; out[o + 2] = L.floor[ti + 2] * m >> 8; out[o + 3] = 255;
-        out[o2] = L.ceil[ti] * m >> 8; out[o2 + 1] = L.ceil[ti + 1] * m >> 8; out[o2 + 2] = L.ceil[ti + 2] * m >> 8; out[o2 + 3] = 255;
+        if (HC === 1) { out[o2] = L.ceil[ti] * m >> 8; out[o2 + 1] = L.ceil[ti + 1] * m >> 8; out[o2 + 2] = L.ceil[ti + 2] * m >> 8; out[o2 + 3] = 255; }
         fx += sx; fy += sy; o += 4; o2 += 4;
+      }
+    }
+    /* 높은 천장: 눈높이(0.5)에서 천장(HC)까지의 거리로 따로 깐다 */
+    if (HC > 1) for (let y = 0; y < half; y++) {
+      const dist = (HC - 0.5) * ph / Math.max(0.5, half - y - 0.5), m = light(dist);
+      const sx = dist * (r1x - r0x) / w, sy = dist * (r1y - r0y) / w;
+      let fx = v.x + dist * r0x, fy = v.y + dist * r0y, o = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        const ti = ((((fy * TV) | 0) & TM) * TV + (((fx * TV) | 0) & TM)) * 3;
+        out[o] = L.ceil[ti] * m >> 8; out[o + 1] = L.ceil[ti + 1] * m >> 8; out[o + 2] = L.ceil[ti + 2] * m >> 8; out[o + 3] = 255;
+        fx += sx; fy += sy; o += 4;
       }
     }
 
@@ -2843,20 +2959,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
         if (mx < 0 || my < 0 || mx >= v.w || my >= v.h) { ch = '#'; break; }
         ch = v.d[my * v.w + mx];
-        if (DP.isWall(ch)) break;
+        if (DP.isWall(ch) || (hall && (ch === 'H' || ch === 'O'))) break;
       }
       const perp = Math.max(0.05, side === 0 ? sdx - ddx : sdy - ddy);
       zb[x] = perp;
       let wx = side === 0 ? v.y + perp * rdy : v.x + perp * rdx;
       wx -= Math.floor(wx);
+      const wxr = wx;
       let tx = (wx * TV) | 0;
       if ((side === 0 && rdx > 0) || (side === 1 && rdy < 0)) tx = TV - tx - 1;
       const t = ch === 'G' ? L.shutter : ch === 'x' ? L.sealed : ch === '#' ? L.outer : L.wall;
-      const m = (light(perp) * (side === 1 ? 200 : 256)) >> 8;
-      const lineH = ph / perp, step = TV / lineH;
-      let y0 = Math.floor(half - lineH / 2), y1 = Math.floor(half + lineH / 2), tp = 0;
+      const m = (light(perp) * (side === 1 ? sideM : 256)) >> 8;
+      const lineH = ph / perp, step = TV / lineH, topF = half - lineH * (HC - 0.5);
+      let y0 = Math.floor(topF), y1 = Math.floor(half + lineH / 2), tp = 0;
       if (y0 < 0) { tp = -y0 * step; y0 = 0; }
       if (y1 > h - 1) y1 = h - 1;
+      const mu = hall ? hall.murals[my * v.w + mx] : null;
+      if (mu) {
+        /* 벽에 붙은 큰 그림: 이 칸이 그림의 몇 번째 칸인지(mu.c)와 벽을 따라 잰 자리로 그림의 세로줄을 고른다 */
+        const A = DP.hallMural(mu.art), ms = MH / (lineH * HC);
+        let ux = ((mu.c + (mu.flip ? 1 - wxr : wxr)) * MT) | 0, mp = (y0 - topF) * ms;
+        if (ux < 0) ux = 0; else if (ux > MW - 1) ux = MW - 1;
+        for (let y = y0; y <= y1; y++) {
+          const ti = ((mp < 0 ? 0 : mp >= MH ? MH - 1 : mp | 0) * MW + ux) * 3, o = (y * w + x) * 4;
+          out[o] = A[ti] * m >> 8; out[o + 1] = A[ti + 1] * m >> 8; out[o + 2] = A[ti + 2] * m >> 8;
+          mp += ms;
+        }
+        continue;
+      }
+      if (HC > 1) {
+        /* 높은 벽: 맨 아래 칸에는 그 벽의 무늬를, 그 위로는 걸레받이 없는 무늬를 쌓는다 */
+        const up = L.up || t, low = (HC - 1) * TV;
+        for (let y = y0; y <= y1; y++) {
+          const vv = tp | 0, tt = vv >= low ? t : up, ti = (vv & TM) * TV * 3 + tx * 3, o = (y * w + x) * 4;
+          out[o] = tt[ti] * m >> 8; out[o + 1] = tt[ti + 1] * m >> 8; out[o + 2] = tt[ti + 2] * m >> 8;
+          tp += step;
+        }
+        continue;
+      }
       for (let y = y0; y <= y1; y++) {
         const ti = ((tp | 0) > TM ? TM : tp | 0) * TV * 3 + tx * 3, o = (y * w + x) * 4;
         out[o] = t[ti] * m >> 8; out[o + 1] = t[ti + 1] * m >> 8; out[o + 2] = t[ti + 2] * m >> 8;
@@ -2943,7 +3083,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   M.MAX_HP = 7;
   M.MAX_MP = 7;
   M.START_BALLS = 410;                           /* 응모 41년 차 × 10 */
-  M.DARK = [1, 1.05, 1.15, 1.25, 1.4, 1.5, 0.045]; /* 층별 어둠. 마지막 층은 방 전체가 환하다 */
+  M.DARK = [1, 1.05, 1.15, 1.25, 1.4, 1.5, 0.01]; /* 층별 어둠. 마지막 층은 방 전체가 환하다 */
 
   let run = null, ray = null, ui = null, busy = false, mode = 'move', evDone = null, view = null, lines = [];
 
@@ -3090,14 +3230,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const e = (DP.ENCOUNTERS || []).find((o) => o.name === name);
     return e ? e.spr : null;
   };
+  /* 마지막 층(큰 흰 방)을 그리는 데 필요한 것: 벽의 높이, 큰 얼굴이 붙는 칸들. VHS 화면에서만 쓴다 */
+  let hallCache = null;
+  function hallView() {
+    const fl = run.floors[run.floor];
+    if (!fl || !fl.hall || !fl.hole || !fl.outlet || DP.look !== 'vhs') return null;
+    if (!hallCache || hallCache.seed !== run.seed) {
+      const mu = {};
+      /* 동쪽 벽의 천사는 북에서 남으로, 서쪽 벽의 악마는 남에서 북으로 가야 보는 사람에게 왼쪽에서 오른쪽이 된다 */
+      for (let k = -1; k <= 1; k++) {
+        mu[(fl.hole.y + k) * run.w + fl.hole.x] = { art: 'angel', c: k + 1, flip: false };
+        mu[(fl.outlet.y + k) * run.w + fl.outlet.x] = { art: 'devil', c: 1 - k, flip: true };
+      }
+      hallCache = { seed: run.seed, v: { h: 2, murals: mu } };
+    }
+    return hallCache.v;
+  }
   function sprites() {
-    const out = [];
+    const out = [], hv = hallView();
     const y0 = Math.max(0, run.y - 9), y1 = Math.min(run.h - 1, run.y + 9);
     for (let y = y0; y <= y1; y++) for (let x = 0; x < run.w; x++) {
       const c = run.d[y * run.w + x];
       let t = null;
       if (c === 'T') t = 'term_' + (floorOf(y) + 1); else if (c === 't') t = 'termoff_' + (floorOf(y) + 1);
-      else if (c === 'U') t = 'tulip'; else if (c === 'H') t = 'hole'; else if (c === 'O') t = 'outlet'; else if (c === 'P') t = 'placard';
+      else if (c === 'U') t = 'tulip'; else if (c === 'H') t = hv ? null : 'hole'; else if (c === 'O') t = hv ? null : 'outlet'; else if (c === 'P') t = 'placard';
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
     }
@@ -3112,7 +3268,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
   function draw() {
     if (!ray) return;
-    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
+    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
   }
   function tween(to, ms, done) {
     const from = { x: view.x, y: view.y, a: view.a };
@@ -3218,7 +3374,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function exitsLine() {
     const name = function (rel) {
       const d = (run.dir + rel + 4) % 4, c = cell(run.x + DX[d], run.y + DY[d]);
-      return c === 'G' ? '셔터' : c === 'x' ? '닫힌 셔터' : DP.isWall(c) ? '벽' : c === 'H' ? '빛' : c === 'O' ? '미끄럼틀' : c === 'P' ? '설명패' : '길';
+      return c === 'G' ? '셔터' : c === 'x' ? '닫힌 셔터' : DP.isWall(c) ? '벽' : c === 'H' ? '빛' : c === 'O' ? '미끄럼틀' : c === 'P' ? '표지판' : '길';
     };
     return '앞: ' + name(0) + ' · 왼쪽: ' + name(-1) + ' · 오른쪽: ' + name(1);
   }
@@ -3314,7 +3470,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (c === 'U') { M.event('튤립'); return; }
     if (c === 'H') { M.event('데스 홀'); return; }
     if (c === 'O') { M.event('배출구'); return; }
-    if (c === 'P') { M.event('설명패'); return; }
+    if (c === 'P') { after(); if (!run.out) M.sign(); return; }
     if (DP.AMBIENT && run.floor < run.floors.length - 1 && DP.rand(run.rs) < 0.14) { say(DP.pick(run.rs, DP.AMBIENT)); if (DP.rand(run.rs) < 0.5) DP.sfx.pin(); }
     after();
   }
@@ -3339,7 +3495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
 
   /* ── 사건 ── */
-  const EV_ART = { '튤립': 'tulip', '데스 홀': 'hole', '배출구': 'outlet', '설명패': 'placard' };
+  const EV_ART = { '튤립': 'tulip', '데스 홀': 'hole', '배출구': 'outlet' };
   /* 사건 도중에 위쪽 그림을 바꾼다(<<art "hole">>) */
   M.art = function (key) { if (ui && mode === 'event') ui.root.toggleClass('has-art', !!DP.drawArt(ui.art, key)); };
   M.event = function (name, onDone) {
@@ -3379,6 +3535,37 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cb = evDone; evDone = null;
     if (cb) cb();
     after();
+  };
+
+  /* ── 표지판 ── 방 한가운데의 판. 다가서면 판이 크게 보일 뿐, 고르는 것은 없다(사무실의 물건을 들여다보는 것처럼).
+     반은 천사(데스 홀), 반은 악마(배출구)이고, 화살표는 지금 보고 있는 방향을 기준으로 그쪽을 가리킨다. 글은 `글 · 미로` 의 DP.SIGN */
+  const SIGN_ICON = {
+    angel: '<svg viewBox="0 0 120 104" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="11" rx="22" ry="6"/><path d="M30 50C12 36 4 50 7 66c6-4 10-2 12 4 4-4 8-2 11 3M90 50c18-14 26 0 23 16-6-4-10-2-12 4-4-4-8-2-11 3"/><circle cx="60" cy="60" r="34"/><path d="M42 50q7 7 14 0M64 50q7 7 14 0"/></g><ellipse cx="60" cy="76" rx="14" ry="13" fill="currentColor"/></svg>',
+    devil: '<svg viewBox="0 0 120 104" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 36C30 22 32 10 42 4c0 12 4 18 10 22M82 36c8-14 6-26-4-32 0 12-4 18-10 22"/><path d="M28 56L6 42l5 17-7 5 10 4-4 11 13-6 8 4M92 56l22-14-5 17 7 5-10 4 4 11-13-6-8 4"/><circle cx="60" cy="60" r="34"/><path d="M41 46l15 6M79 46l-15 6"/></g><path d="M46 68h28v6a14 14 0 0 1-28 0z" fill="currentColor"/><path d="M53 78h14v12a7 7 0 0 1-14 0z" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>'
+  };
+  M.sign = function () {
+    if (!ui || mode !== 'move') return;
+    const S = DP.SIGN || {}, fl = run.floors[run.floor], ARROW = ['↑', '→', '↓', '←'];
+    const holeDir = fl.hole && fl.hole.x < run.x ? 2 : 0, rel = (d) => (d - run.dir + 4) % 4;
+    const half = function (k, dir) {
+      const t = S[k] || {}, file = 'hall-icon-' + k + '.png';
+      const ico = DP.MEDIA && DP.MEDIA.indexOf(file) >= 0 ? '<i class="sg-ico pic" style="-webkit-mask-image:url(media/' + file + ');mask-image:url(media/' + file + ')"></i>' : '<i class="sg-ico">' + SIGN_ICON[k] + '</i>';
+      return '<section class="sg-half ' + k + '">' + ico + '<b>' + (t.name || '') + '</b><span>' + (t.line || '') + '</span><small>' + (t.sub || '') + '</small><em>' + ARROW[rel(dir)] + '</em></section>';
+    };
+    const a = half('angel', holeDir), d = half('devil', (holeDir + 2) % 4);
+    /* 천사가 오른쪽에 있으면 오른쪽 절반에 둔다 */
+    const $s = $('<div class="dp-sign" role="dialog" aria-modal="true" aria-label="표지판"><div class="sg"><div class="sg-plate">' + (rel(holeDir) === 1 ? d + a : a + d) +
+      '<i class="sg-screw"></i><i class="sg-screw"></i><i class="sg-screw"></i><i class="sg-screw"></i></div><div class="sg-post"></div></div><button type="button" class="office-close" aria-label="물러나기">×</button></div>');
+    mode = 'sign';
+    ui.root.addClass('in-sign').append($s);
+    $s.on('click', function (e) { if (!$(e.target).closest('.sg').length) M.closeSign(); });
+    DP.sfx.pick();
+  };
+  M.closeSign = function () {
+    if (!ui || mode !== 'sign') return;
+    ui.root.removeClass('in-sign').find('.dp-sign').remove();
+    mode = 'move';
+    DP.sfx.pick();
   };
 
   /* ── 화면 크기 ──
@@ -3512,6 +3699,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       if (mode === 'intro') {
         if (e.key === 'Enter' || e.key === ' ' || /^Arrow/.test(e.key)) { e.preventDefault(); if (!e.repeat && introNext) introNext(); }
+        return;
+      }
+      if (mode === 'sign') {
+        /* 표지판을 보는 중: 아무 조작 키나 누르면 물러난다 */
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || /^Arrow/.test(e.key) || /^[wasdWASD]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) M.closeSign(); }
         return;
       }
       if (mode === 'event') {
@@ -7059,7 +7251,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       if (e.key !== 'Escape' || e.isComposing) return;
-      if (document.querySelector('.office-zoom:not([hidden])')) return;
+      if (document.querySelector('.office-zoom:not([hidden]), .dp-sign')) return;
       e.preventDefault(); e.stopImmediatePropagation();
       open();
       return;
@@ -7287,6 +7479,7 @@ setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[8
 setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1-idle.mp4","end-0-1.mp4","end-0-2-idle.mp4","end-0-2.mp4","end-1-1-idle.mp4","end-1-1.mp4","end-1-2-idle.mp4","end-1-2.mp4","end-2-1-idle.mp4","end-2-1.mp4","end-2-2-idle.mp4","end-2-2.mp4","end-2-3-idle.mp4","end-2-3.mp4","end-3-1-idle.mp4","end-3-1.mp4","end-3-2-idle.mp4","end-3-2.mp4","end-3-3-idle.mp4","end-3-3.mp4","end-4-1-idle.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3-idle.mp4","end-4-3.mp4","end-5-1-idle.mp4","end-5-1.mp4","end-7-1-idle.mp4","end-7-1.mp4","end-7-2-idle.mp4","end-7-2.mp4","end-7-3-idle.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5-idle.mp4","end-7-5.mp4","end-7-6-idle.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","me-04be6c9b.mp3","me-092cb876.mp3","me-1963d053.mp3","me-2c4ac2ac.mp3","me-2fa3e60b.mp3","me-338dc0f4.mp3","me-4ad2f74a.mp3","me-512394aa.mp3","me-52105f86.mp3","me-5441bd7e.mp3","me-55120a12.mp3","me-65a5469f.mp3","me-69a9b44b.mp3","me-77e74375.mp3","me-844a4661.mp3","me-8b805d6c.mp3","me-8f7788c5.mp3","me-91f20e37.mp3","me-92363a12.mp3","me-93189ec3.mp3","me-95fdf042.mp3","me-a03000e9.mp3","me-a5abce8a.mp3","me-a695d9b5.mp3","me-ab038e0a.mp3","me-ae29d7de.mp3","me-b0decbb9.mp3","me-c0252612.mp3","me-ca777cfb.mp3","me-ddf4eff5.mp3","me-e39bb42b.mp3","me-e3f05a22.mp3","me-eb575ff8.mp3","me-edc1f1dc.mp3","me-f1857826.mp3","me-f8bda939.mp3","me-fd47dce2.mp3","me-fd9b1ad3.mp3","me-ffba830d.mp3","office-cal-07.jpg","office-cal-08.jpg","office-cal-09.jpg","office-cal-10.jpg","office-cal-11.jpg","office-cal-12.jpg","office-frame-back-open.jpg","office-frame-back.jpg","office-frame.json","office-id.jpg","office-key.png","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office-room.json","office.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-glass.png","slot-lever-arm.png","slot-lever-knob.png","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.png","slot-reel.png","slot-title.png","slot.json","tts-14e6d08c.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4c3a3930.mp3","tts-4e6638dd.mp3","tts-4fccd893.mp3","tts-6a0970a7.mp3","tts-700c9270.mp3","tts-802a9b1a.mp3","tts-b3a44262.mp3","tts-c34bcf77.mp3","tts-ca76f954.mp3","tts-ca82c1f2.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-ecf5e977.mp3","tts-fe2d3dde.mp3"];
 setup.DP.TRACKS = {"end-hand":{"face":[[0,0.4124,0.4018,0.1586,6.5,0.27],[0.083,0.4032,0.3225,0.1288,7.2,0.424],[0.167,0.4274,0.3383,0.1523,8.5,0.579],[0.25,0.436,0.3581,0.1383,6.3,0.733],[0.333,0.4442,0.3752,0.1375,2.8,0.886],[0.417,0.4417,0.3778,0.1411,4.8,1],[0.5,0.4357,0.3723,0.1471,2.8,1],[0.583,0.4358,0.3657,0.1583,2.2,1],[0.667,0.434,0.3615,0.1527,1.9,1],[0.75,0.4409,0.3784,0.1508,0.2,1],[0.833,0.44,0.3647,0.1485,1.8,1],[0.917,0.4446,0.3662,0.1413,1.1,1],[1,0.4374,0.3592,0.1531,2.2,1],[1.083,0.4413,0.3562,0.1461,-0.5,1],[1.167,0.4436,0.3621,0.1413,-1.1,1],[1.25,0.4485,0.3649,0.149,-0.1,1],[1.333,0.4342,0.359,0.1506,6,1],[1.417,0.4447,0.3717,0.1504,2.1,1],[1.5,0.4401,0.3669,0.159,0.5,1],[1.583,0.4545,0.3649,0.1363,-2.9,1],[1.667,0.4532,0.3641,0.144,-1.3,1],[1.75,0.4546,0.364,0.1397,-2.3,1],[1.833,0.4434,0.365,0.1453,3.6,1],[1.917,0.4376,0.3699,0.1505,3.2,1],[2,0.4414,0.3606,0.1478,0.7,1],[2.083,0.4503,0.3682,0.1439,1.3,1],[2.167,0.4533,0.3669,0.1372,0.2,1],[2.25,0.4535,0.3596,0.1546,-2.3,1],[2.333,0.4567,0.3706,0.1523,-0.6,1],[2.417,0.4571,0.372,0.1461,0.1,1],[2.5,0.4605,0.3705,0.1435,1.9,1],[2.583,0.4606,0.3682,0.1518,-3.1,1],[2.667,0.4631,0.3654,0.144,-1.3,1],[2.75,0.4632,0.3523,0.1466,-1.1,1],[2.833,0.4625,0.3606,0.1543,1,1],[2.917,0.4659,0.3628,0.1478,-0.8,1],[3,0.4599,0.3613,0.1436,1.4,1],[3.083,0.466,0.3653,0.1416,2.1,1],[3.167,0.4635,0.3631,0.1525,-0.5,1],[3.25,0.4588,0.3631,0.1573,0.2,1],[3.333,0.4572,0.3561,0.1529,-0.1,1],[3.417,0.4676,0.3645,0.1503,1.3,1],[3.5,0.4643,0.3565,0.1461,2.1,1],[3.583,0.4571,0.3695,0.1593,4.8,1],[3.667,0.4529,0.3644,0.1563,3.5,1],[3.75,0.4573,0.3706,0.1591,3.2,1],[3.833,0.4536,0.3655,0.1619,2.8,1],[3.917,0.4643,0.3665,0.1465,1,1],[4,0.4582,0.3688,0.1544,2.5,1],[4.083,0.4532,0.3688,0.1451,3.9,1],[4.167,0.4579,0.368,0.1443,2.3,1],[4.25,0.4473,0.3576,0.1614,3.7,1],[4.333,0.4459,0.3649,0.158,3.1,1],[4.417,0.4425,0.3701,0.1618,2.5,1],[4.5,0.4485,0.3692,0.1606,0.7,1],[4.583,0.4502,0.3647,0.1521,2.4,1],[4.667,0.4487,0.3661,0.1556,2,1],[4.75,0.4508,0.3678,0.1587,5.6,1],[4.833,0.4434,0.3665,0.1573,4.3,1],[4.917,0.4477,0.3709,0.1514,4.6,0.829],[5,0.4539,0.3719,0.1517,5,0.644],[5.083,0.4471,0.3782,0.1676,7.9,0.46],[5.167,0.4485,0.3828,0.1712,9,0.273],[5.25,0.4577,0.4009,0.1968,8,0.089],[5.333,0.4577,0.4009,0.1968,8,0],[5.417,0.4577,0.4009,0.1968,8,0],[5.5,0.4577,0.4009,0.1968,8,0],[5.583,0.4577,0.4009,0.1968,8,0],[5.667,0.4577,0.4009,0.1968,8,0],[5.75,0.4577,0.4009,0.1968,8,0],[5.833,0.4577,0.4009,0.1968,8,0],[5.917,0.4577,0.4009,0.1968,8,0],[6,0.4577,0.4009,0.1968,8,0]]},"end-rest":{"face":[[0,0.5016,0.6572,0.1727,-5.9,0.27],[0.083,0.4957,0.6578,0.169,3.2,0.424],[0.167,0.4978,0.6512,0.1702,-0.7,0.579],[0.25,0.5027,0.6557,0.173,3,0.733],[0.333,0.504,0.6538,0.1713,2.5,0.886],[0.417,0.502,0.661,0.1841,5,1],[0.5,0.5023,0.6589,0.1796,4.6,1],[0.583,0.5052,0.651,0.182,3.5,1],[0.667,0.5055,0.6437,0.1849,-4.6,1],[0.75,0.5016,0.6448,0.1767,-6.9,1],[0.833,0.5054,0.6405,0.1768,1.7,1],[0.917,0.5026,0.635,0.1737,1.8,1],[1,0.5076,0.6454,0.1733,5.7,1],[1.083,0.5044,0.6198,0.1829,-0.8,1],[1.167,0.5105,0.6132,0.1841,1.1,1],[1.25,0.4985,0.5933,0.1815,-4.1,1],[1.333,0.4988,0.5757,0.1741,-6.3,1],[1.417,0.5012,0.5737,0.1779,-4.8,1],[1.5,0.4974,0.5646,0.1739,-4.3,1],[1.583,0.5018,0.5447,0.1789,-2.7,1],[1.667,0.4963,0.5375,0.1736,1.5,1],[1.75,0.5011,0.5114,0.1772,-1.7,1],[1.833,0.4984,0.4911,0.1813,-2.2,1],[1.917,0.5008,0.4774,0.1803,-3.7,1],[2,0.5028,0.4677,0.168,-2.3,1],[2.083,0.4993,0.4433,0.1768,-2.5,1],[2.167,0.4987,0.4375,0.1716,-4,1],[2.25,0.5013,0.4156,0.1784,-7.2,1],[2.333,0.4957,0.3968,0.1878,-5.4,1],[2.417,0.4997,0.3772,0.1785,-0.7,1],[2.5,0.4937,0.3477,0.1703,-7.8,1],[2.583,0.4985,0.34,0.1706,1.2,1],[2.667,0.5074,0.3289,0.1822,6.5,1],[2.75,0.5022,0.2814,0.1761,-8.2,1],[2.833,0.5108,0.2695,0.1856,-4.4,1],[2.917,0.4978,0.262,0.1786,-5.9,1],[3,0.4896,0.2446,0.1623,-2.5,1],[3.083,0.5004,0.221,0.1653,-5.8,1],[3.167,0.5106,0.2238,0.1711,6.4,1],[3.25,0.5045,0.1931,0.1617,-0.9,1],[3.333,0.5005,0.1858,0.1515,1.1,1],[3.417,0.503,0.1724,0.1484,-9.5,1],[3.5,0.5017,0.1778,0.1302,-6.8,0.893],[3.583,0.4994,0.1833,0.1073,-13.4,0.596],[3.667,0.5004,0.1887,0.0951,-3.3,0],[3.75,0.4977,0.1749,0.076,-11,0],[3.833,0.4989,0.1635,0.0752,-20,0],[3.917,0.5012,0.1637,0.0883,9.3,0],[4,0.5012,0.1637,0.0883,9.3,0],[4.083,0.4636,0.5609,0.0906,-81.2,0],[4.167,0.5235,0.6522,0.0535,19.8,0],[4.25,0.4737,0.5935,0.0855,66.7,0],[4.333,0.4737,0.5935,0.0855,66.7,0],[4.417,0.4737,0.5935,0.0855,66.7,0],[4.5,0.4737,0.5935,0.0855,66.7,0],[4.583,0.4737,0.5935,0.0855,66.7,0],[4.667,0.4737,0.5935,0.0855,66.7,0],[4.75,0.4737,0.5935,0.0855,66.7,0],[4.833,0.4737,0.5935,0.0855,66.7,0],[4.917,0.4737,0.5935,0.0855,66.7,0],[5,0.4737,0.5935,0.0855,66.7,0],[5.083,0.4737,0.5935,0.0855,66.7,0],[5.167,0.4737,0.5935,0.0855,66.7,0],[5.25,0.4737,0.5935,0.0855,66.7,0],[5.333,0.4737,0.5935,0.0855,66.7,0],[5.417,0.4737,0.5935,0.0855,66.7,0],[5.5,0.4737,0.5935,0.0855,66.7,0],[5.583,0.4737,0.5935,0.0855,66.7,0],[5.667,0.4737,0.5935,0.0855,66.7,0],[5.75,0.4737,0.5935,0.0855,66.7,0],[5.833,0.4737,0.5935,0.0855,66.7,0],[5.917,0.4737,0.5935,0.0855,66.7,0],[6,0.4737,0.5935,0.0855,66.7,0]]},"end-wings":{"face":[[0,0.4561,0.376,0.1537,10.8,0.27],[0.083,0.4524,0.3197,0.1404,12.7,0.424],[0.167,0.4686,0.3086,0.1464,10.6,0.579],[0.25,0.4649,0.3026,0.1338,-3,0.733],[0.333,0.4602,0.3002,0.1448,-7.7,0.886],[0.417,0.4392,0.3106,0.1397,-12.7,1],[0.5,0.4473,0.3305,0.1436,-17.9,1],[0.583,0.466,0.3038,0.1422,-9.5,1],[0.667,0.4767,0.2854,0.1214,-11.8,1],[0.75,0.4493,0.2915,0.1367,-15.1,1],[0.833,0.4424,0.3032,0.1386,-16.8,1],[0.917,0.4569,0.2807,0.132,-13,1],[1,0.4553,0.2855,0.1371,-6.8,1],[1.083,0.4837,0.2456,0.1327,-7.4,1],[1.167,0.4589,0.2579,0.1269,-11.8,1],[1.25,0.4691,0.3071,0.1377,-7.4,1],[1.333,0.4772,0.3047,0.1412,-0.8,1],[1.417,0.4755,0.3038,0.1471,-9.1,1],[1.5,0.47,0.2907,0.1497,-10.3,1],[1.583,0.462,0.3201,0.152,-8.9,1],[1.667,0.4647,0.3183,0.1465,-9.3,1],[1.75,0.4585,0.3089,0.145,-13.2,1],[1.833,0.4835,0.2773,0.1443,-7.5,1],[1.917,0.4733,0.2943,0.1427,-5.6,1],[2,0.4775,0.305,0.1442,-2.5,1],[2.083,0.4705,0.3175,0.1443,-12.8,1],[2.167,0.4856,0.2929,0.1384,-10.3,1],[2.25,0.4869,0.3242,0.1355,-9.1,1],[2.333,0.4854,0.3078,0.1362,-12,1],[2.417,0.4783,0.3181,0.1427,-4.4,1],[2.5,0.3236,0.8864,0.1813,58.5,0],[2.583,0.4681,0.3064,0.1323,-11.7,1],[2.667,0.4886,0.3299,0.1378,-12.6,1],[2.75,0.4679,0.3221,0.1441,-14.9,1],[2.833,0.4758,0.3231,0.1357,-15,1],[2.917,0.4764,0.3282,0.1365,-18.9,1],[3,0.4826,0.3135,0.1396,-12.3,1],[3.083,0.4915,0.2892,0.1338,-3.8,1],[3.167,0.4833,0.2904,0.1341,-6.4,1],[3.25,0.5023,0.2781,0.1383,-1,1],[3.333,0.5095,0.2903,0.1352,0.2,1],[3.417,0.5309,0.2714,0.1301,3.1,1],[3.5,0.4867,0.2763,0.1408,5.4,1],[3.583,0.4833,0.2962,0.1366,7.9,1],[3.667,0.5104,0.2947,0.1485,4.5,1],[3.75,0.4803,0.2909,0.1338,-3.9,1],[3.833,0.5071,0.2832,0.1357,2.4,1],[3.917,0.4929,0.294,0.1324,-1.7,1],[4,0.4982,0.2962,0.1253,-10,1],[4.083,0.4893,0.3025,0.1239,-3.7,1],[4.167,0.5253,0.2931,0.1269,4,1],[4.25,0.5191,0.2992,0.1324,9.2,1],[4.333,0.5292,0.3034,0.1287,8.2,1],[4.417,0.5042,0.3019,0.1343,6.4,1],[4.5,0.4979,0.305,0.1294,-4,1],[4.583,0.4934,0.3079,0.1332,-1.2,1],[4.667,0.5048,0.3067,0.1331,2.6,1],[4.75,0.5202,0.3042,0.136,-0.5,1],[4.833,0.5199,0.2932,0.1327,0.3,0.882],[4.917,0.5448,0.286,0.1286,0.9,0.696],[5,0.4925,0.2768,0.1223,5.4,0.511],[5.083,0.5091,0.2852,0.1242,1.2,0.327],[5.167,0.5044,0.2663,0.1161,16.7,0.14],[5.25,0.5044,0.2663,0.1161,16.7,0],[5.333,0.5044,0.2663,0.1161,16.7,0],[5.417,0.5044,0.2663,0.1161,16.7,0],[5.5,0.5044,0.2663,0.1161,16.7,0],[5.583,0.5044,0.2663,0.1161,16.7,0],[5.667,0.5044,0.2663,0.1161,16.7,0],[5.75,0.5044,0.2663,0.1161,16.7,0],[5.833,0.5044,0.2663,0.1161,16.7,0],[5.917,0.5044,0.2663,0.1161,16.7,0],[6,0.5044,0.2663,0.1161,16.7,0]]}};
 setup.DP.LAYOUTS = {"office-frame":{"size":[1200,900],"dial":[[473,481,70,43],[565,481,70,43],[657,481,70,43]],"key":[477,434,246,109]},"office-room":{"size":[960,540],"calendar":[141,298,168,120]}};
+setup.DP.EMBED = {};
 /* 엔진(engine 폴더의 js, css)은 빌드할 때 이 파일 앞에 자동으로 붙는다.
    이 파일에는 글과 수치만 둔다. */
 Config.history.maxStates = 1;
@@ -7535,8 +7728,14 @@ setup.DP.FLOOR_LINES = [
   "4층. 판의 한가운데다. 여기까지 온 사람은 절반이 안 된다.",
   "5층. 붉은 벽. 소독약 냄새가 짙어진다.",
   "6층. 복도가 다시 좁아진다. 모든 길이 한쪽으로 모인다.",
-  "7층. 못이 없다. 희고 넓은 방 하나가 전부다. 한쪽 벽에는 초록 불이, 반대쪽 바닥에서는 빛이 올라온다. 한가운데에 작은 판이 서 있다."
+  "7층. 못이 없다. 희고 환한 방 하나가 전부다. 한쪽 벽에서는 천사가, 맞은편 벽에서는 악마가 입을 벌리고 있다."
 ];
+
+/* 7층 한가운데의 표지판. 반은 천사(데스 홀), 반은 악마(배출구)다. 다가서면 판만 크게 보인다(고르는 것은 없다) */
+setup.DP.SIGN = {
+  angel: { name: "데스 홀", line: "삶을 마감합니다", sub: "한 달에 한 분" },
+  devil: { name: "배출구", line: "삶으로 돌아갑니다", sub: "몇 번이든" }
+};
 
 /* 층의 이름: 그 층의 시험이 묻는 것(옛 마침표 심사의 여섯 항목). 층이 바뀔 때 층 번호 아래에 뜬다 */
 setup.DP.FLOOR_NAMES = ["권태", "정체", "상실", "내일", "망각", "미련", "데스 홀"];
@@ -7763,7 +7962,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나간다&quot;&gt;&gt;
 &lt;p&gt;꽃잎이 닫힌다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="데스 홀" tags="scene-028" position="650,275" size="100,100">&lt;p&gt;흰 방의 끝, 바닥에 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="데스 홀" tags="scene-028" position="650,275" size="100,100">&lt;p&gt;벽만 한 천사의 얼굴이 입을 벌리고 있다. 입 안의 바닥에 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀입니다. 가장 먼저 닿으셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
 &lt;p&gt;내 이름이 아니다. 넉 달 전에는 여기서 그 사람의 이름이 불렸다.&lt;/p&gt;
 &lt;p&gt;등 뒤에서 발소리가 멈춘다. 번호표 0007. 숨이 턱까지 차 있다. 일곱 번 만에 처음으로 여기까지 온 얼굴이다.&lt;/p&gt;
@@ -7777,29 +7976,17 @@ setup.DP.POSE_LINES = {
 &lt;&lt;end &quot;엔딩 3&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
-&lt;p&gt;구멍을 등진다. 흰 방을 끝에서 끝까지 걷는다. 반대쪽 벽, 초록색 불이 켜진 배출구. 미끄럼틀에 몸을 싣는다.&lt;/p&gt;
+&lt;p&gt;구멍을 등진다. 흰 방을 끝에서 끝까지 걷는다. 맞은편 벽, 악마의 입. 혀처럼 내민 미끄럼틀에 몸을 싣는다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 7&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="설명패" tags="scene-040" position="775,275" size="100,100">&lt;p&gt;방 한가운데, 가는 기둥 위에 작은 판이 놓여 있다.&lt;/p&gt;
-&lt;div class=&quot;plq&quot;&gt;
-&lt;h4&gt;마침표의 방&lt;/h4&gt;
-&lt;small&gt;제7관할 추첨청 · 상설 · 관람은 한 분씩&lt;/small&gt;
-&lt;div class=&quot;plq-two&quot;&gt;
-&lt;section&gt;&lt;b&gt;배출구&lt;/b&gt;&lt;i&gt;스테인리스, 온수, 소독약 · 초록 불 쪽&lt;/i&gt;&lt;p&gt;삶으로 돌아가는 미끄럼틀입니다. 내려가시면 회복 후 귀가하십니다. 다음 달에 다시 응모하실 수 있으며, 몇 번이든 이용하실 수 있습니다.&lt;/p&gt;&lt;/section&gt;
-&lt;section&gt;&lt;b&gt;데스 홀&lt;/b&gt;&lt;i&gt;구멍, 빛 · 빛이 올라오는 쪽&lt;/i&gt;&lt;p&gt;삶을 마감하는 구멍입니다. 한 달에 한 분만 이용하실 수 있습니다. 먼저 닿으신 분의 것이며, 이용하신 뒤에는 닫힙니다.&lt;/p&gt;&lt;/section&gt;
-&lt;/div&gt;
-&lt;small&gt;두 작품 모두 손을 대셔도 됩니다. 어느 쪽을 고르셔도 축하드립니다.&lt;/small&gt;
-&lt;/div&gt;
-&lt;&lt;opt &quot;빛이 올라오는 쪽, 데스 홀로 간다&quot;&gt;&gt;&lt;&lt;art &quot;hole&quot;&gt;&gt;&lt;&lt;include &quot;데스 홀&quot;&gt;&gt;&lt;&lt;/opt&gt;&gt;
-&lt;&lt;opt &quot;초록 불 쪽, 미끄럼틀로 간다&quot;&gt;&gt;&lt;&lt;art &quot;outlet&quot;&gt;&gt;&lt;&lt;include &quot;배출구&quot;&gt;&gt;&lt;&lt;/opt&gt;&gt;
-&lt;&lt;opt &quot;판에서 물러난다&quot;&gt;&gt;&lt;p&gt;판에서 눈을 뗀다. 아직은 어느 쪽으로도 가지 않는다.&lt;/p&gt;&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="배출구" tags="scene-029" position="900,275" size="100,100">&lt;p&gt;벽에 뚫린 미끄럼틀 입구. 초록색 표지판에 ‘배출구’라고 적혀 있다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="배출구" tags="scene-029" position="775,275" size="100,100">&lt;p&gt;벽만 한 악마의 얼굴이 입을 벌리고 있다. 내민 혀가 미끄럼틀이다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“이쪽으로 내려가시면 회복 후 귀가하실 수 있습니다. 수고하셨습니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;미끄럼틀로 내려간다&quot;&gt;&gt;
 &lt;p&gt;미끄럼틀은 따뜻하다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 7&quot;&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
-&lt;p&gt;돌아선다. 구멍은 방의 반대쪽 끝에 있다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="만남 낙서" tags="scene-018" position="25,400" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
+&lt;p&gt;돌아선다. 맞은편 벽에서 천사가 입을 벌리고 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="만남 낙서" tags="scene-018" position="900,275" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘세 번째. 이번엔 3층까지.’&lt;br&gt;‘셔터는 시험 방 다음에 열림’&lt;br&gt;‘회복실 밥 맛있음’&lt;br&gt;‘엄마 미안’&lt;/p&gt;
 &lt;p&gt;맨 아래, 가장 깊게 파인 한 줄.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘죽는 게 이렇게 힘들 줄 알았으면 그냥 살걸.’&lt;/p&gt;
@@ -7810,7 +7997,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;읽지 않은 척 지나간다. 문장이 등에 붙어서 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 첫 도전자" tags="scene-019" position="150,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="만남 첫 도전자" tags="scene-019" position="25,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“괜찮아요. 안 죽어요. 그냥 아파요.”&lt;/p&gt;
 &lt;p&gt;웃으려고 한다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“처음인데, 벌써 이러네요.”&lt;/p&gt;
@@ -7831,7 +8018,7 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“괜찮아요.”&lt;/p&gt;
 &lt;p&gt;등 뒤에서 한 번 더 들린다. 나한테 하는 말인지는 모르겠다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="만남 승부사" tags="scene-020" position="275,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 승부사" tags="scene-020" position="150,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“나는 죽으러 온 게 아니야. 이기러 왔지. 50명 중에 일 등. 순위라는 게 마지막으로 있었던 게 언젠지 알아?”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“지나가려면 구슬을 내. 아니면 밀고 가 보든가.”&lt;/p&gt;
 &lt;&lt;opt &quot;구슬을 낸다&quot; 120&gt;&gt;
@@ -7853,7 +8040,7 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“……알아. 근데 이 등은 아무것도 아니잖아.”&lt;/p&gt;
 &lt;p&gt;팔짱이 풀린다. 그 옆을 지나간다. 0931은 나보다 먼저 다시 달리기 시작한다.&lt;/p&gt;
 &lt;&lt;fx mp 1 tick 3&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="만남 삼백 년" tags="scene-021" position="400,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="만남 삼백 년" tags="scene-021" position="275,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“삼백 년쯤 살면 말이지, 시험이 하나도 안 어려워. 하고 싶은 거? 없어. 지킬 기억? 없어. 답이 다 나와.”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“근데 이상하지. 답이 쉬우니까, 다리가 안 움직여.”&lt;/p&gt;
 &lt;&lt;opt &quot;옆에 잠깐 앉는다&quot;&gt;&gt;
@@ -7869,7 +8056,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;구슬 굴러가는 소리가 한참 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 핀 복도" tags="scene-022" position="525,400" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="만남 핀 복도" tags="scene-022" position="400,400" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
 &lt;&lt;opt &quot;박자를 읽고 걷는다&quot;&gt;&gt;
 &lt;p&gt;딱. 한 걸음. 딱. 한 걸음. 딱딱. 멈춤.&lt;/p&gt;
 &lt;p&gt;지나오고 나서야 숨을 쉰다.&lt;/p&gt;
@@ -7882,7 +8069,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;못 하나가 허벅지를 뚫는다. 뽑히자마자 상처가 닫히기 시작한다. 아픈 건 그대로다.&lt;/p&gt;
 &lt;&lt;fx hp -2&gt;&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 구슬" tags="scene-023" position="650,400" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 구슬" tags="scene-023" position="525,400" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
 &lt;p&gt;어차피 내 통의 구슬도 내 번호가 아니다.&lt;/p&gt;
 &lt;&lt;opt &quot;줍는다&quot;&gt;&gt;
 &lt;p&gt;남의 번호들이 내 통에서 섞인다.&lt;/p&gt;
@@ -7891,7 +8078,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;둔다&quot;&gt;&gt;
 &lt;p&gt;그대로 둔다. 주인이 찾으러 올 리는 없지만.&lt;/p&gt;
 &lt;&lt;fx mp 1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 회복 드론" tags="scene-024" position="775,400" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 회복 드론" tags="scene-024" position="650,400" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“부상과 피로가 감지되었습니다. 지금 회복하시겠습니까? 회복하시면 참가는 종료됩니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;거절한다&quot;&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“언제든 불러 주십시오. 저희는 여러분을 포기하지 않습니다.”&lt;/p&gt;
@@ -7910,7 +8097,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;회복을 받는다&quot;&gt;&gt;
 &lt;p&gt;주삿바늘은 아프지 않다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 1&quot; &quot;drone&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 일곱 번째" tags="scene-025" position="900,400" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 일곱 번째" tags="scene-025" position="775,400" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
 &lt;p&gt;번호표 0007. 전화로 들었던 목소리다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“직원은 응모 못 한다면서요.”&lt;/p&gt;
 &lt;p&gt;일곱 번째는 내 번호표를 본다. 0457. 더 묻지 않는다.&lt;/p&gt;
@@ -7925,9 +8112,9 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“만족스러운 마침표 찍으세요.”&lt;/p&gt;
 &lt;p&gt;내가 하던 말이다. 등 뒤에서 들으니 이상하다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 방송" tags="scene-026" position="25,525" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 방송" tags="scene-026" position="900,400" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 힘내십시오. 죽음이 얼마 남지 않았습니다.”&lt;/p&gt;
-&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="34" name="만남 기울어진 바닥" tags="scene-027" position="150,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
+&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 기울어진 바닥" tags="scene-027" position="25,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
 &lt;&lt;opt &quot;통을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;통은 지켰다. 대신 손목이 꺾였다.&lt;/p&gt;
 &lt;&lt;fx hp -1&gt;&gt;
@@ -7935,13 +8122,13 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;난간을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 0" tags="scene-030" position="275,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
 &lt;p class=&quot;record&quot; data-clip=&quot;end-0-1&quot; data-still=&quot;office.jpg&quot;&gt;통보 결과: 거절&lt;small&gt;도전권 0457-2291 · 소멸 · 재배정 없음&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-0-2&quot; data-still=&quot;office-pair.jpg&quot;&gt;헤드셋을 벗는다. 사진 속에서, 넉 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 1" tags="scene-031" position="400,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 1" tags="scene-031" position="275,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
 &lt;&lt;switch $run.out&gt;&gt;
 &lt;&lt;case &quot;hp&quot;&gt;&gt;
 &lt;p data-clip=&quot;&quot;&gt;무릎이 먼저 꺾인다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
@@ -7962,7 +8149,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜬다.&lt;/p&gt;
 &lt;p&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="마지막 기록" tags="scene-035" position="525,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 2" tags="scene-032" position="650,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="마지막 기록" tags="scene-035" position="400,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="엔딩 2" tags="scene-032" position="525,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
 &lt;p class=&quot;pa&quot; data-clip=&quot;&quot;&gt;“제340회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p data-clip=&quot;end-2-1&quot;&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-2-2&quot; data-still=&quot;office.jpg&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다.&lt;/p&gt;
@@ -7976,7 +8163,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;“착오로 확인되어 정리되었습니다.” 나흘 전에 내가 그렇게 말했다.&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 3" tags="scene-033" position="775,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 3" tags="scene-033" position="650,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
 &lt;p class=&quot;say&quot; data-clip=&quot;end-3-1&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
 &lt;p data-clip=&quot;end-3-2&quot;&gt;일곱 번째는 오래 나를 본다. 그리고 뛰어든다.&lt;/p&gt;
@@ -7984,26 +8171,26 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;record&quot; data-clip=&quot;end-3-3&quot; data-still=&quot;office.jpg&quot;&gt;0007-1164 편도진&lt;small&gt;상태: 사망 · 통보 이력: 일곱 번&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다. 넉 달 전에도 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 4" tags="scene-034" position="900,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 4" tags="scene-034" position="775,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-4-1&quot;&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;small&gt;제340회 4층 답안 · 종이는 미로가 가져갔다&lt;/small&gt;&lt;/p&gt;
 &lt;p data-clip=&quot;end-4-2&quot;&gt;패를 반납함에 넣는다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-4-3&quot; data-still=&quot;office.jpg&quot;&gt;다음 날, 사원증의 숫자를 본다. 처음으로, 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 5" tags="scene-037" position="25,650" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 5" tags="scene-037" position="900,525" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
 &lt;p data-clip=&quot;&quot;&gt;손끝에 무언가 닿는다. 내가 잡은 건지, 잡힌 건지 모르겠다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0457-2291 한서—”&lt;/p&gt;
 &lt;p data-clip=&quot;end-5-1&quot; data-still=&quot;office.jpg&quot; data-sfx=&quot;ring&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 확인 중&lt;/small&gt;&lt;/p&gt;
 &lt;p data-sfx=&quot;ring&quot;&gt;전화는 계속 울린다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 6" tags="scene-038" position="150,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 6" tags="scene-038" position="25,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-edge&quot; data-loop=&quot;1&quot;&gt;넉 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
 &lt;p&gt;옆에 누가 와서 선다. 일곱 번째다. 뛰어들지 않는다. 나를 밀지도 않는다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“……같이 셀까요. 셋에.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫히기까지 10초 남았습니다.”&lt;/p&gt;
 &lt;p&gt;하나.&lt;/p&gt;
 &lt;p&gt;둘.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="43" name="엔딩 7" tags="scene-039" position="275,650" size="100,100">&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 7" tags="scene-039" position="150,650" size="100,100">&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-7-1&quot;&gt;미끄럼틀은 길다. 등 뒤에서 누군가 구멍으로 뛰어든다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-7-2&quot;&gt;벽이 끊기고, 판의 뒷면이 보인다. 데스 홀에서 내려오는 레일. 방금 뛰어든 사람이 내려온다. 숨을 쉬고 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제340회 탈출자, 0007-1164 편도진 님. 회복을 시작합니다. 회복 범위, 전부.”&lt;/p&gt;
