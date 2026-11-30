@@ -1207,23 +1207,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .idcard .ic-count { padding: 1px 7px; border-radius: 2px; background: #17231d; color: #9be8b4; font: 700 12px/1.5 "Courier New", monospace; letter-spacing: 1px; }
 
 /* 달력: 사진(office-calendar.jpg)이 있으면 그것을, 없으면 아래의 그림을 쓴다. 좁은 화면에서는 끌어서 본다 */
-.zoom-card.calendar { --prop-angle: 0.6deg; width: min(96vw, 1000px, calc(86dvh * 1.4545)); padding: 0; background: #f1ecdc; color: #2b2a26; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
-.calendar .cal-img { display: block; width: 100%; min-width: 760px; height: auto; }
-.cal { box-sizing: border-box; min-width: 760px; padding: 18px 22px 22px; background: linear-gradient(100deg, #fffdf533, transparent 40%), repeating-linear-gradient(0deg, #00000006 0 1px, transparent 1px 3px), #f1ecdc; }
-.cal header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 3px solid #2b2a26; }
-.cal header b { font-size: 34px; letter-spacing: 2px; }
-.cal header span { font-size: 12px; color: #5a574c; }
-.cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; }
-.cal-m h4 { margin: 0 0 4px; font-size: 16px; }
-.cal-d { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; font-size: 12px; }
-.cal-d i { margin-bottom: 2px; padding-bottom: 2px; border-bottom: 1px solid #b9b39f; color: #8a8676; font-size: 10px; font-style: normal; }
-.cal-d i:first-child { color: #b33; }
-.cal-d span { position: relative; display: flex; flex-direction: column; align-items: center; height: 36px; }
-.cal-d span b { width: 20px; height: 20px; border-radius: 50%; font-weight: 500; line-height: 20px; }
-.cal-d .lot b { color: #c22; font-weight: 700; box-shadow: 0 0 0 1.5px #c22; }
-.cal-d .lot small { margin-top: 4px; color: #c22; font-size: 10.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
-.cal-d .x::after { content: ""; position: absolute; left: 20%; right: 20%; top: 9px; height: 1.6px; background: #1f2a5acc; transform: rotate(-52deg); }
-.cal-d .marked b { box-shadow: 0 0 0 1.5px #c22, 0 0 0 4px #1f2a5a, 0 0 0 5.5px #f1ecdc, 0 0 0 7px #1f2a5acc; }
 
 /* 액자의 뒷면: 번호 자물쇠가 달린 작은 칸. 사진(office-frame-back*.jpg)과 자리(office-frame.json)가 있으면 그 위에 숫자와 열쇠를 얹는다 */
 .zoom-card.frameback { --prop-angle: 1deg; width: min(94vw, 700px, calc(80dvh * 1.3333)); padding: 0; background: none; overflow: visible; }
@@ -1242,7 +1225,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .fb-key, .fb-key:hover, .fb-key:focus { position: absolute; left: 50%; top: 50%; z-index: 2; width: 34%; margin: 0; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; color: #d9b45a; cursor: pointer; filter: drop-shadow(0 2px 2px #000a); }
 .fb.has-img .fb-key { display: flex; align-items: center; transform: none; }
 /* 좁은 화면: 달력을 크게 두고 끌어서 본다(회차 글씨가 읽혀야 한다) */
-@media (max-width: 700px) { .zoom-card.calendar { width: 96vw; } .calendar .cal-img, .cal { min-width: 1040px; } }
 /* 자물쇠의 위아래 단추: 놋쇠로 찍어 낸 작은 세모 */
 .dial-arrow, .dial-arrow:hover, .dial-arrow:focus { position: relative; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 2px 1px #1a1109d9); -webkit-tap-highlight-color: transparent; }
 .dial-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1.25; transform: translate(-50%, -50%); background: linear-gradient(168deg, #f3e2a4, #c29c45 46%, #74571f); clip-path: polygon(50% 6%, 96% 94%, 4% 94%); }
@@ -1279,7 +1261,58 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pc-foot { padding-right: 78px; }
 @media (hover: none) { .pc-foot { padding-right: calc(106px + env(safe-area-inset-right)); } }
 /* 글 상자: 손가락으로 누르는 기기에서는 오른쪽 아래의 두 단추에 닿지 않게 조금 띄운다 */
-@media (hover: none) { .talk { padding-bottom: max(52px, 7vh, calc(50px + env(safe-area-inset-bottom))); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (hover: none) { .talk { padding-bottom: max(52px, 7vh, calc(50px + env(safe-area-inset-bottom))); } }
+/* ══ 탁상 달력 ══ 붉은 한 색으로 찍은 옛 일력(큰 숫자, 세로 구호, 宜·忌)과 손으로 그린 달력(색연필 바탕, 손으로 그은 붉은 칸, 손글씨)을 섞었다.
+   글자 크기는 달력의 폭을 따른다(cqw). 한 달이 한 장이고, 맨 위 장이 위쪽 스프링을 축으로 들려 넘어간다 */
+.zoom-card.deskcal { --prop-angle: 0deg; width: min(92vw, 470px, calc(84dvh * 0.68)); padding: 0; background: none; overflow: visible; }
+.zoom-card.deskcal:not(.login) { box-shadow: none; }
+.dc { --paper: #f4ecd8; --red: #c8261c; --pen: #1f2a5a; position: relative; container-type: inline-size; color: var(--red); font-family: "Noto Serif KR", "Nanum Myeongjo", Batang, serif; -webkit-user-select: none; user-select: none; }
+.dc-rings { position: relative; z-index: 3; height: 5.2cqw; margin: 0 4% -2.9cqw; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 1.5cqw, #17181a 1.5cqw 1.9cqw, #a9abae 1.9cqw 2.4cqw, #35373a 2.4cqw 2.9cqw, transparent 2.9cqw 4.6cqw); border-radius: 2.4cqw 2.4cqw 0 0; filter: drop-shadow(0 2px 1px #0007); }
+.dc-stack { position: relative; aspect-ratio: 3 / 4.12; perspective: 1500px; perspective-origin: 50% 0; clip-path: inset(-1px -70% -70% -70%); touch-action: none; cursor: grab; background: var(--paper);
+  box-shadow: 0 0.7cqw 0 #e9dfc6, 0 1.3cqw 0 #d6caac, 0 1.9cqw 0 #b9ab8b, 0 4cqw 6cqw #000b; }
+.dc-stack.dragging { cursor: grabbing; }
+.dc-page { position: absolute; inset: 0; transform-origin: 50% 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dc-under { z-index: 1; } .dc-top { z-index: 2; will-change: transform; }
+.dc-under:empty { display: none; }
+.dc-stack.flipping .dc-top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0000, #000); opacity: calc(var(--shade, 0) * 0.42); }
+.dc-stack.flipping .dc-under::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#000, #0000 70%); opacity: calc(var(--shade, 0) * 0.3); }
+.dc-face { box-sizing: border-box; height: 100%; padding: 5.6cqw 3.4cqw 3cqw; font-size: 2.62cqw; line-height: 1.25;
+  background: radial-gradient(circle at 50% 2.6cqw, #2a2623 0 0.85cqw, #0000 0.95cqw) 0 0 / 4.6cqw 5.2cqw repeat-x, linear-gradient(97deg, #fff9e933, #0000 34%, #7d683a12 72%, #0000), repeating-linear-gradient(4deg, #8f7c5210 0 1px, #0000 1px 4px), var(--paper); }
+.dc-in { box-sizing: border-box; height: 100%; display: grid; grid-template-rows: auto auto auto 1fr auto; border: 0.42cqw solid var(--red); outline: 0.2cqw solid var(--red); outline-offset: 0.5cqw; }
+.dc-head { display: flex; align-items: center; gap: 0.6em; padding: 0.15em 0.5em; background: var(--red); color: var(--paper); font-weight: 900; letter-spacing: 0.08em; }
+.dc-head b { font-size: 1.5em; } .dc-head span { flex: 1; text-align: center; font-size: 1.25em; letter-spacing: 0.22em; } .dc-head em { font-style: normal; font-size: 1.3em; }
+.dc-head i { font-style: normal; font-size: 0.72em; letter-spacing: 0; padding: 0.1em 0.3em; border: 1px solid var(--paper); }
+.dc-art { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 0.42cqw solid var(--red);
+  background: radial-gradient(circle at 60% 52%, var(--paper) 0 17%, #0000 17.4%), radial-gradient(circle at 60% 52%, #0000 0 21%, #c8261c55 21.3% 22%, #0000 22.3%), radial-gradient(circle at 60% 52%, #f4ecd8cc 0 31%, #0000 31.5%),
+    repeating-linear-gradient(118deg, #a9b6c955 0 0.5cqw, #0000 0.5cqw 1.2cqw), repeating-linear-gradient(64deg, #bcc6d544 0 0.3cqw, #0000 0.3cqw 1cqw), #dde3ea; }
+.dc-art.has-art { background: var(--paper) center / cover no-repeat; }
+.dc-num { position: absolute; left: 9%; top: -2%; font-size: 10.5em; line-height: 1; font-weight: 900; font-family: "Black Han Sans", "Noto Serif KR", serif; color: var(--red); -webkit-text-stroke: 0.045em var(--paper); paint-order: stroke fill; letter-spacing: -0.04em; }
+.dc-num small { font-size: 0.2em; margin-left: 0.25em; letter-spacing: 0; font-family: "Noto Serif KR", serif; -webkit-text-stroke: 0.2em var(--paper); }
+.dc-ko { position: absolute; right: 9%; bottom: 1%; font-family: "Nanum Brush Script", "Nanum Pen Script", cursive; font-size: 6.6em; line-height: 1; color: #1d1b19; transform: rotate(-7deg); text-shadow: 0 0 0.12em var(--paper), 0 0 0.12em var(--paper); }
+.dc-l, .dc-r { position: absolute; top: 6%; bottom: 6%; writing-mode: vertical-rl; font-weight: 900; font-size: 1.18em; letter-spacing: 0.14em; text-align: center; -webkit-text-stroke: 0.3em var(--paper); paint-order: stroke fill; }
+.dc-l { left: 1.2%; } .dc-r { right: 1.2%; }
+.dc-hole { position: absolute; right: 12%; top: 9%; width: 2.5em; height: 2.5em; border-radius: 50%; background: radial-gradient(circle, #1c1a18 0 22%, var(--paper) 23% 40%, #d1281d 41% 68%, #0000 70%); }
+.dc-hole::after { content: ""; position: absolute; left: 30%; top: 46%; width: 4.6em; height: 2.6em; border: 0.16em solid #fbf6e6; border-color: #fbf6e6 #0000 #0000 #0000; border-radius: 50%; transform: rotate(152deg); transform-origin: 0 0; filter: drop-shadow(0 1px 0 #0003); }
+.dc-week { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--red); color: var(--paper); font-weight: 900; text-align: center; font-size: 0.95em; padding: 0.1em 0; }
+.dc-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(var(--rows, 5), 1fr); min-height: 0; }
+.dc-cell { position: relative; min-width: 0; min-height: 0; border-right: 0.3cqw solid #d5476dd9; border-bottom: 0.3cqw solid #d5476dd9; background: linear-gradient(var(--tilt, 110deg), rgba(170, 184, 204, var(--ink, 0.3)), rgba(214, 222, 232, calc(var(--ink, 0.3) * 0.7)) 55%, #0000 92%); }
+.dc-cell:nth-child(7n) { border-right: 0; } .dc-cell.off { background: none; }
+.dc-cell > b { position: absolute; left: 7%; top: -6%; font-family: "Nanum Pen Script", "Nanum Brush Script", cursive; font-weight: 400; font-size: 2.15em; line-height: 1.1; color: #3d3b38; }
+.dc-cell.sun > b { color: var(--red); }
+.dc-cell.lot > small { position: absolute; left: 8%; right: 8%; bottom: 9%; padding: 0.05em 0; border: 0.26cqw solid var(--red); color: var(--red); font-size: 1.28em; font-weight: 900; line-height: 1.15; text-align: center; white-space: nowrap; transform: rotate(-3deg); background: #f4ecd8b3; }
+.dc-cell.lot > small i { font-style: normal; font-size: 0.68em; }
+.dc-cell.past::before { content: ""; position: absolute; left: 14%; right: 14%; top: 50%; height: 0.36cqw; border-radius: 1cqw; background: #1f2a5ac4; transform: rotate(-47deg); }
+.dc-ring { position: absolute; left: -9%; top: -9%; width: 118%; height: 118%; overflow: visible; fill: none; stroke: var(--pen); stroke-width: 2.6; stroke-linecap: round; opacity: 0.86; pointer-events: none; }
+.dc-cell.marked { outline: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f4ecd8' stroke='%23c8261c' stroke-width='2.6'/%3E%3Ctext x='16' y='23.5' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='21' fill='%23c8261c'%3E?%3C/text%3E%3C/svg%3E") 16 16, help; }
+.dc-cell.marked:focus-visible { box-shadow: inset 0 0 0 0.5cqw #1f2a5a66; }
+.dc-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.42cqw solid var(--red); font-size: 0.92em; font-weight: 700; }
+.dc-foot span { padding: 0.25em 0.5em; white-space: nowrap; overflow: hidden; } .dc-foot span:first-child { border-right: 1px solid var(--red); }
+.dc-foot b { display: inline-block; margin-right: 0.5em; padding: 0 0.3em; background: var(--red); color: var(--paper); font-weight: 900; }
+.dc-foot .dc-rule { grid-column: 1 / -1; border-top: 1px solid var(--red); text-align: center; letter-spacing: 0.12em; font-size: 0.9em; }
+.dc-base { height: 5.4cqw; margin: 1.9cqw -3.5% 0; background: linear-gradient(#6a543d, #3a2d21); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); }
+.dc-tip { position: absolute; left: 0; right: 0; bottom: -2.4em; margin: 0; text-align: center; color: #e9e4d6b0; font-family: NeoDunggeunmo, var(--font); font-size: 14px; letter-spacing: 1px; pointer-events: none; animation: blink2 1.6s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .dc-tip { animation: none; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5324,6 +5357,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     press.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&display=swap';
     document.head.appendChild(press);
   }
+  /* 달력의 손글씨(붓으로 쓴 달 이름, 펜으로 쓴 날짜) */
+  let handLoaded = false;
+  function loadHand() {
+    loadPress();
+    if (handLoaded) return;
+    handLoaded = true;
+    const hand = document.createElement('link');
+    hand.rel = 'stylesheet';
+    hand.href = 'https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Pen+Script&display=swap';
+    document.head.appendChild(hand);
+  }
   function uprightDigits(el) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -5404,14 +5448,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const to = String(this.args[0]), T = DP.office;
       const $o = $(
         '<div class="office"><div class="office-view crt is-waiting"><canvas width="' + W + '" height="' + H + '" aria-hidden="true"></canvas>' +
-        SPOTS.map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
+        SPOTS.map(function (s) {
+          const L = DP.LAYOUTS && DP.LAYOUTS['office-room'], r = s.k === 'calendar' && L && L.size && L.calendar;
+          return r ? Object.assign({}, s, { x: r[0] / L.size[0] * W - 3, y: r[1] / L.size[1] * H - 3, w: r[2] / L.size[0] * W + 6, h: r[3] / L.size[1] * H + 6 }) : s;
+        }).map((s) => '<button type="button" class="spot" data-k="' + s.k + '" aria-label="' + s.label + '" style="left:' + (s.x / W * 100) + '%;top:' + (s.y / H * 100) + '%;width:' + (s.w / W * 100) + '%;height:' + (s.h / H * 100) + '%"></button>').join('') +
         '</div><div class="office-inv" hidden></div><div class="office-zoom" role="dialog" aria-modal="true" hidden></div><p class="office-msg" role="status" hidden></p></div>'
       ).appendTo(document.body);
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const sc = src.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H);
       const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
-      /* drawer: 서랍이 열렸다, key: 열쇠를 가졌다, box: 액자 뒷면의 칸이 열렸다, dial: 자물쇠의 숫자 */
+      /* drawer: 서랍이 열렸다, key: 열쇠를 가졌다, box: 액자 뒷면의 칸이 열렸다, dial: 자물쇠의 숫자,
+         cal: 달력에 펼쳐진 달, calTip: 달력을 넘겨 봤다, sawLock: 자물쇠를 봤다 */
       const st = { drawer: false, solved: false, key: false, box: false, dial: [0, 0, 0], at: 0 };
       const has = (file) => !!(DP.MEDIA && DP.MEDIA.indexOf(file) >= 0);
       const KEY = '<svg class="key-svg" viewBox="0 0 64 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M19 12H58M46 12v7M53 12v6"/></svg>';
@@ -5419,18 +5467,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const $inv = $o.find('.office-inv'), $msg = $o.find('.office-msg');
       let hintTimer = 0, msgTimer = 0;
       /* 화면 아래에 잠깐 뜨는 한 줄 */
-      const say = function (text) {
+      const say = function (text, ms) {
+        ms = ms || 2800;
         clearTimeout(msgTimer);
-        $msg.text(text).prop('hidden', false).removeClass('in');
+        $msg.text(text).prop('hidden', false).removeClass('in').css('animation-duration', ms + 'ms');
         void $msg[0].offsetWidth;
         $msg.addClass('in');
-        msgTimer = setTimeout(function () { $msg.prop('hidden', true); }, 2800);
+        msgTimer = setTimeout(function () { $msg.prop('hidden', true); }, ms);
       };
       const $view = $o.find('.office-view');
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const allowSignal = location.protocol !== 'file:';
       $view.toggleClass('css-tape', !allowSignal);
-      let alive = true, typed = '', inspected = null, timeout = 0;
+      let alive = true, typed = '', inspected = null, timeout = 0, calTurn = null;
       let sourcePhoto = null, pixelsReady = false;
 
       const frame = function () {
@@ -5472,13 +5521,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const close = function () {
         if ($zoom.prop('hidden') || st.solved) return;
         $zoom.prop('hidden', true).empty();
+        calTurn = null;
         $view.prop('inert', false);
         $o.removeClass('inspecting');
         typed = '';
         if (inspected) inspected.focus();
       };
       const show = function (html, cls) {
-        const labels = { paper: '신문', calendar: '달력', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', frameback: '액자의 뒷면', login: '추첨청 인트라넷' };
+        const labels = { paper: '신문', calendar: '달력', deskcal: '탁상 달력', idcard: '직원증', note: '메모', photo: '사진과 통보 기록', frameback: '액자의 뒷면', login: '추첨청 인트라넷' };
         const $card = $('<div class="zoom-card ' + cls + '" tabindex="-1"></div>').html(html);
         if (cls === 'paper') { loadPress(); uprightDigits($card[0]); }
         $zoom.empty().attr('aria-label', labels[cls]).prop('hidden', false).append($card);
@@ -5518,31 +5568,119 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           setTimeout(function () { typed = ''; $c.removeClass('no').find('.lg-box i').text(''); }, 450);
         }
       };
-      /* ── 달력 ── 사진이 있으면 그것을, 없으면 `글 · 사무실` 의 calendar 로 그린다 */
+      /* ── 달력 ── 탁상 달력. 한 달이 한 장이고, 오늘의 달이 펼쳐져 있다. 위아래로 끌면 넘어간다(위로 끌면 다음 달, 아래로 끌면 앞 달).
+         날짜 판은 `글 · 사무실` 의 calendar 로 그린다. 위쪽의 그림은 media/office-cal-07.jpg … 가 있으면 그것을 깐다.
+         동그라미 친 날(제336회)에 마우스를 올리면 커서가 ? 로 바뀌고, 누르면 혼잣말이 나온다 */
       const calendar = function () {
-        const C = T.calendar, round = (m) => C.firstRound + m - C.from;
-        if (has('office-calendar.jpg')) {
-          show('<img class="cal-img" src="media/office-calendar.jpg" alt="' + C.year + '년 달력. 매달 ' + C.day + '일에 회차가 적혀 있다. ' + C.marked[0] + '월 ' + C.marked[1] + '일, 제' + round(C.marked[0]) + '회에 볼펜으로 여러 번 동그라미를 쳤다.">', 'calendar');
-          return;
-        }
-        let html = '<div class="cal"><header><b>' + C.year + '</b><span>' + C.title + '</span></header><div class="cal-grid">';
-        for (let m = C.from; m <= C.to; m++) {
-          const first = new Date(C.year, m - 1, 1).getDay(), n = new Date(C.year, m, 0).getDate();
-          html += '<section class="cal-m"><h4>' + m + '월</h4><div class="cal-d">' + '일월화수목금토'.split('').map((w) => '<i>' + w + '</i>').join('');
-          for (let k = 0; k < first; k++) html += '<span></span>';
+        const C = T.calendar, round = (m) => C.firstRound + m - C.from, p2 = (n) => String(n).padStart(2, '0');
+        const EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+        const HJ = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'], KO = ['일월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '십일월', '십이월'];
+        const RING = '<svg class="dc-ring" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M52 7C86 3 97 27 90 46C80 68 26 71 10 47C-2 22 30 2 63 9C93 16 96 45 77 58C55 72 17 62 8 39"/></svg>';
+        loadHand();
+        if (!st.cal) st.cal = C.today[0];
+        const page = function (m) {
+          const first = new Date(C.year, m - 1, 1).getDay(), n = new Date(C.year, m, 0).getDate(), rows = Math.ceil((first + n) / 7), P = (C.pages && C.pages[m]) || {};
+          const file = 'office-cal-' + p2(m) + '.jpg', art = has(file);
+          let h = '<div class="dc-face"><div class="dc-in">' +
+            '<div class="dc-head"><i>추첨</i><b>' + C.year + '</b><span>' + EN[m - 1] + '</span><em>' + HJ[m - 1] + '月</em><i>관할</i></div>' +
+            '<div class="dc-art' + (art ? ' has-art" style="background-image:url(media/' + file + ')' : '') + '">' +
+              '<span class="dc-l">' + (P.l || '') + '</span><span class="dc-r">' + (P.r || '') + '</span>' +
+              '<b class="dc-num">' + m + '<small>月</small></b><span class="dc-ko">' + KO[m - 1] + '</span><i class="dc-hole"></i></div>' +
+            '<div class="dc-week">' + '일월화수목금토'.split('').map((d) => '<span>' + d + '</span>').join('') + '</div>' +
+            '<div class="dc-grid" style="--rows:' + rows + '">';
+          for (let k = 0; k < first; k++) h += '<span class="dc-cell off"></span>';
           for (let d = 1; d <= n; d++) {
-            const past = m < C.today[0] || (m === C.today[0] && d < C.today[1]), lot = d === C.day, mark = m === C.marked[0] && d === C.marked[1];
-            html += '<span class="' + (past ? 'x ' : '') + (lot ? 'lot ' : '') + (mark ? 'marked' : '') + '"><b>' + d + '</b>' + (lot ? '<small>제' + round(m) + '회</small>' : '') + '</span>';
+            const past = m < C.today[0] || (m === C.today[0] && d < C.today[1]), lot = d === C.day, mark = m === C.marked[0] && d === C.marked[1], sun = (first + d - 1) % 7 === 0;
+            /* 칸마다 색연필로 칠한 결이 조금씩 다르다 */
+            const seed = (m * 37 + d * 101) % 97;
+            h += '<span class="dc-cell' + (past ? ' past' : '') + (lot ? ' lot' : '') + (mark ? ' marked' : '') + (sun ? ' sun' : '') + '" style="--tilt:' + (95 + seed * 1.7).toFixed(0) + 'deg;--ink:' + (0.2 + (seed % 9) * 0.045).toFixed(2) + '"' +
+              (mark ? ' tabindex="0" role="button" aria-label="' + m + '월 ' + d + '일, 제' + round(m) + '회. 볼펜으로 여러 번 동그라미를 쳤다"' : '') + '><b>' + d + '</b>' +
+              (lot ? '<small><i>제</i>' + round(m) + '<i>회</i></small>' : '') + (mark ? RING : '') + '</span>';
           }
-          html += '</div></section>';
-        }
-        show(html + '</div></div>', 'calendar');
+          for (let k = first + n; k < rows * 7; k++) h += '<span class="dc-cell off"></span>';
+          return h + '</div><div class="dc-foot"><span><b>宜</b>' + (P.good || '') + '</span><span><b>忌</b>' + (P.bad || '') + '</span><span class="dc-rule">' + (C.foot || C.title) + '</span></div></div></div>';
+        };
+        show('<div class="dc"><div class="dc-rings" aria-hidden="true"></div><div class="dc-stack"><div class="dc-page dc-under"></div><div class="dc-page dc-top"></div></div>' +
+          '<div class="dc-base" aria-hidden="true"></div>' + (st.calTip ? '' : '<p class="dc-tip">↕ ' + C.tip + '</p>') + '</div>', 'deskcal');
+        const stack = $zoom.find('.dc-stack')[0], top = $zoom.find('.dc-top')[0], under = $zoom.find('.dc-under')[0];
+        let drag = null, busy = false;
+        /* a: 맨 위 장이 들린 각도(0은 펼쳐진 채, 90은 넘어가서 안 보임) */
+        const ang = function (a) { top.style.transform = a > 0.2 ? 'rotateX(' + a.toFixed(1) + 'deg)' : ''; top.style.setProperty('--shade', (a / 90).toFixed(2)); under.style.setProperty('--shade', (1 - a / 90).toFixed(2)); };
+        const setTop = function () { top.innerHTML = page(st.cal); under.innerHTML = ''; stack.classList.remove('flipping'); ang(0); };
+        const settle = function (from, to, done) {
+          busy = true;
+          const t0 = performance.now(), ms = 120 + Math.abs(to - from) * 2.2;
+          const step = function (now) {
+            if (!stack.isConnected) return;
+            const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+            ang(from + (to - from) * e);
+            if (k < 1) requestAnimationFrame(step); else { busy = false; done(); }
+          };
+          requestAnimationFrame(step);
+        };
+        const flipped = function () { DP.audio.noise(0.11, 0.07, 0, 3200); if (!st.calTip) { st.calTip = true; $zoom.find('.dc-tip').remove(); } };
+        /* 한 장 넘기기: dir 1 은 다음 달, -1 은 앞 달. from 은 지금 들려 있는 각도 */
+        const lift = function (dir) {
+          stack.classList.add('flipping');
+          if (dir > 0) { if (st.cal >= C.to) return false; under.innerHTML = page(st.cal + 1); return true; }
+          if (st.cal <= C.from) return false;
+          under.innerHTML = top.innerHTML; top.innerHTML = page(st.cal - 1); ang(90);
+          return true;
+        };
+        calTurn = function (dir) {
+          if (busy || drag) return;
+          if (!lift(dir)) { stack.classList.remove('flipping'); if (dir > 0) settle(0, 12, function () { settle(12, 0, setTop); }); return; }
+          if (dir > 0) settle(0, 90, function () { st.cal++; flipped(); setTop(); });
+          else settle(90, 0, function () { st.cal--; flipped(); setTop(); });
+        };
+        const hint = function () { DP.sfx.pick(); say(st.sawLock ? C.hintLock : C.hint, 5200); };
+        stack.addEventListener('pointerdown', function (e) {
+          if (busy || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          drag = { id: e.pointerId, y: e.clientY, h: top.getBoundingClientRect().height || 1, dir: 0, ok: false, a: 0, t: performance.now(), el: e.target };
+          try { stack.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        });
+        stack.addEventListener('pointermove', function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dy = e.clientY - drag.y;
+          if (!drag.dir) {
+            if (Math.abs(dy) < 7) return;
+            drag.dir = dy < 0 ? 1 : -1;
+            drag.ok = lift(drag.dir);
+            stack.classList.add('dragging');
+          }
+          const k = Math.max(0, Math.min(1, (drag.dir > 0 ? -dy : dy) / drag.h));
+          if (drag.dir > 0) drag.a = drag.ok ? Math.acos(1 - k) * 180 / Math.PI : Math.min(13, k * 40);
+          else drag.a = drag.ok ? Math.acos(k) * 180 / Math.PI : 0;
+          drag.k = k;
+          ang(drag.a);
+        });
+        const drop = function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = drag, quick = performance.now() - d.t < 260;
+          drag = null;
+          stack.classList.remove('dragging');
+          if (!d.dir) {
+            /* 끌지 않고 눌렀다: 동그라미 친 날이면 혼잣말 */
+            if (e.type === 'pointerup' && d.el && d.el.closest && d.el.closest('.dc-cell.marked')) hint();
+            return;
+          }
+          if (!d.ok) { settle(d.a, 0, setTop); return; }
+          if (d.dir > 0) {
+            if (d.k > 0.17 || (quick && d.k > 0.06)) settle(d.a, 90, function () { st.cal++; flipped(); setTop(); }); else settle(d.a, 0, setTop);
+          } else if (d.k > 0.24 || (quick && d.k > 0.06)) settle(d.a, 0, function () { st.cal--; flipped(); setTop(); });
+          else settle(d.a, 90, setTop);
+        };
+        stack.addEventListener('pointerup', drop);
+        stack.addEventListener('pointercancel', drop);
+        stack.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.dc-cell.marked')) { e.preventDefault(); e.stopPropagation(); hint(); } });
+        setTop();
       };
       /* ── 액자 ── 앞: 사진과 통보 기록. 뒤집으면 번호 자물쇠가 달린 작은 칸 */
       const frameFront = function () { show(T.frame + '<button type="button" class="ph-flip" data-to="back" aria-label="뒤집기">↻</button>', 'photo'); };
       /* 숫자 바퀴 하나. 사진 위에 얹을 때는 창의 크기를 따라가도록 SVG 글자로 쓴다 */
       const digit = (d, img) => (img ? '<svg viewBox="0 0 70 43" aria-hidden="true"><text x="35" y="34" text-anchor="middle">' + d + '</text></svg>' : String(d));
       const frameBack = function () {
+        st.sawLock = true;
         const L = DP.LAYOUTS && DP.LAYOUTS['office-frame'];
         const img = !!(L && L.size && L.dial && L.key && has('office-frame-back.jpg') && has('office-frame-back-open.jpg'));
         let style = '', at = null;
@@ -5632,6 +5770,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $(document).on('keydown.dpoffice', function (e) {
         if (e.originalEvent?.isComposing) return;
         if (e.key === 'Escape') close();
+        /* 달력: 방향키로도 넘긴다 */
+        else if (calTurn && /^Arrow/.test(e.key)) { e.preventDefault(); calTurn(e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : -1); }
         else if (!$zoom.prop('hidden') && $zoom.find('.login').length) {
           if (/^[0-9]$/.test(e.key)) key(e.key);
           else if (e.key === 'Backspace') { e.preventDefault(); key('x'); }
@@ -7139,7 +7279,23 @@ setup.DP.office = {
   idPrefix: "L7-",
   lock: "336",
   keyMsg: "서랍 열쇠를 획득했다.",
-  calendar: { year: 2231, from: 7, to: 12, day: 28, firstRound: 336, today: [11, 28], marked: [7, 28], title: "제7관할 추첨청 · 하반기 업무 달력" },
+  /* 탁상 달력: 한 달이 한 장이다. 오늘(today)의 달이 펼쳐져 있고, 끌어서 넘긴다. marked 의 날에는 볼펜 동그라미가 있고, 누르면 혼잣말(hint)이 나온다.
+     pages: 달마다 양옆의 세로 구호(l, r)와 아래의 좋은 일(good), 삼갈 일(bad) */
+  calendar: {
+    year: 2231, from: 7, to: 12, day: 28, firstRound: 336, today: [11, 28], marked: [7, 28], title: "제7관할 추첨청 · 하반기 업무 달력",
+    foot: "추첨일 매달 28일 · 당첨 50명 · 마침표 1명",
+    tip: "끌어서 넘긴다",
+    hint: "제336회. 그 사람이 내려간 날이다. ……이 번호는 잊을 수가 없다. 그래서 어딘가의 번호로 써 두었다.",
+    hintLock: "336. ……세 자리다. 액자 뒤의 자물쇠도 세 자리였다.",
+    pages: {
+      7: { l: "이달의 마침표는 한 분께", r: "응모는 해마다 갱신", good: "응모 갱신 · 주소 정정", bad: "미련" },
+      8: { l: "기다림에도 차례가 있다", r: "쉰 분 가운데 한 분", good: "대리 수령 · 창구 방문", bad: "재촉" },
+      9: { l: "회복은 무료입니다", r: "패는 본인이 수령", good: "회복 · 귀가", bad: "지름길" },
+      10: { l: "축하는 정중하게", r: "통보는 그날 안에", good: "통보 · 축하", bad: "사담" },
+      11: { l: "만족스러운 마침표", r: "매달 스무여드레", good: "입장 · 줄 서기", bad: "뒤돌아봄" },
+      12: { l: "한 해의 끝 한 분의 끝", r: "새해 응모 접수", good: "정산 · 마감", bad: "기약" }
+    }
+  },
   login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
   rosterFrom: 44,
   roster: [
