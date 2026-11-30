@@ -1289,16 +1289,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .dc-art.has-art { background: var(--paper) center / cover no-repeat; }
 .dc-num { position: absolute; left: 9%; top: -2%; font-size: 10.5em; line-height: 1; font-weight: 900; font-family: "Black Han Sans", "Noto Serif KR", serif; color: var(--red); -webkit-text-stroke: 0.045em var(--paper); paint-order: stroke fill; letter-spacing: -0.04em; }
 .dc-num small { font-size: 0.2em; margin-left: 0.25em; letter-spacing: 0; font-family: "Noto Serif KR", serif; -webkit-text-stroke: 0.2em var(--paper); }
-.dc-ko { position: absolute; right: 9%; bottom: 1%; font-family: "Nanum Brush Script", "Nanum Pen Script", cursive; font-size: 6.6em; line-height: 1; color: #1d1b19; transform: rotate(-7deg); text-shadow: 0 0 0.12em var(--paper), 0 0 0.12em var(--paper); }
-.dc-l, .dc-r { position: absolute; top: 6%; bottom: 6%; writing-mode: vertical-rl; font-weight: 900; font-size: 1.18em; letter-spacing: 0.14em; text-align: center; -webkit-text-stroke: 0.3em var(--paper); paint-order: stroke fill; }
-.dc-l { left: 1.2%; } .dc-r { right: 1.2%; }
 .dc-hole { position: absolute; right: 12%; top: 9%; width: 2.5em; height: 2.5em; border-radius: 50%; background: radial-gradient(circle, #1c1a18 0 22%, var(--paper) 23% 40%, #d1281d 41% 68%, #0000 70%); }
 .dc-hole::after { content: ""; position: absolute; left: 30%; top: 46%; width: 4.6em; height: 2.6em; border: 0.16em solid #fbf6e6; border-color: #fbf6e6 #0000 #0000 #0000; border-radius: 50%; transform: rotate(152deg); transform-origin: 0 0; filter: drop-shadow(0 1px 0 #0003); }
 .dc-week { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--red); color: var(--paper); font-weight: 900; text-align: center; font-size: 0.95em; padding: 0.1em 0; }
 .dc-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(var(--rows, 5), 1fr); min-height: 0; }
 .dc-cell { position: relative; min-width: 0; min-height: 0; border-right: 0.3cqw solid #d5476dd9; border-bottom: 0.3cqw solid #d5476dd9; background: linear-gradient(var(--tilt, 110deg), rgba(170, 184, 204, var(--ink, 0.3)), rgba(214, 222, 232, calc(var(--ink, 0.3) * 0.7)) 55%, #0000 92%); }
 .dc-cell:nth-child(7n) { border-right: 0; } .dc-cell.off { background: none; }
-.dc-cell > b { position: absolute; left: 7%; top: -6%; font-family: "Nanum Pen Script", "Nanum Brush Script", cursive; font-weight: 400; font-size: 2.15em; line-height: 1.1; color: #3d3b38; }
+.dc-cell > b { position: absolute; left: 7%; top: -6%; font-family: "Nanum Pen Script", cursive; font-weight: 400; font-size: 2.15em; line-height: 1.1; color: #3d3b38; }
 .dc-cell.sun > b { color: var(--red); }
 .dc-cell.lot > small { position: absolute; left: 8%; right: 8%; bottom: 9%; padding: 0.05em 0; border: 0.26cqw solid var(--red); color: var(--red); font-size: 1.28em; font-weight: 900; line-height: 1.15; text-align: center; white-space: nowrap; transform: rotate(-3deg); background: #f4ecd8b3; }
 .dc-cell.lot > small i { font-style: normal; font-size: 0.68em; }
@@ -5357,7 +5354,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     press.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&display=swap';
     document.head.appendChild(press);
   }
-  /* 달력의 손글씨(붓으로 쓴 달 이름, 펜으로 쓴 날짜) */
+  /* 달력의 손글씨(펜으로 쓴 날짜) */
   let handLoaded = false;
   function loadHand() {
     loadPress();
@@ -5365,7 +5362,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     handLoaded = true;
     const hand = document.createElement('link');
     hand.rel = 'stylesheet';
-    hand.href = 'https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Pen+Script&display=swap';
+    hand.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap';
     document.head.appendChild(hand);
   }
   function uprightDigits(el) {
@@ -5574,7 +5571,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const calendar = function () {
         const C = T.calendar, round = (m) => C.firstRound + m - C.from, p2 = (n) => String(n).padStart(2, '0');
         const EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-        const HJ = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'], KO = ['일월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '십일월', '십이월'];
+        const HJ = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
         const RING = '<svg class="dc-ring" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M52 7C86 3 97 27 90 46C80 68 26 71 10 47C-2 22 30 2 63 9C93 16 96 45 77 58C55 72 17 62 8 39"/></svg>';
         loadHand();
         if (!st.cal) st.cal = C.today[0];
@@ -5584,8 +5581,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           let h = '<div class="dc-face"><div class="dc-in">' +
             '<div class="dc-head"><i>추첨</i><b>' + C.year + '</b><span>' + EN[m - 1] + '</span><em>' + HJ[m - 1] + '月</em><i>관할</i></div>' +
             '<div class="dc-art' + (art ? ' has-art" style="background-image:url(media/' + file + ')' : '') + '">' +
-              '<span class="dc-l">' + (P.l || '') + '</span><span class="dc-r">' + (P.r || '') + '</span>' +
-              '<b class="dc-num">' + m + '<small>月</small></b><span class="dc-ko">' + KO[m - 1] + '</span><i class="dc-hole"></i></div>' +
+              '<b class="dc-num">' + m + '<small>月</small></b><i class="dc-hole"></i></div>' +
             '<div class="dc-week">' + '일월화수목금토'.split('').map((d) => '<span>' + d + '</span>').join('') + '</div>' +
             '<div class="dc-grid" style="--rows:' + rows + '">';
           for (let k = 0; k < first; k++) h += '<span class="dc-cell off"></span>';
@@ -7280,7 +7276,7 @@ setup.DP.office = {
   lock: "336",
   keyMsg: "서랍 열쇠를 획득했다.",
   /* 탁상 달력: 한 달이 한 장이다. 오늘(today)의 달이 펼쳐져 있고, 끌어서 넘긴다. marked 의 날에는 볼펜 동그라미가 있고, 누르면 혼잣말(hint)이 나온다.
-     pages: 달마다 양옆의 세로 구호(l, r)와 아래의 좋은 일(good), 삼갈 일(bad) */
+     pages: 달마다 아래 칸에 적히는 좋은 일(good)과 삼갈 일(bad) */
   calendar: {
     year: 2231, from: 7, to: 12, day: 28, firstRound: 336, today: [11, 28], marked: [7, 28], title: "제7관할 추첨청 · 하반기 업무 달력",
     foot: "추첨일 매달 28일 · 당첨 50명 · 마침표 1명",
@@ -7288,12 +7284,12 @@ setup.DP.office = {
     hint: "제336회. 그 사람이 내려간 날이다. ……이 번호는 잊을 수가 없다. 그래서 어딘가의 번호로 써 두었다.",
     hintLock: "336. ……세 자리다. 액자 뒤의 자물쇠도 세 자리였다.",
     pages: {
-      7: { l: "이달의 마침표는 한 분께", r: "응모는 해마다 갱신", good: "응모 갱신 · 주소 정정", bad: "미련" },
-      8: { l: "기다림에도 차례가 있다", r: "쉰 분 가운데 한 분", good: "대리 수령 · 창구 방문", bad: "재촉" },
-      9: { l: "회복은 무료입니다", r: "패는 본인이 수령", good: "회복 · 귀가", bad: "지름길" },
-      10: { l: "축하는 정중하게", r: "통보는 그날 안에", good: "통보 · 축하", bad: "사담" },
-      11: { l: "만족스러운 마침표", r: "매달 스무여드레", good: "입장 · 줄 서기", bad: "뒤돌아봄" },
-      12: { l: "한 해의 끝 한 분의 끝", r: "새해 응모 접수", good: "정산 · 마감", bad: "기약" }
+      7: { good: "응모 갱신 · 주소 정정", bad: "미련" },
+      8: { good: "대리 수령 · 창구 방문", bad: "재촉" },
+      9: { good: "회복 · 귀가", bad: "지름길" },
+      10: { good: "통보 · 축하", bad: "사담" },
+      11: { good: "입장 · 줄 서기", bad: "뒤돌아봄" },
+      12: { good: "정산 · 마감", bad: "기약" }
     }
   },
   login: { org: "추첨청 인트라넷", terminal: "제7관할 통보과 · 업무용 단말", prompt: "임시 접속 번호" },
