@@ -1309,7 +1309,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .dc-foot .dc-rule { grid-column: 1 / -1; border-top: 1px solid var(--red); text-align: center; letter-spacing: 0.12em; font-size: 0.9em; }
 .dc-base { height: 5.4cqw; margin: 1.9cqw -3.5% 0; background: linear-gradient(#6a543d, #3a2d21); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); }
 .dc-tip { position: absolute; left: 0; right: 0; bottom: -2.4em; margin: 0; text-align: center; color: #e9e4d6b0; font-family: NeoDunggeunmo, var(--font); font-size: 14px; letter-spacing: 1px; pointer-events: none; animation: blink2 1.6s steps(2) infinite; }
-@media (prefers-reduced-motion: reduce) { .dc-tip { animation: none; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (prefers-reduced-motion: reduce) { .dc-tip { animation: none; } }
+/* 두 자리 달(10, 11, 12)의 숫자는 그림을 덜 가리게 조금 작고 왼쪽으로 */
+.dc-num.two { left: 5%; top: 1%; font-size: 8em; letter-spacing: -0.07em; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5581,7 +5583,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           let h = '<div class="dc-face"><div class="dc-in">' +
             '<div class="dc-head"><i>추첨</i><b>' + C.year + '</b><span>' + EN[m - 1] + '</span><em>' + HJ[m - 1] + '月</em><i>관할</i></div>' +
             '<div class="dc-art' + (art ? ' has-art" style="background-image:url(media/' + file + ')' : '') + '">' +
-              '<b class="dc-num">' + m + '<small>月</small></b><i class="dc-hole"></i></div>' +
+              '<b class="dc-num' + (m > 9 ? ' two' : '') + '">' + m + '<small>月</small></b><i class="dc-hole"></i></div>' +
             '<div class="dc-week">' + '일월화수목금토'.split('').map((d) => '<span>' + d + '</span>').join('') + '</div>' +
             '<div class="dc-grid" style="--rows:' + rows + '">';
           for (let k = 0; k < first; k++) h += '<span class="dc-cell off"></span>';
