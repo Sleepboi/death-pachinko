@@ -1520,7 +1520,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 .pc .reg .dp-btn.save, .pc .reg .dp-btn.save:hover:not(:disabled) { box-sizing: border-box; height: var(--rh); padding: 0 0.9em; font-size: 1em; line-height: 1; }
 /* 확인 문구는 한 줄로 */
 .pc .reg-check > span:last-child { font-size: 0.82em; letter-spacing: 0.03em; white-space: nowrap; }
-@media (max-width: 359px) { .pc .reg-check > span:last-child { white-space: normal; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-width: 359px) { .pc .reg-check > span:last-child { white-space: normal; } }
+
+/* ── 슬롯 기계(그림으로 그릴 때): 화면 전체의 주사선을 걷는다. 테이프 신호와 주사선은 위쪽 화면 안에서만 그린다(45-intro.js) ── */
+.asset-slot .mview.crt::after { display: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5463,11 +5466,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
      <<slot "다음">>위 화면에 띄울 글(.l1 .l2)<</slot>>
      위에 화면, 가운데에 큰 릴 세 개, 오른쪽에 레버. 레버를 잡아 아래로 끌어내리면 릴이 돌다가 6 · 6 · 6 으로 멈춘다.
      그러면 위 화면에 글이 번쩍이며 뜨고, 그 화면으로 빨려 들어가듯 커지면서 다음 장면(방송)으로 넘어간다.
-     뒤에는 기계 영상(media/machine-loop.mp4)이 조명처럼 깔린다. 안내 문구는 없고, 레버의 손잡이가 까딱거릴 뿐이다. */
+     뒤에는 기계 영상(media/machine-loop.mp4)이 조명처럼 깔린다. 안내 문구는 없고, 레버의 손잡이가 까딱거릴 뿐이다.
+     그림(media/slot-*.png|jpg, slot.json)이 있으면 그것으로 기계를 그린다: 기계는 또렷하게 그리고, 테이프 신호(VHS)는 위쪽 화면에만 건다
+     (2026-12-01 사용자: 화면 전체에 VHS 가 걸릴 필요가 없다. 릴 위의 빛도 어색하다). 릴의 유리는 그림(slot-glass.png) 대신 코드로 그린다:
+     위아래가 어두워지는 그늘과 가운데의 당첨 줄뿐이고, 흰 사선 반사는 없다. */
   const SYMS = ['☠', '▣', '6', 'BAR', '●', '☯', '6', '♥', '⌛', '6'];
   const WIN_CENTERS = [2, 6, 9];
   const SLOT_ART = ['plate.jpg', 'plate-b.jpg', 'plate-hit.jpg', 'reel.png', 'reel-blur.png',
-    'glass.png', 'display-glass.png', 'lever-knob.png', 'lever-arm.png', 'dokkaebi.png'];
+    'display-glass.png', 'lever-knob.png', 'lever-arm.png', 'dokkaebi.png'];
   function loadSlotTitle() {
     return new Promise(resolve => {
       const image = new Image();
@@ -5603,54 +5609,75 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         }
       };
       if (layout) Promise.all([loadSlotArt(), loadSlotTitle()]).then(async function ([artwork, logo]) {
-        const [plate, alt, hit, strip, blurred, glass, visor, handle, arm, crown] = artwork;
+        const [plate, alt, hit, strip, blurred, visor, handle, arm, crown] = artwork;
         const displayFonts = [...document.fonts].filter(font => ['DPSlotBrush', 'DPSlotSerif'].includes(font.family));
         await Promise.allSettled(displayFonts.map(font => font.load()));
         if (!alive) return;
-        const pixels = 480, rows = 270;
-        const art = $('<canvas class="sl-art" width="480" height="270" aria-hidden="true"></canvas>').prependTo($s.find('.mview'))[0];
-        const source = document.createElement('canvas'); source.width = pixels; source.height = rows;
-        const sc = source.getContext('2d', { willReadFrequently: true }), ctx = art.getContext('2d');
-        const img = ctx.createImageData(pixels, rows);
-        const tape = { w: pixels, h: rows, ctx, img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(pixels * rows), glitch: 0.02 };
+        /* 기계를 그릴 캔버스: 화면 너비에 맞춰 0.5 ~ 1배(1920×1080 기준) */
+        const S = Math.max(0.5, Math.min(1, Math.ceil(window.innerWidth * (window.devicePixelRatio || 1) / 1920 * 4) / 4));
+        const art = $('<canvas class="sl-art" width="' + Math.round(1920 * S) + '" height="' + Math.round(1080 * S) + '" aria-hidden="true"></canvas>').prependTo($s.find('.mview'))[0];
+        const ctx = art.getContext('2d');
         const disp = $s.find('.sl-disp')[0];
         const [dx,dy,dw,dh] = layout.display;
         disp.style.cssText = 'left:' + dx / 19.2 + '%;top:' + dy / 10.8 + '%;width:' + dw / 19.2 + '%;height:' + dh / 10.8 + '%';
         $s.addClass('asset-slot');
+        /* 위쪽 화면만 작은 캔버스에 따로 그려 테이프 신호를 입힌 뒤 기계 위에 얹는다 */
+        const DS = 0.375, pw = Math.round(dw * DS), ph = Math.round(dh * DS);
+        const source = document.createElement('canvas'), screen = document.createElement('canvas');
+        source.width = screen.width = pw; source.height = screen.height = ph;
+        const sc = source.getContext('2d', { willReadFrequently: true }), tc = screen.getContext('2d');
+        const img = tc.createImageData(pw, ph);
+        const tape = { w: pw, h: ph, ctx: tc, img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(pw * ph), glitch: 0.02 };
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const signal = !reduced && location.protocol !== 'file:';
+        const reelLeft = layout.reels[0][0], reelRight = layout.reels[2][0] + layout.reels[2][2];
         let painted = -Infinity;
         drawArt = function (now) {
           if (now - painted < 33) return;
           painted = now;
-          sc.setTransform(.25, 0, 0, .25, 0, 0);
+          ctx.setTransform(S, 0, 0, S, 0, 0);
           const alternate = !reduced && Math.floor(now / (state === 'spin' ? 125 : 470)) % 2;
-          sc.drawImage(state === 'win' ? hit : alternate ? alt : plate, 0, 0, 1920, 1080);
+          ctx.drawImage(state === 'win' ? hit : alternate ? alt : plate, 0, 0, 1920, 1080);
           reels.forEach(function (r,i) {
             const image = r.v > 6 && !r.stop && !reduced ? blurred : strip;
             const [x,y,w,h] = layout.reels[i], pos = ((r.pos % N) + N) % N;
             const start = pos * 320, sourceHeight = Math.min(960, 3200 - start);
             const height = h * sourceHeight / 960;
-            sc.drawImage(image, 0, start, 320, sourceHeight, x,y,w,height);
-            if (sourceHeight < 960) sc.drawImage(image, 0,0,320,960-sourceHeight,x,y+height,w,h-height);
+            ctx.drawImage(image, 0, start, 320, sourceHeight, x,y,w,height);
+            if (sourceHeight < 960) ctx.drawImage(image, 0,0,320,960-sourceHeight,x,y+height,w,h-height);
+            /* 릴의 둥근 면: 위아래가 어두워지고 가운데가 아주 조금 밝다 */
+            const shade = ctx.createLinearGradient(0, y, 0, y + h);
+            shade.addColorStop(0, 'rgba(22, 8, 26, 0.66)'); shade.addColorStop(0.17, 'rgba(22, 8, 26, 0.2)'); shade.addColorStop(0.34, 'rgba(22, 8, 26, 0)');
+            shade.addColorStop(0.5, 'rgba(255, 248, 228, 0.07)');
+            shade.addColorStop(0.66, 'rgba(22, 8, 26, 0)'); shade.addColorStop(0.83, 'rgba(22, 8, 26, 0.2)'); shade.addColorStop(1, 'rgba(22, 8, 26, 0.66)');
+            ctx.fillStyle = shade; ctx.fillRect(x, y, w, h);
           });
-          sc.drawImage(glass,0,0,1920,1080);
+          /* 당첨 줄 */
+          const ly = layout.reels[0][1] + layout.reels[0][3] / 2;
+          ctx.fillStyle = state === 'win' ? (Math.floor(now / 100) % 2 ? '#ffe800' : '#fff6b0') : 'rgba(214, 38, 50, 0.62)';
+          ctx.fillRect(reelLeft, ly - (state === 'win' ? 3 : 1.5), reelRight - reelLeft, state === 'win' ? 6 : 3);
+          /* 위쪽 화면 */
+          sc.setTransform(DS, 0, 0, DS, -dx * DS, -dy * DS);
           slotScreen(sc, layout.display, state === 'win', now, !reduced, titles, logo);
-          if (state === 'win' && !reduced) slotLights(sc, now);
-          sc.drawImage(visor,0,0,1920,1080);
-          sc.save();
-          sc.shadowColor = '#19091ed1'; sc.shadowBlur = 10; sc.shadowOffsetY = 5;
-          sc.drawImage(crown,676,1,568,248);
-          sc.restore();
-          const L = layout.lever;
-          const x = L.top[0] + (L.bottom[0] - L.top[0]) * pull, y = L.top[1] + (L.bottom[1] - L.top[1]) * pull;
-          sc.drawImage(arm, x-L.arm/2, y, L.arm, L.bottom[1]+65-y);
-          sc.drawImage(handle, x-L.knob[0]/2, y-L.knob[1]/2, L.knob[0], L.knob[1]);
-          if (!signal) ctx.drawImage(source,0,0);
-          else {
-            tape.clean.set(new Uint32Array(sc.getImageData(0,0,pixels,rows).data.buffer));
+          if (signal) {
+            tape.clean.set(new Uint32Array(sc.getImageData(0,0,pw,ph).data.buffer));
             DP.Ray.prototype.vhsFrame.call(tape);
           }
+          ctx.drawImage(signal ? screen : source, dx, dy, dw, dh);
+          if (signal) {      /* 브라운관의 가로 줄 */
+            ctx.fillStyle = 'rgba(6, 4, 20, 0.22)';
+            for (let y = dy; y < dy + dh; y += 6) ctx.fillRect(dx, y, dw, 2.5);
+          }
+          if (state === 'win' && !reduced) slotLights(ctx, now);
+          ctx.drawImage(visor,0,0,1920,1080);
+          ctx.save();
+          ctx.shadowColor = '#19091ed1'; ctx.shadowBlur = 10 * S; ctx.shadowOffsetY = 5 * S;
+          ctx.drawImage(crown,676,1,568,248);
+          ctx.restore();
+          const L = layout.lever;
+          const x = L.top[0] + (L.bottom[0] - L.top[0]) * pull, y = L.top[1] + (L.bottom[1] - L.top[1]) * pull;
+          ctx.drawImage(arm, x-L.arm/2, y, L.arm, L.bottom[1]+65-y);
+          ctx.drawImage(handle, x-L.knob[0]/2, y-L.knob[1]/2, L.knob[0], L.knob[1]);
         };
         setPull(pull);
         $s.find('.sl-bg')[0].pause();
