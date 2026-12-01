@@ -4829,9 +4829,9 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const T = DP.registry;
       const $w = $(
         '<div class="reg">' +
-          '<div class="reg-bar">추첨청 인트라넷 › 명부 › 통보 결과 입력</div>' +
+          '<div class="reg-bar">추첨청 인트라넷 › 명부 › 참가 의사 입력</div>' +
           '<dl class="reg-info"></dl>' +
-          '<fieldset class="reg-res"><legend>통보 결과</legend>' +
+          '<fieldset class="reg-res"><legend>참가 의사</legend>' +
             '<label><input type="radio" name="dpres" value="refuse"><span class="reg-opt">거절 <small>도전권 소멸 · 재배정 없음</small></span></label>' +
             '<label><input type="radio" name="dpres" value="accept"><span class="reg-opt">수락</span></label>' +
           '</fieldset>' +
@@ -8098,7 +8098,7 @@ setup.DP.calls = {
       { them: "뭔가 잘못된 것 같아요. 저 그런 거 안 해요. 저는, 잘 지내거든요." },
       { them: "죄송한데 지금 좀 바빠서요. 착오면 그쪽에서 정리해 주세요." },
       { hang: true },
-      { note: "딸깍. 화면에 통보 결과 입력 창이 뜬다." },
+      { note: "딸깍. 화면에 참가 의사 입력 창이 뜬다." },
       { goto: "명부", label: "입력 창을 본다 ▶" }
     ]
   }
@@ -8111,7 +8111,7 @@ setup.DP.registry = {
     ["성명", "한서윤"],
     ["최초 응모", "2190년 <b>(41년 차 · 매년 갱신)</b>"],
     ["회차", "제341회 도전권 당첨"],
-    ["통보 결과", "<b>미입력</b>"]
+    ["참가 의사", "<b>미입력</b>"]
   ],
   /* 고를 때마다 양식 아래의 검은 칸에 뜨던 혼잣말. 그 칸을 없애서 지금은 화면에 나오지 않는다(글은 다른 데 쓸 수 있게 남겨 둔다) */
   think: {
@@ -8548,7 +8548,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
 &lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="엔딩 0" tags="scene-030" position="150,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
-&lt;p class=&quot;record&quot; data-clip=&quot;end-0-1&quot; data-still=&quot;office.jpg&quot;&gt;통보 결과: 거절&lt;small&gt;도전권 0457-2291 · 소멸 · 재배정 없음&lt;/small&gt;&lt;/p&gt;
+&lt;p class=&quot;record&quot; data-clip=&quot;end-0-1&quot; data-still=&quot;office.jpg&quot;&gt;참가 의사: 거절&lt;small&gt;도전권 0457-2291 · 소멸 · 재배정 없음&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-0-2&quot; data-still=&quot;office-pair.jpg&quot;&gt;헤드셋을 벗는다. 사진 속에서, 다섯 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
