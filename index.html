@@ -1403,12 +1403,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pc .rl-t { display: flex; justify-content: space-between; gap: 1em; } .pc .rl-t b { font-weight: normal; }
 .pc .rl-bar { height: 1.15em; margin-top: 0.25em; padding: 0.16em; box-sizing: border-box; border: max(0.13em, 3px) solid #fff; }
 .pc .rl-bar i { display: block; width: 0; height: 100%; background: repeating-linear-gradient(to right, #fff 0 0.5em, transparent 0.5em 0.74em); }
-.pc .reg-load.done .rl-t b { color: #ffee00; }
+.pc .pc-save.done .rl-t b { color: #ffee00; }
 
 /* ── 화면이 꺼진다(브라운관). 처음 만든 것보다 1.25배 빠르고, 꺼지는 동안 색이 갈라지고 테이프 줄이 지나간다 ── */
 .pc-off-back { position: fixed; inset: 0; z-index: 39; background: #000; }
 .pc.off { overflow: hidden; pointer-events: none; animation: pc-off 0.4s cubic-bezier(0.55, 0, 0.9, 0.45) forwards; }
-.pc.off .pc-screen, .pc.off .pc-head { text-shadow: 7px 0 0 rgba(255, 0, 90, 0.9), -7px 0 0 rgba(0, 240, 255, 0.9); animation: pc-off-shake 0.09s steps(2) infinite; }
+.pc.off .pc-screen, .pc.off .pc-head, .pc.off .pc-save { text-shadow: 7px 0 0 rgba(255, 0, 90, 0.9), -7px 0 0 rgba(0, 240, 255, 0.9); animation: pc-off-shake 0.09s steps(2) infinite; }
 @keyframes pc-off-shake { 0% { transform: translateX(-8px); } 100% { transform: translateX(10px); } }
 @keyframes pc-off {
   0% { clip-path: inset(0 0 0 0); }
@@ -1434,7 +1434,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes pc-off-fx { 0% { opacity: 0.95; transform: translateY(0); } 55% { opacity: 0.8; transform: translateY(22%); } 100% { opacity: 0; transform: translateY(40%); } }
 .pc-off-hold { position: fixed; inset: 0; z-index: 300; pointer-events: none; background: #000; opacity: 1; transition: opacity 0.64s ease-out; }
 .pc-off-hold.out { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .pc.off { animation: none; visibility: hidden; } .pc.off .pc-screen, .pc.off .pc-head { animation: none; } .pc-off-line, .pc-off-fx { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pc.off { animation: none; visibility: hidden; } .pc.off .pc-screen, .pc.off .pc-head, .pc.off .pc-save { animation: none; } .pc-off-line, .pc-off-fx { display: none; } }
 
 /* 명부의 두 입력 줄(입장 패 수령, 대리 수령 직원 사번): 줄의 너비를 같게 해서 검은 칸의 오른쪽 끝을 맞춘다 */
 .pc .reg-row { display: flex; align-items: center; gap: 0.5em; width: min(100%, 19.5em); padding: 0.12em 0; }
@@ -1447,7 +1447,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* ── 일시정지: 움직이던 것이 그 자리에서 선다(메뉴만 빼고) ── */
 html.dp-paused *, html.dp-paused *::before, html.dp-paused *::after { animation-play-state: paused !important; }
-html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *::before, html.dp-paused #dp-pause *::after { animation-play-state: running !important; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *::before, html.dp-paused #dp-pause *::after { animation-play-state: running !important; }
+
+/* ── 저장 화면: 양식 대신 화면 한가운데에 요약과 막대만 ── */
+.pc-save { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 3em 20px; box-sizing: border-box;
+  background: #0a12c4 repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px); font-size: clamp(16px, 2.6vw, 25px); line-height: 1.3; letter-spacing: 0.06em; animation: dp-in 0.2s steps(3); }
+/* 막대가 정확히 화면 한가운데에 온다(화면이 꺼질 때 접히는 줄이 지나가는 자리). 제목과 요약은 그 위에 얹힌다 */
+.ps-box { position: relative; width: min(100%, 27em); }
+.ps-top { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 0.3em; }
+.pc .ps-box > .rl-bar { margin-top: 0; }
+.ps-title { display: table; margin: 0 auto 0.5em; padding: 0.05em 0.7em; background: #fff; color: #0a12c4; text-shadow: none; letter-spacing: 0.12em; }
+.ps-sum { margin-bottom: 1.5em; text-align: center; color: #00e5ff; }
+
+/* ── 사원증 스캔 칸 ── */
+.pc .reg-scan { display: flex; flex-direction: column; align-items: center; gap: 0.35em; margin: 0.5em auto 0.2em; padding: 0; background: none; border: 0; color: #00e5ff; font: inherit; letter-spacing: inherit; text-shadow: inherit; cursor: pointer; }
+.pc .rs-frame { position: relative; display: block; width: min(46vw, max(6.6em, 138px)); aspect-ratio: 4 / 5; box-sizing: border-box; border: max(0.08em, 2px) solid #00e5ff; overflow: visible;
+  background: #03096b linear-gradient(rgba(0, 229, 255, 0.16) 1px, transparent 1px) 0 0 / 100% 12.5%, linear-gradient(90deg, rgba(0, 229, 255, 0.16) 1px, transparent 1px) 0 0 / 16.66% 100%; background-color: #03096b; }
+.pc .rs-c { position: absolute; width: 0.7em; height: 0.7em; border: 0 solid #fff; }
+.pc .rs-c.tl { left: -0.38em; top: -0.38em; border-left-width: max(0.1em, 2px); border-top-width: max(0.1em, 2px); }
+.pc .rs-c.tr { right: -0.38em; top: -0.38em; border-right-width: max(0.1em, 2px); border-top-width: max(0.1em, 2px); }
+.pc .rs-c.bl { left: -0.38em; bottom: -0.38em; border-left-width: max(0.1em, 2px); border-bottom-width: max(0.1em, 2px); }
+.pc .rs-c.br { right: -0.38em; bottom: -0.38em; border-right-width: max(0.1em, 2px); border-bottom-width: max(0.1em, 2px); }
+.pc .rs-face { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 0 100% 0); image-rendering: pixelated; }
+.pc .rs-face:not(.dither) { filter: grayscale(1) contrast(1.9) brightness(1.1) sepia(1) hue-rotate(150deg) saturate(3); }
+.pc .rs-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0, 0, 40, 0.42) 0 1px, transparent 1px 3px); }
+.pc .rs-line { position: absolute; left: -6%; right: -6%; top: 0; height: max(0.12em, 3px); margin-top: -0.06em; background: #fff; box-shadow: 0 0 0.5em 0.12em rgba(120, 240, 255, 0.95); opacity: 0; z-index: 2; }
+.pc .reg-scan.scanning .rs-line { opacity: 1; }
+.pc .rs-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.72em; line-height: 1.5; color: #fff; animation: blink2 1s steps(2) infinite; }
+.pc .reg-scan.scanning .rs-hint, .pc .reg-scan.done .rs-hint { display: none; }
+.pc .rs-tag { padding: 0 0.6em; font-size: 0.72em; letter-spacing: 0.14em; border: max(0.08em, 2px) solid #00e5ff; }
+.pc .reg-scan:hover:not(:disabled) .rs-frame { box-shadow: 0 0 0 0.12em rgba(255, 255, 255, 0.9); }
+.pc .reg-scan:hover:not(:disabled) .rs-tag { background: #00e5ff; color: #0a12c4; text-shadow: none; }
+.pc .reg-scan:focus-visible .rs-frame { outline: 0.1em dashed #ffee00; outline-offset: 0.3em; }
+.pc .reg-scan:disabled { cursor: default; }
+.pc .reg-scan.done .rs-frame { border-color: #fff; }
+.pc .reg-scan.done .rs-tag { background: #fff; border-color: #fff; color: #0a12c4; text-shadow: none; }
+/* 판독 결과 */
+.pc .rs-read { display: flex; flex-direction: column; align-items: center; gap: 0.1em; min-height: 1.3em; margin: 0.3em 0 0.4em; font-size: 0.8em; color: #fff; }
+.pc .rs-read .dim { color: #5560d8; } .pc .rs-read .blink { color: #ffee00; animation: blink2 0.5s steps(2) infinite; }
+.pc .rs-read i { display: inline-block; min-width: 3em; color: #00e5ff; font-style: normal; } .pc .rs-read b { color: #ffee00; font-weight: normal; }
+/* 넓은 화면: 스캔 칸은 양식 오른쪽에 서고, 판독 결과는 왼쪽의 빈자리에 적힌다 */
+@media (min-width: 700px) {
+  .pc .reg-more.scan-on:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.6em; align-items: start; }
+  .pc .reg-more.scan-on .reg-proxy:not([hidden]) { display: contents; }
+  .pc .reg-more.scan-on > .reg-row, .pc .reg-more.scan-on .reg-proxy > .reg-row, .pc .reg-more.scan-on .rs-read, .pc .reg-more.scan-on > .reg-check { grid-column: 1; }
+  .pc .reg-more.scan-on .reg-scan { grid-column: 2; grid-row: 1 / span 4; margin: 0.3em 0.6em 0 0; }
+  .pc .reg-more.scan-on .rs-frame { width: 7.4em; }
+  .pc .reg-more.scan-on .rs-read { align-items: flex-start; margin: 0.5em 0 0.2em; min-height: 4.2em; }
+  .pc .reg-more.scan-on > .reg-check { align-self: end; }
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -4823,7 +4871,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     }
   });
 
-  /* ══ 명부 정정: 진짜 웹 양식. 무엇을 고르고 저장하느냐가 곧 선택이다 ══ */
+  /* ══ 명부 정정: 진짜 웹 양식. 무엇을 고르고 저장하느냐가 곧 선택이다 ══
+     · 창구 수령을 고르면 사원증 스캔 칸이 생긴다. 누르면 밝은 줄이 위에서 아래로 훑고, 지나간 자리부터 사원증의 얼굴(media/office-id.jpg)이
+       한 가지 색 점묘로 드러난다. 다 읽히면 사번이 칸에 들어간다.
+     · 저장하면 양식이 사라지고 화면 한가운데에 요약과 저장 막대만 남는다. 다 차면 화면이 꺼진다(DP.pcOff). */
   Macro.add('registry', {
     handler: function () {
       const T = DP.registry;
@@ -4838,11 +4889,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
           '<div class="reg-more" hidden>' +
             '<label class="reg-row">입장 패 수령 <select><option value="mail">우편 발송 (등록 주소)</option><option value="desk">추첨청 창구 수령</option></select></label>' +
             '<div class="reg-proxy" hidden><label class="reg-row">대리 수령 직원 사번 <input type="text" readonly placeholder="사원증을 대십시오"></label>' +
-              '<button type="button" class="dp-btn tagbtn">▣ 내 사원증을 댄다</button></div>' +
+              '<button type="button" class="reg-scan tagbtn" aria-label="내 사원증을 댄다"><span class="rs-frame">' +
+                '<span class="rs-c tl"></span><span class="rs-c tr"></span><span class="rs-c bl"></span><span class="rs-c br"></span>' +
+                '<canvas class="rs-face" width="64" height="80"></canvas><span class="rs-line"></span><span class="rs-hint">사원증을<br>대십시오</span></span>' +
+                '<span class="rs-tag">ID SCAN</span></button>' +
+              '<div class="rs-read" aria-live="polite"><span class="dim">스캔 대기</span></div></div>' +
             '<label class="reg-check"><input type="checkbox"><i class="reg-box" aria-hidden="true"></i><span>위 정정은 당사자의 요청에 따른 것임을 확인합니다.</span></label>' +
           '</div>' +
           '<div class="reg-foot"><button type="button" class="dp-btn save" disabled><span class="sv-t">저장</span></button><span class="reg-hist">정정 이력 0건 · 열람자 없음</span></div>' +
-          '<div class="reg-load" hidden><div class="rl-t"><b>저장 중</b><span class="rl-n">0%</span></div><div class="rl-bar"><i></i></div></div>' +
         '</div>'
       ).appendTo(this.output);
       $w.find('.reg-info').html(T.info.map((r) => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join(''));
@@ -4851,16 +4905,58 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const sync = function () {
         $more.prop('hidden', st.res !== 'accept');
         $proxy.prop('hidden', st.recv !== 'desk');
+        $more.toggleClass('scan-on', st.recv === 'desk');
         const ready = st.res === 'refuse' || (st.res === 'accept' && st.recv === 'desk' && st.tag && st.ok);
         $save.prop('disabled', !ready).find('.sv-t').text(st.res === 'refuse' ? '거절로 저장' : '저장');
       };
       $w.find('input[name=dpres]').on('change', function () { st.res = this.value; DP.sfx.pick(); sync(); });
       $w.find('select').on('change', function () { st.recv = this.value; DP.sfx.pick(); sync(); });
-      $w.find('.tagbtn').on('click', function () {
+      /* 사원증 스캔 */
+      const $scan = $w.find('.reg-scan'), $read = $w.find('.rs-read'), face = $scan.find('.rs-face')[0], line = $scan.find('.rs-line')[0];
+      const photo = new Image();
+      photo.src = 'media/office-id.jpg';
+      /* 얼굴을 작은 캔버스에 그리고 점묘(1비트 디더)로 바꾼다. 파일로 직접 연 화면처럼 픽셀을 읽을 수 없는 곳에서는 그린 그대로 두고 색만 CSS 로 입힌다 */
+      const drawFace = function () {
+        const g = face.getContext('2d'), W = face.width, H = face.height;
+        if (!photo.naturalWidth) return;
+        const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight), w = photo.naturalWidth * k, h = photo.naturalHeight * k;
+        g.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+        try {
+          const im = g.getImageData(0, 0, W, H), d = im.data, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4, lum = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+            const on = Math.pow(lum, 0.85) * 1.12 > (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+            d[i] = on ? 150 : 2; d[i + 1] = on ? 240 : 8; d[i + 2] = on ? 255 : 70; d[i + 3] = 255;
+          }
+          g.putImageData(im, 0, 0);
+          face.classList.add('dither');
+        } catch (e) { /* 픽셀을 읽을 수 없다: 그대로 둔다 */ }
+      };
+      const scanned = function () {
         st.tag = true; DP.sfx.heal();
         $proxy.find('input').val(DP.employeeId());
-        $(this).prop('disabled', true).text('▣ 인식됨');
+        $scan.removeClass('scanning').addClass('done').find('.rs-tag').text('인식됨');
+        $read.html('<span><i>사번</i>' + DP.employeeId() + '</span><span><i>소속</i>제7관할 통보과</span><span><i>대조</i><b>일치</b></span>');
         sync();
+      };
+      $scan.on('click', function () {
+        if ($scan.hasClass('scanning') || $scan.hasClass('done')) return;
+        $scan.addClass('scanning').prop('disabled', true);
+        DP.sfx.pick();
+        drawFace();
+        if (DP.fast) { face.style.clipPath = 'none'; scanned(); return; }
+        $read.html('<span class="blink">판독 중</span>');
+        /* 밝은 줄이 내려가는 만큼 얼굴이 드러난다. 일시정지 중에는 선다 */
+        let k = 0;
+        const id = setInterval(function () {
+          if (!$w[0].isConnected) { clearInterval(id); return; }
+          if (DP.paused) return;
+          k = Math.min(100, k + 2.5);
+          line.style.top = k + '%';
+          face.style.clipPath = 'inset(0 0 ' + (100 - k) + '% 0)';
+          if (Math.round(k) % 10 === 0) DP.sfx.type();
+          if (k >= 100) { clearInterval(id); scanned(); }
+        }, 36);
       });
       $w.find('.reg-check input').on('change', function () { st.ok = this.checked; DP.sfx.pick(); sync(); });
       $save.on('click', function () {
@@ -4869,10 +4965,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         $w.addClass('saved').find('input, select, button').prop('disabled', true);
         const go = function () { Engine.play(st.res === 'accept' ? T.onAccept : T.onRefuse); };
         if (DP.fast) { go(); return; }
-        /* 일부러 뜸을 들이는 저장 막대: 고르지 않게 차오르다가 끝에서 한 번 멈춘다. 다 차면 화면이 꺼진다 */
-        const $load = $w.find('.reg-load').prop('hidden', false), bar = $load.find('.rl-bar i')[0], $n = $load.find('.rl-n');
-        $w.find('.reg-foot').prop('hidden', true);
-        try { $load[0].scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무시 */ }
+        /* 일부러 뜸을 들이는 저장 화면: 양식이 사라지고 한가운데에 요약과 막대만 남는다. 막대는 고르지 않게 차오르다가 끝에서 한 번 멈춘다. 다 차면 화면이 꺼진다 */
+        const who = T.info[0][1] + ' ' + T.info[1][1];
+        const $load = $('<div class="pc-save"><div class="ps-box"><div class="ps-top"><div class="ps-title">참가 의사 저장</div>' +
+          '<div class="ps-sum">' + who + '<br>' + (st.res === 'accept' ? '수락 · 대리 수령 ' + DP.employeeId() : '거절 · 도전권 소멸') + '</div>' +
+          '<div class="rl-t"><b>저장 중</b><span class="rl-n">0%</span></div></div><div class="rl-bar"><i></i></div></div></div>');
+        const $pc = $w.closest('.pc');
+        $load.appendTo($pc.length ? $pc : $w);
+        const bar = $load.find('.rl-bar i')[0], $n = $load.find('.rl-n');
         const steps = [[6, 160], [14, 140], [23, 260], [41, 120], [48, 420], [72, 160], [78, 150], [93, 300], [99, 240], [100, 950]];
         let i = 0;
         const step = function () {
