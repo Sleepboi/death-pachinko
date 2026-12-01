@@ -5571,6 +5571,47 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       }
     }
   }
+  /* 도깨비 가면에 조명을 넣는다. 가면 그림 위에만 얹히는 빛(왼쪽 위에서 오는 조명, 아래 전구 띠에서 올라오는 빛, 당첨 때의 번쩍임)을
+     따로 마련한 캔버스에서 입히고, 두 눈과 이마의 구슬에는 불을 켠다(평소에는 천천히 숨 쉬듯, 릴이 돌면 빠르게, 당첨이면 번쩍인다).
+     눈과 구슬의 자리는 가면 그림 안에서의 비율이다 */
+  const MASK_EYES = [[0.377, 0.476], [0.658, 0.476]], MASK_GEM = [0.5, 0.25];
+  function slotMask(c, crown, buf, x, y, w, h, state, t, motion) {
+    const b = buf.getContext('2d');
+    if (buf.width !== crown.width * 2) { buf.width = crown.width * 2; buf.height = crown.height * 2; }
+    const W = buf.width, H = buf.height;
+    const beat = !motion ? 0.6 : state === 'win' ? (Math.floor(t / 90) % 2 ? 1 : 0.55) : state === 'spin' ? 0.6 + 0.4 * Math.abs(Math.sin(t / 95)) : 0.5 + 0.22 * Math.sin(t / 620);
+    b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, W, H);
+    b.drawImage(crown, 0, 0, W, H);
+    b.globalCompositeOperation = 'source-atop';
+    const key = b.createLinearGradient(0, 0, W * 0.7, H);          /* 기계와 같은 쪽에서 오는 조명 */
+    key.addColorStop(0, 'rgba(255, 244, 226, 0.26)'); key.addColorStop(0.45, 'rgba(255, 244, 226, 0)'); key.addColorStop(1, 'rgba(20, 4, 30, 0.2)');
+    b.fillStyle = key; b.fillRect(0, 0, W, H);
+    const up = b.createLinearGradient(0, H, 0, H * 0.45);          /* 화면과 전구에서 올라오는 빛 */
+    up.addColorStop(0, state === 'win' ? 'rgba(255, 150, 60, 0.36)' : 'rgba(255, 90, 170, 0.3)'); up.addColorStop(1, 'rgba(255, 120, 150, 0)');
+    b.fillStyle = up; b.fillRect(0, 0, W, H);
+    if (state === 'win') { b.fillStyle = 'rgba(255, 214, 150, ' + (0.03 + 0.09 * beat) + ')'; b.fillRect(0, 0, W, H); }
+    MASK_EYES.forEach(function (e) {                               /* 눈에서 얼굴로 번지는 붉은 빛 */
+      const g = b.createRadialGradient(W * e[0], H * e[1], 0, W * e[0], H * e[1], W * 0.13);
+      g.addColorStop(0, 'rgba(255, 236, 190, ' + (0.95 * beat) + ')'); g.addColorStop(0.2, 'rgba(255, 70, 40, ' + (0.8 * beat) + ')'); g.addColorStop(1, 'rgba(255, 30, 20, 0)');
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+    });
+    const gem = b.createRadialGradient(W * MASK_GEM[0], H * MASK_GEM[1], 0, W * MASK_GEM[0], H * MASK_GEM[1], W * 0.07);
+    gem.addColorStop(0, 'rgba(255, 230, 200, ' + (0.8 * beat) + ')'); gem.addColorStop(0.35, 'rgba(255, 60, 90, ' + (0.6 * beat) + ')'); gem.addColorStop(1, 'rgba(255, 40, 80, 0)');
+    b.fillStyle = gem; b.fillRect(0, 0, W, H);
+    c.save();
+    c.shadowColor = '#19091ed1'; c.shadowBlur = 12; c.shadowOffsetY = 6;
+    c.drawImage(buf, x, y, w, h);
+    c.restore();
+    /* 눈의 불빛이 가면 밖으로도 조금 번진다 */
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    MASK_EYES.forEach(function (e) {
+      const ex = x + w * e[0], ey = y + h * e[1], g = c.createRadialGradient(ex, ey, 0, ex, ey, w * 0.11);
+      g.addColorStop(0, 'rgba(255, 90, 60, ' + (0.5 * beat) + ')'); g.addColorStop(1, 'rgba(255, 40, 30, 0)');
+      c.fillStyle = g; c.fillRect(ex - w * 0.11, ey - w * 0.11, w * 0.22, w * 0.22);
+    });
+    c.restore();
+  }
   function slotLights(c, t) {
     c.save();
     c.globalCompositeOperation = 'screen';
@@ -5647,7 +5688,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         $s.addClass('asset-slot');
         /* 위쪽 화면만 작은 캔버스에 따로 그려 테이프 신호를 입힌 뒤 기계 위에 얹는다 */
         const DS = 0.375, pw = Math.round(dw * DS), ph = Math.round(dh * DS);
-        const source = document.createElement('canvas'), screen = document.createElement('canvas');
+        const source = document.createElement('canvas'), screen = document.createElement('canvas'), maskBuf = document.createElement('canvas');
         source.width = screen.width = pw; source.height = screen.height = ph;
         const sc = source.getContext('2d', { willReadFrequently: true }), tc = screen.getContext('2d');
         const img = tc.createImageData(pw, ph);
@@ -5720,10 +5761,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
           ctx.restore();
           if (state === 'win' && !reduced) slotLights(ctx, now);
           ctx.drawImage(visor,0,0,1920,1080);
-          ctx.save();
-          ctx.shadowColor = '#19091ed1'; ctx.shadowBlur = 10 * S; ctx.shadowOffsetY = 5 * S;
-          ctx.drawImage(crown,676,1,568,248);
-          ctx.restore();
+          slotMask(ctx, crown, maskBuf, 676, 1, 568, 248, state, now, !reduced);
           const L = layout.lever;
           const x = L.top[0] + (L.bottom[0] - L.top[0]) * pull, y = L.top[1] + (L.bottom[1] - L.top[1]) * pull;
           ctx.drawImage(arm, x-L.arm/2, y, L.arm, Math.max(1, (L.foot || L.bottom[1]+65) - y));
