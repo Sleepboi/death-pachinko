@@ -5751,12 +5751,19 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
           ctx.save();
           slotWindow(ctx, dx, dy, dw, dh, WR); ctx.clip();
           ctx.drawImage(signal ? screen : source, dx, dy, dw, dh);
+          /* 화면은 스스로 빛난다: 같은 그림을 한 번 더 밝게 겹치고, 가운데에 빛을 조금 더한다 */
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.5; ctx.drawImage(signal ? screen : source, dx, dy, dw, dh); ctx.globalAlpha = 1;
+          const bloom = ctx.createRadialGradient(dx + dw / 2, dy + dh / 2, 0, dx + dw / 2, dy + dh / 2, dw * 0.62);
+          bloom.addColorStop(0, state === 'win' ? 'rgba(255, 200, 150, 0.2)' : 'rgba(190, 170, 255, 0.16)'); bloom.addColorStop(1, 'rgba(120, 110, 255, 0)');
+          ctx.fillStyle = bloom; ctx.fillRect(dx, dy, dw, dh);
+          ctx.globalCompositeOperation = 'source-over';
           if (signal) {      /* 브라운관의 가로 줄 */
-            ctx.fillStyle = 'rgba(6, 4, 20, 0.22)';
+            ctx.fillStyle = 'rgba(6, 4, 20, 0.15)';
             for (let y = dy; y < dy + dh; y += 6) ctx.fillRect(dx, y, dw, 2.5);
           }
           const lid = ctx.createLinearGradient(0, dy, 0, dy + dh);      /* 화면도 틀보다 안쪽이다 */
-          lid.addColorStop(0, 'rgba(8, 4, 18, 0.5)'); lid.addColorStop(0.07, 'rgba(8, 4, 18, 0)'); lid.addColorStop(1, 'rgba(8, 4, 18, 0)');
+          lid.addColorStop(0, 'rgba(8, 4, 18, 0.4)'); lid.addColorStop(0.06, 'rgba(8, 4, 18, 0)'); lid.addColorStop(1, 'rgba(8, 4, 18, 0)');
           ctx.fillStyle = lid; ctx.fillRect(dx, dy, dw, dh);
           ctx.restore();
           if (state === 'win' && !reduced) slotLights(ctx, now);
