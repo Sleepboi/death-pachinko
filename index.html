@@ -2110,8 +2110,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
   /* ── 미로판의 모양: 위에서 보면 둥근 파친코판 ──
      cols/rows는 방의 수. 좁은 층은 가운데로 모인다. cols는 모두 홀수여야 한다. */
+  /* fork: true 인 층은 미로를 자라게 하지 않고 '갈림길' 모양으로 짓는다(2026-12-01 시험 중, 우선 1층만):
+       들어온 곳 → 한 칸 내려가면 핀(벽)에 막혀 왼쪽·오른쪽으로 갈린다 → 두 갈래가 나란히 내려간다 → 맨 아랫줄 가운데의 시험 방에서 만난다.
+     파친코 구슬이 핀에 맞아 좌우로 갈리며 떨어지는 모양이다. 늘 아래로 내려가고, 꺾는 곳이 적다.
+     2층부터는 한쪽 갈래에 튤립(옆으로 난 막다른 칸), 다른 쪽 갈래에 만남이 놓인다 */
   DP.FLOORS = [
-    { cols: 3, rows: 2 },
+    { cols: 5, rows: 4, fork: true },
     { cols: 5, rows: 2 },
     { cols: 7, rows: 3 },
     { cols: 7, rows: 3 },
@@ -2143,7 +2147,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     let r0 = 0;
     F.forEach(function (f, i) {
       const off = (maxC - f.cols) / 2;
-      const fl = { i: i, cols: f.cols, rows: f.rows, x0: 2 * off, x1: 2 * (off + f.cols), y0: 2 * r0, y1: 2 * (r0 + f.rows), gates: [], entries: [], hall: !!f.hall };
+      const fl = { i: i, cols: f.cols, rows: f.rows, x0: 2 * off, x1: 2 * (off + f.cols), y0: 2 * r0, y1: 2 * (r0 + f.rows), gates: [], entries: [], hall: !!f.hall, fork: !!f.fork };
       for (let y = fl.y0 + 1; y < fl.y1; y++) for (let x = fl.x0 + 1; x < fl.x1; x++) put(x, y, fl.hall ? '.' : 'B');
       floors.push(fl);
       r0 += f.rows;
@@ -2151,14 +2155,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
     /* 2. 씨앗 하나씩 → MazeGrowth. 층들이 동시에 자란다 */
     floors.forEach(function (fl) {
-      if (fl.hall) return;
+      if (fl.hall || fl.fork) return;
       put(fl.x0 + 1 + 2 * DP.randInt(st, fl.cols), fl.y0 + 1 + 2 * DP.randInt(st, fl.rows), 'W');
     });
     DP.mj.one(G, [{ in: 'WBB', out: 'WAW' }], st);
 
     /* 3. 고리를 몇 개 낸다. 막다른 길뿐인 미로는 1인칭에서 답답하다 */
     floors.forEach(function (fl) {
-      if (fl.hall) return;
+      if (fl.hall || fl.fork) return;
       DP.mj.one(G, [{ in: 'WBW', out: 'WAW' }], st, { steps: Math.max(1, Math.round(fl.cols * fl.rows / 7)), region: fl });
     });
 
@@ -2177,6 +2181,27 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       });
     }
     floors[0].entries.push({ x: mid, y: 1 });
+
+    /* 4-b. 갈림길 층을 판다. 칸 좌표(c, r)는 층 안에서의 몇 번째 방인지다 */
+    floors.forEach(function (fl) {
+      if (!fl.fork) return;
+      const cx = (c) => fl.x0 + 1 + 2 * c, cy = (r) => fl.y0 + 1 + 2 * r;
+      const cm = (fl.cols - 1) / 2, k = cm >= 3 ? 2 : 1, bl = cm - k, br = cm + k, R = fl.rows - 1;
+      const dig = function (xa, ya, xb, yb) { for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) for (let y = Math.min(ya, yb); y <= Math.max(ya, yb); y++) put(x, y, '.'); };
+      /* 들어온 곳들에서 가운데로 모이는 윗줄 */
+      const ex = fl.entries.map((e) => e.x).concat([cx(cm)]);
+      dig(Math.min.apply(null, ex), cy(0), Math.max.apply(null, ex), cy(0));
+      /* 한 칸 내려가면 갈림길: 앞은 핀(벽), 길은 좌우로 */
+      dig(cx(cm), cy(0), cx(cm), cy(1));
+      dig(cx(bl), cy(1), cx(br), cy(1));
+      /* 두 갈래가 나란히 내려간다 */
+      dig(cx(bl), cy(1), cx(bl), cy(R));
+      dig(cx(br), cy(1), cx(br), cy(R));
+      /* 맨 아랫줄: 두 갈래가 시험 방에서 만나고, 셔터 밑까지 이어진다 */
+      const gx = fl.gates.map((g) => g.x).concat([cx(bl), cx(br)]);
+      dig(Math.min.apply(null, gx), cy(R), Math.max.apply(null, gx), cy(R));
+      fl.shape = { cm: cm, bl: bl, br: br, R: R, junction: { x: cx(cm), y: cy(1) }, peg: { x: cx(cm), y: cy(1) + 1 } };
+    });
 
     /* 5. 맨 아래. 큰 방이면 서쪽 벽에 배출구, 동쪽 벽에 데스 홀, 한가운데에 설명패. 아니면 예전처럼 아래 벽 가운데에 데스 홀, 양옆에 배출구 */
     const last = floors[floors.length - 1], yEnd = last.y1;
@@ -2199,6 +2224,20 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     DP.shuffle(st, pool);
     floors.forEach(function (fl) {
       const isLast = fl.i === floors.length - 1;
+      if (fl.fork) {
+        /* 갈림길 층: 시험 방은 맨 아랫줄 가운데. 2층부터는 한쪽 갈래 옆에 튤립(막다른 칸), 다른 쪽 갈래 위에 만남 */
+        const S = fl.shape, cx = (c) => fl.x0 + 1 + 2 * c, cy = (r) => fl.y0 + 1 + 2 * r;
+        const mark = function (x, y, ch, name) { put(x, y, ch); ev[y * W + x] = name; };
+        mark(cx(S.cm), cy(S.R), 'T', '시험 ' + (fl.i + 1));
+        fl.test = { x: cx(S.cm), y: cy(S.R) };
+        if (fl.i >= 1 && S.R >= 3) {
+          const leftShop = DP.randInt(st, 2) === 0, shop = leftShop ? S.bl : S.br, out = leftShop ? S.bl - 1 : S.br + 1, meet = leftShop ? S.br : S.bl;
+          if (out >= 0 && out < fl.cols) { put((cx(shop) + cx(out)) / 2, cy(2), '.'); mark(cx(out), cy(2), 'U', '튤립'); }
+          const pi = pool.findIndex((p) => fl.i + 1 >= p.min && fl.i + 1 <= p.max);
+          if (pi >= 0) mark(cx(meet), cy(2), 'E', pool.splice(pi, 1)[0].name);
+        }
+        return;
+      }
       const dist = {};
       const q = fl.entries.map((e) => ({ x: e.x, y: e.y }));
       q.forEach((e) => { dist[e.y * W + e.x] = 0; });
@@ -3792,6 +3831,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     if (c === 'U') { M.event('튤립'); return; }
     if (c === 'H') { M.event('데스 홀'); return; }
     if (c === 'O') { M.event('배출구'); return; }
+    /* 갈림길 층: 핀 앞에 처음 섰을 때 한 줄 */
+    const shape = run.floors[run.floor].shape;
+    if (shape && run.x === shape.junction.x && run.y === shape.junction.y && !run.flags['fork' + run.floor]) {
+      run.flags['fork' + run.floor] = 1;
+      if (DP.FORK_LINE) say(DP.FORK_LINE);
+      DP.sfx.pin();
+      after(); return;
+    }
     if (DP.AMBIENT && run.floor < run.floors.length - 1 && DP.rand(run.rs) < 0.14) { say(DP.pick(run.rs, DP.AMBIENT)); if (DP.rand(run.rs) < 0.5) DP.sfx.pin(); }
     after();
   }
@@ -8318,6 +8365,9 @@ setup.DP.ENCOUNTERS = [
   { name: "만남 방송", min: 4, max: 7, spr: null },
   { name: "만남 기울어진 바닥", min: 3, max: 7, spr: null }
 ];
+
+/* 갈림길 층에서 핀 앞에 처음 섰을 때의 한 줄 */
+setup.DP.FORK_LINE = "앞이 막혀 있다. 핀이다. 길은 왼쪽과 오른쪽으로 갈리고, 둘 다 아래로 내려간다.";
 
 /* 층에 들어설 때의 한 줄 */
 setup.DP.FLOOR_LINES = [
