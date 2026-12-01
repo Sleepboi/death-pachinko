@@ -5743,10 +5743,11 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
             glare.addColorStop(0.1, 'rgba(255, 255, 255, 0)'); glare.addColorStop(0.17, 'rgba(255, 255, 255, 0.2)'); glare.addColorStop(0.215, 'rgba(255, 255, 255, 0.07)'); glare.addColorStop(0.3, 'rgba(255, 255, 255, 0)');
             glare.addColorStop(0.8, 'rgba(255, 255, 255, 0)'); glare.addColorStop(0.83, 'rgba(255, 255, 255, 0.1)'); glare.addColorStop(0.86, 'rgba(255, 255, 255, 0)');
             ctx.fillStyle = glare; ctx.fillRect(x, y, w, h);
-            /* 당첨 줄 */
-            const ly = y + h / 2;
-            ctx.fillStyle = state === 'win' ? (Math.floor(now / 100) % 2 ? '#ffe800' : '#fff6b0') : 'rgba(214, 38, 50, 0.62)';
-            ctx.fillRect(x, ly - (state === 'win' ? 3 : 1.5), w, state === 'win' ? 6 : 3);
+            /* 당첨 줄: 평소에는 없고(2026-12-01 사용자: 가운데의 빨간 선은 빼자), 6 · 6 · 6 이 맞았을 때만 노랗게 번쩍인다 */
+            if (state === 'win') {
+              ctx.fillStyle = Math.floor(now / 100) % 2 ? '#ffe800' : '#fff6b0';
+              ctx.fillRect(x, y + h / 2 - 3, w, 6);
+            }
             ctx.restore();
           });
           /* 위쪽 화면 */
