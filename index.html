@@ -1405,31 +1405,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pc .rl-bar i { display: block; width: 0; height: 100%; background: repeating-linear-gradient(to right, #fff 0 0.5em, transparent 0.5em 0.74em); }
 .pc .reg-load.done .rl-t b { color: #ffee00; }
 
-/* ── 화면이 꺼진다(브라운관) ── */
+/* ── 화면이 꺼진다(브라운관). 처음 만든 것보다 1.25배 빠르고, 꺼지는 동안 색이 갈라지고 테이프 줄이 지나간다 ── */
 .pc-off-back { position: fixed; inset: 0; z-index: 39; background: #000; }
-.pc.off { overflow: hidden; pointer-events: none; animation: pc-off 0.5s cubic-bezier(0.55, 0, 0.9, 0.45) forwards; }
+.pc.off { overflow: hidden; pointer-events: none; animation: pc-off 0.4s cubic-bezier(0.55, 0, 0.9, 0.45) forwards; }
+.pc.off .pc-screen, .pc.off .pc-head { text-shadow: 7px 0 0 rgba(255, 0, 90, 0.9), -7px 0 0 rgba(0, 240, 255, 0.9); animation: pc-off-shake 0.09s steps(2) infinite; }
+@keyframes pc-off-shake { 0% { transform: translateX(-8px); } 100% { transform: translateX(10px); } }
 @keyframes pc-off {
   0% { clip-path: inset(0 0 0 0); }
   60% { clip-path: inset(calc(50% - 2px) 0 calc(50% - 2px) 0); }
   61%, 100% { clip-path: inset(50% 50% 50% 50%); }
 }
 .pc-off-line { position: fixed; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; z-index: 301; pointer-events: none; background: #fff; border-radius: 2px;
-  box-shadow: 0 0 22px 7px rgba(255, 255, 255, 0.85), 0 0 60px 16px rgba(120, 150, 255, 0.5); opacity: 0; animation: pc-off-line 0.95s ease-out forwards; }
+  box-shadow: -14px -4px 0 0 rgba(255, 0, 80, 0.85), 14px 4px 0 0 rgba(0, 235, 255, 0.85), 0 0 22px 7px rgba(255, 255, 255, 0.85), 0 0 60px 16px rgba(120, 150, 255, 0.5);
+  opacity: 0; animation: pc-off-line 0.76s ease-out forwards; }
 @keyframes pc-off-line {
   0%, 28% { opacity: 0; left: 0; right: 0; }
   31% { opacity: 1; left: 0; right: 0; }
   58% { opacity: 1; left: calc(50% - 5px); right: calc(50% - 5px); }
-  80% { opacity: 0.95; left: calc(50% - 2px); right: calc(50% - 2px); box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.8), 0 0 30px 8px rgba(120, 150, 255, 0.4); }
-  100% { opacity: 0; left: calc(50% - 2px); right: calc(50% - 2px); box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.5), 0 0 8px 2px rgba(120, 150, 255, 0.2); }
+  80% { opacity: 0.95; left: calc(50% - 2px); right: calc(50% - 2px); box-shadow: -5px -2px 0 0 rgba(255, 0, 80, 0.8), 5px 2px 0 0 rgba(0, 235, 255, 0.8), 0 0 14px 4px rgba(255, 255, 255, 0.8), 0 0 30px 8px rgba(120, 150, 255, 0.4); }
+  100% { opacity: 0; left: calc(50% - 2px); right: calc(50% - 2px); box-shadow: -2px -1px 0 0 rgba(255, 0, 80, 0.3), 2px 1px 0 0 rgba(0, 235, 255, 0.3), 0 0 4px 1px rgba(255, 255, 255, 0.5), 0 0 8px 2px rgba(120, 150, 255, 0.2); }
 }
-.pc-off-hold { position: fixed; inset: 0; z-index: 300; pointer-events: none; background: #000; opacity: 1; transition: opacity 0.8s ease-out; }
+/* 테이프 줄: 밝은 띠 두 개와 가는 주사선이 뚝뚝 끊기며 아래로 밀린다 */
+.pc-off-fx { position: fixed; inset: -45% 0 0 0; z-index: 302; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background:
+    linear-gradient(to bottom, transparent 0 38%, rgba(255, 60, 110, 0.5) 38% 38.5%, rgba(255, 255, 255, 0.6) 38.5% 40%, rgba(0, 235, 255, 0.5) 40% 40.5%, transparent 40.5% 63%, rgba(255, 255, 255, 0.32) 63% 63.8%, transparent 63.8%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 4px);
+  animation: pc-off-fx 0.46s steps(7) forwards; }
+@keyframes pc-off-fx { 0% { opacity: 0.95; transform: translateY(0); } 55% { opacity: 0.8; transform: translateY(22%); } 100% { opacity: 0; transform: translateY(40%); } }
+.pc-off-hold { position: fixed; inset: 0; z-index: 300; pointer-events: none; background: #000; opacity: 1; transition: opacity 0.64s ease-out; }
 .pc-off-hold.out { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .pc.off { animation: none; visibility: hidden; } .pc-off-line { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pc.off { animation: none; visibility: hidden; } .pc.off .pc-screen, .pc.off .pc-head { animation: none; } .pc-off-line, .pc-off-fx { display: none; } }
 
 /* 명부의 두 입력 줄(입장 패 수령, 대리 수령 직원 사번): 줄의 너비를 같게 해서 검은 칸의 오른쪽 끝을 맞춘다 */
 .pc .reg-row { display: flex; align-items: center; gap: 0.5em; width: min(100%, 19.5em); padding: 0.12em 0; }
 .pc .reg-row select, .pc .reg-row input { flex: 1 1 0; min-width: 0; margin-left: 0; box-sizing: border-box; height: 1.55em; padding: 0 0.35em; }
-@media (max-width: 480px) { .pc .reg-row { width: 100%; } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-width: 480px) { .pc .reg-row { width: 100%; } }
+
+/* ── 탁상 달력의 받침: 종이 뒤에 둔다(장을 넘길 때 종이 아래쪽을 가리지 않게) ── */
+.dc-stack { z-index: 2; }
+.dc-base { position: relative; z-index: 1; }
+
+/* ── 일시정지: 움직이던 것이 그 자리에서 선다(메뉴만 빼고) ── */
+html.dp-paused *, html.dp-paused *::before, html.dp-paused *::after { animation-play-state: paused !important; }
+html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *::before, html.dp-paused #dp-pause *::after { animation-play-state: running !important; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3199,7 +3217,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const self = this;
       this.vhsTimer = setInterval(function () {
         if (!self.cv.isConnected || DP.look !== 'vhs') { clearInterval(self.vhsTimer); self.vhsTimer = 0; return; }
-        if (!document.hidden) self.vhsFrame();
+        if (!document.hidden && !DP.paused) self.vhsFrame();
       }, 90);
     }
   };
@@ -4118,9 +4136,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* 낼 낱말을 뽑는다: 아무거나, 다만 지난번에 낸 것부터는 뒤로 미룬다(같은 문제가 잇따라 나오지 않게) */
       let seenIds = [];
       try { seenIds = JSON.parse(localStorage.getItem('dp-chorus-seen') || '[]'); } catch (e) { /* 무시 */ }
-      const pool = C.words.slice().sort(function () { return Math.random() - 0.5; }).sort(function (a, b) { return (seenIds.indexOf(a.id) >= 0) - (seenIds.indexOf(b.id) >= 0); });
+      const usable = C.words.filter(function (x) { return !C.only || (C.only === 'ko') === /[가-힣]/.test(x.t); });
+      const pool = usable.slice().sort(function () { return Math.random() - 0.5; }).sort(function (a, b) { return (seenIds.indexOf(a.id) >= 0) - (seenIds.indexOf(b.id) >= 0); });
       const rounds = pool.slice(0, C.rounds || 1);
-      try { localStorage.setItem('dp-chorus-seen', JSON.stringify(rounds.map(function (r) { return r.id; }).concat(seenIds).slice(0, Math.max(1, C.words.length - 2)))); } catch (e) { /* 무시 */ }
+      try { localStorage.setItem('dp-chorus-seen', JSON.stringify(rounds.map(function (r) { return r.id; }).concat(seenIds).slice(0, Math.max(1, usable.length - 2)))); } catch (e) { /* 무시 */ }
       let round = 0, picked = [], bufs = [], pans = [], busy = false, alive = true;
       $(document).one(':passageinit', function () { alive = false; });
 
@@ -4735,7 +4754,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           wait(DP.ms(s.ring * 1000), function () {
             $st.text('통화 중 00:00');
             DP.tab('☎ 통화 중');
-            clock = setInterval(function () { sec++; if (!$w.hasClass('ended')) $st.text('통화 중 ' + pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60)); }, 1000);
+            clock = setInterval(function () { if (DP.paused) return; sec++; if (!$w.hasClass('ended')) $st.text('통화 중 ' + pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60)); }, 1000);
             next();
           });
         } else if (s.them) {
@@ -6425,7 +6444,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      맨 위의 검은 줄: 회차(`글 · 사무실` 의 round) · 이야기 속 오늘 날짜와 요일(calendar.today) · 시계(실제 시각).
      맨 아래의 띠: 내 사번 · 통보한 수/50 · 부서 · (건너뛰기).
      <<pc 완료수 "걸 차례" "건너뛸 곳">>…<</pc>> : 명단에서 깜빡이는 줄을 누르면 안쪽 내용(통화)이 열린다.
-     건너뛸 곳을 주면, 엔딩을 하나라도 본 사람에게 아래 띠에 ▶▶ 가 생긴다(인트로·사무실의 건너뛰기와 같은 조건). */
+     건너뛸 곳을 주면, 엔딩을 하나라도 본 사람에게 아래 띠에 ▶▶ 가 생긴다(인트로·사무실의 건너뛰기와 같은 조건).
+     지금은 통화 장면들이 결과 입력 창(명부)으로 건너뛴다. 입력 창에는 건너뛰기가 없다(무엇을 고르느냐가 갈림길이라서). */
   const font = document.createElement('link');
   font.rel = 'stylesheet';
   font.href = 'https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@latest/neodgm/style.css';
@@ -6437,16 +6457,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const $pc = $('.pc').last();
     if (DP.fast || !$pc.length) { then(); return; }
     $('<div class="pc-off-back"></div>').insertBefore($pc);
-    const $line = $('<div class="pc-off-line"></div>').appendTo(document.body);
+    const $line = $('<div class="pc-off-line"></div><div class="pc-off-fx"></div>').appendTo(document.body);
     DP.sfx.off();
     $pc.addClass('off');
     setTimeout(function () {
       const $hold = $('<div class="pc-off-hold"></div>').appendTo(document.body);
-      const clear = function () { $hold.addClass('out'); setTimeout(function () { $hold.remove(); $line.remove(); }, 900); };
+      const clear = function () { $hold.addClass('out'); setTimeout(function () { $hold.remove(); $line.remove(); }, 720); };
       $(document).one(':passageend', function () { setTimeout(clear, 80); });
       setTimeout(clear, 5000);
-      setTimeout(then, 550);
-    }, 950);
+      setTimeout(then, 440);
+    }, 760);
   };
 
   Macro.add('pc', {
@@ -6472,7 +6492,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             (canSkip ? '<button type="button" class="c pc-skip" aria-label="건너뛰기">▶▶</button>' : '<span class="c">제7관할</span>') + '</div>' +
         '</div></div>'
       ).appendTo(this.output);
-      const tick = function () { const d = new Date(); $w.find('.pc-clock').text(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds())); };
+      const tick = function () { if (DP.paused) return; const d = new Date(); $w.find('.pc-clock').text(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds())); };
       tick();
       const id = setInterval(tick, 1000);
       onLeave(function () { clearInterval(id); });
@@ -6481,6 +6501,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* 가끔 화면이 튄다: 옆으로 밀리고, 색이 갈라지고, 찢어진 띠가 지나간다 */
       const glitch = function () {
         if (!$w[0].isConnected) return;
+        if (DP.paused) { gt = setTimeout(glitch, 400); return; }
         $w.css({ '--gx': (Math.random() * 28 - 14).toFixed(1) + 'px', '--gy': (Math.random() * 80 + 5).toFixed(0) + '%', '--gh': (Math.random() * 10 + 3).toFixed(0) + '%' });
         $w.addClass(Math.random() < 0.25 ? 'gl gl2' : 'gl');
         setTimeout(function () { $w.removeClass('gl gl2'); }, 90 + Math.random() * 230);
@@ -6492,7 +6513,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       else setTimeout(open, 0);
       $w.find('.pc-skip').on('click', function () {
         DP.sfx.pick();
-        State.variables.flags = { fraud: true, lied: !!DP.lastFlags.load().lied };
+        /* 미로 쪽으로 곧장 건너뛸 때만 부정을 저지른 것으로 친다. 입력 창으로 갈 때는 거기서 고른다 */
+        if (String(skipTo) === '명부') State.variables.flags = State.variables.flags || {};
+        else State.variables.flags = { fraud: true, lied: !!DP.lastFlags.load().lied };
         Engine.play(String(skipTo));
       });
     }
@@ -7519,7 +7542,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    Esc(또는 화면 오른쪽 아래의 || 단추)를 누르면 게임이 멈추고 메뉴가 뜬다: 돌아가기, 다시 시작, 배경음과 효과음의 크기, 소리 켬/끔.
    엔딩을 하나라도 본 사람에게는 여는 장면(쇠구슬, 방송)과 사무실에서 ▶▶ 단추가 생긴다: 여는 장면은 사무실로, 사무실은 컴퓨터 화면으로 건너뛴다.
    || 단추의 왼쪽에는 스피커 단추가 있다: 누르면 모든 소리가 꺼지고(음소거), 다시 누르면 켜진다. M 키도 같다. 그 기기에 기억된다.
-   멈춘 동안에는 자판 입력이 게임으로 넘어가지 않고, 영상과 목소리가 멈춘다. 방송 장면은 dp:resume 을 기다렸다가 다음 문장으로 넘어간다.
+   멈춘 동안에는 자판 입력이 게임으로 넘어가지 않고, 영상과 목소리가 멈춘다. 화면도 선다: 움직이던 모양(CSS 애니메이션)이 그 자리에서 멈추고,
+   그림을 다시 그리는 신호(requestAnimationFrame)는 풀릴 때까지 붙잡아 둔다. 테이프 잡음처럼 타이머로 도는 것은 각자 DP.paused 를 본다. 방송 장면은 dp:resume 을 기다렸다가 다음 문장으로 넘어간다.
    사무실에서 물건을 들여다보는 중에는 Esc가 물건을 내려놓는 데 먼저 쓰인다.
    위아래 키로 고르고, 좌우 키로 소리 크기를 바꾸고, Enter로 누른다. */
 (function () {
@@ -7528,6 +7552,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if (typeof document === 'undefined') return;
   const $ = jQuery, A = DP.audio;
   DP.paused = false;
+  /* 그림을 다시 그려 달라는 요청을 멈춘 동안에는 모아 두었다가, 풀리면 한꺼번에 돌려준다 */
+  const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), waiting = new Map();
+  window.requestAnimationFrame = function (fn) {
+    const id = raf(function (t) { if (DP.paused) waiting.set(id, fn); else fn(t); });
+    return id;
+  };
+  window.cancelAnimationFrame = function (id) { waiting.delete(id); caf(id); };
+  const release = function () {
+    const list = Array.from(waiting.values());
+    waiting.clear();
+    if (list.length) raf(function (t) { list.forEach(function (fn) { try { fn(t); } catch (e) { console.error(e); } }); });
+  };
   let $m = null, $btn = null, $mute = null, sel = 0, asking = false, held = [];
   const ICON = {
     on: '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 4h3l4-3.5v11L4 8H1z"/><path d="M10.5 3.6c1.5 1.3 1.5 3.5 0 4.8M12.8 1.6c2.8 2.5 2.8 6.3 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>',
@@ -7578,6 +7614,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function open() {
     if (DP.paused) return;
     DP.paused = true; asking = false; sel = 0;
+    document.documentElement.classList.add('dp-paused');
     /* 돌아가던 것을 세운다 */
     held = Array.from(document.querySelectorAll('video')).filter((v) => !v.paused);
     held.forEach((v) => v.pause());
@@ -7605,6 +7642,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function close() {
     if (!DP.paused) return;
     DP.paused = false;
+    document.documentElement.classList.remove('dp-paused');
+    release();
     $m.prop('hidden', true);
     $btn.prop('hidden', false);
     held.forEach(function (v) { if (v.isConnected) v.play().catch(function () {}); });
@@ -8114,7 +8153,8 @@ setup.DP.FLOOR_LINES = [
 /* 3층의 시험(겹쳐 들리는 목소리). 낱말의 글자마다 다른 목소리가 한꺼번에 말한다(소리: media/w3-<id>-<순서>.mp3, edge-tts 로 만든다: _ref/voices3/edge.py).
    t: 맞힐 낱말, decoy: 섞어 놓는 가짜 글자, rounds: 한 번에 낼 문제 수(낱말은 들어올 때마다 아무거나 뽑는다. 방금 낸 것은 피한다), again·solo: 다시 듣기와 한 목소리 듣기의 구슬 값, quit: 포기했을 때의 글 */
 setup.DP.CHORUS = {
-  rounds: 1, again: 5, solo: 15,
+  /* only: "ko" 는 한글 낱말만, "en" 은 영어 낱말만 낸다. 지우면 전부 섞어서 낸다(2026-12-01 사용자: 우선 한글만) */
+  rounds: 1, again: 5, solo: 15, only: "ko",
   quit: "<p>벽에 두 번 부딪힌다. 세 번째에 문이 열린다.</p><p>손을 떼도 한 문장이 귀에 남아 있다. 다행이다.</p>",
   words: [
     { id: "k1", t: "보고싶어요", decoy: "잊가살" },
@@ -8160,7 +8200,7 @@ setup.DP.POSE_LINES = {
 &lt;span class=&quot;l2&quot;&gt;죽을 기회를&lt;br&gt;얻으셨습니다&lt;/span&gt;
 &lt;&lt;/slot&gt;&gt;
 &lt;&lt;found&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;pc 47 &quot;통화 1&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50 &quot;&quot; &quot;준비 3&quot;&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;&lt;talk &quot;준비 2&quot;&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="뉴스" tags="tv scene-002" position="275,25" size="100,100">&lt;&lt;broadcast &quot;사무실&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="사무실" tags="scene-036" position="400,25" size="100,100">&lt;&lt;office &quot;콜센터&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="콜센터" tags="scene-003" position="525,25" size="100,100">&lt;&lt;pc 47 &quot;통화 1&quot; &quot;명부&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 1&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="통화 2" tags="scene-004" position="650,25" size="100,100">&lt;&lt;pc 48 &quot;통화 2&quot; &quot;명부&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 2&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="7" name="통화 3" tags="scene-005" position="775,25" size="100,100">&lt;&lt;pc 49 &quot;통화 3&quot; &quot;명부&quot;&gt;&gt;&lt;&lt;dialog &quot;통화 3&quot;&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="명부" tags="scene-006" position="900,25" size="100,100">&lt;&lt;pc 50&gt;&gt;&lt;&lt;registry&gt;&gt;&lt;&lt;/pc&gt;&gt;</tw-passagedata><tw-passagedata pid="9" name="준비 1" tags="scene-007" position="25,150" size="100,100">&lt;&lt;talk &quot;준비 2&quot;&gt;&gt;
 &lt;p&gt;점심시간에 1층 창구로 내려간다.&lt;/p&gt;
 &lt;p class=&quot;say&quot; data-pitch=&quot;150&quot;&gt;“대리 수령이시네요. 여기 서명요.”&lt;/p&gt;
 &lt;p&gt;묻는 건 그게 전부다.&lt;/p&gt;
