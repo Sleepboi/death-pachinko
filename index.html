@@ -1579,7 +1579,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* 시험의 무대(31-stage.js): 3층 인형의 무대(.pp)를 같이 쓴다. 틀린 답에는 화면이 잠깐 붉어진다 */
 .pp.st .pp-cv { cursor: crosshair; }
 .pp.st.miss { box-shadow: inset 0 0 0 6px #ff3b55; }
-.pp.st .pp-word { display: flex; justify-content: center; }
+.pp.st .pp-word { display: flex; justify-content: center; align-items: center; gap: 0.3em; }
 /* 1층 벽시계 */
 .pp.ck .pp-cv { cursor: grab; } .pp.ck .pp-cv:active { cursor: grabbing; }
 .pp-ctl .ck-stop, .pp-ctl .lk-pull { color: #ffd23c; border-color: #8a7420; }
@@ -5324,70 +5324,94 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* ───── engine/34-clock.js ───── */
 /* ═══ 데스 파친코 엔진 34 · 벽시계 (1층의 시험, 권태) ═══
    <<clock>>맞힌 뒤의 글<</clock>>
-   벽 하나가 통째로 시계다. 숫자들이 타일처럼 두 겹으로 둘러 있고(안쪽 12개가 시, 바깥 60개가 분과 초), 바늘은 꺾인 선이다.
-   시계의 모양은 감은 시각에 따라 둥글어졌다 네모가 된다(12시에 원, 6시에 네모).
-   시간을 감아(휠, 잡고 돌리기, 단추, ← →) 시침과 분침을 겹쳐 놓고, 혼자 도는 붉은 초침이 그 위를 지나갈 때 시계를 멈춘다(단추, Space).
-   겹치지 않았거나 초침이 어긋났을 때 멈추면 틀린 것(경쟁자가 두 턴 앞서간다). 값과 글은 `글 · 미로` 의 DP.CLOCK. */
+   벽에 걸린 둥근 시계 하나. 굵은 색 테두리, 흰 판, 검은 숫자와 바늘(2026-12-02 사용자가 준 사진의 모양. 디자인은 나중에 다시 정한다).
+   시계는 가로와 세로의 비율이 warp 초를 주기로 계속 바뀌며 일그러지고, 붉은 초침은 일 초에 한 칸씩 째깍째깍 간다(한 바퀴 돌면 분침이 한 칸).
+   문제는 시계 퀴즈다: "두 바늘이 일자가 되는 시각", "직각이 되는 시각", "겹치는 시각" 가운데 하나가 나온다(들어올 때마다 바뀐다).
+   시간을 감아(휠, 잡고 돌리기, 단추, ← →) 그 시각을 만들고 시계를 멈춘다(단추, Space). 틀리면 경쟁자가 두 턴 앞서간다.
+   문제와 값, 글은 `글 · 미로` 의 DP.CLOCK. gap 은 시침과 분침 사이의 틈(분 눈금: 일자 30, 직각 15, 겹침 0) */
 (function () {
   'use strict';
   const DP = setup.DP;
   if (typeof document === 'undefined') return;
   const TAU = Math.PI * 2, FONT = 'NeoDunggeunmo, Galmuri11, monospace';
+  const RIMS = ['#b6d13a', '#2aa6a0', '#ff8a3c', '#f06292', '#ffd23c', '#5a8dee'];
   const wrap = function (d, n) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };      /* −n/2 ~ n/2 */
 
   Macro.add('clock', {
     tags: null,
     handler: function () {
-      const C = DP.CLOCK || {}, R = State.variables.run, W = 720, H = 720, CX = 360, CY = 360;
-      /* 처음 시각: 겹치는 시각(720/11 분마다)에서 넉넉히 떨어진 곳 */
-      let t = 0;
-      for (let i = 0; i < 40; i++) { t = Math.floor(Math.random() * 720); const k = 720 / 11, d = Math.abs(wrap(t, k)); if (d > 20) break; }
-      let acc = 0, sec = Math.random(), kick = 0, lastTick = 0, lapped = false, drag = null, flash = 0;
-      const marks = function () { const m = t % 60, h = (((t % 720) + 720) % 720) / 12; return { m: (m + 60) % 60, h: h }; };
-      const overlap = function () { const k = marks(); return Math.abs(wrap(k.m - k.h, 60)) <= (C.tolHands || 1.3); };
+      const C = DP.CLOCK || {}, W = 720, H = 720, CX = 360, CY = 360, RAD = 232;
+      const pool = C.quiz && C.quiz.length ? C.quiz : [{ id: 'line', t: '일자', gap: 30, ask: C.ask || '', no: '두 바늘이 일자가 아니다.' }];
+      let lastId = null;
+      try { lastId = localStorage.getItem('dp-clock-last'); } catch (e) { /* 무시 */ }
+      const rest = pool.filter(function (q) { return q.id !== lastId; });
+      let quiz = pool.find(function (q) { return q.id === DP.clockForce; }) || (rest.length ? rest : pool)[Math.floor(Math.random() * (rest.length || pool.length))];
+      try { localStorage.setItem('dp-clock-last', quiz.id); } catch (e) { /* 무시 */ }
+      const rim = RIMS[Math.floor(Math.random() * RIMS.length)];
+
+      /* t: 감은 시각(분). 시침과 분침 사이의 틈(분 눈금, 0~30) */
+      let t = 0, acc = 0, sec = Math.floor(Math.random() * 60), secAcc = 0, drag = null, flash = 0, lastTick = 0, calm = 0;
+      const gap = function () { const m = ((t % 60) + 60) % 60, h = (((t % 720) + 720) % 720) / 12; return Math.abs(wrap(m - h, 60)); };
+      const good = function () { return Math.abs(gap() - quiz.gap) <= (C.tol || 1.3); };
+      const shuffle = function () { for (let i = 0; i < 60; i++) { t = Math.floor(Math.random() * 720); if (Math.abs(gap() - quiz.gap) > 6) break; } };
+      shuffle();
       const wind = function (d) {
         acc += d;
         const n = acc > 0 ? Math.floor(acc) : Math.ceil(acc);
         if (!n) return;
-        acc -= n; t += n; kick = Math.min(1, kick + Math.abs(n) * 0.12);
+        acc -= n; t += n;
         const now = performance.now(); if (now - lastTick > 45) { lastTick = now; DP.sfx.type(); }
       };
       const stop = function (api) {
-        const k = marks(), sm = sec * 60;
-        if (!overlap()) { api.fail('시침과 분침이 겹치지 않았다.'); return; }
-        if (Math.abs(wrap(sm - k.m, 60)) > (C.tolSec || 3)) { api.fail('초침이 어긋났다.'); return; }
-        sec = k.m / 60; flash = 1; api.win(C.say || '');
+        if (!good()) { api.fail(quiz.no || '그 시각이 아니다.'); return; }
+        flash = 1; api.win(quiz.say || C.say || '');
+      };
+      const setQuiz = function (api, q) {
+        quiz = q; shuffle();
+        api.$o.find('.pp-q').text(q.ask || C.ask || ''); api.$o.find('.pp-word b').text(q.t);
+      };
+      /* 일그러짐: 가로와 세로가 서로 반대로 늘었다 줄고, 옆으로도 조금 기운다. 맞힌 뒤에는 가라앉는다 */
+      const warp = function (clock) {
+        const k = 1 - calm, a = Math.sin(clock * TAU / (C.warp || 2.6)), s = Math.sin(clock * TAU / ((C.warp || 2.6) * 1.7) + 1);
+        return { sx: 1 + 0.24 * a * k, sy: 1 - 0.24 * a * k, kx: 0.16 * s * k };
       };
 
       const api = DP.stage(this, {
-        cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: W, H: H,
+        cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: W, H: H, word: '&gt; <b></b><i></i>',
         buttons: [
           { cls: 'ck-back', text: '◀ 되감는다', hold: true, on: function () { wind(-1); } },
           { cls: 'ck-fwd', text: '감는다 ▶', hold: true, on: function () { wind(1); } },
           { cls: 'ck-stop', text: '시계를 멈춘다', on: stop }
         ],
-        status: function () { const m = ((t % 60) + 60) % 60, h = Math.floor((((t % 720) + 720) % 720) / 60) || 12; return '시각 ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); },
         keys: function (e, a) {
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { wind(e.shiftKey ? 5 : 1); return true; }
           if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { wind(e.shiftKey ? -5 : -1); return true; }
           if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return false; stop(a); return true; }
           return false;
         },
-        dev: [{ text: '겹치는 시각으로', on: function () { const k = 720 / 11; t = Math.round(Math.ceil((((t % 720) + 720) % 720 + 1) / k) * k) % 720; } }],
+        devSay: function () { return quiz.say || C.say || ''; },
+        dev: pool.map(function (q) { return { text: q.t, on: function (a) { setQuiz(a, q); } }; }),
         frame: function (dt, now, a) {
-          if (a.won < 0) sec = (sec + dt / (C.spin || 7)) % 1;
-          kick = Math.max(0, kick - dt * 2.2); flash = Math.max(0, flash - dt * 1.2);
-          const on = overlap();
-          if (on !== lapped && a.won < 0) { lapped = on; if (on) { DP.sfx.pin(); a.note('두 바늘이 겹쳤다. 초침이 그 위를 지날 때 멈춘다.'); } else a.note(C.tip || ''); }
-          draw(a, on);
+          if (a.won < 0) {
+            /* 초침: 일 초에 한 칸, 째깍(높게)·째깍(낮게). 한 바퀴 돌면 분침이 한 칸 간다 */
+            secAcc += dt;
+            if (secAcc >= 1) {
+              secAcc -= 1; sec = (sec + 1) % 60;
+              DP.audio.tone(sec % 2 ? 1900 : 1400, 0.018, 'square', 0.035); DP.audio.noise(0.012, 0.05, 0, 5000);
+              if (sec === 0) t += 1;
+            }
+          } else calm = Math.min(1, calm + dt / 0.8);
+          flash = Math.max(0, flash - dt * 1.2);
+          draw(a);
         }
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
+      setQuiz(api, quiz);
 
-      /* 조작: 휠, 잡고 돌리기 */
+      /* 조작: 휠, 잡고 돌리기(일그러진 화면의 자리를 시계의 자리로 되돌려서 각도를 잰다) */
       cv.addEventListener('wheel', function (e) { if (api.won >= 0 || api.finished || DP.paused) return; e.preventDefault(); wind(e.deltaY / 50); }, { passive: false });
-      const ang = function (p) { return Math.atan2(p.x - CX, -(p.y - CY)); };
+      const ang = function (p) { const m = warp(api.clock), y = (p.y - CY) / m.sy, x = ((p.x - CX) - m.kx * y) / m.sx; return Math.atan2(x, -y); };
       cv.addEventListener('pointerdown', function (e) {
         if (api.won >= 0 || api.finished) return;
         drag = { id: e.pointerId, a: ang(api.toCanvas(e)) };
@@ -5403,48 +5427,39 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const drop = function (e) { if (drag && e.pointerId === drag.id) drag = null; };
       cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 
-      /* ── 그리기 ── */
-      const ring = function (th, rad, n) { const s = Math.abs(Math.sin(th)), k = Math.abs(Math.cos(th)); return rad / Math.pow(Math.pow(s, n) + Math.pow(k, n), 1 / n); };
-      const polar = function (th, r) { return { x: CX + Math.sin(th) * r, y: CY - Math.cos(th) * r }; };
-      const line = function (pts) { c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); };
-      const tile = function (p, w, h, label, size, fill, ink) {
-        c.fillStyle = fill; c.fillRect(Math.round(p.x - w / 2), Math.round(p.y - h / 2), w, h);
-        c.fillStyle = ink; c.font = size + 'px ' + FONT; c.fillText(label, p.x, p.y + 1);
+      /* ── 그리기 ── 시계는 원점을 가운데로 그리고, 통째로 늘이고 기울인다 */
+      const hand = function (th, len, back, w, color) {
+        c.strokeStyle = color; c.lineWidth = w; c.beginPath();
+        c.moveTo(-Math.sin(th) * back, Math.cos(th) * back); c.lineTo(Math.sin(th) * len, -Math.cos(th) * len); c.stroke();
       };
-      function draw(a, on) {
+      function draw(a) {
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round'; c.lineJoin = 'round';
-        const k = marks(), won = a.won >= 0;
-        /* 시계의 모양: 12시에 원, 6시에 네모 */
-        const n = 2 + 5 * (1 - Math.cos(TAU * (((t % 720) + 720) % 720) / 720)) / 2;
-        const RM = 316 * (1 + kick * 0.012), RH = 208;
-        const thH = k.h / 60 * TAU, thM = k.m / 60 * TAU, thS = sec * TAU;
-        const hourI = Math.floor((((t % 720) + 720) % 720) / 60), secI = Math.floor(sec * 60) % 60;
-        const gold = '#ffd23c', cH = won || on ? gold : '#ff8a3c', cM = won || on ? gold : '#6fb7ff', cS = won ? gold : '#ff3b55';
-        /* 바깥: 분과 초의 타일 60개 */
+        const m = warp(a.clock), won = a.won >= 0;
+        c.translate(CX, CY); c.transform(m.sx, 0, m.kx, m.sy, 0, 0);
+        c.lineCap = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        /* 테두리와 판 */
+        c.fillStyle = '#17171b'; c.beginPath(); c.arc(8, 12, RAD + 44, 0, TAU); c.fill();
+        c.fillStyle = won ? '#ffd23c' : rim; c.beginPath(); c.arc(0, 0, RAD + 44, 0, TAU); c.fill();
+        c.fillStyle = '#f2eee2'; c.beginPath(); c.arc(0, 0, RAD, 0, TAU); c.fill();
+        /* 눈금과 숫자 */
         for (let i = 0; i < 60; i++) {
-          const th = i / 60 * TAU, wob = 1 + Math.sin(i * 2.4 + a.clock * 6) * 0.012 * kick, p = polar(th, ring(th, RM, n) * wob);
-          const isM = i === k.m, isS = i === secI;
-          tile(p, 27, 21, i || 60, 13, isM ? cM : isS ? cS : '#17171b', isM || isS ? '#050506' : (i % 5 ? '#77746a' : '#d9d4c6'));
+          const th = i / 60 * TAU, r0 = RAD - (i % 5 ? 12 : 22), s = Math.sin(th), k = -Math.cos(th);
+          c.strokeStyle = '#1b1b20'; c.lineWidth = i % 5 ? 2 : 5; c.beginPath(); c.moveTo(s * r0, k * r0); c.lineTo(s * (RAD - 5), k * (RAD - 5)); c.stroke();
         }
-        /* 안쪽: 시의 타일 12개 */
-        for (let i = 0; i < 12; i++) {
-          const th = i / 12 * TAU, p = polar(th, ring(th, RH, n));
-          tile(p, 66, 52, i || 12, 30, i === hourI ? cH : '#17171b', i === hourI ? '#050506' : '#e8dfc8');
-        }
-        /* 바늘: 꺾인 선. 시침과 분침은 같은 자리에서 꺾여서, 겹치면 한 선이 된다 */
-        const hand = function (th, end, color, w, bend) {
-          c.strokeStyle = color; c.lineWidth = w;
-          line([{ x: CX, y: CY }, polar(th + bend[0], 60), polar(th + bend[1], 112), polar(th, 150), polar(th, end)]);
-        };
-        hand(thM, ring(thM, RM, n) - 18, cM, 5, [0.55, -0.3]);
-        hand(thH, ring(thH, RH, n) - 34, cH, 9, [0.55, -0.3]);
-        hand(thS, ring(thS, RM, n) - 18, cS, 2.5, [-0.4, 0.22]);
-        c.fillStyle = '#ff3b55'; c.fillRect(CX - 7, CY - 7, 14, 14);
+        c.fillStyle = '#111114'; c.font = '46px ' + FONT;
+        for (let i = 1; i <= 12; i++) { const th = i / 12 * TAU; c.fillText(i, Math.sin(th) * (RAD - 58), -Math.cos(th) * (RAD - 58) + 2); }
+        /* 바늘: 시침, 분침(곧은 검은 바늘), 초침(붉고 가늘다) */
+        const mm = ((t % 60) + 60) % 60, thM = mm / 60 * TAU, thH = (((t % 720) + 720) % 720) / 720 * TAU, thS = sec / 60 * TAU;
+        hand(thH, RAD * 0.5, 22, 15, '#111114');
+        hand(thM, RAD * 0.8, 26, 9, '#111114');
+        hand(thS, RAD * 0.86, 44, 3.5, '#e0263c');
+        c.fillStyle = '#e0263c'; c.beginPath(); c.arc(0, 0, 11, 0, TAU); c.fill();
+        c.fillStyle = '#111114'; c.beginPath(); c.arc(0, 0, 4, 0, TAU); c.fill();
+        c.setTransform(1, 0, 0, 1, 0, 0);
         if (flash > 0) { c.fillStyle = 'rgba(255, 210, 60, ' + (flash * 0.25).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
       }
-      DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, set sec(v) { sec = v; }, overlap: overlap, stop: function () { stop(api); } };
+      DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, get quiz() { return quiz; }, gap: gap, good: good, stop: function () { stop(api); }, warp: function () { return warp(api.clock); } };
     }
   });
 })();
@@ -9930,15 +9945,20 @@ setup.DP.ENCOUNTERS = [
   { name: "만남 기울어진 바닥", min: 3, max: 7, spr: null }
 ];
 
-/* 1층의 시험(벽시계, engine/34-clock.js). 시간을 감아 시침과 분침을 겹치고, 혼자 도는 초침이 그 위를 지날 때 멈춘다.
-   spin: 초침이 한 바퀴 도는 초, tolHands: 시침과 분침이 겹쳤다고 보는 틈(분 눈금), tolSec: 초침이 맞았다고 보는 틈(눈금),
+/* 1층의 시험(벽시계, engine/34-clock.js). 시계 퀴즈: 시간을 감아 문제의 시각을 만들고 시계를 멈춘다. 문제는 들어올 때마다 바뀐다.
+   quiz: { id, t 아래에 크게 뜨는 낱말, ask 방송의 한 줄, gap 시침과 분침 사이의 틈(분 눈금: 일자 30, 직각 15, 겹침 0), no 틀렸을 때의 한 줄 }
+   warp: 시계의 가로·세로 비율이 바뀌는 주기(초), tol: 맞았다고 보는 틈의 오차(분 눈금),
    every: 이 초마다 멘탈 −1, miss: 틀렸을 때 경쟁자가 앞서가는 턴, sayHold: 혼잣말이 머무는 초 */
 setup.DP.CLOCK = {
-  spin: 7, tolHands: 1.3, tolSec: 3, every: 30, miss: 2, sayHold: 3.2,
-  ask: "심사 항목 1, 권태. 세 바늘이 겹칠 때 시계를 멈추십시오.",
+  warp: 2.6, tol: 1.3, every: 30, miss: 2, sayHold: 3.2,
   tip: "휠을 굴리거나 시계를 잡고 돌려 시간을 감는다.",
   say: "맞아. 143년 동안 하루는 늘 제자리로 돌아왔지.",
-  quit: "<p>시계에서 손을 뗀다. 한참 뒤에 초침이 제풀에 멈추고, 문이 마지못해 열린다.</p>"
+  quit: "<p>시계에서 손을 뗀다. 한참 뒤에 초침이 제풀에 멈추고, 문이 마지못해 열린다.</p>",
+  quiz: [
+    { id: "line", t: "일자", gap: 30, ask: "심사 항목 1, 권태. 두 바늘이 일자가 되는 시각에 시계를 멈추십시오.", no: "두 바늘이 일자가 아니다." },
+    { id: "right", t: "직각", gap: 15, ask: "심사 항목 1, 권태. 두 바늘이 직각이 되는 시각에 시계를 멈추십시오.", no: "두 바늘이 직각이 아니다." },
+    { id: "meet", t: "겹침", gap: 0, ask: "심사 항목 1, 권태. 두 바늘이 겹치는 시각에 시계를 멈추십시오.", no: "두 바늘이 겹치지 않았다." }
+  ]
 };
 
 /* 2층의 시험(유리벽과 자물쇠, engine/35-lookout.js). 보는 자리를 옮겨 조각들이 숫자로 겹치는 곳을 찾고, 그 숫자로 자물쇠를 연다 */
@@ -10088,8 +10108,8 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
 &lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p&gt;제341회 데스 파친코에 오신 것을 환영합니다.&lt;/p&gt;
-&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 벽 하나가 통째로 시계다. 숫자들이 제자리에 있지 않다.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“심사 항목 1, 권태. 세 바늘이 겹칠 때 시계를 멈추십시오.”&lt;/p&gt;
+&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 벽에 시계 하나가 걸려 있다. 숨을 쉬듯 일그러진다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 1, 권태. 문제에 맞는 시각에 시계를 멈추십시오.”&lt;/p&gt;
 &lt;&lt;clock&gt;&gt;
 &lt;p&gt;초침이 멈춘다. 시계 뒤에서 빗장이 풀린다.&lt;/p&gt;
 &lt;&lt;/clock&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 1 예전 (녹음기 면담, 2026-12-02 뺌)" tags="" position="775,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 릴 녹음기가 앉아 있다.&lt;/p&gt;
