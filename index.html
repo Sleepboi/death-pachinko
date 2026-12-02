@@ -1574,7 +1574,29 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 .pp-dev { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
 .pp-dev button { padding: 0.2em 0.6em; background: none; color: #ffd23c; border: 1px dashed #8a7420; border-radius: 0.4em; font: inherit; font-size: clamp(11px, 1.7vw, 13px); cursor: pointer; }
 .pp-dev button.on { background: #ffd23c; color: #050506; border-style: solid; }
-.pp.ok .pp-dev { visibility: hidden; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp.ok .pp-dev { visibility: hidden; }
+
+/* 시험의 무대(31-stage.js): 3층 인형의 무대(.pp)를 같이 쓴다. 틀린 답에는 화면이 잠깐 붉어진다 */
+.pp.st .pp-cv { cursor: crosshair; }
+.pp.st.miss { box-shadow: inset 0 0 0 6px #ff3b55; }
+.pp.st .pp-word { display: flex; justify-content: center; }
+/* 1층 벽시계 */
+.pp.ck .pp-cv { cursor: grab; } .pp.ck .pp-cv:active { cursor: grabbing; }
+.pp-ctl .ck-stop, .pp-ctl .lk-pull { color: #ffd23c; border-color: #8a7420; }
+/* 2층 자물쇠: 다이얼 넷 */
+.lk { display: flex; gap: 10px; margin-top: 8px; }
+.lk-d { display: flex; flex-direction: column; align-items: center; }
+.lk-d b { display: block; min-width: 1.5em; padding: 0.05em 0; font-weight: normal; text-align: center; color: #e8dfc8; background: #101013; border: 2px solid #55555c; border-radius: 0.2em; cursor: pointer; }
+.lk-d.on b { border-color: #ffd23c; color: #ffd23c; }
+.lk-d button { padding: 0 0.5em; background: none; border: 0; color: #9d998c; font: inherit; font-size: 0.5em; line-height: 1.5; letter-spacing: 0; cursor: pointer; }
+.lk-d button:hover { color: #ffd23c; }
+.pp.ok .lk-d b { border-color: #ffd23c; color: #ffd23c; }
+/* 4층: 답을 쓰는 동안 다가오는 거미 */
+.chase { margin: 0.4em 0; color: #55ff55; letter-spacing: 0.04em; }
+.chase.near { color: #ff5555; animation: blink2 0.5s steps(2) infinite; }
+/* 5층 재생기 */
+.pp.rh .pp-cv { cursor: pointer; }
+.pp-ctl .rh-go { color: #ffd23c; border-color: #8a7420; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -2665,6 +2687,13 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       '....kkkkkkkk....', '......k..k......', '.....k....k.....', '.....k....c.....',
       '..........c.....', '................', '................', '................'
     ],
+    /* 4층의 거미(회복 장치): 흰 몸통에 초록 십자, 다리 여덟 */
+    spider: [
+      '................', '................', '..g..........g..', '.g.g........g.g.',
+      '.g..g.kkkk.g..g.', 'g...gkwwwwkg...g', 'g..g.kwccwk.g..g', 'g.g.kwccccwk.g.g',
+      '..g.kwwccwwk.g..', '.g..kwrwwrwk..g.', '.g.g.kwwwwk.g.g.', 'g..g..kkkk..g..g',
+      'g...g......g...g', 'g...g......g...g', '....g......g....', '................'
+    ],
     pins: [
       '................', '................', '................', '................',
       '................', '................', '................', '................',
@@ -2711,6 +2740,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     balls: { size: 0.7, at: 'floor' }, hole: { size: 1, at: 'floor', glow: true }, outlet: { size: 0.9, at: 'floor' },
     arrow: { size: 0.6, at: 'ceil', glow: true }, drone: { size: 0.6, at: 'ceil' }, pins: { size: 0.8, at: 'floor' },
     scrawl: { size: 0.7, at: 'mid' }, placard: { size: 0.66, at: 'floor' },
+    spider: { size: 0.86, at: 'floor', glow: true },
     /* 7층의 눈: 사람 키보다 크고, 공중에 떠 있고, 어둠 속에서도 제 밝기로 보인다. lift 는 떠오른 높이(칸의 높이에 대한 비) */
     seraph: { size: 0.84, at: 'mid', lift: 0.14, glow: true }
   };
@@ -3577,6 +3607,96 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       });
     }
   }
+  /* ── 4층의 거미(회복 장치) ── 다친 참가자를 고쳐 주려고 쫓아온다. 값과 글은 `글 · 미로` 의 DP.SPIDER.
+     그 층에 들어서서 head 걸음을 걸으면 층의 입구에 나타나, 내가 pace 걸음 걸을 때마다 pace−1 칸씩 따라온다.
+     시험(백 년의 답)을 쓰는 동안에는 걸음이 아니라 시간으로 다가온다(<<chase>>).
+     처음 잡히면 멘탈이 깎이고 체력이 한 칸 돌아오고 층의 입구로 되돌려진다. 두 번째는 수거되어 회복된 뒤 사회로 배출된다(엔딩 1) */
+  const SPC = () => DP.SPIDER || {};
+  const spiderFloor = () => (SPC().floor === undefined ? 3 : SPC().floor);
+  /* 내 자리에서 잰 걸음 수(벽과 셔터는 못 지난다) */
+  function stepsFromMe() {
+    const d = new Int16Array(run.w * run.h).fill(-1), q = [run.y * run.w + run.x];
+    d[q[0]] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const k = q[i], x = k % run.w, y = (k - x) / run.w;
+      for (let n = 0; n < 4; n++) {
+        const nx = x + DX[n], ny = y + DY[n], nk = ny * run.w + nx;
+        if (nx < 0 || ny < 0 || nx >= run.w || ny >= run.h || d[nk] >= 0 || DP.isWall(cell(nx, ny)) || cell(nx, ny) === 'P') continue;
+        d[nk] = d[k] + 1; q.push(nk);
+      }
+    }
+    return d;
+  }
+  function spiderInit() {
+    const keep = run.spider ? run.spider.caught : 0;
+    run.spider = { on: false, x: run.x, y: run.y, hx: run.x, hy: run.y, wait: SPC().head || 6, n: 0, caught: keep };
+  }
+  M.spiderDist = function () { const s = run.spider; if (!s || !s.on) return -1; return stepsFromMe()[s.y * run.w + s.x]; };
+  /* 거미를 n 칸 움직인다. 나와 같은 칸에 닿으면 true */
+  function spiderMove(n) {
+    const s = run.spider;
+    for (let i = 0; i < n; i++) {
+      const d = stepsFromMe(), here = d[s.y * run.w + s.x];
+      if (here <= 0) return here === 0;
+      let best = null;
+      for (let k = 0; k < 4; k++) { const nx = s.x + DX[k], ny = s.y + DY[k], v = d[ny * run.w + nx]; if (v >= 0 && v < here && (!best || v < best.v)) best = { x: nx, y: ny, v: v }; }
+      if (!best) return false;
+      s.x = best.x; s.y = best.y;
+      if (best.v === 0) return true;
+    }
+    return false;
+  }
+  function spiderSound() {
+    const d = M.spiderDist();
+    if (d < 0 || d > 9) return;
+    const vol = 0.02 + 0.09 * (1 - d / 9);
+    for (let i = 0; i < 5; i++) DP.audio.noise(0.03, vol, i * 0.055, 2600 + (i % 2) * 900);
+  }
+  /* 잡혔다. 미로에서도, 시험 도중에도 부른다 */
+  function spiderCatch() {
+    const s = run.spider, C = SPC();
+    s.caught++;
+    if (mode === 'event') { mode = 'move'; evDone = null; if (DP.scene) DP.scene('미로'); ui.root.removeClass('in-event has-art'); ui.text.empty(); }
+    if (s.caught >= 2) { run.out = 'spider'; flash('mind'); M.finish(); return; }
+    lines = [];
+    M.fx('mp', C.catchMp === undefined ? -1 : C.catchMp);
+    M.fx('hp', C.catchHp === undefined ? 1 : C.catchHp);
+    run.x = s.hx; run.y = s.hy; run.dir = 1;
+    view.x = run.x + 0.5; view.y = run.y + 0.5; view.a = angleOf(1);
+    run.path.push(run.y * run.w + run.x);
+    s.on = false; s.wait = C.head || 6; s.n = 0;
+    (C.caught || []).forEach(function (t) { say(t); });
+    see(); busy = false; after();
+  }
+  /* 내가 한 걸음 걸은 뒤. 잡혔으면 true(그 걸음의 다른 일은 일어나지 않는다) */
+  function spiderStep() {
+    if (run.floor !== spiderFloor()) { if (run.spider) run.spider.on = false; return false; }
+    if (!run.spider || run.spider.f !== run.floor) { spiderInit(); run.spider.f = run.floor; }
+    const s = run.spider, C = SPC();
+    if (!s.on) {
+      if (--s.wait > 0 || stepsFromMe()[s.hy * run.w + s.hx] < 4) return false;
+      s.on = true; s.x = s.hx; s.y = s.hy; s.n = 0;
+      if (C.appear) say(C.appear);
+      spiderSound();
+      return false;
+    }
+    s.n++;
+    const pace = C.pace || 3;
+    if (s.n % pace !== 0 && spiderMove(1)) { spiderCatch(); return true; }
+    spiderSound();
+    return false;
+  }
+  /* 시험 도중에 한 칸 다가온다(<<chase>>). 아직 나타나지 않았으면 입구에 세운다. 잡혔으면 true */
+  M.spiderCreep = function () {
+    if (run.floor !== spiderFloor()) return false;
+    if (!run.spider || run.spider.f !== run.floor) { spiderInit(); run.spider.f = run.floor; }
+    const s = run.spider;
+    if (!s.on) { s.on = true; s.x = s.hx; s.y = s.hy; s.n = 0; if (stepsFromMe()[s.y * run.w + s.x] <= 0) return false; spiderSound(); return false; }
+    if (spiderMove(1)) { spiderCatch(); return true; }
+    spiderSound(); draw();
+    return false;
+  };
+
   /* 셔터가 어느 쪽에 있는지: 시험을 치르고 나면 소리로 알려 준다 */
   function gateSide() {
     const d = DP.racers.fields(run)[run.floor].gate.d, here = d[run.y * run.w + run.x];
@@ -3658,6 +3778,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       if (n.out || Math.abs(i) > R || Math.abs(j) > R || !run.seen[n.y * run.w + n.x]) return;
       c.fillStyle = '#aaaaaa'; c.fillRect((i + R) * cs + 3, (j + R) * cs + 3, 2, 2);
     });
+    if (run.spider && run.spider.on) {
+      const i = run.spider.x - run.x, j = run.spider.y - run.y;
+      if (Math.abs(i) <= R && Math.abs(j) <= R) { c.fillStyle = '#55ff55'; c.fillRect((i + R) * cs + 2, (j + R) * cs + 2, 4, 4); }
+    }
     /* 나: 바라보는 쪽으로 뾰족한 표시 */
     const p = R * cs;
     c.fillStyle = '#fff'; c.fillRect(p + 2, p + 2, 4, 4);
@@ -3754,6 +3878,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
     }
+    if (run.spider && run.spider.on && !(run.spider.x === run.x && run.spider.y === run.y)) out.push({ x: run.spider.x + 0.5, y: run.spider.y + 0.5, t: 'spider' });
     (run.npcs || []).forEach(function (n) {
       if (n.out || n.y < y0 || n.y > y1 || (n.x === run.x && n.y === run.y)) return;
       /* 같은 칸에 여럿이 겹치지 않게 조금씩 비껴 세운다 */
@@ -3947,6 +4072,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         run.floors[run.floor].gates.forEach((g) => setCell(g.x, g.y, 'x'));
         setCell(run.x, gy, 'x');
         run.floor = floorOf(run.y);
+        if (run.floor === spiderFloor()) { spiderInit(); run.spider.f = run.floor; } else if (run.spider) run.spider.on = false;
         lines = [];
         say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || (run.floor + 1) + '층.');
         raceTick(1); see();
@@ -3963,6 +4089,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       return;
     }
     raceTick(1); see();
+    if (spiderStep()) return;
     if (c === 'T') { M.event(run.ev[k], function () { setCell(run.x, run.y, 't'); openGates(); }); return; }
     if (c === 'E') { setCell(run.x, run.y, 'e'); M.event(run.ev[k]); return; }
     if (c === 'U') { M.event('튤립'); return; }
@@ -4322,7 +4449,9 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     handler: function () {
       const key = String(this.args[0]), ph = String(this.args[1] || ''), body = this.payload[0].contents;
       const $w = $('<div class="dp-ask"><input type="text" maxlength="40"><div><button type="button" class="dp-opt ok">적는다</button><button type="button" class="dp-opt blank">아무것도 적지 않는다</button></div></div>');
-      const $in = $w.find('input').attr('placeholder', ph);
+      const $in = $w.find('input').attr('placeholder', ph), R0 = State.variables.run;
+      if (R0 && R0.draft && R0.draft[key]) $in.val(R0.draft[key]);
+      $in.on('input', function () { const R = State.variables.run; if (R) { R.draft = R.draft || {}; R.draft[key] = $in.val(); } });
       const go = function (val) {
         const $flow = $w.closest('.dp-flow');
         State.variables.run.ans[key] = val;
@@ -4339,6 +4468,27 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       $in.on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $w.find('.ok').trigger('click'); } });
       $w.find('.blank').on('click', function () { go(''); });
       $(this.output).append($w);
+    }
+  });
+
+  /* <<chase>> : 4층의 시험. 답을 쓰는 동안 거미가 creep 초마다 한 칸씩 다가온다. 답을 내면 멈춘다. 닿으면 잡힌다 */
+  Macro.add('chase', {
+    handler: function () {
+      const C = SPC(), $m = $('<p class="chase"></p>').appendTo(this.output);
+      if (DP.fast || !run || run.floor !== spiderFloor()) { $m.remove(); return; }
+      const show = function () {
+        const d = M.spiderDist(), n = Math.max(0, Math.min(10, d));
+        $m.text(d < 0 ? '' : (C.meter || '회복 장치') + ' ' + '■'.repeat(10 - n) + '□'.repeat(n) + ' ' + d + '칸').toggleClass('near', d >= 0 && d <= 3);
+      };
+      const stop = function () { clearInterval(timer); };
+      const timer = setInterval(function () {
+        if (DP.paused) return;
+        if (!document.body.contains($m[0]) || mode !== 'event') { stop(); return; }
+        if (!$m.closest('.dp-flow').find('.dp-ask input').length) { stop(); $m.remove(); return; }
+        if (M.spiderCreep()) { stop(); return; }
+        show();
+      }, (C.creep || 3) * 1000);
+      setTimeout(function () { if (document.body.contains($m[0])) { M.spiderCreep(); show(); } }, 0);
     }
   });
 
@@ -4380,6 +4530,149 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       $(this.output).append($w);
     }
   });
+})();
+
+/* ───── engine/31-stage.js ───── */
+/* ═══ 데스 파친코 엔진 31 · 시험의 무대 (층별 시험이 같이 쓰는 틀) ═══
+   3층의 인형(33-puppet.js)과 같은 모양의 전체 화면 무대를 만든다: 위에는 방송의 한 줄과 상태, 가운데에 캔버스, 아래에 한 줄의 안내와 단추.
+   시험마다 다른 것(그림, 조작, 판정)은 그 시험의 파일이 맡고, 여기서는 공통으로 필요한 것만 한다.
+     · 시간이 every 초 지날 때마다 멘탈 −1 (cfg.every)
+     · 포기 단추: 체력 −1, 멘탈 −1 하고 cfg.quit 의 글을 쓰고 지나간다
+     · 틀린 답: api.fail(글) → 경쟁자가 두 턴 앞서간다(tick 2)
+     · 맞힘: api.win(혼잣말) → 잠깐 멈췄다가 혼잣말이 자막으로 뜨고, 머문 뒤 무대를 닫고 매크로 안의 글을 이어 쓴다
+   DP.stage(macro, opts) → api
+     opts: { cfg, cls, label, item('항목 1 권태'), W, H, word(아래의 큰 글자, 없어도 된다), tip, buttons: [{ cls, text, on, hold }],
+             status() → 상태의 둘째 줄 앞부분, frame(dt, now, api) 매 프레임(그리기까지), open(api) 무대가 선 뒤, shut() 닫힐 때 }
+     api: { $o, cv, c, W, H, note(글), fail(글), win(혼잣말), won(맞힌 뒤 흐른 초, 아니면 −1), finished, clock, run } */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery;
+
+  DP.stage = function (macro, opts) {
+    const body = macro.payload[0].contents, C = opts.cfg || {}, M = DP.maze, R = State.variables.run;
+    const $w = $('<div class="pp-slot dp-ask"></div>').appendTo(macro.output);
+    const done = function () {
+      const $flow = $w.closest('.dp-flow');
+      $w.remove();
+      $flow.wiki(body);
+      $flow.trigger('dp:after');
+    };
+    if (DP.fast) { setTimeout(done, 0); return null; }
+    const W = opts.W || 720, H = opts.H || 720;
+    const $o = $(
+      '<div class="pp st ' + (opts.cls || '') + '" role="group">' +
+        '<div class="pp-top"><div class="pp-q"></div><pre class="pp-st"></pre></div>' +
+        '<div class="pp-stage"><canvas class="pp-cv" width="' + W + '" height="' + H + '"></canvas></div>' +
+        '<div class="pp-word"></div>' +
+        '<p class="pp-note"></p>' +
+        '<div class="pp-ctl"><button type="button" class="pp-quit">포기한다</button></div>' +
+      '</div>'
+    ).attr('aria-label', opts.label || '시험').appendTo(document.body);
+    $o.find('.pp-q').text(C.ask || '');
+    if (opts.word) $o.find('.pp-word').html(opts.word); else $o.find('.pp-word').remove();
+    const cv = $o.find('.pp-cv')[0], $st = $o.find('.pp-st'), $note = $o.find('.pp-note');
+    const api = { $o: $o, cv: cv, c: cv.getContext('2d'), W: W, H: H, won: -1, finished: false, clock: 0, run: R, cfg: C };
+    let alive = true, last = performance.now(), sinceTax = 0, said = false, sayText = '';
+    api.note = function (t) { $note.text(t || ''); };
+    api.note(opts.tip || C.tip || '');
+
+    const fit = function () {
+      const box = $o.find('.pp-stage')[0].getBoundingClientRect(), k = Math.min(box.width / W, box.height / H);
+      cv.style.width = Math.floor(W * k) + 'px'; cv.style.height = Math.floor(H * k) + 'px';
+    };
+    $(window).on('resize.dpstage', fit);
+    api.toCanvas = function (e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H }; };
+
+    const close = function () {
+      if (!alive) return;
+      alive = false;
+      $(window).off('resize.dpstage'); $(document).off('keydown.dpstage');
+      if (opts.shut) opts.shut();
+      $o.remove();
+    };
+    $(document).one(':passageinit', close);
+    /* 값을 치른다. 그 때문에 쓰러졌으면(R.out) 무대를 닫고 false 를 돌려준다 */
+    const pay = function (k, n) {
+      M.fx(k, n);
+      if (R && R.out) { api.finished = true; close(); $w.closest('.dp-flow').trigger('dp:after'); $w.remove(); return false; }
+      return true;
+    };
+    api.pay = pay;
+    api.fail = function (msg) {
+      if (api.finished || api.won >= 0) return;
+      DP.sfx.bump();
+      if (!pay('tick', C.miss === undefined ? 2 : C.miss)) return;
+      api.note(msg || ''); $o.addClass('miss'); setTimeout(function () { $o.removeClass('miss'); }, 380);
+    };
+    api.win = function (say) {
+      if (api.finished || api.won >= 0) return;
+      api.won = 0; sayText = say || ''; DP.sfx.heal(); $o.addClass('ok'); api.note('');
+    };
+    const status = function () {
+      const left = Math.max(0, Math.ceil((C.every || 30) - sinceTax));
+      $st.text('SESSION ' + (DP.office && DP.office.round || '') + ' -- ' + (opts.item || '') + '\n' + (opts.status ? opts.status() + '   ' : '') + '멘탈 −1 까지 ' + String(left).padStart(2, '0') +
+        '\n체력 ' + (R ? R.hp : '') + '  멘탈 ' + (R ? R.mp : '') + '  구슬 ' + (R ? R.balls : ''));
+    };
+
+    const frame = function (now) {
+      if (!alive) return;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now; api.clock += dt;
+      if (api.won >= 0) {
+        api.won += dt;
+        const t0 = C.winPause === undefined ? 1.1 : C.winPause;
+        if (!said && api.won >= t0) { said = true; if (sayText) { $o.addClass('said'); $('<p class="pp-say"></p>').text(sayText).appendTo($o); } }
+        if (api.won >= t0 + (sayText ? (C.sayHold || 3) : 0.4) && !api.finished) { api.finished = true; close(); done(); return; }
+      } else if (!api.finished) {
+        sinceTax += dt;
+        if (sinceTax >= (C.every || 30)) { sinceTax = 0; if (!pay('mp', -1)) return; }
+        status();
+      }
+      if (opts.frame) opts.frame(dt, now, api);
+      requestAnimationFrame(frame);
+    };
+
+    /* 단추: hold 가 있으면 누르고 있는 동안 되풀이한다 */
+    (opts.buttons || []).forEach(function (b) {
+      const $b = $('<button type="button"></button>').addClass(b.cls || '').text(b.text).insertBefore($o.find('.pp-quit'));
+      if (!b.hold) { $b.on('click', function () { if (api.finished || api.won >= 0 || DP.paused) return; b.on(api); }); return; }
+      let timer = null;
+      const stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+      $b.on('pointerdown', function (e) {
+        if (api.finished || api.won >= 0 || DP.paused) return;
+        e.preventDefault(); b.on(api); stop();
+        let n = 0; timer = setInterval(function () { if (!alive || DP.paused) return; n++; if (n > 3) b.on(api); }, 70);
+      }).on('pointerup pointerleave pointercancel', stop);
+      $b.on('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!api.finished && api.won < 0) b.on(api); } });
+    });
+    $o.on('click', '.pp-quit', function () {
+      if (api.finished || api.won >= 0) return;
+      api.finished = true; DP.sfx.pick();
+      M.fx('hp', -1); M.fx('mp', -1);
+      const $flow = $w.closest('.dp-flow');
+      close(); $w.remove();
+      $('<p class="echo"></p>').text('▸ 포기한다').appendTo($flow);
+      $flow.wiki(C.quit || '');
+      $flow.trigger('dp:after');
+    });
+    /* 자판: opts.keys(e, api) 가 true 를 돌려주면 그 글쇠는 여기서 끝낸다 */
+    if (opts.keys) $(document).on('keydown.dpstage', function (e) {
+      if (!alive || api.finished || api.won >= 0 || DP.paused) return;
+      if (opts.keys(e, api)) { e.preventDefault(); e.stopPropagation(); }
+    });
+    /* DEV 모드: 바로 통과해 보는 단추 */
+    if (DP.dev) {
+      const $dev = $('<div class="pp-dev"></div>').insertBefore($o.find('.pp-ctl'));
+      $('<button type="button">바로 통과</button>').appendTo($dev).on('click', function () { DP.sfx.pick(); api.win(opts.devSay ? opts.devSay() : (C.say || '')); });
+      (opts.dev || []).forEach(function (b) { $('<button type="button"></button>').text(b.text).appendTo($dev).on('click', function () { DP.sfx.pick(); b.on(api); }); });
+    }
+    DP.stageLive = api;      /* 시험해 볼 때 쓰는 손잡이 */
+    setTimeout(fit, 0);
+    if (opts.open) opts.open(api);
+    requestAnimationFrame(frame);
+    return api;
+  };
 })();
 
 /* ───── engine/32-chorus.js ───── */
@@ -5026,6 +5319,415 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     }
   });
   DP.puppetLab = { fingers: fingers, judge: judge, bones: bones, costume: costume, VISION: VISION, MODEL: MODEL, live: null };
+})();
+
+/* ───── engine/34-clock.js ───── */
+/* ═══ 데스 파친코 엔진 34 · 벽시계 (1층의 시험, 권태) ═══
+   <<clock>>맞힌 뒤의 글<</clock>>
+   벽 하나가 통째로 시계다. 숫자들이 타일처럼 두 겹으로 둘러 있고(안쪽 12개가 시, 바깥 60개가 분과 초), 바늘은 꺾인 선이다.
+   시계의 모양은 감은 시각에 따라 둥글어졌다 네모가 된다(12시에 원, 6시에 네모).
+   시간을 감아(휠, 잡고 돌리기, 단추, ← →) 시침과 분침을 겹쳐 놓고, 혼자 도는 붉은 초침이 그 위를 지나갈 때 시계를 멈춘다(단추, Space).
+   겹치지 않았거나 초침이 어긋났을 때 멈추면 틀린 것(경쟁자가 두 턴 앞서간다). 값과 글은 `글 · 미로` 의 DP.CLOCK. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const TAU = Math.PI * 2, FONT = 'NeoDunggeunmo, Galmuri11, monospace';
+  const wrap = function (d, n) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };      /* −n/2 ~ n/2 */
+
+  Macro.add('clock', {
+    tags: null,
+    handler: function () {
+      const C = DP.CLOCK || {}, R = State.variables.run, W = 720, H = 720, CX = 360, CY = 360;
+      /* 처음 시각: 겹치는 시각(720/11 분마다)에서 넉넉히 떨어진 곳 */
+      let t = 0;
+      for (let i = 0; i < 40; i++) { t = Math.floor(Math.random() * 720); const k = 720 / 11, d = Math.abs(wrap(t, k)); if (d > 20) break; }
+      let acc = 0, sec = Math.random(), kick = 0, lastTick = 0, lapped = false, drag = null, flash = 0;
+      const marks = function () { const m = t % 60, h = (((t % 720) + 720) % 720) / 12; return { m: (m + 60) % 60, h: h }; };
+      const overlap = function () { const k = marks(); return Math.abs(wrap(k.m - k.h, 60)) <= (C.tolHands || 1.3); };
+      const wind = function (d) {
+        acc += d;
+        const n = acc > 0 ? Math.floor(acc) : Math.ceil(acc);
+        if (!n) return;
+        acc -= n; t += n; kick = Math.min(1, kick + Math.abs(n) * 0.12);
+        const now = performance.now(); if (now - lastTick > 45) { lastTick = now; DP.sfx.type(); }
+      };
+      const stop = function (api) {
+        const k = marks(), sm = sec * 60;
+        if (!overlap()) { api.fail('시침과 분침이 겹치지 않았다.'); return; }
+        if (Math.abs(wrap(sm - k.m, 60)) > (C.tolSec || 3)) { api.fail('초침이 어긋났다.'); return; }
+        sec = k.m / 60; flash = 1; api.win(C.say || '');
+      };
+
+      const api = DP.stage(this, {
+        cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: W, H: H,
+        buttons: [
+          { cls: 'ck-back', text: '◀ 되감는다', hold: true, on: function () { wind(-1); } },
+          { cls: 'ck-fwd', text: '감는다 ▶', hold: true, on: function () { wind(1); } },
+          { cls: 'ck-stop', text: '시계를 멈춘다', on: stop }
+        ],
+        status: function () { const m = ((t % 60) + 60) % 60, h = Math.floor((((t % 720) + 720) % 720) / 60) || 12; return '시각 ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); },
+        keys: function (e, a) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { wind(e.shiftKey ? 5 : 1); return true; }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { wind(e.shiftKey ? -5 : -1); return true; }
+          if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return false; stop(a); return true; }
+          return false;
+        },
+        dev: [{ text: '겹치는 시각으로', on: function () { const k = 720 / 11; t = Math.round(Math.ceil((((t % 720) + 720) % 720 + 1) / k) * k) % 720; } }],
+        frame: function (dt, now, a) {
+          if (a.won < 0) sec = (sec + dt / (C.spin || 7)) % 1;
+          kick = Math.max(0, kick - dt * 2.2); flash = Math.max(0, flash - dt * 1.2);
+          const on = overlap();
+          if (on !== lapped && a.won < 0) { lapped = on; if (on) { DP.sfx.pin(); a.note('두 바늘이 겹쳤다. 초침이 그 위를 지날 때 멈춘다.'); } else a.note(C.tip || ''); }
+          draw(a, on);
+        }
+      });
+      if (!api) return;
+      const cv = api.cv, c = api.c;
+
+      /* 조작: 휠, 잡고 돌리기 */
+      cv.addEventListener('wheel', function (e) { if (api.won >= 0 || api.finished || DP.paused) return; e.preventDefault(); wind(e.deltaY / 50); }, { passive: false });
+      const ang = function (p) { return Math.atan2(p.x - CX, -(p.y - CY)); };
+      cv.addEventListener('pointerdown', function (e) {
+        if (api.won >= 0 || api.finished) return;
+        drag = { id: e.pointerId, a: ang(api.toCanvas(e)) };
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        e.preventDefault();
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id || api.won >= 0 || DP.paused) return;
+        const a = ang(api.toCanvas(e)); let d = a - drag.a;
+        if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+        drag.a = a; wind(d / TAU * 60);
+      });
+      const drop = function (e) { if (drag && e.pointerId === drag.id) drag = null; };
+      cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+
+      /* ── 그리기 ── */
+      const ring = function (th, rad, n) { const s = Math.abs(Math.sin(th)), k = Math.abs(Math.cos(th)); return rad / Math.pow(Math.pow(s, n) + Math.pow(k, n), 1 / n); };
+      const polar = function (th, r) { return { x: CX + Math.sin(th) * r, y: CY - Math.cos(th) * r }; };
+      const line = function (pts) { c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); };
+      const tile = function (p, w, h, label, size, fill, ink) {
+        c.fillStyle = fill; c.fillRect(Math.round(p.x - w / 2), Math.round(p.y - h / 2), w, h);
+        c.fillStyle = ink; c.font = size + 'px ' + FONT; c.fillText(label, p.x, p.y + 1);
+      };
+      function draw(a, on) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round'; c.lineJoin = 'round';
+        const k = marks(), won = a.won >= 0;
+        /* 시계의 모양: 12시에 원, 6시에 네모 */
+        const n = 2 + 5 * (1 - Math.cos(TAU * (((t % 720) + 720) % 720) / 720)) / 2;
+        const RM = 316 * (1 + kick * 0.012), RH = 208;
+        const thH = k.h / 60 * TAU, thM = k.m / 60 * TAU, thS = sec * TAU;
+        const hourI = Math.floor((((t % 720) + 720) % 720) / 60), secI = Math.floor(sec * 60) % 60;
+        const gold = '#ffd23c', cH = won || on ? gold : '#ff8a3c', cM = won || on ? gold : '#6fb7ff', cS = won ? gold : '#ff3b55';
+        /* 바깥: 분과 초의 타일 60개 */
+        for (let i = 0; i < 60; i++) {
+          const th = i / 60 * TAU, wob = 1 + Math.sin(i * 2.4 + a.clock * 6) * 0.012 * kick, p = polar(th, ring(th, RM, n) * wob);
+          const isM = i === k.m, isS = i === secI;
+          tile(p, 27, 21, i || 60, 13, isM ? cM : isS ? cS : '#17171b', isM || isS ? '#050506' : (i % 5 ? '#77746a' : '#d9d4c6'));
+        }
+        /* 안쪽: 시의 타일 12개 */
+        for (let i = 0; i < 12; i++) {
+          const th = i / 12 * TAU, p = polar(th, ring(th, RH, n));
+          tile(p, 66, 52, i || 12, 30, i === hourI ? cH : '#17171b', i === hourI ? '#050506' : '#e8dfc8');
+        }
+        /* 바늘: 꺾인 선. 시침과 분침은 같은 자리에서 꺾여서, 겹치면 한 선이 된다 */
+        const hand = function (th, end, color, w, bend) {
+          c.strokeStyle = color; c.lineWidth = w;
+          line([{ x: CX, y: CY }, polar(th + bend[0], 60), polar(th + bend[1], 112), polar(th, 150), polar(th, end)]);
+        };
+        hand(thM, ring(thM, RM, n) - 18, cM, 5, [0.55, -0.3]);
+        hand(thH, ring(thH, RH, n) - 34, cH, 9, [0.55, -0.3]);
+        hand(thS, ring(thS, RM, n) - 18, cS, 2.5, [-0.4, 0.22]);
+        c.fillStyle = '#ff3b55'; c.fillRect(CX - 7, CY - 7, 14, 14);
+        if (flash > 0) { c.fillStyle = 'rgba(255, 210, 60, ' + (flash * 0.25).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+      }
+      DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, set sec(v) { sec = v; }, overlap: overlap, stop: function () { stop(api); } };
+    }
+  });
+})();
+
+/* ───── engine/35-lookout.js ───── */
+/* ═══ 데스 파친코 엔진 35 · 유리벽과 자물쇠 (2층의 시험, 정체) ═══
+   <<lookout>>맞힌 뒤의 글<</lookout>>
+   유리벽 너머의 방에 쇳조각들이 저마다 다른 깊이에 매달려 있다. 보는 자리를 옮기면(화면 위에서 움직이기, 끌기, 화살표 글쇠)
+   가까운 조각은 많이, 먼 조각은 조금 움직인다. 딱 한 자리에서만 조각들이 겹쳐 네 자리 숫자가 된다.
+   그 숫자를 아래의 자물쇠(다이얼 넷)에 맞추고 고리를 당긴다. 틀리면 경쟁자가 두 턴 앞서간다. 다이얼은 그대로 남는다.
+   숫자와 보는 자리, 다이얼은 판(run.f2)에 적어 둔다. 값과 글은 `글 · 미로` 의 DP.LOOK. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery, FONT = 'NeoDunggeunmo, Galmuri11, monospace';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  /* 일곱 획: [x0, y0, x1, y1] (칸의 너비와 높이를 1 로 본 것) */
+  const SEG = { a: [0, 0, 1, 0], b: [1, 0, 1, 0.5], c: [1, 0.5, 1, 1], d: [0, 1, 1, 1], e: [0, 0.5, 0, 1], f: [0, 0, 0, 0.5], g: [0, 0.5, 1, 0.5] };
+  const DIGIT = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+
+  Macro.add('lookout', {
+    tags: null,
+    handler: function () {
+      const C = DP.LOOK || {}, R = State.variables.run, W = 720, H = 560;
+      /* 이 판의 숫자와 맞는 자리(가운데에서 넉넉히 떨어진 곳) */
+      let S = R && R.f2;
+      if (!S) {
+        const a = Math.random() * Math.PI * 2, r = 0.5 + Math.random() * 0.3;
+        S = { code: String(Math.floor(Math.random() * 10000)).padStart(4, '0'), ex: +(Math.cos(a) * r).toFixed(3), ey: +(Math.sin(a) * r * 0.9).toFixed(3), dials: [0, 0, 0, 0] };
+        if (R) R.f2 = S;
+      }
+      /* 조각들: 숫자의 획마다 깊이가 다르다(−1 가깝다 ~ 1 멀다. 0 언저리는 없다). 숫자가 아닌 부스러기도 몇 개 */
+      const CW = 78, CH = 150, X0 = W / 2 - 1.5 * 124 - CW / 2, Y0 = 188, frags = [];
+      let seed = 0; for (let i = 0; i < 4; i++) seed = seed * 31 + S.code.charCodeAt(i);
+      const rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      S.code.split('').forEach(function (ch, i) {
+        DIGIT[+ch].split('').forEach(function (k) {
+          const s = SEG[k], x = X0 + i * 124, dx = s[2] - s[0], dy = s[3] - s[1], g = 9;
+          const d = (0.3 + rnd() * 0.7) * (rnd() < 0.5 ? -1 : 1);
+          frags.push({ x0: x + s[0] * CW + dx * g, y0: Y0 + s[1] * CH + dy * g, x1: x + s[2] * CW - dx * g, y1: Y0 + s[3] * CH - dy * g, d: d });
+        });
+      });
+      for (let i = 0; i < 9; i++) {
+        const x = 90 + rnd() * 540, y = 90 + rnd() * 330, a = rnd() < 0.5 ? 0 : Math.PI / 2, l = 26 + rnd() * 30;
+        frags.push({ x0: x, y0: y, x1: x + Math.cos(a) * l, y1: y + Math.sin(a) * l, d: (0.35 + rnd() * 0.65) * (rnd() < 0.5 ? -1 : 1), dust: true });
+      }
+      frags.sort(function (p, q) { return q.d - p.d; });      /* 먼 것부터 그린다 */
+      const eye = { x: 0, y: 0 }, to = { x: 0, y: 0 };
+      let cur = 0, near = false, open = 0;
+
+      const dials = '<div class="lk">' + [0, 1, 2, 3].map(function (i) {
+        return '<span class="lk-d" data-i="' + i + '"><button type="button" class="lk-up" aria-label="' + (i + 1) + '번 다이얼 올리기">▲</button><b>' + S.dials[i] + '</b><button type="button" class="lk-dn" aria-label="' + (i + 1) + '번 다이얼 내리기">▼</button></span>';
+      }).join('') + '</div>';
+      const show = function (api) { api.$o.find('.lk-d').each(function (i) { $(this).toggleClass('on', i === cur).find('b').text(S.dials[i]); }); };
+      const turn = function (api, i, n) { S.dials[i] = (S.dials[i] + n + 10) % 10; cur = i; DP.sfx.turn(); show(api); };
+      const pull = function (api) {
+        if (S.dials.join('') !== S.code) { api.fail('고리가 걸린다. 다이얼은 그대로다.'); return; }
+        open = 0.001; DP.sfx.gate(); api.win(C.say || '');
+      };
+
+      const api = DP.stage(this, {
+        cfg: C, cls: 'lo', label: '유리벽과 자물쇠', item: '항목 2 정체', W: W, H: H, word: dials,
+        buttons: [{ cls: 'lk-pull', text: '고리를 당긴다', on: pull }],
+        status: function () { return '자리 ' + (eye.x >= 0 ? '+' : '−') + Math.abs(eye.x).toFixed(2) + ' ' + (eye.y >= 0 ? '+' : '−') + Math.abs(eye.y).toFixed(2); },
+        keys: function (e, a) {
+          const k = e.key;
+          if (k === 'ArrowLeft') { to.x = clamp(to.x - 0.03, -1, 1); return true; }
+          if (k === 'ArrowRight') { to.x = clamp(to.x + 0.03, -1, 1); return true; }
+          if (k === 'ArrowUp') { to.y = clamp(to.y - 0.03, -1, 1); return true; }
+          if (k === 'ArrowDown') { to.y = clamp(to.y + 0.03, -1, 1); return true; }
+          if (/^[0-9]$/.test(k)) { S.dials[cur] = +k; DP.sfx.turn(); cur = Math.min(3, cur + 1); show(a); return true; }
+          if (k === 'Backspace') { cur = Math.max(0, cur - 1); show(a); return true; }
+          if (k === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return false; pull(a); return true; }
+          return false;
+        },
+        devSay: function () { return C.say || ''; },
+        dev: [{ text: '맞는 자리로', on: function () { to.x = S.ex; to.y = S.ey; } }, { text: '숫자 맞추기', on: function (a) { S.dials = S.code.split('').map(Number); show(a); } }],
+        frame: function (dt, now, a) {
+          eye.x += (to.x - eye.x) * Math.min(1, dt * 9); eye.y += (to.y - eye.y) * Math.min(1, dt * 9);
+          const hit = Math.hypot(eye.x - S.ex, eye.y - S.ey) < 0.035;
+          if (hit !== near) { near = hit; if (hit && a.won < 0) DP.sfx.pin(); }
+          if (open > 0) open = Math.min(1, open + dt / 1.2);
+          draw(a);
+        }
+      });
+      if (!api) return;
+      const cv = api.cv, c = api.c;
+      show(api);
+      api.$o.on('click', '.lk-up, .lk-dn', function () {
+        if (api.finished || api.won >= 0 || DP.paused) return;
+        turn(api, +$(this).parent().attr('data-i'), $(this).hasClass('lk-up') ? 1 : -1);
+      });
+      api.$o.on('click', '.lk-d b', function () { if (api.finished || api.won >= 0) return; cur = +$(this).parent().attr('data-i'); show(api); });
+      /* 보는 자리: 화면 위의 자리가 곧 눈의 자리다 */
+      const look = function (e) { const p = api.toCanvas(e); to.x = clamp(p.x / W * 2 - 1, -1, 1); to.y = clamp(p.y / H * 2 - 1, -1, 1); };
+      cv.addEventListener('pointermove', function (e) { if (api.won < 0 && !api.finished && !DP.paused) look(e); });
+      cv.addEventListener('pointerdown', function (e) { if (api.won < 0 && !api.finished) { look(e); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } e.preventDefault(); } });
+
+      const line = function (x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+      function draw(a) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+        c.lineCap = 'round';
+        const won = a.won >= 0, ox = eye.x - S.ex, oy = eye.y - S.ey;
+        /* 방: 뒤로 물러나는 틀들. 눈을 옮기면 먼 틀일수록 덜 따라온다 */
+        let prev = null;
+        for (let j = 0; j < 6; j++) {
+          const z = 1 + j * 0.62, hw = 352 / z, hh = 268 / z, far = 1 - 1 / z;
+          const mx = W / 2 - eye.x * 150 * far, my = H / 2 - 10 - eye.y * 110 * far;
+          const q = [[mx - hw, my - hh], [mx + hw, my - hh], [mx + hw, my + hh], [mx - hw, my + hh]];
+          c.strokeStyle = 'rgba(157, 153, 140, ' + (0.5 - j * 0.07).toFixed(2) + ')'; c.lineWidth = 1.5;
+          q.forEach(function (p, i) { const n = q[(i + 1) % 4]; line(p[0], p[1], n[0], n[1]); if (prev) line(p[0], p[1], prev[i][0], prev[i][1]); });
+          /* 바닥의 가로줄 */
+          if (prev) for (let s = 1; s < 4; s++) { const k = s / 4; line(prev[3][0] + (q[3][0] - prev[3][0]) * k, prev[3][1] + (q[3][1] - prev[3][1]) * k, prev[2][0] + (q[2][0] - prev[2][0]) * k, prev[2][1] + (q[2][1] - prev[2][1]) * k); }
+          prev = q;
+        }
+        /* 조각들과 그것을 매단 줄 */
+        frags.forEach(function (f) {
+          const sx = -ox * 300 * f.d, sy = -oy * 230 * f.d, nearK = (1 - f.d) / 2;      /* 0 멀다 ~ 1 가깝다 */
+          const x0 = f.x0 + sx, y0 = f.y0 + sy, x1 = f.x1 + sx, y1 = f.y1 + sy;
+          c.strokeStyle = 'rgba(217, 212, 198, 0.16)'; c.lineWidth = 1; line((x0 + x1) / 2, (y0 + y1) / 2, (x0 + x1) / 2 + sx * 0.25, 0);
+          c.lineWidth = f.dust ? 4 + nearK * 3 : 8 + nearK * 5;
+          c.strokeStyle = '#1c1c21'; c.lineWidth += 4; line(x0, y0, x1, y1); c.lineWidth -= 4;
+          c.strokeStyle = won && !f.dust ? '#ffd23c' : 'rgba(232, 223, 200, ' + (f.dust ? 0.3 + nearK * 0.25 : 0.55 + nearK * 0.45).toFixed(2) + ')';
+          line(x0, y0, x1, y1);
+        });
+        /* 유리벽의 틀과 걸린 고리 */
+        c.strokeStyle = '#d9d4c6'; c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
+        c.fillStyle = '#ff3b55'; [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]].forEach(function (p) { c.fillRect(p[0] - 6, p[1] - 6, 12, 12); });
+        const lx = W / 2, ly = H - 34, lift = open * 16;
+        c.strokeStyle = won ? '#ffd23c' : '#d9d4c6'; c.lineWidth = 6; c.beginPath(); c.moveTo(lx - 20, ly); c.lineTo(lx - 20, ly - 22 - lift); c.arc(lx, ly - 22 - lift, 20, Math.PI, 0); c.lineTo(lx + 20, ly - (open > 0 ? 14 + lift : 0)); c.stroke();
+        c.fillStyle = '#050506'; c.fillRect(lx - 34, ly, 68, 26); c.strokeRect(lx - 34, ly, 68, 26);
+      }
+      DP.stageLive.lab = { S: S, eye: eye, to: to, pull: function () { pull(api); } };
+    }
+  });
+})();
+
+/* ───── engine/36-rhythm.js ───── */
+/* ═══ 데스 파친코 엔진 36 · 재생기 (5층의 시험, 망각) ═══
+   <<rhythm>>맞힌 뒤의 글<</rhythm>>
+   벽에 박힌 낡은 재생기. 소리 셋(셔터, 구슬, 전화)이 여덟 박에 놓인 한 마디를 두 번 들려준다(소리가 날 때 그 칸이 잠깐 번쩍인다).
+   다 들려주면 칸이 비고, 들은 대로 칸을 눌러 다시 놓는다. 내 것을 틀어 볼 수 있고(공짜), 원본을 다시 들으려면 구슬을 낸다(again).
+   맞춰 봐서 다르면 다른 칸의 수만 알려 주고 경쟁자가 두 턴 앞서간다. 마디와 놓은 것은 판(run.f5)에 적어 둔다. 값과 글은 `글 · 미로` 의 DP.RHYTHM. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const FONT = 'NeoDunggeunmo, Galmuri11, monospace', A = DP.audio;
+  const ROWS = [
+    { t: '셔터', color: '#ff8a3c', play: function () { A.noise(0.13, 0.4, 0, 520); A.tone(92, 0.2, 'square', 0.18, 48); } },
+    { t: '구슬', color: '#6fb7ff', play: function () { A.tone(2100, 0.08, 'triangle', 0.16); A.tone(3150, 0.05, 'triangle', 0.06); } },
+    { t: '전화', color: '#ff3b55', play: function () { A.tone(440, 0.2, 'sine', 0.11); A.tone(480, 0.2, 'sine', 0.11); } }
+  ];
+  const N = 8;
+
+  Macro.add('rhythm', {
+    tags: null,
+    handler: function () {
+      const C = DP.RHYTHM || {}, R = State.variables.run, W = 720, H = 500, STEP = C.step || 0.3;
+      let S = R && R.f5;
+      if (!S) {
+        const pick = function (n, from) { const a = from.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o; };
+        const pat = ROWS.map(function () { return new Array(N).fill(0); });
+        [0].concat(pick(1, [3, 4, 5, 6])).forEach(function (i) { pat[0][i] = 1; });
+        pick(2 + Math.floor(Math.random() * 2), [1, 2, 3, 4, 5, 6, 7]).forEach(function (i) { pat[1][i] = 1; });
+        pick(1 + Math.floor(Math.random() * 2), [2, 3, 5, 6, 7]).forEach(function (i) { pat[2][i] = 1; });
+        S = { pat: pat, mine: ROWS.map(function () { return new Array(N).fill(0); }), heard: false };
+        if (R) R.f5 = S;
+      }
+      /* 재생: src 'orig' 원본 | 'mine' 내 것. loops 번 돈다 */
+      let playing = null, flashes = [], msg = '';
+      const start = function (src, loops) { playing = { src: src, t: -0.35, step: -1, loops: loops, n: 0 }; };
+      const GX = 150, GY = 120, CWd = 66, CHt = 96;
+      const cellAt = function (p) { const cx = Math.floor((p.x - GX) / CWd), ry = Math.floor((p.y - GY) / CHt); return cx >= 0 && cx < N && ry >= 0 && ry < ROWS.length ? [ry, cx] : null; };
+      const diff = function () { let n = 0; for (let r = 0; r < ROWS.length; r++) for (let i = 0; i < N; i++) if (!!S.pat[r][i] !== !!S.mine[r][i]) n++; return n; };
+      const cost = C.again === undefined ? 5 : C.again;
+      const submit = function (api) {
+        if (playing) return;
+        const n = diff();
+        if (n) { api.fail(n + '칸이 다르다.'); return; }
+        start('mine', 1); api.win(C.say || '');
+      };
+
+      const api = DP.stage(this, {
+        cfg: C, cls: 'rh', label: '재생기', item: '항목 5 망각', W: W, H: H,
+        buttons: [
+          { cls: 'rh-mine', text: '내 것을 튼다', on: function () { if (!playing) start('mine', 1); } },
+          { cls: 'rh-again', text: '다시 듣는다 (구슬 ' + cost + ')', on: function (a) {
+            if (playing) return;
+            if (R && R.balls < cost) { a.note('구슬이 모자란다.'); DP.sfx.bump(); return; }
+            if (!a.pay('balls', -cost)) return;
+            start('orig', 1);
+          } },
+          { cls: 'rh-go', text: '맞춰 본다', on: submit }
+        ],
+        status: function () { return playing ? (playing.src === 'orig' ? '원본 재생' : '내 것 재생') : '놓은 칸 ' + S.mine.reduce(function (n, r) { return n + r.reduce(function (x, y) { return x + y; }, 0); }, 0); },
+        keys: function (e, a) {
+          if (e.target && e.target.tagName === 'BUTTON') return false;
+          if (e.key === ' ') { if (!playing) start('mine', 1); return true; }
+          if (e.key === 'Enter') { submit(a); return true; }
+          return false;
+        },
+        dev: [{ text: '답 놓기', on: function () { S.mine = S.pat.map(function (r) { return r.slice(); }); } }],
+        open: function (a) {
+          if (S.heard) { msg = '기억나는 대로 놓는다'; return; }
+          msg = '듣는다'; a.note('두 번 들려준다.'); start('orig', 2);
+        },
+        frame: function (dt, now, a) {
+          if (playing) {
+            playing.t += dt;
+            const st = Math.floor(playing.t / STEP);
+            if (playing.t >= 0 && st !== playing.step) {
+              playing.step = st;
+              if (st >= N) {
+                playing.n++;
+                if (playing.n >= playing.loops) {
+                  const was = playing.src; playing = null;
+                  if (was === 'orig') { S.heard = true; msg = '기억나는 대로 놓는다'; if (a.won < 0) a.note(C.tip || ''); }
+                } else { playing.t = -0.25; playing.step = -1; }
+              } else {
+                const grid = playing.src === 'orig' ? S.pat : S.mine;
+                ROWS.forEach(function (row, r) { if (grid[r][st]) { row.play(); flashes.push({ r: r, i: st, t: 0 }); } });
+              }
+            }
+          }
+          flashes.forEach(function (f) { f.t += dt; });
+          flashes = flashes.filter(function (f) { return f.t < 0.4; });
+          draw(a);
+        }
+      });
+      if (!api) return;
+      const cv = api.cv, c = api.c;
+      cv.addEventListener('pointerdown', function (e) {
+        if (api.won >= 0 || api.finished || DP.paused || (playing && playing.src === 'orig') || !S.heard) return;
+        const hit = cellAt(api.toCanvas(e));
+        if (!hit) return;
+        e.preventDefault();
+        S.mine[hit[0]][hit[1]] = S.mine[hit[0]][hit[1]] ? 0 : 1;
+        if (S.mine[hit[0]][hit[1]]) { ROWS[hit[0]].play(); flashes.push({ r: hit[0], i: hit[1], t: 0 }); } else DP.sfx.type();
+      });
+
+      function draw(a) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+        c.textBaseline = 'middle';
+        const won = a.won >= 0, orig = playing && playing.src === 'orig', showMine = S.heard && !orig;
+        /* 기계의 몸통과 작은 창 */
+        c.strokeStyle = '#d9d4c6'; c.lineWidth = 3; c.strokeRect(24, 24, W - 48, H - 48);
+        c.fillStyle = '#ff3b55'; [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]].forEach(function (p) { c.fillRect(p[0] - 6, p[1] - 6, 12, 12); });
+        c.font = '18px ' + FONT; c.textAlign = 'left'; c.fillStyle = orig ? '#ffd23c' : '#9d998c';
+        c.fillText((orig ? '▶ ' : playing ? '▷ ' : '■ ') + (orig ? '원본' : playing ? '내 것' : msg), 46, 70);
+        c.textAlign = 'right'; c.fillStyle = '#77746a'; c.fillText('1 마디 · 8 박', W - 46, 70);
+        /* 칸 */
+        for (let r = 0; r < ROWS.length; r++) {
+          const row = ROWS[r], y = GY + r * CHt;
+          const lit = flashes.some(function (f) { return f.r === r && f.t < 0.2; });
+          c.textAlign = 'center'; c.font = '20px ' + FONT;
+          c.fillStyle = lit ? row.color : '#17171b'; c.fillRect(46, y + 14, 88, CHt - 28);
+          c.fillStyle = lit ? '#050506' : row.color; c.fillText(row.t, 90, y + CHt / 2 + 1);
+          for (let i = 0; i < N; i++) {
+            const x = GX + i * CWd, on = showMine && S.mine[r][i];
+            c.fillStyle = on ? (won ? '#ffd23c' : row.color) : (i % 4 === 0 ? '#1d1d22' : '#141418');
+            c.fillRect(x + 5, y + 8, CWd - 10, CHt - 16);
+          }
+        }
+        /* 소리가 난 칸의 번쩍임 */
+        flashes.forEach(function (f) {
+          const k = 1 - f.t / 0.4, x = GX + f.i * CWd, y = GY + f.r * CHt;
+          c.globalAlpha = k; c.fillStyle = '#f2eee2'; c.fillRect(x + 5, y + 8, CWd - 10, CHt - 16); c.globalAlpha = 1;
+        });
+        /* 박의 눈금과 지금 지나는 자리 */
+        c.font = '14px ' + FONT; c.textAlign = 'center';
+        for (let i = 0; i < N; i++) { c.fillStyle = playing && playing.step === i ? '#ffd23c' : '#77746a'; c.fillText(i + 1, GX + i * CWd + CWd / 2, GY + ROWS.length * CHt + 18); }
+        if (playing && playing.t >= 0 && playing.step < N) {
+          const x = GX + Math.min(N, playing.t / STEP) * CWd;
+          c.fillStyle = '#ffd23c'; c.fillRect(x - 1.5, GY - 6, 3, ROWS.length * CHt + 12);
+        }
+      }
+      DP.stageLive.lab = { S: S, submit: function () { submit(api); }, get playing() { return playing ? playing.src : null; }, cell: function (r, i) { return { x: GX + i * CWd + CWd / 2, y: GY + r * CHt + CHt / 2 }; } };
+    }
+  });
 })();
 
 /* ───── engine/40-scenes.js ───── */
@@ -9228,6 +9930,46 @@ setup.DP.ENCOUNTERS = [
   { name: "만남 기울어진 바닥", min: 3, max: 7, spr: null }
 ];
 
+/* 1층의 시험(벽시계, engine/34-clock.js). 시간을 감아 시침과 분침을 겹치고, 혼자 도는 초침이 그 위를 지날 때 멈춘다.
+   spin: 초침이 한 바퀴 도는 초, tolHands: 시침과 분침이 겹쳤다고 보는 틈(분 눈금), tolSec: 초침이 맞았다고 보는 틈(눈금),
+   every: 이 초마다 멘탈 −1, miss: 틀렸을 때 경쟁자가 앞서가는 턴, sayHold: 혼잣말이 머무는 초 */
+setup.DP.CLOCK = {
+  spin: 7, tolHands: 1.3, tolSec: 3, every: 30, miss: 2, sayHold: 3.2,
+  ask: "심사 항목 1, 권태. 세 바늘이 겹칠 때 시계를 멈추십시오.",
+  tip: "휠을 굴리거나 시계를 잡고 돌려 시간을 감는다.",
+  say: "맞아. 143년 동안 하루는 늘 제자리로 돌아왔지.",
+  quit: "<p>시계에서 손을 뗀다. 한참 뒤에 초침이 제풀에 멈추고, 문이 마지못해 열린다.</p>"
+};
+
+/* 2층의 시험(유리벽과 자물쇠, engine/35-lookout.js). 보는 자리를 옮겨 조각들이 숫자로 겹치는 곳을 찾고, 그 숫자로 자물쇠를 연다 */
+setup.DP.LOOK = {
+  every: 30, miss: 2, sayHold: 3.2,
+  ask: "심사 항목 2, 정체. 보이는 숫자로 자물쇠를 여십시오.",
+  tip: "화면 위에서 움직이면 보는 자리가 바뀐다.",
+  say: "맞아. 143년을 한자리에 서서 봤지.",
+  quit: "<p>유리벽에서 물러선다. 한참 뒤에 고리가 저절로 풀리고, 벽이 마지못해 밀린다.</p>"
+};
+
+/* 4층의 거미(회복 장치, engine/30-maze.js). 2026-12-02 사용자: 처음 잡히면 멘탈이 깎이고 체력 한 칸 회복 후 층의 입구로, 두 번째는 수거되어 회복 후 사회로 배출.
+   floor: 나오는 층(0부터), head: 층에 들어서서 이만큼 걸으면 입구에 나타난다, pace: 내가 pace 걸음 걸을 때 pace−1 칸 따라온다(3이면 세 걸음에 두 칸),
+   creep: 시험의 답을 쓰는 동안 한 칸 다가오는 초, catchMp·catchHp: 처음 잡혔을 때, appear: 나타날 때의 한 줄, caught: 잡혔을 때의 글 */
+setup.DP.SPIDER = {
+  floor: 3, head: 8, pace: 3, creep: 6, catchMp: -1, catchHp: 1,
+  meter: "회복 장치",
+  appear: "등 뒤에서 다리 여럿이 바닥을 긁는다. 회복 장치다. 다친 사람을 고치러 온다.",
+  caught: ["다리 여덟 개가 나를 감싼다. 따끔하다. 다친 데가 아문다.", "눈을 뜨니 4층의 입구다. 한 번 더 잡히면 수거된다."]
+};
+
+/* 5층의 시험(재생기, engine/36-rhythm.js). 한 마디를 두 번 듣고, 들은 대로 칸에 다시 놓는다.
+   step: 한 박의 초, again: 원본을 다시 듣는 구슬 값 */
+setup.DP.RHYTHM = {
+  step: 0.3, again: 5, every: 40, miss: 2, sayHold: 3.2,
+  ask: "심사 항목 5, 망각. 들은 대로 다시 놓으십시오.",
+  tip: "칸을 눌러 소리를 놓는다.",
+  say: "맞아. 이 소리들은 아직 안 잊었네.",
+  quit: "<p>기계에서 손을 뗀다. 소리가 물에 풀린다. 한참 뒤에 문이 마지못해 열린다.</p>"
+};
+
 /* 갈림길 층에서 핀 앞에 처음 섰을 때의 한 줄 */
 setup.DP.FORK_LINE = "앞이 막혀 있다. 핀이다. 길은 왼쪽과 오른쪽으로 갈리고, 둘 다 아래로 내려간다.";
 
@@ -9346,7 +10088,11 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;pa&quot;&gt;“0457-2291. 한서윤 님, 입장하십니다.”&lt;/p&gt;
 &lt;p&gt;나는 대답하지 않는다.&lt;/p&gt;
 &lt;&lt;/talk&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="미로" tags="maze scene-010" position="400,150" size="100,100">&lt;&lt;maze&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="미로 입장" tags="scene-010" position="525,150" size="100,100">&lt;p&gt;제341회 데스 파친코에 오신 것을 환영합니다.&lt;/p&gt;
-&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 릴 녹음기가 앉아 있다.&lt;/p&gt;
+&lt;p&gt;인생의 마침표를 찍기 위한 여정이 시작됩니다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="14" name="시험 1" tags="scene-011" position="650,150" size="100,100">&lt;p&gt;좁은 방. 벽 하나가 통째로 시계다. 숫자들이 제자리에 있지 않다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 1, 권태. 세 바늘이 겹칠 때 시계를 멈추십시오.”&lt;/p&gt;
+&lt;&lt;clock&gt;&gt;
+&lt;p&gt;초침이 멈춘다. 시계 뒤에서 빗장이 풀린다.&lt;/p&gt;
+&lt;&lt;/clock&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 1 예전 (녹음기 면담, 2026-12-02 뺌)" tags="" position="775,150" size="100,100">&lt;p&gt;좁은 방. 책상 하나, 의자 둘. 맞은편 의자에는 낡은 릴 녹음기가 앉아 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“마침표 심사 위원회 면담 기록을 재생합니다. 심사 항목 1, 권태.”&lt;/p&gt;
 &lt;p&gt;백 년 전에 폐지된 심사다. 그때는 여섯 가지를 물어서, 죽어도 되는 사람을 골랐다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“신청인은, 앞으로도 하고 싶은 게 있습니까?”&lt;/p&gt;
@@ -9369,7 +10115,11 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;한참 뒤에야 녹음기가 말한다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“무응답. 기록합니다.”&lt;/p&gt;
 &lt;&lt;fx hp -1 tick 4&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="시험 2" tags="scene-012" position="775,150" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 2" tags="scene-012" position="900,150" size="100,100">&lt;p&gt;유리벽. 그 너머에 쇳조각들이 줄에 매달려 있다. 문에는 네 자리 자물쇠가 걸려 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 2, 정체. 보이는 숫자로 자물쇠를 여십시오.”&lt;/p&gt;
+&lt;&lt;lookout&gt;&gt;
+&lt;p&gt;철컥. 고리가 풀리고 유리벽이 옆으로 밀린다.&lt;/p&gt;
+&lt;&lt;/lookout&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 2 예전 (거울 기둥, 2026-12-02 뺌)" tags="" position="25,275" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 2, 정체. 영원히 산다면, 오늘의 당신은 몇 번째 당신입니까?”&lt;/p&gt;
 &lt;p&gt;늙지 않는 얼굴은 어제와 오늘을 구별해 주지 않는다. 그게 견딜 수 없어진 사람들이 이 항목으로 통과했다.&lt;/p&gt;
 &lt;p&gt;나는 다른 걸 본다. 143년 동안 거울마다 내 옆에 서 있던 사람이, 어느 거울에도 없다.&lt;/p&gt;
@@ -9392,11 +10142,11 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;“모르겠습니다. 옆자리가 비고 나서는 세지 않았습니다.”&lt;/p&gt;
 &lt;p&gt;대답을 들은 기둥들이 잠깐 멈춘다. 그 틈으로 걸어 나간다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 3" tags="scene-013" position="900,150" size="100,100">&lt;p&gt;불이 꺼진다. 천장에서 기계가 내려온다. 줄 끝에 인형이 매달려 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="18" name="시험 3" tags="scene-013" position="150,275" size="100,100">&lt;p&gt;불이 꺼진다. 천장에서 기계가 내려온다. 줄 끝에 인형이 매달려 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 3, 상실. 단어에 맞게 인형을 움직이십시오.”&lt;/p&gt;
 &lt;&lt;puppet&gt;&gt;
 &lt;p&gt;줄이 끊어진다. 인형이 떨어진 자리에서 문이 열린다.&lt;/p&gt;
-&lt;&lt;/puppet&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 3 예전 (겹친 목소리, 2026-12-02 뺌)" tags="" position="25,275" size="100,100">&lt;p&gt;불이 꺼진다. 완전한 어둠.&lt;/p&gt;
+&lt;&lt;/puppet&gt;&gt;</tw-passagedata><tw-passagedata pid="19" name="시험 3 예전 (겹친 목소리, 2026-12-02 뺌)" tags="" position="275,275" size="100,100">&lt;p&gt;불이 꺼진다. 완전한 어둠.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 3, 상실. 먼저 떠난 사람이 있는 신청인을 위한 항목입니다. 지금은 해당자가 거의 없습니다.”&lt;/p&gt;
 &lt;p&gt;그리고 목소리.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“저는, 잘 지내거든요.”&lt;/p&gt;
@@ -9411,7 +10161,27 @@ setup.DP.POSE_LINES = {
 &lt;&lt;chorus&gt;&gt;
 &lt;p&gt;목소리들이 물러난다. 맞은편에 문이 보인다.&lt;/p&gt;
 &lt;p&gt;손을 떼도 한 문장이 귀에 남아 있다. 다행이다.&lt;/p&gt;
-&lt;&lt;/chorus&gt;&gt;</tw-passagedata><tw-passagedata pid="18" name="시험 4" tags="scene-014" position="150,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜.&lt;/p&gt;
+&lt;&lt;/chorus&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="시험 4" tags="scene-014" position="400,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜. 문은 둘이다. 아래로 가는 문, 그리고 초록 불이 켜진 출구.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 4, 내일. 백 년을 더 산다면, 무엇을 하겠습니까?”&lt;/p&gt;
+&lt;&lt;chase&gt;&gt;
+&lt;&lt;ask &quot;hundred&quot; &quot;백 년 동안 할 일&quot;&gt;&gt;
+&lt;&lt;if $run.ans.hundred&gt;&gt;
+&lt;p class=&quot;pa&quot;&gt;“좋은 답입니다. 그 일을 하러 가셔도 됩니다.”&lt;/p&gt;
+&lt;p&gt;초록색 문이 열린다. 지상의 저녁 공기가 들어온다.&lt;/p&gt;
+&lt;&lt;opt &quot;출구로 나간다&quot;&gt;&gt;
+&lt;p&gt;초록색 문 쪽으로 걷는다.&lt;/p&gt;
+&lt;&lt;end &quot;엔딩 4&quot;&gt;&gt;
+&lt;&lt;/opt&gt;&gt;
+&lt;&lt;opt &quot;내려간다&quot;&gt;&gt;
+&lt;p&gt;방금 적은 종이가 기계 속으로 빨려 들어간다. 아래로 가는 문이 열린다.&lt;/p&gt;
+&lt;&lt;fx mp -1 att 1&gt;&gt;
+&lt;&lt;/opt&gt;&gt;
+&lt;&lt;else&gt;&gt;
+&lt;p class=&quot;pa&quot;&gt;“백지. 기록합니다.”&lt;/p&gt;
+&lt;p&gt;아래로 가는 문이, 아주 느리게 열린다.&lt;/p&gt;
+&lt;&lt;fx tick 6&gt;&gt;
+&lt;&lt;/if&gt;&gt;
+&lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="시험 4 예전 (긴 글, 2026-12-02 줄임)" tags="" position="525,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 4, 내일. 백 년을 더 산다면, 무엇을 하겠습니까? 답을 적으면 문이 열립니다.”&lt;/p&gt;
 &lt;p&gt;내일이 끝없이 남은 사람에게는 내일이 값이 없다. 그렇게 적고 통과한 사람이 많았다고 한다.&lt;/p&gt;
 &lt;p&gt;내게 남은 내일은 정확히 95년 5개월이다. 직원은 응모할 수 없고, 백 년을 채워야 추첨 없이 내려갈 수 있다. 그 사람의 번호가 뜨는 날, 남의 입으로 듣게 하고 싶지 않아서 들어간 직장이었다.&lt;/p&gt;
@@ -9437,7 +10207,11 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;초록색 문은 열리지 않는다. 아래로 가는 문이, 아주 느리게 열린다.&lt;/p&gt;
 &lt;&lt;fx tick 6&gt;&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="19" name="시험 5" tags="scene-015" position="275,275" size="100,100">&lt;p&gt;허리까지 물이 찬 통로. 수면에 장면들이 떠 있다. 전부 내 것이다.&lt;/p&gt;
+&lt;&lt;/ask&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="시험 5" tags="scene-015" position="650,275" size="100,100">&lt;p&gt;물이 발목까지 찬 방. 벽에 낡은 재생기가 박혀 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“심사 항목 5, 망각. 들은 대로 다시 놓으십시오.”&lt;/p&gt;
+&lt;&lt;rhythm&gt;&gt;
+&lt;p&gt;기계가 꺼진다. 물이 빠지고, 바닥에서 문이 드러난다.&lt;/p&gt;
+&lt;&lt;/rhythm&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="시험 5 예전 (기억 고르기, 2026-12-02 뺌)" tags="" position="775,275" size="100,100">&lt;p&gt;허리까지 물이 찬 통로. 수면에 장면들이 떠 있다. 전부 내 것이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 5, 망각. 오래 산 사람의 기억은 넘칩니다. 지킬 기억 하나를 고르십시오. 고르지 않은 것은 물이 가져갑니다.”&lt;/p&gt;
 &lt;p&gt;그 사람의 얼굴이 떠 있다. 다섯 달 만에 벌써 윤곽이 흐리다. 책상 위의 사진을 보지 않으면 떠올리지 못한다. 백 년 뒤에는 이름만 남을 것이다.&lt;/p&gt;
 &lt;p&gt;오래 서 있으면 물이 몸을 위로 밀어 올린다.&lt;/p&gt;
@@ -9458,7 +10232,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;가벼워진다. 가벼워진 만큼 물이 나를 위로 밀어 올린다. 벽을 붙잡고 버틴다.&lt;/p&gt;
 &lt;&lt;set $run.flags.keep to &quot;none&quot;&gt;&gt;
 &lt;&lt;fx hp -1 mp 1 tick 3&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="시험 6" tags="scene-016" position="400,275" size="100,100">&lt;p&gt;천장에 거대한 튤립 모양의 입상구가 달려 있다. 꽃잎이 열렸다 닫힌다. 아래로 가는 길은 저 꽃잎 사이뿐이다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="시험 6" tags="scene-016" position="900,275" size="100,100">&lt;p&gt;천장에 거대한 튤립 모양의 입상구가 달려 있다. 꽃잎이 열렸다 닫힌다. 아래로 가는 길은 저 꽃잎 사이뿐이다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 6, 미련. 여기서 멈추면, 지금까지의 길만 남습니다. 멈추시겠습니까?”&lt;/p&gt;
 &lt;p&gt;마지막 항목은 이유를 묻지 않는다. 붙잡는 게 남았는지만 묻는다.&lt;/p&gt;
 &lt;p&gt;꽃잎 옆에 작은 문이 있다. 회복실이다. 그 사람도 다섯 달 전에 이 문 앞에 섰을 것이다. 열어 보지 않았을 것이다.&lt;/p&gt;
@@ -9484,8 +10258,8 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;꽃잎이 열린다. 뛴다. 스친다.&lt;/p&gt;
 &lt;&lt;fx mp -1 hp -1&gt;&gt;
 &lt;&lt;/opt&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="튤립" tags="scene-017" position="525,275" size="100,100">&lt;p&gt;벽에 튤립 모양의 작은 입상구가 붙어 있다. 구슬을 넣으면 꽃잎이 열린다.&lt;/p&gt;
-&lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="튤립 메뉴" tags="scene-017" position="650,275" size="100,100">&lt;&lt;opt &quot;회복 주사 · 체력 +2&quot; 50&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="튤립" tags="scene-017" position="25,400" size="100,100">&lt;p&gt;벽에 튤립 모양의 작은 입상구가 붙어 있다. 구슬을 넣으면 꽃잎이 열린다.&lt;/p&gt;
+&lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="튤립 메뉴" tags="scene-017" position="150,400" size="100,100">&lt;&lt;opt &quot;회복 주사 · 체력 +2&quot; 50&gt;&gt;
 &lt;p&gt;딱. 꽃잎이 열리고 주사기가 굴러 나온다.&lt;/p&gt;
 &lt;&lt;fx hp 2&gt;&gt;
 &lt;&lt;include &quot;튤립 메뉴&quot;&gt;&gt;
@@ -9512,7 +10286,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나간다&quot;&gt;&gt;
 &lt;p&gt;꽃잎이 닫힌다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="데스 홀" tags="scene-028" position="775,275" size="100,100">&lt;p&gt;벽만 한 천사의 얼굴이 입을 벌리고 있다. 입 안의 바닥에 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="데스 홀" tags="scene-028" position="275,400" size="100,100">&lt;p&gt;벽만 한 천사의 얼굴이 입을 벌리고 있다. 입 안의 바닥에 구멍이 있다. 사람 하나가 들어갈 만한, 구슬 넣는 구멍처럼 생긴 구멍. 안쪽에서 빛이 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀입니다. 가장 먼저 닿으셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
 &lt;p&gt;내 이름이 아니다. 다섯 달 전에는 여기서 그 사람의 이름이 불렸다.&lt;/p&gt;
 &lt;p&gt;등 뒤에서 발소리가 멈춘다. 번호표 0007. 숨이 턱까지 차 있다. 일곱 번 만에 처음으로 여기까지 온 얼굴이다.&lt;/p&gt;
@@ -9528,7 +10302,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
 &lt;p&gt;구멍을 등진다. 방을 끝에서 끝까지 걷는다. 흰 바닥이 검은 바닥으로 바뀐다. 눈이 따라 돌아본다. 맞은편 벽, 악마의 입. 혀처럼 내민 미끄럼틀에 몸을 싣는다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 7&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="배출구" tags="scene-029" position="900,275" size="100,100">&lt;p&gt;벽만 한 악마의 얼굴이 입을 벌리고 있다. 내민 혀가 미끄럼틀이다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="배출구" tags="scene-029" position="400,400" size="100,100">&lt;p&gt;벽만 한 악마의 얼굴이 입을 벌리고 있다. 내민 혀가 미끄럼틀이다. 아래에서 소독약 냄새가 올라온다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“이쪽으로 내려가시면 회복 후 귀가하실 수 있습니다. 수고하셨습니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;미끄럼틀로 내려간다&quot;&gt;&gt;
 &lt;p&gt;미끄럼틀은 따뜻하다.&lt;/p&gt;
@@ -9536,7 +10310,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;돌아선다&quot;&gt;&gt;
 &lt;p&gt;돌아선다. 방의 흰 쪽 끝에서 천사가 입을 벌리고 있다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="만남 낙서" tags="scene-018" position="25,400" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 낙서" tags="scene-018" position="525,400" size="100,100">&lt;p&gt;벽에 못으로 긁어 쓴 글씨들.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘세 번째. 이번엔 3층까지.’&lt;br&gt;‘셔터는 시험 방 다음에 열림’&lt;br&gt;‘회복실 밥 맛있음’&lt;br&gt;‘엄마 미안’&lt;/p&gt;
 &lt;p&gt;맨 아래, 가장 깊게 파인 한 줄.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;‘죽는 게 이렇게 힘들 줄 알았으면 그냥 살걸.’&lt;/p&gt;
@@ -9547,7 +10321,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;읽지 않은 척 지나간다. 문장이 등에 붙어서 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="만남 첫 도전자" tags="scene-019" position="150,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 첫 도전자" tags="scene-019" position="650,400" size="100,100">&lt;p&gt;복도에 누가 주저앉아 있다. 번호표 0044. 젊다. 발목이 반대로 꺾여 있다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“괜찮아요. 안 죽어요. 그냥 아파요.”&lt;/p&gt;
 &lt;p&gt;웃으려고 한다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“처음인데, 벌써 이러네요.”&lt;/p&gt;
@@ -9568,7 +10342,7 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“괜찮아요.”&lt;/p&gt;
 &lt;p&gt;등 뒤에서 한 번 더 들린다. 나한테 하는 말인지는 모르겠다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="만남 승부사" tags="scene-020" position="275,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 승부사" tags="scene-020" position="775,400" size="100,100">&lt;p&gt;넓은 어깨가 통로를 막고 서 있다. 번호표 0931.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“나는 죽으러 온 게 아니야. 이기러 왔지. 50명 중에 일 등. 순위라는 게 마지막으로 있었던 게 언젠지 알아?”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“지나가려면 구슬을 내. 아니면 밀고 가 보든가.”&lt;/p&gt;
 &lt;&lt;opt &quot;구슬을 낸다&quot; 120&gt;&gt;
@@ -9590,7 +10364,7 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“……알아. 근데 이 등은 아무것도 아니잖아.”&lt;/p&gt;
 &lt;p&gt;팔짱이 풀린다. 그 옆을 지나간다. 0931은 나보다 먼저 다시 달리기 시작한다.&lt;/p&gt;
 &lt;&lt;fx mp 1 tick 3&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="만남 삼백 년" tags="scene-021" position="400,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 삼백 년" tags="scene-021" position="900,400" size="100,100">&lt;p&gt;벽에 기대앉아 구슬을 굴리는 사람.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“삼백 년쯤 살면 말이지, 시험이 하나도 안 어려워. 하고 싶은 거? 없어. 지킬 기억? 없어. 답이 다 나와.”&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“근데 이상하지. 답이 쉬우니까, 다리가 안 움직여.”&lt;/p&gt;
 &lt;&lt;opt &quot;옆에 잠깐 앉는다&quot;&gt;&gt;
@@ -9606,7 +10380,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;/opt&gt;&gt;
 &lt;&lt;opt &quot;지나친다&quot;&gt;&gt;
 &lt;p&gt;구슬 굴러가는 소리가 한참 따라온다.&lt;/p&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="만남 핀 복도" tags="scene-022" position="525,400" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 핀 복도" tags="scene-022" position="25,525" size="100,100">&lt;p&gt;복도 양쪽 벽에서 쇠못이 박자에 맞춰 튀어나왔다 들어간다. 딱. 딱. 딱딱.&lt;/p&gt;
 &lt;&lt;opt &quot;박자를 읽고 걷는다&quot;&gt;&gt;
 &lt;p&gt;딱. 한 걸음. 딱. 한 걸음. 딱딱. 멈춤.&lt;/p&gt;
 &lt;p&gt;지나오고 나서야 숨을 쉰다.&lt;/p&gt;
@@ -9619,7 +10393,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;못 하나가 허벅지를 뚫는다. 뽑히자마자 상처가 닫히기 시작한다. 아픈 건 그대로다.&lt;/p&gt;
 &lt;&lt;fx hp -2&gt;&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="만남 구슬" tags="scene-023" position="650,400" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="만남 구슬" tags="scene-023" position="150,525" size="100,100">&lt;p&gt;바닥 틈에 구슬이 고여 있다. 누가 넘어지면서 쏟은 모양이다. 구슬마다 번호가 새겨져 있다. 내 번호가 아니다.&lt;/p&gt;
 &lt;p&gt;어차피 내 통의 구슬도 내 번호가 아니다.&lt;/p&gt;
 &lt;&lt;opt &quot;줍는다&quot;&gt;&gt;
 &lt;p&gt;남의 번호들이 내 통에서 섞인다.&lt;/p&gt;
@@ -9628,7 +10402,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;둔다&quot;&gt;&gt;
 &lt;p&gt;그대로 둔다. 주인이 찾으러 올 리는 없지만.&lt;/p&gt;
 &lt;&lt;fx mp 1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="만남 회복 드론" tags="scene-024" position="775,400" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="만남 회복 드론" tags="scene-024" position="275,525" size="100,100">&lt;p&gt;천장에서 작은 기계가 내려온다. 팔 끝에 주사기가 달려 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“부상과 피로가 감지되었습니다. 지금 회복하시겠습니까? 회복하시면 참가는 종료됩니다.”&lt;/p&gt;
 &lt;&lt;opt &quot;거절한다&quot;&gt;&gt;
 &lt;p class=&quot;pa&quot;&gt;“언제든 불러 주십시오. 저희는 여러분을 포기하지 않습니다.”&lt;/p&gt;
@@ -9647,7 +10421,7 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;회복을 받는다&quot;&gt;&gt;
 &lt;p&gt;주삿바늘은 아프지 않다.&lt;/p&gt;
 &lt;&lt;end &quot;엔딩 1&quot; &quot;drone&quot;&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="만남 일곱 번째" tags="scene-025" position="900,400" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="만남 일곱 번째" tags="scene-025" position="400,525" size="100,100">&lt;p class=&quot;say&quot;&gt;“어? 그 목소리. 추첨청 그분 아니에요?”&lt;/p&gt;
 &lt;p&gt;번호표 0007. 전화로 들었던 목소리다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“직원은 응모 못 한다면서요.”&lt;/p&gt;
 &lt;p&gt;일곱 번째는 내 번호표를 본다. 0457. 더 묻지 않는다.&lt;/p&gt;
@@ -9662,9 +10436,9 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;say&quot;&gt;“만족스러운 마침표 찍으세요.”&lt;/p&gt;
 &lt;p&gt;내가 하던 말이다. 등 뒤에서 들으니 이상하다.&lt;/p&gt;
 &lt;&lt;fx mp -1&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="33" name="만남 방송" tags="scene-026" position="25,525" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="만남 방송" tags="scene-026" position="525,525" size="100,100">&lt;p class=&quot;pa&quot;&gt;“현재 배출 인원 &lt;&lt;= 50 - $run.remain&gt;&gt;명. 축하합니다. 회복되셨습니다.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“남은 참가자 여러분, 힘내십시오. 죽음이 얼마 남지 않았습니다.”&lt;/p&gt;
-&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="34" name="만남 기울어진 바닥" tags="scene-027" position="150,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
+&lt;p&gt;복도 어딘가에서 누군가 박수를 친다.&lt;/p&gt;</tw-passagedata><tw-passagedata pid="38" name="만남 기울어진 바닥" tags="scene-027" position="650,525" size="100,100">&lt;p&gt;발밑이 갑자기 기운다. 허리의 구슬 통이 쏟아지려 한다.&lt;/p&gt;
 &lt;&lt;opt &quot;통을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;통은 지켰다. 대신 손목이 꺾였다.&lt;/p&gt;
 &lt;&lt;fx hp -1&gt;&gt;
@@ -9672,13 +10446,13 @@ setup.DP.POSE_LINES = {
 &lt;&lt;opt &quot;난간을 붙잡는다&quot;&gt;&gt;
 &lt;p&gt;구슬이 아래층으로 쏟아진다. 저 아래에서 누군가 환호한다.&lt;/p&gt;
 &lt;&lt;fx balls -60&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="엔딩 0" tags="scene-030" position="275,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 0" tags="scene-030" position="775,525" size="100,100">&lt;&lt;ending 0 &quot;95년 5개월&quot;&gt;&gt;
 &lt;p class=&quot;record&quot; data-clip=&quot;end-0-1&quot; data-still=&quot;office.jpg&quot;&gt;참가 의사: 거절&lt;small&gt;도전권 0457-2291 · 소멸 · 재배정 없음&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;이번 달 미로에는 49명이 들어간다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-0-2&quot; data-still=&quot;office-pair.jpg&quot;&gt;헤드셋을 벗는다. 사진 속에서, 다섯 달 전에 내려간 사람이 아직 웃고 있다.&lt;/p&gt;
 &lt;p&gt;퇴근 카드를 찍는다. 사원증의 숫자는 내일 하루 줄어든다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월&lt;small&gt;특례까지 95년 5개월&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="엔딩 1" tags="scene-031" position="400,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 1" tags="scene-031" position="900,525" size="100,100">&lt;&lt;ending 1 &quot;회복되셨습니다&quot;&gt;&gt;
 &lt;&lt;switch $run.out&gt;&gt;
 &lt;&lt;case &quot;hp&quot;&gt;&gt;
 &lt;p data-clip=&quot;&quot;&gt;무릎이 먼저 꺾인다. 천장에서 기계 팔들이 내려와 나를 들어 올린다.&lt;/p&gt;
@@ -9691,6 +10465,8 @@ setup.DP.POSE_LINES = {
 &lt;p data-clip=&quot;&quot;&gt;누운 채로 천장을 본다. 기계 팔들이 이불처럼 내려온다.&lt;/p&gt;
 &lt;&lt;case &quot;drone&quot;&gt;&gt;
 &lt;p data-clip=&quot;&quot;&gt;기계가 나를 안아 올린다. 미로가 발밑에서 멀어진다.&lt;/p&gt;
+&lt;&lt;case &quot;spider&quot;&gt;&gt;
+&lt;p data-clip=&quot;&quot;&gt;다리 여덟 개가 나를 안아 올린다. 이번에는 내려놓지 않는다. 미로가 발밑에서 멀어진다.&lt;/p&gt;
 &lt;&lt;/switch&gt;&gt;
 &lt;p data-clip=&quot;end-1-1&quot;&gt;눈을 뜨면 하얀 천장.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“축하합니다. 회복되셨습니다. 0457-2291, 한서윤 님.”&lt;/p&gt;
@@ -9699,7 +10475,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;헤드셋을 쓴다. 다음 달이면 다시 50개의 번호가 뜬다.&lt;/p&gt;
 &lt;p&gt;“축하드립니다.”&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="마지막 기록" tags="scene-035" position="525,525" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="엔딩 2" tags="scene-032" position="650,525" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="마지막 기록" tags="scene-035" position="25,650" size="100,100">&lt;&lt;poseEnding&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 2" tags="scene-032" position="150,650" size="100,100">&lt;&lt;ending 2 &quot;남의 이름으로&quot;&gt;&gt;
 &lt;p class=&quot;pa&quot; data-clip=&quot;&quot;&gt;“제341회 탈출자, 0457-2291 한서윤 님. 만족스러운 마침표였기를 바랍니다.”&lt;/p&gt;
 &lt;p data-clip=&quot;end-2-1&quot;&gt;위에서 보면, 미로는 못이 촘촘히 박힌 판이다. 50개의 구슬이 떨어지고, 하나만 가운데 구멍으로 들어간다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-2-2&quot; data-still=&quot;office.jpg&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다.&lt;/p&gt;
@@ -9713,7 +10489,7 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;“착오로 확인되어 정리되었습니다.” 나흘 전에 내가 그렇게 말했다.&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;p&gt;한 명이 떠났고, 한 명이 태어날 것이다. 숫자는 맞다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="엔딩 3" tags="scene-033" position="775,525" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="43" name="엔딩 3" tags="scene-033" position="275,650" size="100,100">&lt;&lt;ending 3 &quot;양보&quot;&gt;&gt;
 &lt;p class=&quot;say&quot; data-clip=&quot;end-3-1&quot;&gt;“……왜요?”&lt;/p&gt;
 &lt;p&gt;“제 이름이 아니라서요.”&lt;/p&gt;
 &lt;p data-clip=&quot;end-3-2&quot;&gt;일곱 번째는 오래 나를 본다. 그리고 뛰어든다.&lt;/p&gt;
@@ -9721,26 +10497,26 @@ setup.DP.POSE_LINES = {
 &lt;p class=&quot;record&quot; data-clip=&quot;end-3-3&quot; data-still=&quot;office.jpg&quot;&gt;0007-1164 편도진&lt;small&gt;상태: 사망 · 통보 이력: 일곱 번&lt;/small&gt;&lt;/p&gt;
 &lt;p&gt;일곱 번 모두 누군가 “축하드립니다”라고 말했다. 마지막 한 번은 나였다. 다섯 달 전에도 나였다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="엔딩 4" tags="scene-034" position="900,525" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="44" name="엔딩 4" tags="scene-034" position="400,650" size="100,100">&lt;&lt;ending 4 &quot;백 년의 방&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-4-1&quot;&gt;초록색 문을 나선다. 계단. 지상. 저녁이다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;「&lt;span class=&quot;ans&quot;&gt;&lt;&lt;ans &quot;hundred&quot;&gt;&gt;&lt;/span&gt;」&lt;small&gt;제341회 4층 답안 · 종이는 미로가 가져갔다&lt;/small&gt;&lt;/p&gt;
 &lt;p data-clip=&quot;end-4-2&quot;&gt;패를 반납함에 넣는다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-4-3&quot; data-still=&quot;office.jpg&quot;&gt;다음 날, 사원증의 숫자를 본다. 처음으로, 남은 형기가 아니라 남은 시간처럼 보인다.&lt;/p&gt;
 &lt;p class=&quot;plate&quot;&gt;재직 4년 7개월 8일&lt;small&gt;특례까지 95년 4개월 23일&lt;/small&gt;&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="엔딩 5" tags="scene-037" position="25,650" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="45" name="엔딩 5" tags="scene-037" position="525,650" size="100,100">&lt;&lt;ending 5 &quot;빛&quot;&gt;&gt;
 &lt;p data-clip=&quot;&quot;&gt;손끝에 무언가 닿는다. 내가 잡은 건지, 잡힌 건지 모르겠다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제341회 탈출자, 0457-2291 한서—”&lt;/p&gt;
 &lt;p data-clip=&quot;end-5-1&quot; data-still=&quot;office.jpg&quot; data-sfx=&quot;ring&quot;&gt;다음 날 아침, 통보과. 자리 하나가 비어 있다. 그 자리의 전화가 울린다.&lt;/p&gt;
 &lt;p class=&quot;record&quot;&gt;명부 0457-2291 한서윤&lt;small&gt;상태: 확인 중&lt;/small&gt;&lt;/p&gt;
 &lt;p data-sfx=&quot;ring&quot;&gt;전화는 계속 울린다.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="엔딩 6" tags="scene-038" position="150,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="46" name="엔딩 6" tags="scene-038" position="650,650" size="100,100">&lt;&lt;ending 6 &quot;가장자리&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-edge&quot; data-loop=&quot;1&quot;&gt;다섯 달 전에 그 사람은 여기서 망설였을까. 물어볼 수가 없다.&lt;/p&gt;
 &lt;p&gt;옆에 누가 와서 선다. 일곱 번째다. 뛰어들지 않는다. 나를 밀지도 않는다.&lt;/p&gt;
 &lt;p class=&quot;say&quot;&gt;“……같이 셀까요. 셋에.”&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“데스 홀이 닫히기까지 10초 남았습니다.”&lt;/p&gt;
 &lt;p&gt;하나.&lt;/p&gt;
 &lt;p&gt;둘.&lt;/p&gt;
-&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="43" name="엔딩 7" tags="scene-039" position="275,650" size="100,100">&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
+&lt;&lt;/ending&gt;&gt;</tw-passagedata><tw-passagedata pid="47" name="엔딩 7" tags="scene-039" position="775,650" size="100,100">&lt;&lt;ending 7 &quot;판의 뒷면&quot;&gt;&gt;
 &lt;p data-clip=&quot;end-7-1&quot;&gt;미끄럼틀은 길다. 등 뒤에서 누군가 구멍으로 뛰어든다.&lt;/p&gt;
 &lt;p data-clip=&quot;end-7-2&quot;&gt;벽이 끊기고, 판의 뒷면이 보인다. 데스 홀에서 내려오는 레일. 방금 뛰어든 사람이 내려온다. 숨을 쉬고 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“제341회 탈출자, 0007-1164 편도진 님. 회복을 시작합니다. 회복 범위, 전부.”&lt;/p&gt;
