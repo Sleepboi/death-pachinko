@@ -1598,7 +1598,29 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 .pp.rh .pp-cv { cursor: pointer; }
 .pp-ctl .rh-go { color: #ffd23c; border-color: #8a7420; }
 /* 1층 시계: 무늬가 어지러워서 혼잣말에 검은 바탕을 깐다 */
-.pp.ck .pp-say { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 92vw; box-sizing: border-box; padding: 0.25em 0.7em; background: #050506; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp.ck .pp-say { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 92vw; box-sizing: border-box; padding: 0.25em 0.7em; background: #050506; }
+/* 1층 시계는 다른 시험과 달리 무늬가 화면을 가득 채운다: 글은 문제 한 줄, 아래에 단추 셋, 왼쪽 아래에 미로의 상태 그림 */
+.pp.ck .pp-stage { position: absolute; inset: 0; z-index: 0; }
+.pp.ck .pp-cv { width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+.pp.ck .pp-st, .pp.ck .pp-note { display: none; }
+.pp.ck .pp-top { position: relative; z-index: 2; width: 100%; margin-bottom: auto; padding-top: max(16px, env(safe-area-inset-top)); text-align: center; pointer-events: none; }
+.pp.ck .pp-q { padding: 0.35em 0.8em; background: #050506; border: 3px solid #ffe01a; border-radius: 0; color: #ffe01a; font-size: clamp(17px, 3.6vw, 28px); box-shadow: 5px 5px 0 #e0281c; }
+.pp.ck.ok .pp-q { color: #fff; border-color: #fff; }
+.pp.ck .pp-dev, .pp.ck .pp-ctl { position: relative; z-index: 2; }
+.pp.ck .pp-ctl { gap: 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+.pp.ck .pp-ctl button { background: #050506; border: 3px solid #ffe01a; border-radius: 0; color: #ffe01a; font-size: clamp(16px, 3.2vw, 24px); padding: 0.4em 0.9em; margin-left: -3px; }
+.pp.ck .pp-ctl button:hover:not(:disabled) { background: #ffe01a; color: #050506; border-color: #ffe01a; }
+.pp.ck .pp-ctl .ck-stop { color: #050506; background: #ffe01a; }
+.pp.ck .pp-ctl .ck-stop:hover:not(:disabled) { background: #fff; border-color: #fff; }
+.pp.ck .pp-ctl .pp-quit { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); margin: 0; padding: 0.2em 0.6em; border-width: 2px; border-color: #5c2f37; color: #ff6a7e; font-size: clamp(11px, 1.8vw, 14px); }
+.pp.ck .pp-dev button { background: #050506; }
+.pp.ck .dp-hud { z-index: 2; padding: 8px 10px; background: #050506; border: 3px solid #ffe01a; box-shadow: 5px 5px 0 #e0281c; }
+.pp.ck .pips { display: flex; gap: 3px; }
+.pp.ck .pips i { display: block; width: 10px; height: 16px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.4); }
+.pp.ck .pips.hp i.on { background: #ff5a4a; border-color: #ff5a4a; }
+.pp.ck .pips.mp i.on { background: #6fe8ff; border-color: #6fe8ff; }
+.pp.ck.miss { box-shadow: inset 0 0 0 10px #e0281c; }
+@media (max-width: 560px) { .pp.ck .pp-ctl { padding-bottom: calc(124px + env(safe-area-inset-bottom)); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5327,6 +5349,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* ═══ 데스 파친코 엔진 34 · 벽시계 (1층의 시험, 권태) ═══
    <<clock>>맞힌 뒤의 글<</clock>>
    눈이 어지러운 무늬 한가운데에 시계 하나가 떠 있다(2026-12-02 사용자가 준 그림 셋을 따른다).
+   다른 시험과 달리 무늬가 화면을 가득 채운다(2026-12-03): 글은 문제 한 줄뿐이고, 체력·멘탈·구슬은 미로에서처럼 왼쪽 아래에 그림으로 뜬다.
+   시계의 한가운데에는 눈알이 박혀 있어, 가리키는 곳을 따라 보고 가끔 깜빡인다.
      · 배경: 톱니 모양이 겹겹이 둘러싼 착시 무늬(그림 1). 어두운 색에서 흰색으로 올라갔다가 뚝 끊기는 띠가 되풀이되어, 가만히 있어도 도는 것처럼 보인다.
      · 렌더: 색을 몇 단계로 뭉개고 점으로 찍은 거친 그림(그림 2: 짙은 파랑, 노랑, 주홍, 흰색). 절반 크기로 그린 뒤 색을 세 단계로 줄여 크게 늘린다.
      · 시계: 굵은 플라스틱 테두리, 흰 판, 테두리를 따라 돌려 쓴 굵은 숫자(색이 저마다 다르다), 꼬불꼬불한 시침과 분침(그림 3).
@@ -5386,7 +5410,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = NUM.replace('58px', Math.round(58 * k) + 'px');
     for (let i = 1; i <= 12; i++) {
       c.save(); c.rotate(i / 12 * TAU); c.translate(0, -R0 * 0.74); c.rotate((Math.random() - 0.5) * 0.2);
-      const sc = 0.92 + Math.random() * 0.2; c.scale(sc, sc);
+      const sc = 0.72 + Math.random() * 0.66; c.scale(sc, sc);      /* 크기도 제각각 */
       c.fillStyle = inks[i % inks.length]; c.fillText(i, 0, 2 * k); c.restore();
     }
     return cv;
@@ -5410,7 +5434,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     return cv;
   }
   /* 바늘. 시침과 분침은 꼬불꼬불한 굵은 줄(사진의 시계), 초침은 곧고 가는 검은 줄. col: [시침의 색, 분침의 색] */
-  function hands(c, R0, t, sec, col) {
+  function hands(c, R0, t, sec, col, eye) {
     const mm = ((t % 60) + 60) % 60, thM = mm / 60 * TAU, thH = (((t % 720) + 720) % 720) / 720 * TAU, thS = sec / 60 * TAU;
     /* 가운데에서 len 까지 물결치며 뻗는다. 밑동과 끝에서는 물결이 잦아든다 */
     const wave = function (th, len, back, w, amp, n, color, lift) {
@@ -5423,27 +5447,33 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     wave(thH, R0 * 0.5, 16, 13, 13, 1.5, 'rgba(0,0,0,0.28)', 4); wave(thH, R0 * 0.5, 16, 13, 13, 1.5, col[0], 0);
     wave(thM, R0 * 0.8, 20, 9, 12, 2.5, 'rgba(0,0,0,0.28)', 6); wave(thM, R0 * 0.8, 20, 9, 12, 2.5, col[1], 0);
     c.save(); c.rotate(thS); c.strokeStyle = '#141417'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 46); c.lineTo(0, -R0 * 0.86); c.stroke(); c.restore();
-    c.fillStyle = '#141417'; c.beginPath(); c.arc(0, 0, 13, 0, TAU); c.fill();
-    c.fillStyle = '#ffd21a'; c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fill();
+    /* 한가운데의 눈알: eye.x, eye.y 쪽을 본다. eye.lid 가 1 이면 감은 눈 */
+    c.fillStyle = '#141417'; c.beginPath(); c.arc(0, 0, 27, 0, TAU); c.fill();
+    if (eye && eye.lid) {
+      c.fillStyle = eye.skin || '#ff7a1a'; c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.fill();
+      c.strokeStyle = '#141417'; c.lineWidth = 4; c.beginPath(); c.moveTo(-20, 3); c.quadraticCurveTo(0, 14, 20, 3); c.stroke();
+    } else {
+      const ex = eye ? eye.x * 9 : 0, ey = eye ? eye.y * 9 : 0;
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.fill();
+      c.strokeStyle = '#e0281c'; c.lineWidth = 1.6; [[-20, -6, -9, -2], [19, 8, 9, 4], [-12, 17, -6, 9]].forEach(function (v) { c.beginPath(); c.moveTo(v[0], v[1]); c.lineTo(v[2] + ex * 0.4, v[3] + ey * 0.4); c.stroke(); });      /* 핏발 */
+      c.fillStyle = eye && eye.iris || '#1420d8'; c.beginPath(); c.arc(ex, ey, 12, 0, TAU); c.fill();
+      c.fillStyle = '#141417'; c.beginPath(); c.arc(ex, ey, 6, 0, TAU); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 4, ey - 4, 2.6, 0, TAU); c.fill();
+    }
   }
-  /* ── 착시 무늬(그림 1) ── n × n 그림. 가운데(cx, cy)를 톱니 띠가 겹겹이 둘러싼다. 띠는 바깥으로 갈수록 굵어지고,
-     띠 하나는 짙은 파랑 → 주홍 → 주황 → 노랑 → 흰색으로 올라갔다가 뚝 끊긴다. 가장자리에는 불꽃 같은 테두리(그림 2) */
-  function swirl(n, cx, cy) {
-    const cv = sheet(n, n), c = cv.getContext('2d'), img = c.createImageData(n, n), d = img.data;
+  /* ── 착시 무늬(그림 1) ── w × h 그림. 가운데(cx, cy)를 톱니 띠가 겹겹이 둘러싼다. 띠는 바깥으로 갈수록 조금씩 굵어지고,
+     띠 하나는 짙은 파랑 → 보라 → 주홍 → 주황 → 노랑 → 흰색으로 올라갔다가 뚝 끊긴다. unit: 짧은 변(무늬의 크기를 맞춘다) */
+  function swirl(w, h, cx, cy, unit) {
+    const cv = sheet(w, h), c = cv.getContext('2d'), img = c.createImageData(w, h), d = img.data;
     const stops = [[0, 20, 16, 140], [0.2, 96, 20, 176], [0.42, 226, 36, 28], [0.62, 255, 132, 20], [0.82, 255, 224, 26], [1, 255, 255, 255]];
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) + 0.001, th = Math.atan2(dy, dx);
-      /* 띠는 바깥으로 갈수록 조금씩 굵어진다. 톱니는 한 바퀴에 마흔여덟 개 */
-      const u = Math.pow(r * 360 / n, 0.85) / 5.2;
-      let z = ((th / TAU + 1) * 48) % 1; z = z < 0.5 ? z * 2 : 2 - z * 2;      /* 톱니 */
+      const u = Math.pow(r * 360 / unit, 0.85) / 5.2;
+      let z = ((th / TAU + 1) * 48) % 1; z = z < 0.5 ? z * 2 : 2 - z * 2;      /* 톱니: 한 바퀴에 마흔여덟 개 */
       let v = (u + z * 0.95) % 1; if (v < 0) v += 1;
       let k = 1; while (stops[k][0] < v) k++;
-      const a = stops[k - 1], b = stops[k], f = (v - a[0]) / (b[0] - a[0]), i = (y * n + x) * 4;
+      const a = stops[k - 1], b = stops[k], f = (v - a[0]) / (b[0] - a[0]), i = (y * w + x) * 4;
       d[i] = a[1] + (b[1] - a[1]) * f; d[i + 1] = a[2] + (b[2] - a[2]) * f; d[i + 2] = a[3] + (b[3] - a[3]) * f; d[i + 3] = 255;
-      /* 불꽃 테두리 */
-      const w = n / 360, e = Math.min(x, y, n - 1 - x, n - 1 - y) / w, p = (x + y) / w * 0.36, q = (x - y) / w * 0.36;
-      if (e < 12 + 4 * Math.sin(p) + 2 * Math.sin(q * 1.7)) { d[i] = 255; d[i + 1] = 214; d[i + 2] = 20; }
-      if (e < 5 + 3 * Math.sin(p + 2) + 2 * Math.sin(q * 1.3)) { d[i] = 232; d[i + 1] = 48; d[i + 2] = 20; }
     }
     c.putImageData(img, 0, 0);
     return cv;
@@ -5452,8 +5482,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   Macro.add('clock', {
     tags: null,
     handler: function () {
-      const C = DP.CLOCK || {}, W = 720, H = 720, CX = 360, CY = 360, S = 600, R0 = S * 0.46 * 0.775, K = C.size || 0.84, LOW = 480;
-      const pool = C.quiz && C.quiz.length ? C.quiz : [{ id: 'line', t: '일자', gap: 30, ask: C.ask || '', no: '두 바늘이 일자가 아니다.' }];
+      const $ = jQuery, C = DP.CLOCK || {}, S = 600, R0 = S * 0.46 * 0.775, K = C.size || 0.8, SHORT = 480;
+      const pool = C.quiz && C.quiz.length ? C.quiz : [{ id: 'line', t: '일자', gap: 30, q: '두 바늘이 일자가 되는 시각', no: '두 바늘이 일자가 아니다.' }];
       let lastId = null;
       try { lastId = localStorage.getItem('dp-clock-last'); } catch (e) { /* 무시 */ }
       const rest = pool.filter(function (q) { return q.id !== lastId; });
@@ -5461,7 +5491,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       try { localStorage.setItem('dp-clock-last', quiz.id); } catch (e) { /* 무시 */ }
 
       /* t: 감은 시각(분). 시침과 분침 사이의 틈(분 눈금, 0~30) */
-      let t = 0, acc = 0, sec = Math.floor(Math.random() * 60), secAcc = 0, drag = null, flash = 0, lastTick = 0, calm = 0, drawn = '';
+      let t = 0, acc = 0, sec = Math.floor(Math.random() * 60), secAcc = 0, drag = null, flash = 0, lastTick = 0, calm = 0, drawn = '', missT = 0;
       const gap = function () { const m = ((t % 60) + 60) % 60, h = (((t % 720) + 720) % 720) / 12; return Math.abs(wrap(m - h, 60)); };
       const good = function () { return Math.abs(gap() - quiz.gap) <= (C.tol || 1.3); };
       const shuffle = function () { for (let i = 0; i < 60; i++) { t = Math.floor(Math.random() * 720); if (Math.abs(gap() - quiz.gap) > 6) break; } };
@@ -5474,13 +5504,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         const now = performance.now(); if (now - lastTick > 45) { lastTick = now; DP.sfx.type(); }
       };
       const stop = function (api) {
-        if (!good()) { api.fail(quiz.no || '그 시각이 아니다.'); return; }
+        if (!good()) { missT = 0.5; api.fail(''); return; }
         flash = 1; api.win(quiz.say || C.say || '');
       };
-      const setQuiz = function (api, q) {
-        quiz = q; shuffle();
-        api.$o.find('.pp-q').text(q.ask || C.ask || ''); api.$o.find('.pp-word b').text(q.t);
-      };
+      const setQuiz = function (api, q) { quiz = q; shuffle(); api.$o.find('.pp-q').text(q.q || q.t || ''); };
       /* 일그러짐: 가로와 세로가 서로 반대로 늘었다 줄고, 옆으로도 조금 기운다. 시간을 warpStep 초씩 끊어서 재므로 딱딱 끊겨서 바뀐다.
          맞힌 뒤에는 가라앉는다 */
       const stepOf = function (clock) { const step = C.warpStep === undefined ? 0.5 : C.warpStep; return step > 0 ? Math.floor(clock / step) * step : clock; };
@@ -5489,33 +5516,18 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         return { sx: 1 + 0.24 * a * k, sy: 1 - 0.24 * a * k, kx: 0.16 * s * k };
       };
 
-      /* 그려 둘 것들: 시계의 몸, 유리, 그림자, 착시 무늬. 숫자와 바늘의 색은 판마다 섞는다 */
+      /* 그려 둘 것들: 시계의 몸, 유리, 그림자. 숫자와 바늘의 색은 판마다 섞는다 */
       const inks = shuffled(INKS), rim = RIMS[Math.floor(Math.random() * RIMS.length)];
-      const main = plate(rim, S, inks), cover = glass(S), shade = shadow(S), back = swirl(LOW, LOW / 2, LOW / 2);
+      const main = plate(rim, S, inks), cover = glass(S), shade = shadow(S);
       const handCol = shuffled(INKS.slice(0, 6)).slice(0, 2);
-      /* 절반 크기의 그림판: 여기에 다 그린 뒤 색을 세 단계로 줄이고(점으로 섞는다) 큰 화면에 늘려 붙인다 */
-      const low = sheet(LOW, LOW), lc = low.getContext('2d', { willReadFrequently: true });
-      const grain = new Float32Array(LOW * LOW);
-      for (let i = 0; i < grain.length; i++) grain[i] = (Math.random() - 0.5) * 0.95;
-      const crush = function () {
-        const img = lc.getImageData(0, 0, LOW, LOW), d = img.data;
-        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-          let r = d[i], g = d[i + 1], b = d[i + 2];
-          const l = r * 0.3 + g * 0.59 + b * 0.11, n = grain[p];
-          /* 색은 짙게, 밝고 어두움은 세게 */
-          r = (l + (r - l) * 1.55 - 128) * 1.25 + 128; g = (l + (g - l) * 1.55 - 128) * 1.25 + 128; b = (l + (b - l) * 1.55 - 128) * 1.25 + 128;
-          r = Math.round(r / 127.5 + n); g = Math.round(g / 127.5 + n); b = Math.round(b / 127.5 + n);
-          d[i] = r <= 0 ? 0 : r >= 2 ? 255 : 128; d[i + 1] = g <= 0 ? 0 : g >= 2 ? 255 : 128; d[i + 2] = b <= 0 ? 0 : b >= 2 ? 255 : 128;
-        }
-        lc.putImageData(img, 0, 0);
-      };
+      const eye = { x: 0, y: 0, lid: 0, iris: inks[0] === '#141417' ? inks[1] : inks[0], skin: rim };
 
       const api = DP.stage(this, {
-        cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: W, H: H, word: '&gt; <b></b><i></i>',
+        cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: 480, H: 480,
         buttons: [
-          { cls: 'ck-back', text: '◀ 되감는다', hold: true, on: function () { wind(-1); } },
-          { cls: 'ck-fwd', text: '감는다 ▶', hold: true, on: function () { wind(1); } },
-          { cls: 'ck-stop', text: '시계를 멈춘다', on: stop }
+          { cls: 'ck-back', text: '◀', hold: true, on: function () { wind(-1); } },
+          { cls: 'ck-stop', text: '멈춘다', on: stop },
+          { cls: 'ck-fwd', text: '▶', hold: true, on: function () { wind(1); } }
         ],
         keys: function (e, a) {
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { wind(e.shiftKey ? 5 : 1); return true; }
@@ -5525,6 +5537,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         },
         devSay: function () { return quiz.say || C.say || ''; },
         dev: pool.map(function (q) { return { text: q.t, on: function (a) { setQuiz(a, q); } }; }),
+        shut: function () { jQuery(window).off('resize.dpclock'); },
         frame: function (dt, now, a) {
           if (a.won < 0) {
             /* 초침: 일 초에 한 칸, 째깍(높게)·째깍(낮게). 한 바퀴 돌면 분침이 한 칸 간다 */
@@ -5535,52 +5548,109 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
               if (sec === 0) t += 1;
             }
           } else calm = Math.min(1, calm + dt / 0.8);
-          flash = Math.max(0, flash - dt * 1.2);
+          flash = Math.max(0, flash - dt * 1.2); missT = Math.max(0, missT - dt);
+          const st = stepOf(a.clock);
+          /* 눈은 가끔 깜빡인다(끊기는 박자에 맞춰). 틀리면 잠깐 질끈 감는다 */
+          eye.lid = (a.won < 0 && (Math.floor(st * 2) % 11 === 0 || missT > 0)) ? 1 : 0;
+          syncHud();
           /* 바뀐 것이 있을 때만 다시 그린다 */
-          const key = [stepOf(a.clock), sec, t, a.won >= 0 ? 1 : 0, calm.toFixed(2), flash.toFixed(2)].join('/');
-          if (key !== drawn) { drawn = key; draw(a); }
+          const key = [st, sec, t, a.won >= 0 ? 1 : 0, calm.toFixed(2), flash.toFixed(2), eye.lid, eye.x.toFixed(1), eye.y.toFixed(1), LW, LH, missT > 0 ? 1 : 0].join('/');
+          if (key !== drawn) {
+            if (st !== lastStep) { lastStep = st; tilt(a); }
+            drawn = key; draw(a);
+          }
         }
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
       setQuiz(api, quiz);
 
-      /* 조작: 휠, 잡고 돌리기(일그러진 화면의 자리를 시계의 자리로 되돌려서 각도를 잰다) */
+      /* 화면을 가득 채운다: 짧은 변을 SHORT 점으로 잡고, 창의 비율대로 그림판을 만든다. 창이 바뀌면 무늬를 다시 짠다 */
+      let LW = 480, LH = 480, Z = 1, CX = 240, CY = 240, back = null, low = null, lc = null, grain = null, lastStep = -1;
+      const layout = function () {
+        const vw = Math.max(200, window.innerWidth), vh = Math.max(200, window.innerHeight), k = SHORT / Math.min(vw, vh);
+        LW = Math.min(1100, Math.round(vw * k)); LH = Math.min(1100, Math.round(vh * k));
+        cv.width = LW; cv.height = LH;
+        CX = LW / 2; CY = LH * (LH > LW ? 0.45 : 0.5); Z = Math.min(LW, LH) / 720;
+        back = swirl(LW, LH, CX, CY, Math.min(LW, LH));
+        low = sheet(LW, LH); lc = low.getContext('2d', { willReadFrequently: true });
+        grain = new Float32Array(LW * LH);
+        for (let i = 0; i < grain.length; i++) grain[i] = (Math.random() - 0.5) * 0.95;
+        drawn = '';
+      };
+      layout();
+      let resizeT = 0;
+      $(window).on('resize.dpclock', function () { clearTimeout(resizeT); resizeT = setTimeout(layout, 160); });
+      /* 색을 짙게 하고 채널마다 세 단계로 줄인다(점으로 섞는다) */
+      const crush = function () {
+        const img = lc.getImageData(0, 0, LW, LH), d = img.data;
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          const l = r * 0.3 + g * 0.59 + b * 0.11, n = grain[p];
+          r = (l + (r - l) * 1.55 - 128) * 1.25 + 128; g = (l + (g - l) * 1.55 - 128) * 1.25 + 128; b = (l + (b - l) * 1.55 - 128) * 1.25 + 128;
+          r = Math.round(r / 127.5 + n); g = Math.round(g / 127.5 + n); b = Math.round(b / 127.5 + n);
+          d[i] = r <= 0 ? 0 : r >= 2 ? 255 : 128; d[i + 1] = g <= 0 ? 0 : g >= 2 ? 255 : 128; d[i + 2] = b <= 0 ? 0 : b >= 2 ? 255 : 128;
+        }
+        lc.putImageData(img, 0, 0);
+      };
+      /* 문제의 글상자도 끊기는 박자마다 조금씩 비뚤어진다 */
+      const tilt = function (a) {
+        const q = api.$o.find('.pp-q')[0]; if (!q) return;
+        q.style.transform = a.won >= 0 ? 'none' : 'rotate(' + ((Math.random() - 0.5) * 5).toFixed(2) + 'deg) skewX(' + ((Math.random() - 0.5) * 10).toFixed(2) + 'deg)';
+      };
+      /* 체력·멘탈·구슬: 미로의 것을 그대로 옮겨 온다(왼쪽 아래) */
+      let hudKey = '';
+      const syncHud = function () {
+        const R = api.run, k = R ? R.hp + '/' + R.mp + '/' + R.balls : '';
+        if (k === hudKey) return;
+        hudKey = k; api.$o.find('.dp-hud').remove();
+        const $h = $('.dp-maze .dp-hud').first().clone(); if ($h.length) api.$o.append($h);
+      };
+
+      /* 조작: 휠, 잡고 돌리기(일그러진 화면의 자리를 시계의 자리로 되돌려서 각도를 잰다). 눈은 가리키는 곳을 본다 */
       cv.addEventListener('wheel', function (e) { if (api.won >= 0 || api.finished || DP.paused) return; e.preventDefault(); wind(e.deltaY / 50); }, { passive: false });
-      const ang = function (p) { const m = warp(api.clock), y = (p.y - CY) / m.sy, x = ((p.x - CX) - m.kx * y) / m.sx; return Math.atan2(x, -y); };
+      const local = function (e) {
+        const b = cv.getBoundingClientRect(), m = warp(api.clock), px = (e.clientX - b.left) / b.width * LW - CX, py = (e.clientY - b.top) / b.height * LH - CY;
+        const y = py / m.sy, x = (px - m.kx * y) / m.sx; return { x: x, y: y };
+      };
+      const look = function (p) { const l = Math.hypot(p.x, p.y) || 1, k = Math.min(1, l / (120 * Z)); eye.x = p.x / l * k; eye.y = p.y / l * k; };
       cv.addEventListener('pointerdown', function (e) {
         if (api.won >= 0 || api.finished) return;
-        drag = { id: e.pointerId, a: ang(api.toCanvas(e)) };
+        const p = local(e); look(p);
+        drag = { id: e.pointerId, a: Math.atan2(p.x, -p.y) };
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
         e.preventDefault();
       });
       cv.addEventListener('pointermove', function (e) {
-        if (!drag || e.pointerId !== drag.id || api.won >= 0 || DP.paused) return;
-        const a = ang(api.toCanvas(e)); let d = a - drag.a;
+        if (api.won >= 0 || DP.paused) return;
+        const p = local(e); look(p);
+        if (!drag || e.pointerId !== drag.id) return;
+        const a = Math.atan2(p.x, -p.y); let d = a - drag.a;
         if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
         drag.a = a; wind(d / TAU * 60);
       });
       const drop = function (e) { if (drag && e.pointerId === drag.id) drag = null; };
       cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 
-      /* ── 그리기 ── 절반 크기의 그림판에: 착시 무늬 → 시계(그림자, 몸, 바늘, 유리). 색을 뭉갠 뒤 큰 화면에 늘려 붙인다 */
+      /* ── 그리기 ── 착시 무늬 → 시계(그림자, 몸, 바늘과 눈알, 유리). 색을 뭉갠 뒤 화면에 옮긴다 */
       function draw(a) {
-        const m = warp(a.clock), won = a.won >= 0, z = LOW / W;
+        const m = warp(a.clock), won = a.won >= 0, z = Z * (LH > LW ? (C.sizeTall || 1) : K);      /* 세로 화면에서는 시계를 더 크게 */
         lc.setTransform(1, 0, 0, 1, 0, 0);
         lc.drawImage(back, 0, 0);
-        lc.setTransform(z, 0, 0, z, CX * z, CY * z); lc.transform(m.sx * K, 0, m.kx * K, m.sy * K, 0, 0);
+        lc.setTransform(z, 0, 0, z, CX, CY); lc.transform(m.sx, 0, m.kx, m.sy, 0, 0);
         lc.globalAlpha = 0.85; lc.drawImage(shade, -S * 0.7 + 22, -S * 0.7 + 32); lc.globalAlpha = 1;
         lc.drawImage(main, -S / 2, -S / 2);
-        hands(lc, R0, t, sec, handCol);
+        hands(lc, R0, t, sec, handCol, eye);
         lc.drawImage(cover, -S / 2, -S / 2);
         if (won) { lc.strokeStyle = '#ffffff'; lc.lineWidth = 9; lc.beginPath(); lc.arc(0, 0, S * 0.46 + 9, 0, TAU); lc.stroke(); }
         lc.setTransform(1, 0, 0, 1, 0, 0);
-        if (flash > 0) { lc.fillStyle = 'rgba(255, 255, 255, ' + (flash * 0.5).toFixed(3) + ')'; lc.fillRect(0, 0, LOW, LOW); }
+        if (flash > 0) { lc.fillStyle = 'rgba(255, 255, 255, ' + (flash * 0.5).toFixed(3) + ')'; lc.fillRect(0, 0, LW, LH); }
+        if (missT > 0) { lc.fillStyle = 'rgba(224, 40, 28, 0.5)'; lc.fillRect(0, 0, LW, LH); }      /* 틀렸다: 화면이 잠깐 붉어진다 */
         crush();
         c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
-        c.drawImage(low, 0, 0, W, H);
+        c.drawImage(low, 0, 0);
       }
-      DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, get quiz() { return quiz; }, gap: gap, good: good, stop: function () { stop(api); }, warp: function () { return warp(api.clock); } };
+      DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, get quiz() { return quiz; }, gap: gap, good: good, stop: function () { stop(api); }, warp: function () { return warp(api.clock); }, size: function () { return [LW, LH]; } };
     }
   });
 })();
@@ -10067,7 +10137,8 @@ setup.DP.ENCOUNTERS = [
 ];
 
 /* 1층의 시험(벽시계, engine/34-clock.js). 시계 퀴즈: 시간을 감아 문제의 시각을 만들고 시계를 멈춘다. 문제는 들어올 때마다 바뀐다.
-   quiz: { id, t 아래에 크게 뜨는 낱말, ask 방송의 한 줄, gap 시침과 분침 사이의 틈(분 눈금: 일자 30, 직각 15, 겹침 0), no 틀렸을 때의 한 줄 }
+   quiz: { id, t 낱말(dev 단추), q 화면에 뜨는 문제 한 줄, gap 시침과 분침 사이의 틈(분 눈금: 일자 30, 직각 15, 겹침 0) }
+   화면에는 문제 한 줄만 뜬다(2026-12-03). size: 시계의 크기(화면의 짧은 변에 대한 비)
    warp: 시계의 가로·세로 비율이 바뀌는 주기(초), tol: 맞았다고 보는 틈의 오차(분 눈금),
    every: 이 초마다 멘탈 −1, miss: 틀렸을 때 경쟁자가 앞서가는 턴, sayHold: 혼잣말이 머무는 초 */
 setup.DP.CLOCK = {
@@ -10076,9 +10147,9 @@ setup.DP.CLOCK = {
   say: "맞아. 143년 동안 하루는 늘 제자리로 돌아왔지.",
   quit: "<p>시계에서 손을 뗀다. 한참 뒤에 초침이 제풀에 멈추고, 문이 마지못해 열린다.</p>",
   quiz: [
-    { id: "line", t: "일자", gap: 30, ask: "심사 항목 1, 권태. 두 바늘이 일자가 되는 시각에 시계를 멈추십시오.", no: "두 바늘이 일자가 아니다." },
-    { id: "right", t: "직각", gap: 15, ask: "심사 항목 1, 권태. 두 바늘이 직각이 되는 시각에 시계를 멈추십시오.", no: "두 바늘이 직각이 아니다." },
-    { id: "meet", t: "겹침", gap: 0, ask: "심사 항목 1, 권태. 두 바늘이 겹치는 시각에 시계를 멈추십시오.", no: "두 바늘이 겹치지 않았다." }
+    { id: "line", t: "일자", gap: 30, q: "두 바늘이 일자가 되는 시각" },
+    { id: "right", t: "직각", gap: 15, q: "두 바늘이 직각이 되는 시각" },
+    { id: "meet", t: "겹침", gap: 0, q: "두 바늘이 겹치는 시각" }
   ]
 };
 
