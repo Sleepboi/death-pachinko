@@ -1596,7 +1596,9 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 .chase.near { color: #ff5555; animation: blink2 0.5s steps(2) infinite; }
 /* 5층 재생기 */
 .pp.rh .pp-cv { cursor: pointer; }
-.pp-ctl .rh-go { color: #ffd23c; border-color: #8a7420; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp-ctl .rh-go { color: #ffd23c; border-color: #8a7420; }
+/* 1층 시계: 무늬가 어지러워서 혼잣말에 검은 바탕을 깐다 */
+.pp.ck .pp-say { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 92vw; box-sizing: border-box; padding: 0.25em 0.7em; background: #050506; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5324,10 +5326,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* ───── engine/34-clock.js ───── */
 /* ═══ 데스 파친코 엔진 34 · 벽시계 (1층의 시험, 권태) ═══
    <<clock>>맞힌 뒤의 글<</clock>>
-   벽에 시계들이 걸려 있다. 한가운데의 큰 시계가 문제다. 굵은 플라스틱 테두리, 움푹 들어간 흰 판, 테두리를 따라 돌려 쓴 굵은 숫자, 가는 검은 바늘, 유리 덮개
-   (2026-12-02 사용자가 준 사진의 모양: 연두색 굵은 테두리의 벽시계가 여럿 겹쳐 걸려 있다. 재질과 두께가 보이게).
-   시계는 일그러진다: 가로와 세로의 비율이 warp 초를 주기로 바뀌는데, 스르륵이 아니라 warpStep 초마다 딱딱 끊겨서 바뀐다.
-   붉은 초침은 일 초에 한 칸씩 째깍째깍 간다(한 바퀴 돌면 분침이 한 칸).
+   눈이 어지러운 무늬 한가운데에 시계 하나가 떠 있다(2026-12-02 사용자가 준 그림 셋을 따른다).
+     · 배경: 톱니 모양이 겹겹이 둘러싼 착시 무늬(그림 1). 어두운 색에서 흰색으로 올라갔다가 뚝 끊기는 띠가 되풀이되어, 가만히 있어도 도는 것처럼 보인다.
+     · 렌더: 색을 몇 단계로 뭉개고 점으로 찍은 거친 그림(그림 2: 짙은 파랑, 노랑, 주홍, 흰색). 절반 크기로 그린 뒤 색을 세 단계로 줄여 크게 늘린다.
+     · 시계: 굵은 플라스틱 테두리, 흰 판, 테두리를 따라 돌려 쓴 굵은 숫자(색이 저마다 다르다), 꼬불꼬불한 시침과 분침(그림 3).
+   시계는 일그러진다: 가로와 세로의 비율이 warp 초를 주기로 바뀌는데, warpStep 초마다 딱딱 끊겨서 바뀐다.
+   검은 초침은 일 초에 한 칸씩 째깍째깍 간다(한 바퀴 돌면 분침이 한 칸).
    문제는 시계 퀴즈다: "두 바늘이 일자가 되는 시각", "직각이 되는 시각", "겹치는 시각" 가운데 하나가 나온다(들어올 때마다 바뀐다).
    시간을 감아(휠, 잡고 돌리기, 단추, ← →) 그 시각을 만들고 시계를 멈춘다(단추, Space). 틀리면 경쟁자가 두 턴 앞서간다.
    문제와 값, 글은 `글 · 미로` 의 DP.CLOCK. gap 은 시침과 분침 사이의 틈(분 눈금: 일자 30, 직각 15, 겹침 0) */
@@ -5336,117 +5340,119 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   const DP = setup.DP;
   if (typeof document === 'undefined') return;
   const TAU = Math.PI * 2;
-  const NUM = '900 44px "Arial Black", "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-  const RIMS = ['#b4cc34', '#1f9c97', '#f07f2e', '#e2557f', '#f2c230', '#4a7fe0', '#2b2d33'];
+  /* 숫자: 둥글고 굵은 옛 간판 글씨(사진의 시계). 없는 기기에서는 굵은 명조로 */
+  const NUM = '900 58px "Cooper Black", "Cooper Std Black", "Bookman Old Style", Georgia, "Times New Roman", serif';
+  const RIMS = ['#a8d020', '#18b0a0', '#ff7a1a', '#f03a80', '#ffd21a', '#2a50f0'];
+  const INKS = ['#1420d8', '#e0281c', '#ff7a00', '#8a1ad8', '#0a8a2a', '#e01a8a', '#141417'];      /* 숫자와 바늘의 색 */
   const wrap = function (d, n) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };      /* −n/2 ~ n/2 */
-  /* 색을 밝게(k > 0) 또는 어둡게(k < 0) */
-  const mix = function (hex, k) {
+  const mix = function (hex, k) {      /* 색을 밝게(k > 0) 또는 어둡게(k < 0) */
     const n = parseInt(hex.slice(1), 16), to = k < 0 ? 0 : 255, a = Math.abs(k);
     return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v + (to - v) * a); }).join(',') + ')';
   };
   const sheet = function (w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+  const shuffled = function (a) { const o = a.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } return o; };
 
   /* ── 시계의 몸(테두리와 판): 한 번만 그려 둔다. S: 한 변의 크기, 테두리의 바깥 반지름 0.46 S, 판의 반지름은 그 0.775 ── */
-  function plate(rim, S) {
+  function plate(rim, S, inks) {
     const cv = sheet(S, S), c = cv.getContext('2d'), R1 = S * 0.46, R0 = R1 * 0.775, band = R1 - R0;
     c.translate(S / 2, S / 2);
     /* 테두리: 둥글게 부푼 플라스틱 띠. 안쪽 턱과 바깥 가장자리는 어둡고 등은 밝다 */
     let g = c.createRadialGradient(0, 0, R0, 0, 0, R1);
-    g.addColorStop(0, mix(rim, -0.45)); g.addColorStop(0.1, mix(rim, -0.14)); g.addColorStop(0.42, mix(rim, 0.17)); g.addColorStop(0.78, rim); g.addColorStop(0.95, mix(rim, -0.3)); g.addColorStop(1, mix(rim, -0.55));
+    g.addColorStop(0, mix(rim, -0.5)); g.addColorStop(0.1, mix(rim, -0.14)); g.addColorStop(0.42, mix(rim, 0.2)); g.addColorStop(0.78, rim); g.addColorStop(0.93, mix(rim, -0.4)); g.addColorStop(1, '#0a0a0c');
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, R1, 0, TAU); c.fill();
-    /* 빛은 왼쪽 위에서 온다 */
-    g = c.createLinearGradient(-R1 * 0.7, -R1 * 0.7, R1 * 0.7, R1 * 0.7);
-    g.addColorStop(0, 'rgba(255,255,255,0.30)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g = c.createLinearGradient(-R1 * 0.7, -R1 * 0.7, R1 * 0.7, R1 * 0.7);      /* 빛은 왼쪽 위에서 온다 */
+    g.addColorStop(0, 'rgba(255,255,255,0.34)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)');
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, R1, 0, TAU); c.fill();
-    /* 플라스틱의 반짝임: 띠의 등을 따라 번진 빛과 가는 빛줄기 */
-    c.save(); c.lineCap = 'round';
+    c.save(); c.lineCap = 'round';      /* 플라스틱의 반짝임 */
     c.shadowColor = 'rgba(255,255,255,0.9)'; c.shadowBlur = S * 0.03;
-    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = band * 0.2; c.beginPath(); c.arc(0, 0, R0 + band * 0.42, Math.PI * 1.1, Math.PI * 1.4); c.stroke();
-    c.shadowBlur = S * 0.008; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = band * 0.05; c.beginPath(); c.arc(0, 0, R0 + band * 0.36, Math.PI * 1.17, Math.PI * 1.33); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = band * 0.07; c.beginPath(); c.arc(0, 0, R0 + band * 0.42, Math.PI * 1.5, Math.PI * 1.6); c.stroke();
-    c.shadowColor = 'rgba(255,255,255,0.5)'; c.shadowBlur = S * 0.02; c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = band * 0.12; c.beginPath(); c.arc(0, 0, R0 + band * 0.6, Math.PI * 0.12, Math.PI * 0.36); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = band * 0.22; c.beginPath(); c.arc(0, 0, R0 + band * 0.42, Math.PI * 1.1, Math.PI * 1.4); c.stroke();
+    c.shadowBlur = S * 0.008; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = band * 0.07; c.beginPath(); c.arc(0, 0, R0 + band * 0.36, Math.PI * 1.17, Math.PI * 1.33); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = band * 0.09; c.beginPath(); c.arc(0, 0, R0 + band * 0.42, Math.PI * 1.5, Math.PI * 1.6); c.stroke();
     c.restore();
-    /* 판: 테두리보다 안으로 들어가 있다. 테두리의 안쪽 벽(왼쪽 위는 그늘, 오른쪽 아래는 빛을 받는다) */
+    /* 판: 테두리보다 안으로 들어가 있다 */
     const wall = band * 0.2;
     g = c.createLinearGradient(-R0 * 0.7, -R0 * 0.7, R0 * 0.7, R0 * 0.7);
-    g.addColorStop(0, mix(rim, -0.72)); g.addColorStop(0.5, mix(rim, -0.35)); g.addColorStop(1, mix(rim, 0.3));
+    g.addColorStop(0, mix(rim, -0.78)); g.addColorStop(0.5, mix(rim, -0.4)); g.addColorStop(1, mix(rim, 0.3));
     c.strokeStyle = g; c.lineWidth = wall; c.beginPath(); c.arc(0, 0, R0 + wall / 2 - 1, 0, TAU); c.stroke();
     g = c.createRadialGradient(-R0 * 0.25, -R0 * 0.3, R0 * 0.1, 0, 0, R0);
-    g.addColorStop(0, '#fbf9f1'); g.addColorStop(0.65, '#efece2'); g.addColorStop(1, '#d3d0c5');
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.8, '#fbfaf5'); g.addColorStop(1, '#e9e7df');
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, R0, 0, TAU); c.fill();
-    /* 테두리가 판에 드리운 그림자 */
-    c.save(); c.beginPath(); c.arc(0, 0, R0, 0, TAU); c.clip();
+    c.save(); c.beginPath(); c.arc(0, 0, R0, 0, TAU); c.clip();      /* 테두리가 판에 드리운 그림자 */
     c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = S * 0.05; c.shadowOffsetX = S * 0.022; c.shadowOffsetY = S * 0.03;
     c.strokeStyle = '#000'; c.lineWidth = S * 0.03; c.beginPath(); c.arc(0, 0, R0 + S * 0.016, 0, TAU); c.stroke();
     c.restore();
-    /* 분 눈금과, 테두리를 따라 돌려 쓴 숫자 */
+    /* 테두리를 따라 돌려 쓴 숫자: 색이 저마다 다르고, 손으로 붙인 것처럼 조금씩 비뚤다 */
     const k = S / 600;
-    for (let i = 0; i < 60; i++) {
-      if (i % 5 === 0) continue;
-      const th = i / 60 * TAU, s = Math.sin(th), q = -Math.cos(th);
-      c.strokeStyle = 'rgba(30,30,34,0.55)'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(s * (R0 - 13 * k), q * (R0 - 13 * k)); c.lineTo(s * (R0 - 5 * k), q * (R0 - 5 * k)); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = NUM.replace('58px', Math.round(58 * k) + 'px');
+    for (let i = 1; i <= 12; i++) {
+      c.save(); c.rotate(i / 12 * TAU); c.translate(0, -R0 * 0.74); c.rotate((Math.random() - 0.5) * 0.2);
+      const sc = 0.92 + Math.random() * 0.2; c.scale(sc, sc);
+      c.fillStyle = inks[i % inks.length]; c.fillText(i, 0, 2 * k); c.restore();
     }
-    c.fillStyle = '#17171a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = NUM.replace('44px', Math.round(44 * k) + 'px');
-    for (let i = 1; i <= 12; i++) { c.save(); c.rotate(i / 12 * TAU); c.translate(0, -R0 * 0.76); c.fillText(i, 0, 2 * k); c.restore(); }
-    /* 결: 플라스틱과 종이의 자잘한 얼룩 */
-    const img = c.getImageData(0, 0, S, S), d = img.data;
-    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const n = (Math.random() - 0.5) * 13; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-    c.putImageData(img, 0, 0);
     return cv;
   }
   /* 유리 덮개의 비침 */
   function glass(S) {
     const cv = sheet(S, S), c = cv.getContext('2d'), R0 = S * 0.46 * 0.775;
     c.translate(S / 2, S / 2); c.beginPath(); c.arc(0, 0, R0, 0, TAU); c.clip();
-    let g = c.createRadialGradient(-R0 * 0.4, -R0 * 0.5, 0, -R0 * 0.4, -R0 * 0.5, R0 * 1.0);
-    g.addColorStop(0, 'rgba(255,255,255,0.30)'); g.addColorStop(0.5, 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = g; c.fillRect(-R0, -R0, R0 * 2, R0 * 2);
     c.lineCap = 'round'; c.shadowColor = 'rgba(255,255,255,0.8)'; c.shadowBlur = S * 0.012;
-    c.strokeStyle = 'rgba(255,255,255,0.33)'; c.lineWidth = S * 0.016; c.beginPath(); c.arc(0, 0, R0 * 0.9, Math.PI * 1.08, Math.PI * 1.36); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,0.14)'; c.lineWidth = S * 0.01; c.beginPath(); c.arc(0, 0, R0 * 0.92, Math.PI * 0.1, Math.PI * 0.3); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = S * 0.016; c.beginPath(); c.arc(0, 0, R0 * 0.9, Math.PI * 1.08, Math.PI * 1.36); c.stroke();
     c.shadowBlur = 0;
-    g = c.createLinearGradient(-R0, -R0, R0, R0); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.16)');
+    const g = c.createLinearGradient(-R0, -R0, R0, R0); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.2)');
     c.fillStyle = g; c.fillRect(-R0, -R0, R0 * 2, R0 * 2);
     return cv;
   }
-  /* 벽에 떨어지는 그림자 */
+  /* 바닥에 떨어지는 그림자 */
   function shadow(S) {
     const cv = sheet(S * 1.4, S * 1.4), c = cv.getContext('2d');
-    c.translate(S * 0.7, S * 0.7); c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = S * 0.07; c.shadowOffsetX = S * 3; c.fillStyle = '#000';
+    c.translate(S * 0.7, S * 0.7); c.shadowColor = 'rgba(0,0,0,0.9)'; c.shadowBlur = S * 0.06; c.shadowOffsetX = S * 3; c.fillStyle = '#000';
     c.beginPath(); c.arc(-S * 3, 0, S * 0.455, 0, TAU); c.fill();
     return cv;
   }
-  /* 바늘: 밑동이 굵고 끝이 가는 검은 쇠막대. 판에 그림자를 떨군다. u: 한 변 600 일 때의 1 */
-  function hands(c, R0, u, t, sec) {
+  /* 바늘. 시침과 분침은 꼬불꼬불한 굵은 줄(사진의 시계), 초침은 곧고 가는 검은 줄. col: [시침의 색, 분침의 색] */
+  function hands(c, R0, t, sec, col) {
     const mm = ((t % 60) + 60) % 60, thM = mm / 60 * TAU, thH = (((t % 720) + 720) % 720) / 720 * TAU, thS = sec / 60 * TAU;
-    const stick = function (th, len, back, w, tip, fill) {
-      c.save(); c.rotate(th); c.fillStyle = fill;
-      c.beginPath(); c.moveTo(-w, back); c.lineTo(-tip, -len + tip); c.arc(0, -len + tip, tip, Math.PI, 0); c.lineTo(w, back); c.arc(0, back, w, 0, Math.PI); c.closePath(); c.fill();
-      c.restore();
+    /* 가운데에서 len 까지 물결치며 뻗는다. 밑동과 끝에서는 물결이 잦아든다 */
+    const wave = function (th, len, back, w, amp, n, color, lift) {
+      c.save(); c.translate(lift, lift * 1.4); c.rotate(th);
+      c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(0, back);
+      for (let i = 0; i <= 40; i++) { const u = i / 40, env = Math.sin(Math.PI * Math.min(1, u * 1.15)); c.lineTo(Math.sin(u * n * TAU) * amp * env, -u * len); }
+      c.stroke(); c.restore();
     };
-    const pair = function (th, len, back, w, tip, fill, lift) {
-      c.save(); c.translate(lift * u, lift * 1.4 * u); stick(th, len, back, w, tip, 'rgba(0,0,0,0.24)'); c.restore();
-      stick(th, len, back, w, tip, fill);
-      c.save(); c.rotate(th); c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1.2 * u; c.beginPath(); c.moveTo(-w * 0.45, back * 0.4); c.lineTo(-tip * 0.4, -len + tip * 2); c.stroke(); c.restore();
-    };
-    pair(thH, R0 * 0.5, 20 * u, 8 * u, 4 * u, '#141417', 3);
-    pair(thM, R0 * 0.8, 24 * u, 5.5 * u, 2.6 * u, '#141417', 5);
-    if (sec !== null) {
-      c.save(); c.translate(6 * u, 8.5 * u); stick(thS, R0 * 0.86, 50 * u, 1.8 * u, 1.2 * u, 'rgba(0,0,0,0.2)'); c.restore();
-      stick(thS, R0 * 0.86, 50 * u, 1.8 * u, 1.2 * u, '#d7263c');
-      c.save(); c.rotate(thS); c.fillStyle = '#d7263c'; c.beginPath(); c.arc(0, 40 * u, 7 * u, 0, TAU); c.fill(); c.restore();
+    wave(thH, R0 * 0.5, 16, 13, 13, 1.5, 'rgba(0,0,0,0.28)', 4); wave(thH, R0 * 0.5, 16, 13, 13, 1.5, col[0], 0);
+    wave(thM, R0 * 0.8, 20, 9, 12, 2.5, 'rgba(0,0,0,0.28)', 6); wave(thM, R0 * 0.8, 20, 9, 12, 2.5, col[1], 0);
+    c.save(); c.rotate(thS); c.strokeStyle = '#141417'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 46); c.lineTo(0, -R0 * 0.86); c.stroke(); c.restore();
+    c.fillStyle = '#141417'; c.beginPath(); c.arc(0, 0, 13, 0, TAU); c.fill();
+    c.fillStyle = '#ffd21a'; c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fill();
+  }
+  /* ── 착시 무늬(그림 1) ── n × n 그림. 가운데(cx, cy)를 톱니 띠가 겹겹이 둘러싼다. 띠는 바깥으로 갈수록 굵어지고,
+     띠 하나는 짙은 파랑 → 주홍 → 주황 → 노랑 → 흰색으로 올라갔다가 뚝 끊긴다. 가장자리에는 불꽃 같은 테두리(그림 2) */
+  function swirl(n, cx, cy) {
+    const cv = sheet(n, n), c = cv.getContext('2d'), img = c.createImageData(n, n), d = img.data;
+    const stops = [[0, 20, 16, 140], [0.2, 96, 20, 176], [0.42, 226, 36, 28], [0.62, 255, 132, 20], [0.82, 255, 224, 26], [1, 255, 255, 255]];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) + 0.001, th = Math.atan2(dy, dx);
+      /* 띠는 바깥으로 갈수록 조금씩 굵어진다. 톱니는 한 바퀴에 마흔여덟 개 */
+      const u = Math.pow(r * 360 / n, 0.85) / 5.2;
+      let z = ((th / TAU + 1) * 48) % 1; z = z < 0.5 ? z * 2 : 2 - z * 2;      /* 톱니 */
+      let v = (u + z * 0.95) % 1; if (v < 0) v += 1;
+      let k = 1; while (stops[k][0] < v) k++;
+      const a = stops[k - 1], b = stops[k], f = (v - a[0]) / (b[0] - a[0]), i = (y * n + x) * 4;
+      d[i] = a[1] + (b[1] - a[1]) * f; d[i + 1] = a[2] + (b[2] - a[2]) * f; d[i + 2] = a[3] + (b[3] - a[3]) * f; d[i + 3] = 255;
+      /* 불꽃 테두리 */
+      const w = n / 360, e = Math.min(x, y, n - 1 - x, n - 1 - y) / w, p = (x + y) / w * 0.36, q = (x - y) / w * 0.36;
+      if (e < 12 + 4 * Math.sin(p) + 2 * Math.sin(q * 1.7)) { d[i] = 255; d[i + 1] = 214; d[i + 2] = 20; }
+      if (e < 5 + 3 * Math.sin(p + 2) + 2 * Math.sin(q * 1.3)) { d[i] = 232; d[i + 1] = 48; d[i + 2] = 20; }
     }
-    /* 가운데의 쇠 뚜껑 */
-    c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.arc(3 * u, 4 * u, 13 * u, 0, TAU); c.fill();
-    const g = c.createRadialGradient(-4 * u, -5 * u, 1, 0, 0, 13 * u);
-    g.addColorStop(0, '#f6f6f6'); g.addColorStop(0.45, '#9a9da4'); g.addColorStop(1, '#2a2c31');
-    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 12 * u, 0, TAU); c.fill();
+    c.putImageData(img, 0, 0);
+    return cv;
   }
 
   Macro.add('clock', {
     tags: null,
     handler: function () {
-      const C = DP.CLOCK || {}, W = 720, H = 720, CX = 360, CY = 372, S = 600, R0 = S * 0.46 * 0.775;
+      const C = DP.CLOCK || {}, W = 720, H = 720, CX = 360, CY = 360, S = 600, R0 = S * 0.46 * 0.775, K = C.size || 0.84, LOW = 480;
       const pool = C.quiz && C.quiz.length ? C.quiz : [{ id: 'line', t: '일자', gap: 30, ask: C.ask || '', no: '두 바늘이 일자가 아니다.' }];
       let lastId = null;
       try { lastId = localStorage.getItem('dp-clock-last'); } catch (e) { /* 무시 */ }
@@ -5455,7 +5461,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       try { localStorage.setItem('dp-clock-last', quiz.id); } catch (e) { /* 무시 */ }
 
       /* t: 감은 시각(분). 시침과 분침 사이의 틈(분 눈금, 0~30) */
-      let t = 0, acc = 0, sec = Math.floor(Math.random() * 60), secAcc = 0, drag = null, flash = 0, lastTick = 0, calm = 0;
+      let t = 0, acc = 0, sec = Math.floor(Math.random() * 60), secAcc = 0, drag = null, flash = 0, lastTick = 0, calm = 0, drawn = '';
       const gap = function () { const m = ((t % 60) + 60) % 60, h = (((t % 720) + 720) % 720) / 12; return Math.abs(wrap(m - h, 60)); };
       const good = function () { return Math.abs(gap() - quiz.gap) <= (C.tol || 1.3); };
       const shuffle = function () { for (let i = 0; i < 60; i++) { t = Math.floor(Math.random() * 720); if (Math.abs(gap() - quiz.gap) > 6) break; } };
@@ -5476,48 +5482,33 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         api.$o.find('.pp-q').text(q.ask || C.ask || ''); api.$o.find('.pp-word b').text(q.t);
       };
       /* 일그러짐: 가로와 세로가 서로 반대로 늘었다 줄고, 옆으로도 조금 기운다. 시간을 warpStep 초씩 끊어서 재므로 딱딱 끊겨서 바뀐다.
-         ph: 시계마다 다른 엇박. 맞힌 뒤에는 가라앉는다 */
-      const warp = function (clock, ph, amp) {
-        const step = C.warpStep === undefined ? 0.5 : C.warpStep, q = (step > 0 ? Math.floor(clock / step) * step : clock) + (ph || 0);
-        const k = (1 - calm) * (amp || 1), a = Math.sin(q * TAU / (C.warp || 2.6)), s = Math.sin(q * TAU / ((C.warp || 2.6) * 1.7) + 1);
+         맞힌 뒤에는 가라앉는다 */
+      const stepOf = function (clock) { const step = C.warpStep === undefined ? 0.5 : C.warpStep; return step > 0 ? Math.floor(clock / step) * step : clock; };
+      const warp = function (clock) {
+        const q = stepOf(clock), k = 1 - calm, a = Math.sin(q * TAU / (C.warp || 2.6)), s = Math.sin(q * TAU / ((C.warp || 2.6) * 1.7) + 1);
         return { sx: 1 + 0.24 * a * k, sy: 1 - 0.24 * a * k, kx: 0.16 * s * k };
       };
 
-      /* 그려 둘 것들: 큰 시계, 유리, 그림자, 벽, 뒤에 걸린 작은 시계들 */
-      const rims = RIMS.slice().sort(function () { return Math.random() - 0.5; });
-      const main = plate(rims[0], S), cover = glass(S), shade = shadow(S);
-      const wallCv = sheet(W, H);
-      (function () {
-        const c = wallCv.getContext('2d'), g = c.createRadialGradient(CX - 60, CY - 90, 60, CX, CY, 520);
-        g.addColorStop(0, '#34383a'); g.addColorStop(0.5, '#1c1e21'); g.addColorStop(0.9, '#050506'); g.addColorStop(1, '#050506');
-        c.fillStyle = g; c.fillRect(0, 0, W, H);
-        const img = c.getImageData(0, 0, W, H), d = img.data;
-        for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 9; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-        c.putImageData(img, 0, 0);
-      })();
-      /* 뒤의 시계들: 저마다 다른 색과 시각. 어둡게 눌러 둔다 */
-      const BS = 300;
-      const backs = [[78, 118, 1.0, -0.5], [664, 136, 0.82, 0.35], [52, 628, 1.1, 0.8], [668, 618, 0.95, -0.25]].map(function (p, i) {
-        const cv = plate(rims[1 + i % (rims.length - 1)], BS), c = cv.getContext('2d');
-        c.setTransform(1, 0, 0, 1, BS / 2, BS / 2);      /* plate 가 옮겨 둔 원점을 다시 잡는다 */
-        hands(c, BS * 0.46 * 0.775, BS / 600, Math.floor(Math.random() * 720), null);
-        c.drawImage(glass(BS), -BS / 2, -BS / 2);
-        c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(5,5,6,0.42)'; c.fillRect(-BS / 2, -BS / 2, BS, BS);
-        return { cv: cv, x: p[0], y: p[1], k: p[2], rot: p[3], ph: 0.5 + i * 0.5 };
-      });
-      const backShade = shadow(BS);
-      /* 가장자리는 어둠에 잠긴다(뒤의 시계들이 화면 끝에서 잘려 보이지 않게) */
-      const edgeCv = sheet(W, H);
-      (function () {
-        const c = edgeCv.getContext('2d'), g = c.createRadialGradient(CX, CY, 250, CX, CY, 500);
-        g.addColorStop(0, 'rgba(5,5,6,0)'); g.addColorStop(0.55, 'rgba(5,5,6,0.35)'); g.addColorStop(0.9, 'rgba(5,5,6,1)'); g.addColorStop(1, 'rgba(5,5,6,1)');
-        c.fillStyle = g; c.fillRect(0, 0, W, H);
-        /* 네 변은 70px 에 걸쳐 완전히 어두워진다 */
-        [[0, 0, 70, 0, 0, 0, 70, H], [W, 0, W - 70, 0, W - 70, 0, 70, H], [0, 0, 0, 70, 0, 0, W, 70], [0, H, 0, H - 70, 0, H - 70, W, 70]].forEach(function (e) {
-          const l = c.createLinearGradient(e[0], e[1], e[2], e[3]); l.addColorStop(0, 'rgba(5,5,6,1)'); l.addColorStop(1, 'rgba(5,5,6,0)');
-          c.fillStyle = l; c.fillRect(e[4], e[5], e[6], e[7]);
-        });
-      })();
+      /* 그려 둘 것들: 시계의 몸, 유리, 그림자, 착시 무늬. 숫자와 바늘의 색은 판마다 섞는다 */
+      const inks = shuffled(INKS), rim = RIMS[Math.floor(Math.random() * RIMS.length)];
+      const main = plate(rim, S, inks), cover = glass(S), shade = shadow(S), back = swirl(LOW, LOW / 2, LOW / 2);
+      const handCol = shuffled(INKS.slice(0, 6)).slice(0, 2);
+      /* 절반 크기의 그림판: 여기에 다 그린 뒤 색을 세 단계로 줄이고(점으로 섞는다) 큰 화면에 늘려 붙인다 */
+      const low = sheet(LOW, LOW), lc = low.getContext('2d', { willReadFrequently: true });
+      const grain = new Float32Array(LOW * LOW);
+      for (let i = 0; i < grain.length; i++) grain[i] = (Math.random() - 0.5) * 0.95;
+      const crush = function () {
+        const img = lc.getImageData(0, 0, LOW, LOW), d = img.data;
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          const l = r * 0.3 + g * 0.59 + b * 0.11, n = grain[p];
+          /* 색은 짙게, 밝고 어두움은 세게 */
+          r = (l + (r - l) * 1.55 - 128) * 1.25 + 128; g = (l + (g - l) * 1.55 - 128) * 1.25 + 128; b = (l + (b - l) * 1.55 - 128) * 1.25 + 128;
+          r = Math.round(r / 127.5 + n); g = Math.round(g / 127.5 + n); b = Math.round(b / 127.5 + n);
+          d[i] = r <= 0 ? 0 : r >= 2 ? 255 : 128; d[i + 1] = g <= 0 ? 0 : g >= 2 ? 255 : 128; d[i + 2] = b <= 0 ? 0 : b >= 2 ? 255 : 128;
+        }
+        lc.putImageData(img, 0, 0);
+      };
 
       const api = DP.stage(this, {
         cfg: C, cls: 'ck', label: '벽시계', item: '항목 1 권태', W: W, H: H, word: '&gt; <b></b><i></i>',
@@ -5545,7 +5536,9 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
             }
           } else calm = Math.min(1, calm + dt / 0.8);
           flash = Math.max(0, flash - dt * 1.2);
-          draw(a);
+          /* 바뀐 것이 있을 때만 다시 그린다 */
+          const key = [stepOf(a.clock), sec, t, a.won >= 0 ? 1 : 0, calm.toFixed(2), flash.toFixed(2)].join('/');
+          if (key !== drawn) { drawn = key; draw(a); }
         }
       });
       if (!api) return;
@@ -5570,29 +5563,22 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const drop = function (e) { if (drag && e.pointerId === drag.id) drag = null; };
       cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 
-      /* ── 그리기 ── 벽 → 뒤의 시계들 → 큰 시계(그림자, 몸, 바늘, 유리). 시계마다 통째로 늘이고 기울인다 */
+      /* ── 그리기 ── 절반 크기의 그림판에: 착시 무늬 → 시계(그림자, 몸, 바늘, 유리). 색을 뭉갠 뒤 큰 화면에 늘려 붙인다 */
       function draw(a) {
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.drawImage(wallCv, 0, 0);
-        backs.forEach(function (b) {
-          const m = warp(a.clock, b.ph, 0.8);
-          c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.x, 0); c.lineTo(b.x, b.y); c.stroke();
-          c.setTransform(1, 0, 0, 1, b.x, b.y); c.transform(m.sx * b.k, 0, m.kx * b.k, m.sy * b.k, 0, 0); c.rotate(b.rot);
-          c.globalAlpha = 0.7; c.drawImage(backShade, -BS * 0.7 + 10, -BS * 0.7 + 14); c.globalAlpha = 1;
-          c.drawImage(b.cv, -BS / 2, -BS / 2);
-          c.setTransform(1, 0, 0, 1, 0, 0);
-        });
-        c.drawImage(edgeCv, 0, 0);
-        const m = warp(a.clock), won = a.won >= 0;
-        c.strokeStyle = 'rgba(0,0,0,0.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(CX, 0); c.lineTo(CX, CY - S * 0.44 * m.sy); c.stroke();
-        c.translate(CX, CY); c.transform(m.sx, 0, m.kx, m.sy, 0, 0);
-        c.globalAlpha = 0.8; c.drawImage(shade, -S * 0.7 + 16, -S * 0.7 + 24); c.globalAlpha = 1;
-        c.drawImage(main, -S / 2, -S / 2);
-        hands(c, R0, 1, t, sec);
-        c.drawImage(cover, -S / 2, -S / 2);
-        if (won) { c.strokeStyle = 'rgba(255, 210, 60, 0.85)'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, S * 0.46 + 7, 0, TAU); c.stroke(); }
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        if (flash > 0) { c.fillStyle = 'rgba(255, 210, 60, ' + (flash * 0.25).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+        const m = warp(a.clock), won = a.won >= 0, z = LOW / W;
+        lc.setTransform(1, 0, 0, 1, 0, 0);
+        lc.drawImage(back, 0, 0);
+        lc.setTransform(z, 0, 0, z, CX * z, CY * z); lc.transform(m.sx * K, 0, m.kx * K, m.sy * K, 0, 0);
+        lc.globalAlpha = 0.85; lc.drawImage(shade, -S * 0.7 + 22, -S * 0.7 + 32); lc.globalAlpha = 1;
+        lc.drawImage(main, -S / 2, -S / 2);
+        hands(lc, R0, t, sec, handCol);
+        lc.drawImage(cover, -S / 2, -S / 2);
+        if (won) { lc.strokeStyle = '#ffffff'; lc.lineWidth = 9; lc.beginPath(); lc.arc(0, 0, S * 0.46 + 9, 0, TAU); lc.stroke(); }
+        lc.setTransform(1, 0, 0, 1, 0, 0);
+        if (flash > 0) { lc.fillStyle = 'rgba(255, 255, 255, ' + (flash * 0.5).toFixed(3) + ')'; lc.fillRect(0, 0, LOW, LOW); }
+        crush();
+        c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+        c.drawImage(low, 0, 0, W, H);
       }
       DP.stageLive.lab = { get t() { return t; }, set t(v) { t = v; }, get sec() { return sec; }, get quiz() { return quiz; }, gap: gap, good: good, stop: function () { stop(api); }, warp: function () { return warp(api.clock); } };
     }
