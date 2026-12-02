@@ -5658,51 +5658,74 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 })();
 
 /* ───── engine/35-lookout.js ───── */
-/* ═══ 데스 파친코 엔진 35 · 유리벽과 자물쇠 (2층의 시험, 정체) ═══
+/* ═══ 데스 파친코 엔진 35 · 떠 있는 구슬들과 자물쇠 (2층의 시험, 정체) ═══
    <<lookout>>맞힌 뒤의 글<</lookout>>
-   유리벽 너머의 방에 쇳조각들이 저마다 다른 깊이에 매달려 있다. 보는 자리를 옮기면(화면 위에서 움직이기, 끌기, 화살표 글쇠)
-   가까운 조각은 많이, 먼 조각은 조금 움직인다. 딱 한 자리에서만 조각들이 겹쳐 네 자리 숫자가 된다.
-   그 숫자를 아래의 자물쇠(다이얼 넷)에 맞추고 고리를 당긴다. 틀리면 경쟁자가 두 턴 앞서간다. 다이얼은 그대로 남는다.
-   숫자와 보는 자리, 다이얼은 판(run.f2)에 적어 둔다. 값과 글은 `글 · 미로` 의 DP.LOOK. */
+   옛 컴퓨터 그림 같은 방(2026-12-03 사용자가 준 그림 셋: 체크무늬 바닥과 대리석 기둥의 90년대 3D 그림, 하늘 아래의 복도와 문, 물건들이 떠 있는 보라색 방).
+   체크무늬 바닥이 수평선까지 깔리고, 대리석 기둥과 체크무늬 천장의 현관 너머로 하늘과 절벽이 보인다. 문 하나, 피라미드, 눈알, 색 구슬들이 놓여 있다.
+   그 안에 쇠구슬들이 저마다 다른 깊이에 떠 있다. 보는 자리를 옮기면(화면 위에서 움직이기, 끌기, 화살표 글쇠) 가까운 구슬은 많이, 먼 구슬은 조금 움직인다.
+   딱 한 자리에서만 구슬들이 겹쳐 네 자리 숫자(점으로 찍은 글자)가 된다. 그 숫자를 아래의 자물쇠(다이얼 넷)에 맞추고 고리를 당긴다.
+   틀리면 경쟁자가 두 턴 앞서간다. 다이얼은 그대로 남는다. 숫자와 보는 자리, 다이얼은 판(run.f2)에 적어 둔다. 값과 글은 `글 · 미로` 의 DP.LOOK.
+   그림은 480×360 에 그린 뒤 색을 여섯 단계로 줄여(옛 256색 그림처럼 점으로 섞는다) 늘려 붙인다. 진짜 삼차원 계산이라 눈을 옮기면 원근이 따라 바뀐다. */
 (function () {
   'use strict';
   const DP = setup.DP;
   if (typeof document === 'undefined') return;
-  const $ = jQuery, FONT = 'NeoDunggeunmo, Galmuri11, monospace';
+  const $ = jQuery, TAU = Math.PI * 2;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  /* 일곱 획: [x0, y0, x1, y1] (칸의 너비와 높이를 1 로 본 것) */
-  const SEG = { a: [0, 0, 1, 0], b: [1, 0, 1, 0.5], c: [1, 0.5, 1, 1], d: [0, 1, 1, 1], e: [0, 0.5, 0, 1], f: [0, 0, 0, 0.5], g: [0, 0.5, 1, 0.5] };
-  const DIGIT = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  /* 점으로 찍은 숫자(가로 5, 세로 7) */
+  const FONT = ['01110100011001110101110011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '11110000010000101110000010000111110',
+    '00010001100101010010111110001000010', '11111100001111000001000011000101110', '00110010001000011110100011000101110', '11111000010001000100010000100001000',
+    '01110100011000101110100011000101110', '01110100011000101111000010001001100'];
+  const LW = 480, LH = 360, F = 300, HX = 240, HY = 172;      /* 그림판의 크기, 초점 거리, 화면의 가운데(수평선의 높이) */
+  const CEIL = 4.2, Z0 = 8;                                    /* 천장의 높이, 숫자가 맺히는 깊이 */
+  const hash = function (n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const n1 = function (x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
 
   Macro.add('lookout', {
     tags: null,
     handler: function () {
-      const C = DP.LOOK || {}, R = State.variables.run, W = 720, H = 560;
+      const C = DP.LOOK || {}, R = State.variables.run, W = 720, H = 540;
       /* 이 판의 숫자와 맞는 자리(가운데에서 넉넉히 떨어진 곳) */
       let S = R && R.f2;
       if (!S) {
-        const a = Math.random() * Math.PI * 2, r = 0.5 + Math.random() * 0.3;
+        const a = Math.random() * TAU, r = 0.5 + Math.random() * 0.3;
         S = { code: String(Math.floor(Math.random() * 10000)).padStart(4, '0'), ex: +(Math.cos(a) * r).toFixed(3), ey: +(Math.sin(a) * r * 0.9).toFixed(3), dials: [0, 0, 0, 0] };
         if (R) R.f2 = S;
       }
-      /* 조각들: 숫자의 획마다 깊이가 다르다(−1 가깝다 ~ 1 멀다. 0 언저리는 없다). 숫자가 아닌 부스러기도 몇 개 */
-      const CW = 78, CH = 150, X0 = W / 2 - 1.5 * 124 - CW / 2, Y0 = 188, frags = [];
+      /* 눈의 자리(−1~1)를 방 안의 자리로: 옆으로 ±1.6, 높이 1.0~2.4 */
+      const camOf = function (e) { return { x: e.x * 1.6, y: 1.7 - e.y * 0.7 }; };
+      const sweet = camOf({ x: S.ex, y: S.ey });
       let seed = 0; for (let i = 0; i < 4; i++) seed = seed * 31 + S.code.charCodeAt(i);
       const rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-      S.code.split('').forEach(function (ch, i) {
-        DIGIT[+ch].split('').forEach(function (k) {
-          const s = SEG[k], x = X0 + i * 124, dx = s[2] - s[0], dy = s[3] - s[1], g = 9;
-          const d = (0.3 + rnd() * 0.7) * (rnd() < 0.5 ? -1 : 1);
-          frags.push({ x0: x + s[0] * CW + dx * g, y0: Y0 + s[1] * CH + dy * g, x1: x + s[2] * CW - dx * g, y1: Y0 + s[3] * CH - dy * g, d: d });
-        });
+      /* 쇠구슬: 숫자의 점마다 하나. 맞는 자리의 눈에서 그 점을 지나는 곧은 줄 위의 아무 깊이에 놓고, 깊이만큼 키운다 → 그 자리에서만 고르게 겹친다 */
+      const balls = [], PITCH = 0.34, R0 = 0.15;
+      S.code.split('').forEach(function (ch, ci) {
+        const rows = FONT[+ch];
+        for (let k = 0; k < 35; k++) {
+          if (rows[k] !== '1') continue;
+          const col = k % 5, row = Math.floor(k / 5);
+          const tx = (ci - 1.5) * 2.3 + (col - 2) * PITCH, ty = 3.1 - row * PITCH;      /* 맺힐 자리(깊이 Z0) */
+          let z = Z0, x = tx, y = ty, r = R0;
+          for (let n = 0; n < 24; n++) {
+            z = rnd() < 0.5 ? 3.3 + rnd() * 3 : 10 + rnd() * 6.5;
+            const q = z / Z0; x = sweet.x + (tx - sweet.x) * q; y = sweet.y + (ty - sweet.y) * q; r = R0 * q;
+            if (y - r > 0.06 && (z > 9.4 || y + r < CEIL - 0.1)) break;      /* 바닥 밑이나 천장 위로는 가지 않는다 */
+          }
+          balls.push({ x: x, y: y, z: z, r: r, kind: 'ball', code: true });
+        }
       });
-      for (let i = 0; i < 9; i++) {
-        const x = 90 + rnd() * 540, y = 90 + rnd() * 330, a = rnd() < 0.5 ? 0 : Math.PI / 2, l = 26 + rnd() * 30;
-        frags.push({ x0: x, y0: y, x1: x + Math.cos(a) * l, y1: y + Math.sin(a) * l, d: (0.35 + rnd() * 0.65) * (rnd() < 0.5 ? -1 : 1), dust: true });
-      }
-      frags.sort(function (p, q) { return q.d - p.d; });      /* 먼 것부터 그린다 */
+      /* 숫자가 아닌 것들: 색 구슬 몇 개 */
+      ['#e0281c', '#f2c230', '#2aa860', '#e0281c', '#f2c230', '#5a6cf0', '#2aa860', '#f06292'].forEach(function (col) {
+        const z = 3.5 + rnd() * 11; balls.push({ x: (rnd() - 0.5) * z * 0.9, y: 0.5 + rnd() * 2.8, z: z, r: 0.14 + rnd() * 0.2, kind: 'ball', color: col });
+      });
+      /* 방의 물건들 */
+      const things = balls.concat([
+        { kind: 'pillar', x: -5.6, z: 3.2 }, { kind: 'pillar', x: 5.6, z: 3.2 }, { kind: 'pillar', x: -3.9, z: 6 }, { kind: 'pillar', x: 3.9, z: 6 },
+        { kind: 'pillar', x: -6.2, z: 8.8 }, { kind: 'pillar', x: 6.2, z: 8.8 },
+        { kind: 'door', x: 4.6, z: 12.5 }, { kind: 'pyramid', x: -2.9, z: 9.5 }, { kind: 'eye', x: 2.6, y: 0.62, z: 7.2, r: 0.62 }, { kind: 'cone', x: -3.4, z: 7.6 }
+      ]);
       const eye = { x: 0, y: 0 }, to = { x: 0, y: 0 };
-      let cur = 0, near = false, open = 0;
+      let cur = 0, near = false, drawn = '', flash = 0;
 
       const dials = '<div class="lk">' + [0, 1, 2, 3].map(function (i) {
         return '<span class="lk-d" data-i="' + i + '"><button type="button" class="lk-up" aria-label="' + (i + 1) + '번 다이얼 올리기">▲</button><b>' + S.dials[i] + '</b><button type="button" class="lk-dn" aria-label="' + (i + 1) + '번 다이얼 내리기">▼</button></span>';
@@ -5711,13 +5734,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const turn = function (api, i, n) { S.dials[i] = (S.dials[i] + n + 10) % 10; cur = i; DP.sfx.turn(); show(api); };
       const pull = function (api) {
         if (S.dials.join('') !== S.code) { api.fail('고리가 걸린다. 다이얼은 그대로다.'); return; }
-        open = 0.001; DP.sfx.gate(); api.win(C.say || '');
+        flash = 1; DP.sfx.gate(); api.win(C.say || '');
       };
 
       const api = DP.stage(this, {
-        cfg: C, cls: 'lo', label: '유리벽과 자물쇠', item: '항목 2 정체', W: W, H: H, word: dials,
+        cfg: C, cls: 'lo', label: '떠 있는 구슬들과 자물쇠', item: '항목 2 정체', W: W, H: H, word: dials,
         buttons: [{ cls: 'lk-pull', text: '고리를 당긴다', on: pull }],
-        status: function () { return '자리 ' + (eye.x >= 0 ? '+' : '−') + Math.abs(eye.x).toFixed(2) + ' ' + (eye.y >= 0 ? '+' : '−') + Math.abs(eye.y).toFixed(2); },
         keys: function (e, a) {
           const k = e.key;
           if (k === 'ArrowLeft') { to.x = clamp(to.x - 0.03, -1, 1); return true; }
@@ -5729,14 +5751,15 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
           if (k === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return false; pull(a); return true; }
           return false;
         },
-        devSay: function () { return C.say || ''; },
         dev: [{ text: '맞는 자리로', on: function () { to.x = S.ex; to.y = S.ey; } }, { text: '숫자 맞추기', on: function (a) { S.dials = S.code.split('').map(Number); show(a); } }],
         frame: function (dt, now, a) {
           eye.x += (to.x - eye.x) * Math.min(1, dt * 9); eye.y += (to.y - eye.y) * Math.min(1, dt * 9);
+          if (Math.abs(to.x - eye.x) < 0.0006) eye.x = to.x; if (Math.abs(to.y - eye.y) < 0.0006) eye.y = to.y;
           const hit = Math.hypot(eye.x - S.ex, eye.y - S.ey) < 0.035;
           if (hit !== near) { near = hit; if (hit && a.won < 0) DP.sfx.pin(); }
-          if (open > 0) open = Math.min(1, open + dt / 1.2);
-          draw(a);
+          flash = Math.max(0, flash - dt * 1.2);
+          const key = [eye.x.toFixed(4), eye.y.toFixed(4), a.won >= 0 ? 1 : 0, flash.toFixed(2)].join('/');
+          if (key !== drawn) { drawn = key; draw(a); }
         }
       });
       if (!api) return;
@@ -5752,40 +5775,126 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       cv.addEventListener('pointermove', function (e) { if (api.won < 0 && !api.finished && !DP.paused) look(e); });
       cv.addEventListener('pointerdown', function (e) { if (api.won < 0 && !api.finished) { look(e); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } e.preventDefault(); } });
 
-      const line = function (x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
-      function draw(a) {
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
-        c.lineCap = 'round';
-        const won = a.won >= 0, ox = eye.x - S.ex, oy = eye.y - S.ey;
-        /* 방: 뒤로 물러나는 틀들. 눈을 옮기면 먼 틀일수록 덜 따라온다 */
-        let prev = null;
-        for (let j = 0; j < 6; j++) {
-          const z = 1 + j * 0.62, hw = 352 / z, hh = 268 / z, far = 1 - 1 / z;
-          const mx = W / 2 - eye.x * 150 * far, my = H / 2 - 10 - eye.y * 110 * far;
-          const q = [[mx - hw, my - hh], [mx + hw, my - hh], [mx + hw, my + hh], [mx - hw, my + hh]];
-          c.strokeStyle = 'rgba(157, 153, 140, ' + (0.5 - j * 0.07).toFixed(2) + ')'; c.lineWidth = 1.5;
-          q.forEach(function (p, i) { const n = q[(i + 1) % 4]; line(p[0], p[1], n[0], n[1]); if (prev) line(p[0], p[1], prev[i][0], prev[i][1]); });
-          /* 바닥의 가로줄 */
-          if (prev) for (let s = 1; s < 4; s++) { const k = s / 4; line(prev[3][0] + (q[3][0] - prev[3][0]) * k, prev[3][1] + (q[3][1] - prev[3][1]) * k, prev[2][0] + (q[2][0] - prev[2][0]) * k, prev[2][1] + (q[2][1] - prev[2][1]) * k); }
-          prev = q;
+      /* ── 그리기 ── */
+      const low = document.createElement('canvas'); low.width = LW; low.height = LH;
+      const lc = low.getContext('2d', { willReadFrequently: true }), base = lc.createImageData(LW, LH), bd = base.data;
+      const grain = new Float32Array(LW * LH);
+      for (let i = 0; i < grain.length; i++) grain[i] = Math.random() - 0.5;
+      /* 하늘, 먼 절벽, 바닥, 천장: 점마다 셈한다 */
+      const backdrop = function (cam) {
+        for (let sy = 0; sy < LH; sy++) {
+          const dy = sy - HY;
+          for (let sx = 0; sx < LW; sx++) {
+            let r = 0, g = 0, b = 0;
+            const i = (sy * LW + sx) * 4, dx = sx - HX;
+            /* 천장: 현관의 지붕(깊이 9 까지). 체크무늬 판에 초록 유리 들보 */
+            let roof = false;
+            if (dy < 0) {
+              const z = (CEIL - cam.y) * F / -dy, x = cam.x + dx * z / F;
+              if (z < 9 && Math.abs(x) < 7.2) {
+                roof = true;
+                const beam = Math.abs(x) > 5.4 || z > 8.2, k = Math.max(0.45, 1 - z / 16);
+                if (beam) { const w = 0.75 + 0.25 * Math.sin(x * 3 + z * 2); r = 40 * k * w; g = 150 * k * w; b = 110 * k * w; }
+                else { const t = (Math.floor(x * 2 + 100) + Math.floor(z * 2)) & 1; r = g = b = (t ? 232 : 26) * k; b += t ? 10 : 20; }
+              }
+            }
+            if (dy <= 0 && !roof) {
+              /* 하늘: 위는 짙고 수평선은 옅다. 가로로 길게 풀린 구름 */
+              const t = clamp(sy / HY, 0, 1), u = sx + cam.x * 7;
+              r = 46 + 130 * t * t; g = 60 + 130 * t * t; b = 176 + 70 * t;
+              const cl = clamp((n1(u * 0.014 + Math.floor(sy / 7) * 9.7) * n1(u * 0.004 + sy * 0.05) - 0.3) * 3.2, 0, 1) * (0.35 + 0.65 * t);
+              r += (255 - r) * cl; g += (255 - g) * cl; b += (255 - b) * cl;
+              /* 먼 절벽: 층층이 깎인 흰 바위, 위는 풀 */
+              const v = sx + cam.x * 4 + 2000, hgt = 10 + Math.floor((n1(v * 0.011) * 46 + n1(v * 0.05) * 16) / 6) * 6 + (v * 0.003 % 1 < 0.35 ? 0 : 14);
+              if (-dy < hgt) {
+                /* 세로로 갈라진 틈과 가로로 쌓인 층 */
+                const top = hgt + dy < 3, st = (Math.floor(v / 4) % 3 === 0 ? 0.72 : 1) * (Math.floor(-dy / 7) % 2 ? 0.86 : 1), sh = 0.78 + 0.22 * n1(v * 0.03);
+                if (top) { r = 70; g = 140; b = 70; } else { r = 226 * st * sh; g = 226 * st * sh; b = 240 * st * sh; }
+              }
+            } else if (dy > 0) {
+              /* 바닥: 수평선까지 깔린 체크무늬. 멀수록 하늘빛에 잠긴다 */
+              const z = cam.y * F / dy, x = cam.x + dx * z / F, t = (Math.floor(x + 1000) + Math.floor(z)) & 1, fog = clamp(z / 46, 0, 1);
+              const gl = 0.82 + 0.18 * Math.min(1, dy / 90);
+              r = (t ? 238 : 22) * gl; g = (t ? 238 : 20) * gl; b = (t ? 250 : 70) * gl;
+              r += (176 - r) * fog; g += (190 - g) * fog; b += (240 - b) * fog;
+            }
+            bd[i] = r; bd[i + 1] = g; bd[i + 2] = b; bd[i + 3] = 255;
+          }
         }
-        /* 조각들과 그것을 매단 줄 */
-        frags.forEach(function (f) {
-          const sx = -ox * 300 * f.d, sy = -oy * 230 * f.d, nearK = (1 - f.d) / 2;      /* 0 멀다 ~ 1 가깝다 */
-          const x0 = f.x0 + sx, y0 = f.y0 + sy, x1 = f.x1 + sx, y1 = f.y1 + sy;
-          c.strokeStyle = 'rgba(217, 212, 198, 0.16)'; c.lineWidth = 1; line((x0 + x1) / 2, (y0 + y1) / 2, (x0 + x1) / 2 + sx * 0.25, 0);
-          c.lineWidth = f.dust ? 4 + nearK * 3 : 8 + nearK * 5;
-          c.strokeStyle = '#1c1c21'; c.lineWidth += 4; line(x0, y0, x1, y1); c.lineWidth -= 4;
-          c.strokeStyle = won && !f.dust ? '#ffd23c' : 'rgba(232, 223, 200, ' + (f.dust ? 0.3 + nearK * 0.25 : 0.55 + nearK * 0.45).toFixed(2) + ')';
-          line(x0, y0, x1, y1);
-        });
-        /* 유리벽의 틀과 걸린 고리 */
-        c.strokeStyle = '#d9d4c6'; c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
-        c.fillStyle = '#ff3b55'; [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]].forEach(function (p) { c.fillRect(p[0] - 6, p[1] - 6, 12, 12); });
-        const lx = W / 2, ly = H - 34, lift = open * 16;
-        c.strokeStyle = won ? '#ffd23c' : '#d9d4c6'; c.lineWidth = 6; c.beginPath(); c.moveTo(lx - 20, ly); c.lineTo(lx - 20, ly - 22 - lift); c.arc(lx, ly - 22 - lift, 20, Math.PI, 0); c.lineTo(lx + 20, ly - (open > 0 ? 14 + lift : 0)); c.stroke();
-        c.fillStyle = '#050506'; c.fillRect(lx - 34, ly, 68, 26); c.strokeRect(lx - 34, ly, 68, 26);
+        lc.putImageData(base, 0, 0);
+      };
+      const proj = function (cam, x, y, z) { return { x: HX + (x - cam.x) * F / z, y: HY - (y - cam.y) * F / z, k: F / z }; };
+      const quad = function (pts, fill) { lc.fillStyle = fill; lc.beginPath(); pts.forEach(function (p, i) { if (i) lc.lineTo(p.x, p.y); else lc.moveTo(p.x, p.y); }); lc.closePath(); lc.fill(); };
+      const sphere = function (p, rad, hi, mid, dark) {
+        const g = lc.createRadialGradient(p.x - rad * 0.36, p.y - rad * 0.42, rad * 0.08, p.x, p.y, rad);
+        g.addColorStop(0, hi); g.addColorStop(0.3, mid); g.addColorStop(1, dark);
+        lc.fillStyle = g; lc.beginPath(); lc.arc(p.x, p.y, rad, 0, TAU); lc.fill();
+      };
+      const shadowOn = function (cam, x, z, w) {      /* 바닥에 떨어진 그림자 */
+        const p = proj(cam, x, 0, z); if (p.y <= HY) return;
+        lc.fillStyle = 'rgba(0, 0, 20, 0.34)'; lc.beginPath(); lc.ellipse(p.x, p.y, w * p.k, Math.max(1, w * p.k * 0.22 * Math.min(2.5, cam.y)), 0, 0, TAU); lc.fill();
+      };
+      const drawThing = function (cam, o, won) {
+        if (o.kind === 'ball') {
+          const p = proj(cam, o.x, o.y, o.z), rad = o.r * p.k;
+          shadowOn(cam, o.x, o.z, o.r * 0.9);
+          if (o.code) sphere(p, rad, '#ffffff', won ? '#ffd23c' : '#c4cae8', won ? '#6a4a00' : '#1a1a44');
+          else sphere(p, rad, '#ffffff', o.color, '#18102a');
+        } else if (o.kind === 'pillar') {
+          const a = proj(cam, o.x, CEIL, o.z), b = proj(cam, o.x, 0, o.z), w = 0.44 * a.k;
+          const g = lc.createLinearGradient(a.x - w, 0, a.x + w, 0);
+          g.addColorStop(0, '#3c3466'); g.addColorStop(0.3, '#b9b4dc'); g.addColorStop(0.55, '#8c86bc'); g.addColorStop(1, '#2a2450');
+          lc.fillStyle = g; lc.fillRect(a.x - w, a.y, w * 2, b.y - a.y);
+          /* 대리석의 결 */
+          lc.strokeStyle = 'rgba(40, 30, 90, 0.5)'; lc.lineWidth = Math.max(1, w * 0.07);
+          for (let n = 0; n < 5; n++) {
+            const y0 = a.y + (b.y - a.y) * (0.08 + 0.19 * n + hash(o.x * 3 + n) * 0.08), s = hash(o.x + n * 7) - 0.5;
+            lc.beginPath(); lc.moveTo(a.x - w, y0); lc.bezierCurveTo(a.x - w * 0.3, y0 + w * 2 * s, a.x + w * 0.3, y0 - w * 1.5 * s, a.x + w, y0 + w * 1.2 * s); lc.stroke();
+          }
+        } else if (o.kind === 'door') {
+          /* 벽 없이 혼자 서 있는 흰 문 */
+          const t = proj(cam, o.x, 2.3, o.z), b = proj(cam, o.x, 0, o.z), w = 0.55 * t.k;
+          shadowOn(cam, o.x, o.z, 0.7);
+          lc.fillStyle = '#d6d8e4'; lc.fillRect(t.x - w * 1.14, t.y - w * 0.14, w * 2.28, b.y - t.y + w * 0.14);
+          lc.fillStyle = '#ffffff'; lc.fillRect(t.x - w, t.y, w * 2, b.y - t.y);
+          lc.strokeStyle = '#a8acc4'; lc.lineWidth = 1; lc.strokeRect(t.x - w * 0.72, t.y + w * 0.3, w * 1.44, (b.y - t.y) * 0.4); lc.strokeRect(t.x - w * 0.72, t.y + (b.y - t.y) * 0.56, w * 1.44, (b.y - t.y) * 0.36);
+          lc.fillStyle = '#c8a020'; lc.beginPath(); lc.arc(t.x + w * 0.72, t.y + (b.y - t.y) * 0.52, Math.max(1.2, w * 0.1), 0, TAU); lc.fill();
+        } else if (o.kind === 'pyramid') {
+          const s = 0.95, ap = proj(cam, o.x, 1.5, o.z);
+          const cs = [[-s, -s], [s, -s], [s, s], [-s, s]].map(function (q) { const p = proj(cam, o.x + q[0], 0, o.z + q[1]); p.wz = o.z + q[1]; return p; });
+          const faces = [0, 1, 2, 3].map(function (n) { const a = cs[n], b = cs[(n + 1) % 4]; return { a: a, b: b, z: (a.wz + b.wz) / 2, n: n }; }).sort(function (p, q) { return q.z - p.z; });
+          const shade = ['#3a4aa8', '#2a3488', '#8aa0f0', '#5a70d0'];
+          faces.forEach(function (f) { quad([f.a, f.b, ap], shade[f.n]); });
+        } else if (o.kind === 'eye') {
+          const p = proj(cam, o.x, o.y, o.z), rad = o.r * p.k;
+          shadowOn(cam, o.x, o.z, o.r);
+          sphere(p, rad, '#ffffff', '#f0f0f8', '#7a7a9a');
+          /* 눈동자는 보는 사람을 따라온다 */
+          const ix = p.x + clamp((cam.x - o.x) / 4, -1, 1) * rad * 0.34, iy = p.y - clamp((cam.y - o.y) / 3, -1, 1) * rad * 0.3;
+          sphere({ x: ix, y: iy }, rad * 0.5, '#bfe6c0', '#3a8a5a', '#12301c');
+          lc.fillStyle = '#05050a'; lc.beginPath(); lc.arc(ix, iy, rad * 0.22, 0, TAU); lc.fill();
+          lc.fillStyle = '#ffffff'; lc.beginPath(); lc.arc(ix - rad * 0.14, iy - rad * 0.16, rad * 0.09, 0, TAU); lc.fill();
+        } else if (o.kind === 'cone') {
+          /* 천장에 거꾸로 매달린 초록 뿔 */
+          const t = proj(cam, o.x, CEIL - 0.1, o.z), tip = proj(cam, o.x, 2.7, o.z), w = 0.6 * t.k;
+          const g = lc.createLinearGradient(t.x - w, 0, t.x + w, 0); g.addColorStop(0, '#0e4a1e'); g.addColorStop(0.4, '#6ee070'); g.addColorStop(1, '#0a3014');
+          quad([{ x: t.x - w, y: t.y }, { x: t.x + w, y: t.y }, tip], g);
+        }
+      };
+      function draw(a) {
+        const cam = camOf(eye), won = a.won >= 0;
+        backdrop(cam);
+        things.slice().sort(function (p, q) { return q.z - p.z; }).forEach(function (o) { drawThing(cam, o, won); });
+        if (flash > 0) { lc.fillStyle = 'rgba(255, 255, 255, ' + (flash * 0.5).toFixed(3) + ')'; lc.fillRect(0, 0, LW, LH); }
+        /* 색을 여섯 단계로 줄인다(옛 256색 그림처럼 점으로 섞는다) */
+        const img = lc.getImageData(0, 0, LW, LH), d = img.data;
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const n = grain[p] * 0.9;
+          d[i] = clamp(Math.round(d[i] / 51 + n), 0, 5) * 51; d[i + 1] = clamp(Math.round(d[i + 1] / 51 + n), 0, 5) * 51; d[i + 2] = clamp(Math.round(d[i + 2] / 51 + n), 0, 5) * 51;
+        }
+        lc.putImageData(img, 0, 0);
+        c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+        c.drawImage(low, 0, 0, W, H);
       }
       DP.stageLive.lab = { S: S, eye: eye, to: to, pull: function () { pull(api); } };
     }
@@ -10157,13 +10266,13 @@ setup.DP.CLOCK = {
   ]
 };
 
-/* 2층의 시험(유리벽과 자물쇠, engine/35-lookout.js). 보는 자리를 옮겨 조각들이 숫자로 겹치는 곳을 찾고, 그 숫자로 자물쇠를 연다 */
+/* 2층의 시험(떠 있는 구슬들과 자물쇠, engine/35-lookout.js). 옛 3D 그림 같은 방에서 보는 자리를 옮겨 쇠구슬들이 숫자로 겹치는 곳을 찾고, 그 숫자로 자물쇠를 연다 */
 setup.DP.LOOK = {
   every: 30, miss: 2, sayHold: 3.2,
   ask: "심사 항목 2, 정체. 보이는 숫자로 자물쇠를 여십시오.",
   tip: "화면 위에서 움직이면 보는 자리가 바뀐다.",
   say: ["한 발만 옮기면 보이는 거였네.", "143년을 같은 자리에서만 봤다.", "자리를 바꾸니까 보인다."],
-  quit: "<p>유리벽에서 물러선다. 한참 뒤에 고리가 저절로 풀리고, 벽이 마지못해 밀린다.</p>"
+  quit: "<p>자물쇠에서 손을 뗀다. 한참 뒤에 고리가 저절로 풀리고, 문이 마지못해 열린다.</p>"
 };
 
 /* 4층의 거미(회복 장치, engine/30-maze.js). 2026-12-02 사용자: 처음 잡히면 멘탈이 깎이고 체력 한 칸 회복 후 층의 입구로, 두 번째는 수거되어 회복 후 사회로 배출.
@@ -10331,10 +10440,10 @@ setup.DP.POSE_LINES = {
 &lt;p&gt;한참 뒤에야 녹음기가 말한다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“무응답. 기록합니다.”&lt;/p&gt;
 &lt;&lt;fx hp -1 tick 4&gt;&gt;
-&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 2" tags="scene-012" position="900,150" size="100,100">&lt;p&gt;유리벽. 그 너머에 쇳조각들이 줄에 매달려 있다. 문에는 네 자리 자물쇠가 걸려 있다.&lt;/p&gt;
+&lt;&lt;/opt&gt;&gt;</tw-passagedata><tw-passagedata pid="16" name="시험 2" tags="scene-012" position="900,150" size="100,100">&lt;p&gt;체크무늬 바닥이 끝없이 깔린 방. 쇠구슬들이 허공에 떠 있다. 문에는 네 자리 자물쇠가 걸려 있다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 2, 정체. 보이는 숫자로 자물쇠를 여십시오.”&lt;/p&gt;
 &lt;&lt;lookout&gt;&gt;
-&lt;p&gt;철컥. 고리가 풀리고 유리벽이 옆으로 밀린다.&lt;/p&gt;
+&lt;p&gt;철컥. 고리가 풀린다. 구슬들이 한꺼번에 바닥으로 쏟아진다.&lt;/p&gt;
 &lt;&lt;/lookout&gt;&gt;</tw-passagedata><tw-passagedata pid="17" name="시험 2 예전 (거울 기둥, 2026-12-02 뺌)" tags="" position="25,275" size="100,100">&lt;p&gt;천장부터 바닥까지 거울로 된 기둥들이 천천히 돈다. 기둥마다 내가 비친다. 스무 살의 얼굴. 지금의 얼굴. 똑같다.&lt;/p&gt;
 &lt;p class=&quot;pa&quot;&gt;“심사 항목 2, 정체. 영원히 산다면, 오늘의 당신은 몇 번째 당신입니까?”&lt;/p&gt;
 &lt;p&gt;늙지 않는 얼굴은 어제와 오늘을 구별해 주지 않는다. 그게 견딜 수 없어진 사람들이 이 항목으로 통과했다.&lt;/p&gt;
