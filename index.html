@@ -1568,7 +1568,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* 3층 인형: 맞힌 뒤의 혼잣말(자막) */
 .pp-say { position: absolute; left: 0; right: 0; bottom: 22%; margin: 0; padding: 0 16px; text-align: center; font-size: clamp(17px, 3.4vw, 26px); line-height: 1.4; color: #fff;
   text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; animation: dp-in 0.5s steps(5); pointer-events: none; }
-.pp.ok .pp-word { visibility: hidden; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp.said .pp-word { visibility: hidden; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -4535,9 +4535,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
    무대에는 그 낱말의 모양이 테두리로 그려져 있다(새의 날개와 꽁지, 별의 다섯 꼭짓점, 망토, 공룡의 꼬리와 가시).
    탈처럼 생긴 테두리라서, 팔다리가 들어갈 자리가 정답의 자세와 겹친다. 인형을 그 안에 맞춰 세우고 잠깐 버티면 줄이 끊어지고,
    그 낱말에 딸린 혼잣말(say)이 자막으로 뜬 뒤 문이 열린다. 낱말과 자세는 `글 · 미로` 의 DP.PUPPET 에 있다.
-   줄은 다섯, 기계 손의 손가락과 같다(화면의 왼쪽부터): 왼팔, 왼다리, 머리, 오른다리, 오른팔.
+   줄은 다섯, 기계 손의 손가락과 같다(화면의 왼쪽부터): 왼다리, 왼팔, 머리, 오른팔, 오른다리.
      · 카메라: 손을 비추면 기계 손이 내 손을 따라 한다(MediaPipe 손 인식. 영상은 화면에 보이지 않고 기기 밖으로 나가지 않는다).
-         바깥의 두 손가락(엄지, 새끼) = 두 팔, 그 안쪽 두 손가락(검지, 약지) = 두 다리, 가운뎃손가락 = 머리.
+         가운뎃손가락 = 머리, 검지와 약지 = 두 팔, 엄지와 새끼 = 두 다리(2026-12-02 사용자가 해 보고 정한 짝).
+         한쪽 팔만 드는 낱말(mirror: true)은 비춘 손의 검지 쪽 팔이 테두리의 든 팔이 되도록 테두리를 뒤집는다.
          펴면 당겨 올라가고 접으면 늘어진다. 손을 기울이면 인형이 기운다.
      · 끌기: 카메라가 없거나 쓰기 싫으면 손가락 끝(또는 인형의 손·무릎·머리)을 잡고 위아래로 끈다. 머리는 옆으로 끌면 몸이 기운다.
    한 번에 한 낱말. 들어올 때마다 바뀐다. 시간이 every 초 지날 때마다 멘탈이 1 깎이고, 줄을 놓으면(포기) 체력과 멘탈이 깎이고 지나간다. */
@@ -4551,7 +4552,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, (p.z || 0) - (q.z || 0));
   const HAND = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-  const KEYS = ['a0', 'l0', 'head', 'l1', 'a1'];      /* 기계 손의 손가락, 화면의 왼쪽부터 */
+  const KEYS = ['l0', 'a0', 'head', 'a1', 'l1'];      /* 기계 손의 손가락, 화면의 왼쪽부터 */
 
   /* ── 손 → 줄 ── world: 손의 21점(미터, 손의 방향과 상관없는 좌표), image: 화면에서의 21점(0~1), aspect: 영상의 가로/세로
      손가락이 펴진 정도 = 손끝이 손목에서 얼마나 먼가(손가락 뿌리까지의 거리에 견주어). 엄지는 새끼 뿌리에서 얼마나 먼가로 잰다.
@@ -4562,12 +4563,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     const index = ext(5, 8), middle = ext(9, 12), ring = ext(13, 16), pinky = ext(17, 20);
     const thumbLeft = image ? image[5].x > image[17].x : true;
     const lean = image ? clamp(Math.atan2(-(image[9].x - image[0].x) * (aspect || 1.33), -(image[9].y - image[0].y)), -0.6, 0.6) * 0.5 : 0;
-    return thumbLeft ? { a0: thumb, l0: index, head: middle, l1: ring, a1: pinky, lean: lean } : { a0: pinky, l0: ring, head: middle, l1: index, a1: thumb, lean: lean };
+    return thumbLeft ? { l0: thumb, a0: index, head: middle, a1: ring, l1: pinky, lean: lean, thumbLeft: true } : { l0: pinky, a0: ring, head: middle, a1: index, l1: thumb, lean: lean, thumbLeft: false };
   }
-  /* ── 자세가 낱말에 맞는가 ── need: { head | armLo | armHi | legLo | legHi: [아래, 위] }.
-     팔과 다리는 높은 쪽(Hi)과 낮은 쪽(Lo)으로 본다(왼쪽 오른쪽은 가리지 않는다) */
+  /* ── 자세가 낱말에 맞는가 ── need: { head | a0 | a1 | l0 | l1 | armLo | armHi | legLo | legHi: [아래, 위] }.
+     a0·l0 는 화면의 왼쪽 팔다리, a1·l1 은 오른쪽. armLo·armHi(legLo·legHi)는 둘 중 낮은 쪽과 높은 쪽(왼쪽 오른쪽을 가리지 않을 때) */
   function judge(word, v) {
-    const dims = { head: v.head, armLo: Math.min(v.a0, v.a1), armHi: Math.max(v.a0, v.a1), legLo: Math.min(v.l0, v.l1), legHi: Math.max(v.l0, v.l1) };
+    const dims = { head: v.head, a0: v.a0, a1: v.a1, l0: v.l0, l1: v.l1, armLo: Math.min(v.a0, v.a1), armHi: Math.max(v.a0, v.a1), legLo: Math.min(v.l0, v.l1), legHi: Math.max(v.l0, v.l1) };
     let ok = true, sum = 0, n = 0;
     Object.keys(word.need || {}).forEach(function (k) {
       const r = word.need[k], d = Math.max(0, r[0] - dims[k], dims[k] - r[1]);
@@ -4700,9 +4701,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const cv = $o.find('.pp-cv')[0], c = cv.getContext('2d'), video = $o.find('video')[0], $st = $o.find('.pp-st'), $note = $o.find('.pp-note');
       const W = 720, H = 800, PIVOT = { x: 360, y: 150 };
       const v = { head: 0.15, a0: 0, a1: 0, l0: 0, l1: 0, lean: 0 }, tv = { head: 0.15, a0: 0, a1: 0, l0: 0, l1: 0, lean: 0 };
-      const want = Object.assign({ head: 0.9, a0: 0, a1: 0, l0: 0, l1: 0, lean: 0 }, word.pose);
+      const want0 = Object.assign({ head: 0.9, a0: 0, a1: 0, l0: 0, l1: 0, lean: 0 }, word.pose);
+      /* 좌우를 뒤집은 것: 한쪽 팔만 드는 낱말에서, 비춘 손의 검지 쪽 팔이 든 팔이 되게 할 때 쓴다 */
+      const flip = function (p) { return { head: p.head, a0: p.a1, a1: p.a0, l0: p.l1, l1: p.l0, lean: -(p.lean || 0) }; };
+      let mirrored = false, want = want0;
       const cam = { state: '', stream: null, model: null, lastT: -1, lastAt: 0, hand: null, seen: 0 };
-      let alive = true, last = performance.now(), held = 0, clock = 0, sinceTax = 0, fall = -1, after = 0, drag = null, creak = 0, finished = false;
+      let alive = true, last = performance.now(), held = 0, clock = 0, sinceTax = 0, fall = -1, after = 0, drag = null, creak = 0, finished = false, won = -1, said = false;
       const note = function (t) { $note.text(t || ''); };
       note(C.tip || '');
 
@@ -4714,7 +4718,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       $(window).on('resize.dppuppet', fit);
 
       /* ── 기계 손과 인형의 자리 ── 손가락 끝은 줄이 당겨질수록 올라가며 안으로 말린다 */
-      const REST = { a0: [184, 150], l0: [282, 198], head: [360, 214], l1: [438, 198], a1: [536, 150] };
+      const REST = { l0: [184, 150], a0: [282, 198], head: [360, 214], a1: [438, 198], l1: [536, 150] };
       const tips = function () {
         const o = {};
         KEYS.forEach(function (k) { const r = REST[k], t = v[k]; o[k] = { x: r[0] + (360 - r[0]) * 0.12 * t, y: r[1] - 56 * t }; });
@@ -4754,7 +4758,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         P.legs.forEach(function (l) { c.beginPath(); c.arc(l.k.x, l.k.y, 4, 0, 7); c.fill(); });
       };
       /* 기계 손: 손등이 보이는 손이 손가락을 아래로 늘어뜨리고 있다. 손목은 화면 위로 이어진다 */
-      const BASE = { a0: [296, 96], l0: [326, 112], head: [360, 118], l1: [394, 112], a1: [424, 96] };
+      const BASE = { l0: [296, 96], a0: [326, 112], head: [360, 118], a1: [394, 112], l1: [424, 96] };
       const drawMachine = function (tp) {
         c.lineCap = 'round'; c.lineJoin = 'round';
         /* 손목 */
@@ -4826,12 +4830,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         drawPuppet(P, [['#6f6a5c', 5], ['#e8dfc8', 0]], true);
         if (fall < 0) {
           c.font = '18px NeoDunggeunmo, Galmuri11, monospace';
-          label('LA ' + v.a0.toFixed(2), tp.a0.x - 98, tp.a0.y + 6); label('RA ' + v.a1.toFixed(2), tp.a1.x + 16, tp.a1.y + 6);
-          label('LL ' + v.l0.toFixed(2), tp.l0.x - 92, tp.l0.y + 26); label('RL ' + v.l1.toFixed(2), tp.l1.x + 14, tp.l1.y + 26);
+          label('LL ' + v.l0.toFixed(2), tp.l0.x - 98, tp.l0.y + 6); label('RL ' + v.l1.toFixed(2), tp.l1.x + 16, tp.l1.y + 6);
+          label('LA ' + v.a0.toFixed(2), tp.a0.x - 92, tp.a0.y + 26); label('RA ' + v.a1.toFixed(2), tp.a1.x + 14, tp.a1.y + 26);
           label('HD ' + v.head.toFixed(2), tp.head.x + 14, tp.head.y + 40);
           /* 버티는 동안 차오르는 고리 */
           if (held > 0) {
-            const k = Math.min(1, held / (C.hold || 1));
+            const k = Math.min(1, held / (C.hold || 2));
             c.strokeStyle = '#ffd23c'; c.lineWidth = 5; c.beginPath(); c.arc(P.head.x, P.head.y, 40, -Math.PI / 2, -Math.PI / 2 + k * 2 * Math.PI); c.stroke();
           }
         }
@@ -4874,13 +4878,16 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         try { res = cam.model.detectForVideo(video, now); } catch (e) { return; }
         if (!res || !res.landmarks || !res.landmarks[0]) return;
         cam.hand = res.landmarks[0]; cam.seen = now;
-        Object.assign(tv, fingers(res.worldLandmarks && res.worldLandmarks[0] ? res.worldLandmarks[0] : res.landmarks[0], res.landmarks[0], (video.videoWidth || 4) / (video.videoHeight || 3)));
+        const f = fingers(res.worldLandmarks && res.worldLandmarks[0] ? res.worldLandmarks[0] : res.landmarks[0], res.landmarks[0], (video.videoWidth || 4) / (video.videoHeight || 3));
+        tv.head = f.head; tv.a0 = f.a0; tv.a1 = f.a1; tv.l0 = f.l0; tv.l1 = f.l1; tv.lean = f.lean;
+        /* 한쪽 팔만 드는 낱말: 검지 쪽 팔(엄지가 왼쪽이면 왼팔)이 테두리의 든 팔이 되게 한다. 테두리는 본디 오른팔을 들고 있다 */
+        if (word.mirror && won < 0 && mirrored !== f.thumbLeft) { mirrored = f.thumbLeft; want = mirrored ? flip(want0) : want0; held = 0; }
       };
 
       /* ── 끌어서 조종 ── 가까운 손가락 끝이나 인형의 마디를 잡고 위로 끌면 당겨진다. 머리는 옆으로 끌면 몸이 기운다 */
       const toCanvas = function (e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H }; };
       cv.addEventListener('pointerdown', function (e) {
-        if (finished || fall >= 0) return;
+        if (finished || won >= 0) return;
         const p = toCanvas(e), tp = tips(), P = place(v, -1);
         const grabs = [['head', tp.head], ['head', P.top], ['head', P.head], ['a0', tp.a0], ['a0', P.arms[0].w], ['a1', tp.a1], ['a1', P.arms[1].w],
           ['l0', tp.l0], ['l0', P.legs[0].k], ['l0', P.legs[0].a], ['l1', tp.l1], ['l1', P.legs[1].k], ['l1', P.legs[1].a]];
@@ -4925,21 +4932,24 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         let moved = 0;
         ['head', 'a0', 'a1', 'l0', 'l1', 'lean'].forEach(function (k) { const d = (tv[k] - v[k]) * Math.min(1, dt * 11); v[k] += d; moved += Math.abs(d); });
         creak += moved; if (creak > 0.22) { creak = 0; DP.sfx.type(); }
-        if (fall >= 0) {
-          /* 줄이 끊어져 인형이 떨어지고, 혼잣말이 잠깐 머문 뒤 닫힌다 */
-          if (fall < 1) fall = Math.min(1, fall + dt / 0.95); else after += dt;
-          if (after >= (C.sayHold || 2) && !finished) { finished = true; close(); done(); return; }
+        if (won >= 0) {
+          /* 맞았다: 테두리가 노랗게 빛난 채 잠깐 멈췄다가, 줄이 끊어져 인형이 떨어지고, 다 떨어진 조금 뒤에 혼잣말이 뜬다 */
+          won += dt;
+          if (fall < 0) { if (won >= (C.winPause || 0.8)) { fall = 0; DP.sfx.drop(); } }
+          else if (fall < 1) fall = Math.min(1, fall + dt / 1.3);
+          else {
+            after += dt;
+            if (!said && after >= (C.sayDelay || 0.7)) { said = true; $o.addClass('said'); if (word.say) $('<p class="pp-say"></p>').text(word.say).appendTo($o); }
+            if (after >= (C.sayDelay || 0.7) + (C.sayHold || 3) && !finished) { finished = true; close(); done(); return; }
+          }
         } else if (!finished) {
-          const j = judge(word, v);
-          if (j.ok) { if (held === 0) DP.sfx.pin(); held += dt; } else held = 0;
+          const j = judge(word, mirrored ? flip(v) : v);
+          /* 모양이 맞은 동안 고리가 천천히 찬다. 잠깐 벗어나면 바로 비지 않고 조금씩 빠진다 */
+          if (j.ok) { if (held === 0) DP.sfx.pin(); held += dt; } else held = Math.max(0, held - dt * 1.5);
           sinceTax += dt;
           if (sinceTax >= (C.every || 30)) { sinceTax = 0; if (!pay('mp', -1)) return; }
           status(j.score);
-          if (held >= (C.hold || 1)) {
-            fall = 0; DP.sfx.heal(); setTimeout(function () { DP.sfx.drop(); }, 180);
-            $o.addClass('ok'); note('');
-            if (word.say) $('<p class="pp-say"></p>').text(word.say).appendTo($o);
-          }
+          if (held >= (C.hold || 2)) { won = 0; DP.sfx.heal(); $o.addClass('ok'); note(''); }
         }
         draw();
         requestAnimationFrame(frame);
@@ -4947,7 +4957,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
       $o.on('click', '.pp-cam', function () { DP.sfx.pick(); if (cam.state === 'on') { stopCam(); $o.removeClass('cam'); $(this).text('손으로 조종한다 (카메라)'); note(C.tip || ''); } else startCam(); });
       $o.on('click', '.pp-quit', function () {
-        if (finished || fall >= 0) return;
+        if (finished || won >= 0) return;
         finished = true; DP.sfx.pick();
         M.fx('hp', -1); M.fx('mp', -1);
         const $flow = $w.closest('.dp-flow');
@@ -4957,7 +4967,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         $flow.trigger('dp:after');
       });
       /* 시험해 볼 때 쓰는 손잡이 */
-      DP.puppetLab.live = { word: word, tv: tv, v: v, cam: cam, want: want };
+      DP.puppetLab.live = { word: word, tv: tv, v: v, cam: cam, want: want0 };
       setTimeout(fit, 0);
       requestAnimationFrame(frame);
     }
@@ -9206,22 +9216,24 @@ setup.DP.CHORUS = {
    줄은 다섯(0 늘어짐 ~ 1 끝까지 당김): head 머리, a0·a1 두 팔, l0·l1 두 다리.
    words: t 화면에 뜨는 낱말, pose 테두리로 보여 주는 정답의 모양(lean 은 몸의 기울기),
           need 통과하는 범위 [아래, 위] (armHi·legHi 는 둘 중 높은 쪽, armLo·legLo 는 낮은 쪽. 왼쪽 오른쪽은 가리지 않는다).
+          a0·l0 는 화면의 왼쪽 팔다리, a1·l1 은 오른쪽이다. mirror: true 면 손을 비췄을 때 검지 쪽 팔이 든 팔이 되도록 테두리를 뒤집는다.
+   hold: 모양이 맞은 채 버틸 초(고리가 차는 시간), winPause: 맞힌 뒤 줄이 끊어지기까지, sayDelay: 인형이 다 떨어진 뒤 혼잣말이 뜨기까지, sayHold: 혼잣말이 머무는 초.
    every: 이 초마다 멘탈 −1.
-   카메라로 조종할 때: 바깥의 두 손가락(엄지, 새끼) = 두 팔, 검지·약지 = 두 다리, 가운뎃손가락 = 머리.
-   새 = 엄지와 새끼를 편다, 슈퍼맨 = 엄지만 편다, 별 = 다섯 손가락을 다 편다, 공룡 = 가운데 세 손가락(검지·중지·약지)을 편다 */
+   카메라로 조종할 때: 가운뎃손가락 = 머리, 검지·약지 = 두 팔, 엄지·새끼 = 두 다리.
+   새 = 검지와 약지(가운데 세 손가락을 펴도 된다), 슈퍼맨 = 검지 하나, 별 = 다섯 손가락을 다 편다, 공룡 = 엄지와 새끼 */
 setup.DP.PUPPET = {
-  hold: 1, every: 30, sayHold: 2.2,
+  hold: 2.2, winPause: 0.8, sayDelay: 0.7, sayHold: 3.2, every: 30,
   ask: "심사 항목 3, 상실. 단어에 맞게 인형을 움직이십시오.",
   tip: "기계 손가락의 끝이나 인형의 손·무릎·머리를 잡고 끈다.",
   camTip: "손바닥을 카메라에 보인다. 기계 손이 내 손을 따라 한다.",
   quit: "<p>인형이 축 늘어진다. 기계 손이 줄을 거두어 올라가고, 문이 마지못해 열린다.</p>",
   words: [
     { id: "bird", t: "새", say: "맞아. 어릴 땐 날고 싶었었지.",
-      pose: { head: 0.9, a0: 0.95, a1: 0.95, l0: 0.05, l1: 0.05 }, need: { armLo: [0.65, 1], legHi: [0, 0.4] } },
+      pose: { head: 0.9, a0: 0.95, a1: 0.95, l0: 0.05, l1: 0.05 }, need: { armLo: [0.55, 1], legHi: [0, 0.4] } },
     { id: "hero", t: "슈퍼맨", say: "맞아. 어릴 땐 누군가를 구하고 싶었었지.",
-      pose: { head: 0.9, a0: 0.05, a1: 0.95, l0: 0.05, l1: 0.05, lean: 0.1 }, need: { armHi: [0.65, 1], armLo: [0, 0.35], legHi: [0, 0.4] } },
+      pose: { head: 0.9, a0: 0.05, a1: 0.95, l0: 0.05, l1: 0.05, lean: 0.1 }, mirror: true, need: { a1: [0.65, 1], a0: [0, 0.35], legHi: [0, 0.4] } },
     { id: "star", t: "별", say: "맞아. 어릴 땐 빛나고 싶었었지.",
-      pose: { head: 0.9, a0: 0.8, a1: 0.8, l0: 0.9, l1: 0.9 }, need: { armLo: [0.65, 1], legLo: [0.55, 1] } },
+      pose: { head: 0.9, a0: 0.8, a1: 0.8, l0: 0.9, l1: 0.9 }, need: { armLo: [0.55, 1], legLo: [0.55, 1] } },
     { id: "dino", t: "공룡", say: "맞아. 어릴 땐 크고 강해지고 싶었었지.",
       pose: { head: 0.9, a0: 0.2, a1: 0.2, l0: 0.85, l1: 0.85, lean: 0.14 }, need: { legLo: [0.55, 1], armHi: [0, 0.5] } }
   ]
