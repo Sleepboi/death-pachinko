@@ -4532,7 +4532,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 /* ═══ 데스 파친코 엔진 33 · 줄에 매달린 인형 (3층의 시험) ═══
    <<puppet>>맞힌 뒤의 글<</puppet>>
    화면 가득 검은 무대. 위에는 다섯 손가락의 기계 손, 그 손가락 끝마다 줄, 아래에는 줄에 매달린 인형, 맨 아래에 낱말 하나(> 새).
-   무대에는 정답의 모양이 테두리로 그려져 있다. 인형을 그 테두리에 맞춰 세우고 잠깐 버티면 줄이 끊어지고,
+   무대에는 그 낱말의 모양이 테두리로 그려져 있다(새의 날개와 꽁지, 별의 다섯 꼭짓점, 망토, 공룡의 꼬리와 가시).
+   탈처럼 생긴 테두리라서, 팔다리가 들어갈 자리가 정답의 자세와 겹친다. 인형을 그 안에 맞춰 세우고 잠깐 버티면 줄이 끊어지고,
    그 낱말에 딸린 혼잣말(say)이 자막으로 뜬 뒤 문이 열린다. 낱말과 자세는 `글 · 미로` 의 DP.PUPPET 에 있다.
    줄은 다섯, 기계 손의 손가락과 같다(화면의 왼쪽부터): 왼팔, 왼다리, 머리, 오른다리, 오른팔.
      · 카메라: 손을 비추면 기계 손이 내 손을 따라 한다(MediaPipe 손 인식. 영상은 화면에 보이지 않고 기기 밖으로 나가지 않는다).
@@ -4595,6 +4596,72 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       B.legs.push({ h: Hp, k: K, a: A, f: { x: A.x + s * 15, y: A.y + 5 } });
     });
     return B;
+  }
+
+  /* ── 낱말 모양의 테두리(탈) ── P: 정답 자세로 세운 인형의 마디들. 돌려주는 것: 겹쳐 칠해 한 덩어리의 윤곽이 되는 도형들(shapes)과 안쪽의 가는 선(lines).
+     도형: { limb: [점…], w: 굵기 } | { poly: [점…], w: 테두리로 더 부풀릴 굵기 } | { circle: [x, y, 반지름] }
+     몸통과 팔다리를 조금 넉넉하게 감싼 모양에, 낱말마다의 장식(날개, 꼭짓점, 망토, 꼬리 …)을 덧붙인다 */
+  function costume(P, id) {
+    const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), len = (a) => Math.hypot(a.x, a.y) || 1;
+    const hipC = { x: (P.legs[0].h.x + P.legs[1].h.x) / 2, y: (P.legs[0].h.y + P.legs[1].h.y) / 2 };
+    const d0 = sub(hipC, P.neck), dl = len(d0), D = { x: d0.x / dl, y: d0.y / dl }, Rv = { x: D.y, y: -D.x };      /* 몸의 아래쪽과 오른쪽 */
+    const at = (b, x, y) => ({ x: b.x + Rv.x * x + D.x * y, y: b.y + Rv.y * x + D.y * y });
+    const ext = (a, b, n) => { const d = sub(b, a), l = len(d); return { x: b.x + d.x / l * n, y: b.y + d.y / l * n }; };      /* a 에서 b 를 지나 n 만큼 더 */
+    const S = [], L = [], head = P.head;
+    P.legs.forEach(function (l) { S.push({ limb: [l.h, l.k, l.a], w: 30 }); S.push({ limb: [l.a, l.f], w: 24 }); });
+    S.push({ poly: [P.arms[0].s, P.arms[1].s, P.legs[1].h, P.legs[0].h], w: 42 });
+    P.arms.forEach(function (a) { S.push({ limb: [a.s, a.e, a.w], w: 26 }); });
+    S.push({ circle: [head.x, head.y, 32] });
+    if (id === 'bird') {
+      P.arms.forEach(function (a, i) {
+        const s = i ? 1 : -1, tip = ext(a.s, a.w, 50);
+        S.push({ poly: [at(a.s, s * -4, -16), tip, at(a.s, s * 168, -70), at(a.s, s * 132, -38), at(a.s, s * 160, -10), at(a.s, s * 116, 10),
+          at(a.s, s * 128, 44), at(a.s, s * 82, 42), at(a.s, s * 78, 78), at(a.s, s * 12, 62)], w: 0 });
+        L.push([at(a.s, s * 20, 20), at(a.s, s * 132, -38)]); L.push([at(a.s, s * 20, 36), at(a.s, s * 116, 10)]); L.push([at(a.s, s * 18, 50), at(a.s, s * 82, 42)]);
+      });
+      S.push({ poly: [at(head, 22, -8), at(head, 58, 6), at(head, 22, 14)], w: 0 });                                             /* 부리 */
+      S.push({ poly: [at(head, -14, -24), at(head, -10, -54), at(head, 0, -30), at(head, 10, -52), at(head, 16, -24)], w: 0 });       /* 볏 */
+      S.push({ poly: [at(hipC, -28, 20), at(hipC, -58, 132), at(hipC, -26, 110), at(hipC, 0, 150), at(hipC, 26, 110), at(hipC, 58, 132), at(hipC, 28, 20)], w: 0 });   /* 꽁지 */
+      L.push([at(hipC, -12, 40), at(hipC, -26, 110)]); L.push([at(hipC, 12, 40), at(hipC, 26, 110)]);
+    } else if (id === 'star') {
+      const C = at(P.neck, 0, 62);
+      const outer = [at(head, 0, -94), ext(P.arms[1].s, P.arms[1].w, 44), ext(P.legs[1].k, P.legs[1].a, 52), ext(P.legs[0].k, P.legs[0].a, 52), ext(P.arms[0].s, P.arms[0].w, 44)];
+      const pts = [];
+      outer.forEach(function (o, i) {
+        const n = outer[(i + 1) % 5], mid = { x: (o.x + n.x) / 2, y: (o.y + n.y) / 2 }, d = sub(mid, C), l = len(d), r = i === 2 ? 96 : 84;
+        pts.push(o); pts.push({ x: C.x + d.x / l * r, y: C.y + d.y / l * r });
+      });
+      S.push({ poly: pts, w: 0 });
+    } else if (id === 'hero') {
+      const up = P.arms[1].w.y < P.arms[0].w.y ? 1 : 0, c = up ? -1 : 1;      /* 든 팔의 반대쪽으로 망토가 날린다 */
+      S.push({ poly: [at(P.arms[0].s, -8, -12), at(P.arms[1].s, 8, -12), at(hipC, -c * 58, 30), at(hipC, -c * 74, 150), at(hipC, -c * 30, 178), at(hipC, c * 8, 152), at(hipC, c * 52, 190),
+        at(hipC, c * 98, 160), at(hipC, c * 142, 196), at(hipC, c * 122, 60), at(hipC, c * 70, -40)], w: 0 });
+      const fist = ext(P.arms[up].e, P.arms[up].w, 10);
+      S.push({ circle: [fist.x, fist.y, 20] });                                                                                 /* 쥔 주먹 */
+      const ch = at(P.neck, 0, 44); L.push([at(ch, 0, -22), at(ch, 24, 0), at(ch, 0, 26), at(ch, -24, 0), at(ch, 0, -22)]);         /* 가슴의 마름모 */
+      L.push([at(hipC, c * 74, 20), at(hipC, c * 98, 160)]); L.push([at(hipC, c * 30, 40), at(hipC, c * 52, 190)]);
+    } else if (id === 'dino') {
+      const c = -1;                                                           /* 꼬리는 화면의 왼쪽으로 */
+      S.push({ poly: [at(hipC, -c * 16, -14), at(hipC, c * 96, 20), at(hipC, c * 170, 70), at(hipC, c * 232, 142), at(hipC, c * 150, 126), at(hipC, c * 70, 92), at(hipC, c * 6, 52)], w: 0 });
+      [[c * 52, 6, c * 78, -34, c * 96, 22], [c * 118, 36, c * 150, 2, c * 160, 62], [c * 178, 82, c * 212, 58, c * 214, 120]].forEach(function (t) {
+        S.push({ poly: [at(hipC, t[0], t[1]), at(hipC, t[2], t[3]), at(hipC, t[4], t[5])], w: 0 });
+      });
+      S.push({ circle: [head.x, head.y, 38] });
+      S.push({ poly: [at(head, 6, -16), at(head, 70, -2), at(head, 74, 20), at(head, 10, 30)], w: 0 });                              /* 주둥이 */
+      L.push([at(head, 30, 12), at(head, 38, 22), at(head, 46, 12), at(head, 54, 22), at(head, 62, 12)]);                          /* 이빨 */
+      [[-22, -30, -14, -62, 0, -36], [0, -36, 12, -60, 22, -28]].forEach(function (t) { S.push({ poly: [at(head, t[0], t[1]), at(head, t[2], t[3]), at(head, t[4], t[5])], w: 0 }); });
+      [[c * 44, 4, c * 82, -8, c * 50, 34], [c * 46, 44, c * 84, 46, c * 44, 78]].forEach(function (t) { S.push({ poly: [at(P.neck, t[0], t[1]), at(P.neck, t[2], t[3]), at(P.neck, t[4], t[5])], w: 0 }); });
+      P.arms.forEach(function (a) {
+        const tip = ext(a.e, a.w, 30), n = sub(a.w, a.e), l = len(n), px = -n.y / l * 12, py = n.x / l * 12;
+        S.push({ poly: [{ x: a.w.x + px, y: a.w.y + py }, tip, { x: a.w.x - px, y: a.w.y - py }], w: 8 });                         /* 앞발톱 */
+      });
+      P.legs.forEach(function (l, i) {
+        const s = i ? 1 : -1;
+        S.push({ limb: [l.h, l.k, l.a], w: 46 });
+        S.push({ poly: [at(l.a, -s * 16, -10), at(l.a, s * 50, 6), at(l.a, s * 52, 24), at(l.a, -s * 16, 24)], w: 8 });           /* 큰 발 */
+      });
+    }
+    return { shapes: S, lines: L };
   }
 
   Macro.add('puppet', {
@@ -4708,6 +4775,23 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         c.fillStyle = '#ffd23c'; c.fillRect(22, -52, 20, 18);
         c.restore();
       };
+      /* 테두리를 그린다: 도형들을 색으로 조금 부풀려 칠하고, 그 위에 제 크기로 어둡게 덮으면 한 덩어리의 윤곽선만 남는다 */
+      const drawCostume = function (P, color) {
+        const K = costume(P, word.shape || word.id);
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        [[color, 7], ['#0a0a0e', 0]].forEach(function (pass) {
+          c.strokeStyle = pass[0]; c.fillStyle = pass[0];
+          K.shapes.forEach(function (sh) {
+            if (sh.limb) { c.lineWidth = sh.w + pass[1]; line(sh.limb); }
+            else if (sh.circle) { c.beginPath(); c.arc(sh.circle[0], sh.circle[1], sh.circle[2] + pass[1] / 2, 0, 7); c.fill(); }
+            else {
+              c.beginPath(); sh.poly.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.closePath();
+              c.fill(); if (sh.w + pass[1] > 0) { c.lineWidth = sh.w + pass[1]; c.stroke(); }
+            }
+          });
+        });
+        c.save(); c.globalAlpha = 0.55; c.strokeStyle = color; c.lineWidth = 2; K.lines.forEach(function (l) { line(l); }); c.restore();
+      };
       const label = function (t, x, y, color) { c.fillStyle = color || 'rgba(217, 212, 198, 0.72)'; c.fillText(t, x, y); };
       const drawHand = function () {
         const bx = 568, by = 632, bw = 140, bh = 150;
@@ -4729,7 +4813,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
         const tp = tips(), P = place(v, fall);
         /* 정답의 테두리: 맞춰 넣을 자리 */
-        if (fall < 0) drawPuppet(place(want, -1), [[held > 0 ? '#ffd23c' : 'rgba(255, 70, 96, 0.85)', 7], ['#050506', 1]], false);
+        if (fall < 0) drawCostume(place(want, -1), held > 0 ? '#ffd23c' : '#e8425c');
         /* 줄 */
         c.strokeStyle = 'rgba(217, 212, 198, 0.62)'; c.lineWidth = 1.5;
         if (fall < 0) {
@@ -4878,7 +4962,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       requestAnimationFrame(frame);
     }
   });
-  DP.puppetLab = { fingers: fingers, judge: judge, bones: bones, VISION: VISION, MODEL: MODEL, live: null };
+  DP.puppetLab = { fingers: fingers, judge: judge, bones: bones, costume: costume, VISION: VISION, MODEL: MODEL, live: null };
 })();
 
 /* ───── engine/40-scenes.js ───── */
