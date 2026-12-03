@@ -2253,9 +2253,10 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
        들어온 곳 → 한 칸 내려가면 핀(벽)에 막혀 왼쪽·오른쪽으로 갈린다 → 두 갈래가 나란히 내려간다 → 맨 아랫줄 가운데의 시험 방에서 만난다.
      파친코 구슬이 핀에 맞아 좌우로 갈리며 떨어지는 모양이다. 늘 아래로 내려가고, 꺾는 곳이 적다.
      2층부터는 한쪽 갈래에 튤립(옆으로 난 막다른 칸), 다른 쪽 갈래에 만남이 놓인다 */
-  /* hallway: true 인 층은 '긴 복도'로 짓는다(2026-12-03, 4층): 너비 두 칸의 복도가 곧게 내려가고, 가로벽(arches 개)이 복도를 토막으로 나눈다.
-     가로벽마다 (걸어가는 사람이 볼 때) 왼쪽 칸은 Y, 오른쪽 칸은 N 이라고 쓰인 아치(지나갈 수 있는 칸)다. 마지막 토막에 시험 방(책상)이 길목을 막고 있다.
-     처음에는 세 칸 너비였는데 너무 넓어서 거미가 날아오는 것처럼 보였다(사용자). 두 칸이면 거미가 양쪽 벽을 짚고 온다 */
+  /* hallway: true 인 층은 '긴 복도'로 짓는다(2026-12-03, 4층). 한 칸 너비의 길 둘(Y 쪽, N 쪽)이 벽 하나를 사이에 두고 나란히 곧게 내려간다.
+     토막의 끝마다 두 길을 잇는 가로길(갈림길)이 있고, 그 바로 아래에 아치가 선다: 걸어가는 사람이 볼 때 왼쪽 길의 아치는 Y, 오른쪽 길의 아치는 N.
+     어느 아치로 지나갈지를 가로길에서 고른다. 아치(arches 개)를 다 지나면 가운데에 책상(시험 방)이 길목을 막고 있다.
+     처음에는 세 칸, 다음에는 두 칸 너비의 한 복도였는데 넓어서 거미가 날아오는 것처럼 보였다(사용자). 한 칸이면 거미가 길을 꽉 채운다 */
   DP.FLOORS = [
     { cols: 3, rows: 2 },                 /* 1층: 2026-12-03 갈림길 시험을 접고 처음의 작은 미로로 되돌렸다(fork: true 를 주면 다시 갈림길) */
     { cols: 5, rows: 2 },
@@ -2349,16 +2350,23 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     /* 4-c. 긴 복도 층을 판다 */
     floors.forEach(function (fl) {
       if (!fl.hallway) return;
-      const x0 = mid - 1, x1 = mid, top = fl.y0 + 1, bottom = fl.y1 - 1, n = bottom - top + 1;
+      const x0 = mid - 1, x1 = mid + 1, top = fl.y0 + 1, bottom = fl.y1 - 1, n = bottom - top + 1;
       const dig = function (xa, ya, xb, yb) { for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) for (let y = Math.min(ya, yb); y <= Math.max(ya, yb); y++) put(x, y, '.'); };
       const ex = fl.entries.map((e) => e.x).concat([x0, x1]), gx = fl.gates.map((g) => g.x).concat([x0, x1]);
-      dig(Math.min.apply(null, ex), top, Math.max.apply(null, ex), top);                /* 들어온 곳들에서 복도로 모이는 윗줄 */
-      dig(x0, top, x1, bottom);                                                           /* 복도 */
+      dig(Math.min.apply(null, ex), top, Math.max.apply(null, ex), top);                /* 들어온 곳들에서 두 길로 모이는 윗줄 */
+      dig(x0, top, x0, bottom - 3); dig(x1, top, x1, bottom - 3);                        /* 나란한 두 길 */
+      const a = Math.floor((n - 4) / fl.archN), arches = [], junctions = [top];
+      for (let k = 1; k <= fl.archN; k++) {
+        const y = top + a * k - 1;
+        put(x1, y, 'Y'); put(x0, y, 'N');                                                 /* 아래로 걸을 때 왼손 쪽이 x 가 큰 쪽이다 */
+        put(mid, y - 1, '.');                                                             /* 아치 바로 앞의 가로길 */
+        arches.push(y); junctions.push(y - 1);
+      }
+      put(mid, bottom - 3, '.'); junctions.push(bottom - 3);                               /* 마지막 가로길 → 가운데의 책상 → 맨 아랫줄 */
+      const ty = bottom - 2; put(mid, ty, '.'); put(mid, bottom - 1, '.');
       dig(Math.min.apply(null, gx), bottom, Math.max.apply(null, gx), bottom);          /* 셔터 밑까지 이어지는 맨 아랫줄 */
-      const a = Math.floor((n - 4) / fl.archN), arches = [];
-      for (let k = 1; k <= fl.archN; k++) { const y = top + a * k - 1; put(x1, y, 'Y'); put(x0, y, 'N'); arches.push(y); }      /* 아래로 걸을 때 왼손 쪽이 x 가 큰 쪽이다 */
-      const ty = bottom - 2; put(x0, ty, 'B');                                            /* 책상이 놓일 길목 */
-      fl.hallway = { x0: x0, x1: x1, cx: x0 + 1, top: top, bottom: bottom, arches: arches, test: ty, tx: x1 };
+      junctions.push(bottom);
+      fl.hallway = { x0: x0, x1: x1, mid: mid, top: top, bottom: bottom, arches: arches, junctions: junctions, test: ty, tx: mid };
     });
 
     /* 5. 맨 아래. 큰 방이면 서쪽 벽에 배출구, 동쪽 벽에 데스 홀, 한가운데에 설명패. 아니면 예전처럼 아래 벽 가운데에 데스 홀, 양옆에 배출구 */
@@ -2815,7 +2823,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     arrow: { size: 0.6, at: 'ceil', glow: true }, drone: { size: 0.6, at: 'ceil' }, pins: { size: 0.8, at: 'floor' },
     scrawl: { size: 0.7, at: 'mid' }, placard: { size: 0.66, at: 'floor' },
     /* 거미: 크기와 높이는 30-maze.js 가 그때그때 넘긴다(벽과 천장을 타고 다닌다) */
-    spider: { size: 2.3, at: 'mid', lift: 0.4, glow: true }, archy: { size: 2, at: 'floor' }, archn: { size: 2, at: 'floor' },
+    spider: { size: 2, at: 'mid', lift: 0.5, glow: true }, archr: { size: 2, at: 'floor' }, archy: { size: 2, at: 'floor' }, archn: { size: 2, at: 'floor' },
     /* 7층의 눈: 사람 키보다 크고, 공중에 떠 있고, 어둠 속에서도 제 밝기로 보인다. lift 는 떠오른 높이(칸의 높이에 대한 비) */
     seraph: { size: 0.84, at: 'mid', lift: 0.14, glow: true }
   };
@@ -3434,6 +3442,12 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       for (let x = 0; x < CW; x++) { const ti = (ty * TV + Math.min(TM, (x * k) | 0)) * 3, o = (y * N + X0 + x) * 4; d0[o] = src[ti]; d0[o + 1] = src[ti + 1]; d0[o + 2] = src[ti + 2]; d0[o + 3] = 255; }
     }
     c.putImageData(img, 0, 0);
+    /* 글자가 없는 것(archr)은 아치의 속살이다: 벽 무늬 대신 돌로 채운다. 여러 장을 앞뒤로 겹쳐 세우면 벽의 두께가 된다 */
+    if (!letter) {
+      c.fillStyle = '#7d776c'; c.fillRect(X0, 0, CW, N);
+      c.strokeStyle = 'rgba(40, 34, 40, 0.5)'; c.lineWidth = 1;
+      for (let y = 10; y < N; y += 18) { c.beginPath(); c.moveTo(X0, y); c.lineTo(X0 + CW, y); c.stroke(); }
+    }
     const arch = function (grow) { c.beginPath(); c.moveTo(62 - grow, N + 4); c.lineTo(62 - grow, 122); c.arc(96, 122, 34 + grow, Math.PI, 0); c.lineTo(130 + grow, N + 4); c.closePath(); };
     arch(10); c.fillStyle = '#120e16'; c.fill();
     arch(8); c.fillStyle = '#d6cfc0'; c.fill();
@@ -3442,16 +3456,18 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     for (let y = 138; y < N; y += 18) { c.beginPath(); c.moveTo(54, y); c.lineTo(62, y); c.moveTo(130, y); c.lineTo(138, y); c.stroke(); }
     arch(1); c.fillStyle = '#120e16'; c.fill();
     c.globalCompositeOperation = 'destination-out'; arch(-1); c.fill(); c.globalCompositeOperation = 'source-over';      /* 아치의 안을 뚫는다 */
-    c.fillStyle = '#120e16'; c.fillRect(66, 12, 60, 64);
-    c.fillStyle = '#ffe01a'; c.fillRect(69, 15, 54, 58);
-    c.fillStyle = '#120e16'; c.fillRect(73, 19, 46, 50);
-    c.fillStyle = '#ffe01a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 44px "Arial Black", "Helvetica Neue", sans-serif'; c.fillText(letter, 96, 46);
+    if (letter) {
+      c.fillStyle = '#120e16'; c.fillRect(66, 12, 60, 64);
+      c.fillStyle = '#ffe01a'; c.fillRect(69, 15, 54, 58);
+      c.fillStyle = '#120e16'; c.fillRect(73, 19, 46, 50);
+      c.fillStyle = '#ffe01a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 44px "Arial Black", "Helvetica Neue", sans-serif'; c.fillText(letter, 96, 46);
+    }
     const d = c.getImageData(0, 0, N, N).data, set = [];
     for (let s2 = 0; s2 < 8; s2++) {
       const m0 = Math.pow(1 - s2 / 8, 1.35), t = new Uint32Array(N * N);
       for (let i = 0; i < N * N; i++) {
         if (d[i * 4 + 3] < 128) continue;
-        const x = i % N, y = (i - x) / N, m = x >= 66 && x < 126 && y >= 12 && y < 76 ? Math.max(m0, 0.9) : m0;      /* 글자판은 어둠 속에서도 보인다 */
+        const x = i % N, y = (i - x) / N, m = letter && x >= 66 && x < 126 && y >= 12 && y < 76 ? Math.max(m0, 0.9) : m0 * (letter ? 1 : 0.8);      /* 글자판은 어둠 속에서도 보인다 */
         t[i] = ((255 << 24) | ((d[i * 4 + 2] * m) << 16) | ((d[i * 4 + 1] * m) << 8) | (d[i * 4] * m)) >>> 0;
       }
       set.push(t);
@@ -3459,58 +3475,58 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     set.n = N;
     return set;
   }
-  DP.spriteOverride.archy = archSet('Y'); DP.spriteOverride.archn = archSet('N');
+  DP.spriteOverride.archy = archSet('Y'); DP.spriteOverride.archn = archSet('N'); DP.spriteOverride.archr = archSet('');
 
-  /* ── 4층의 거미(회복 장치) ── 복도를 꽉 채우는 큰 기계 거미를 그때그때 그린다(128×128. 그림의 너비가 2.3칸이다).
-     몸은 복도 한가운데의 사람 머리 위에 떠 있고, 다리 여덟이 양쪽 벽(한가운데에서 한 칸, 그림에서는 55점)을 짚는다. 머리는 아래(보는 사람 쪽)를 향한다.
-     gait: 다리의 걸음새 0~3(두 무리가 번갈아 벽에서 떨어졌다가 다시 짚는다), roll: 몸이 기운 각도(조금 흔들린다),
+  /* ── 4층의 거미(회복 장치) ── 한 칸 너비, 두 칸 높이의 길을 꽉 채우는 기계 거미를 그때그때 그린다(128×128 = 두 칸 × 두 칸).
+     그림의 아래 끝이 바닥, 위 끝이 천장이고, 벽은 가운데에서 반 칸(32점)이다. 몸은 사람 머리 위에 떠 있고, 다리 여덟이 양쪽 벽을 위아래로 짚는다.
+     머리는 아래(보는 사람 쪽)를 향한다. gait: 다리의 걸음새 0~3(두 무리가 번갈아 벽에서 떨어졌다가 다시 짚는다), roll: 몸이 기운 각도(조금 흔들린다),
      dim: 밝기(0~1, 멀수록 어둡다. 눈과 십자는 제 빛으로 보인다), lid: 눈을 감았는가 */
   const spCache = {}; let spCount = 0, spCv = null;
   DP.spiderTex = function (gait, roll, dim, lid) {
     const rb = Math.round(roll * 25), db = Math.max(1, Math.min(4, Math.round(dim * 4))), key = gait + '/' + rb + '/' + db + '/' + (lid ? 1 : 0);
     if (spCache[key]) return spCache[key];
     if (spCount > 140) { Object.keys(spCache).forEach(function (k) { delete spCache[k]; }); spCount = 0; }
-    const N = 128, WALL = 55;
+    const N = 128, WALL = 31;
     if (!spCv) { spCv = document.createElement('canvas'); spCv.width = N; spCv.height = N; }
     const c = spCv.getContext('2d', { willReadFrequently: true });
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, N, N);
     c.translate(64, 64);
     c.lineCap = 'round'; c.lineJoin = 'round';
-    /* 다리 여덟: 엉덩이 → 무릎 → 벽을 짚은 발. 발은 벽에 붙어 있고(몸이 흔들려도 그대로), 걸음을 옮길 때만 벽에서 떨어진다 */
-    const FOOT = [-37, -13, 21, 50], HIP = [[9, -3], [11, 3], [11, 10], [8, 16]], KNEE = [[30, -44], [37, -27], [39, -5], [36, 11]];
+    /* 다리 여덟: 엉덩이 → 무릎 → 벽을 짚은 발. 위의 둘은 천장 쪽 벽을, 아래의 둘은 바닥 쪽 벽을 짚는다. 발은 벽에 붙어 있고, 걸음을 옮길 때만 떨어진다 */
+    const FOOT = [-55, -34, 22, 50], HIP = [[8, -17], [9, -12], [9, -6], [7, -1]], KNEE = [[21, -46], [26, -24], [27, 4], [23, 27]];
     const sn = Math.sin(rb / 25), cs = Math.cos(rb / 25), turn = function (x, y) { return [x * cs - y * sn, x * sn + y * cs]; };
     [-1, 1].forEach(function (s) {
       FOOT.forEach(function (fy0, i) {
-        const grp = (i + (s > 0 ? 0 : 1)) % 2, up = grp ? gait === 1 : gait === 3, slide = grp ? [-6, 0, 6, 6][gait] : [6, 6, -6, 0][gait];
-        const fx = s * (up ? WALL - 13 : WALL), fy = fy0 + slide - (up ? 6 : 0);
-        const h = turn(s * HIP[i][0], HIP[i][1]), k = turn(s * KNEE[i][0], KNEE[i][1] - (up ? 7 : 0));
-        c.strokeStyle = '#0c0d11'; c.lineWidth = 6.5; c.beginPath(); c.moveTo(h[0], h[1]); c.lineTo(k[0], k[1]); c.lineTo(fx, fy); c.stroke();
-        c.strokeStyle = '#5b606e'; c.lineWidth = 2; c.beginPath(); c.moveTo(h[0], h[1] - 1); c.lineTo(k[0], k[1] - 1.5); c.lineTo(fx, fy - 1); c.stroke();
-        c.fillStyle = '#c8ccd6'; c.fillRect(k[0] - 3, k[1] - 3, 6, 6);                                   /* 무릎의 마디 */
-        if (up) { c.fillStyle = '#0c0d11'; c.beginPath(); c.moveTo(fx, fy - 4); c.lineTo(fx + s * 8, fy + 1); c.lineTo(fx, fy + 4); c.fill(); }      /* 뗀 발의 발톱 */
-        else { c.fillStyle = '#0c0d11'; c.fillRect(s > 0 ? fx - 2 : fx - 3, fy - 7, 5, 14); c.fillStyle = '#c8ccd6'; c.fillRect(s > 0 ? fx + 1 : fx - 3, fy - 5, 2, 10); }      /* 벽을 짚은 발판 */
+        const grp = (i + (s > 0 ? 0 : 1)) % 2, up = grp ? gait === 1 : gait === 3, slide = grp ? [-5, 0, 5, 5][gait] : [5, 5, -5, 0][gait];
+        const fx = s * (up ? WALL - 9 : WALL), fy = fy0 + slide - (up ? 5 : 0);
+        const h = turn(s * HIP[i][0], HIP[i][1]), k = turn(s * KNEE[i][0], KNEE[i][1] - (up ? 5 : 0));
+        c.strokeStyle = '#0c0d11'; c.lineWidth = 5.5; c.beginPath(); c.moveTo(h[0], h[1]); c.lineTo(k[0], k[1]); c.lineTo(fx, fy); c.stroke();
+        c.strokeStyle = '#5b606e'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(h[0], h[1] - 1); c.lineTo(k[0], k[1] - 1.2); c.lineTo(fx, fy - 1); c.stroke();
+        c.fillStyle = '#c8ccd6'; c.fillRect(k[0] - 2.5, k[1] - 2.5, 5, 5);                                   /* 무릎의 마디 */
+        if (up) { c.fillStyle = '#0c0d11'; c.beginPath(); c.moveTo(fx, fy - 3); c.lineTo(fx + s * 6, fy + 1); c.lineTo(fx, fy + 3); c.fill(); }      /* 뗀 발의 발톱 */
+        else { c.fillStyle = '#0c0d11'; c.fillRect(s > 0 ? fx - 2 : fx - 2, fy - 6, 4, 12); c.fillStyle = '#c8ccd6'; c.fillRect(s > 0 ? fx : fx - 1, fy - 4, 1.5, 8); }      /* 벽을 짚은 발판 */
       });
     });
     /* 배(흰 통), 가슴, 머리, 주삿바늘 */
     c.rotate(rb / 25);
-    const g = c.createRadialGradient(-6, -24, 2, 0, -16, 24);
+    const g = c.createRadialGradient(-5, -36, 2, 0, -30, 20);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#d9d6cc'); g.addColorStop(1, '#77756e');
-    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, -16, 19, 22, 0, 0, 7); c.fill();
-    c.fillStyle = g; c.beginPath(); c.ellipse(0, -16, 17, 20, 0, 0, 7); c.fill();
-    c.fillStyle = '#0c0d11'; c.beginPath(); c.arc(0, 6, 13, 0, 7); c.fill();
-    c.fillStyle = '#2c2f38'; c.beginPath(); c.arc(0, 6, 11, 0, 7); c.fill();
-    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, 20, 12, 10.5, 0, 0, 7); c.fill();
-    c.fillStyle = '#1b1d24'; c.beginPath(); c.ellipse(0, 20, 10, 8.5, 0, 0, 7); c.fill();
-    c.strokeStyle = '#d6dce8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4, 27); c.lineTo(-2, 42); c.moveTo(4, 27); c.lineTo(2, 42); c.stroke();
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, -30, 16, 19, 0, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -30, 14, 17, 0, 0, 7); c.fill();
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.arc(0, -9, 11.5, 0, 7); c.fill();
+    c.fillStyle = '#2c2f38'; c.beginPath(); c.arc(0, -9, 9.5, 0, 7); c.fill();
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, 4, 11.5, 10, 0, 0, 7); c.fill();
+    c.fillStyle = '#1b1d24'; c.beginPath(); c.ellipse(0, 4, 9.5, 8, 0, 0, 7); c.fill();
+    c.strokeStyle = '#d6dce8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4, 11); c.lineTo(-2, 26); c.moveTo(4, 11); c.lineTo(2, 26); c.stroke();
     /* 멀수록 어둡다 */
     c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(4, 2, 8, ' + ((1 - db / 4) * 0.85).toFixed(2) + ')'; c.fillRect(-90, -90, 180, 180); c.globalCompositeOperation = 'source-over';
     /* 제 빛으로 보이는 것: 배의 초록 십자, 붉은 눈들 */
-    c.fillStyle = '#35f08c'; c.fillRect(-3.5, -28, 7, 24); c.fillRect(-12, -19.5, 24, 7);
-    if (lid) { c.strokeStyle = '#7a1420'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, 22); c.lineTo(6, 22); c.stroke(); }
+    c.fillStyle = '#35f08c'; c.fillRect(-3, -41, 6, 22); c.fillRect(-10.5, -33, 21, 6);
+    if (lid) { c.strokeStyle = '#7a1420'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, 6); c.lineTo(6, 6); c.stroke(); }
     else {
-      c.fillStyle = '#ff2038'; c.beginPath(); c.arc(0, 22, 5.2, 0, 7); c.fill();
-      [[-7, 16.5, 2.2], [7, 16.5, 2.2], [-4.5, 28, 1.7], [4.5, 28, 1.7]].forEach(function (e) { c.beginPath(); c.arc(e[0], e[1], e[2], 0, 7); c.fill(); });
-      c.fillStyle = '#ffe1e1'; c.beginPath(); c.arc(-1.2, 20.8, 1.9, 0, 7); c.fill();
+      c.fillStyle = '#ff2038'; c.beginPath(); c.arc(0, 6, 5, 0, 7); c.fill();
+      [[-6.5, 0.5, 2.1], [6.5, 0.5, 2.1], [-4.5, 12, 1.6], [4.5, 12, 1.6]].forEach(function (e) { c.beginPath(); c.arc(e[0], e[1], e[2], 0, 7); c.fill(); });
+      c.fillStyle = '#ffe1e1'; c.beginPath(); c.arc(-1.2, 4.8, 1.8, 0, 7); c.fill();
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
     const d = c.getImageData(0, 0, N, N).data, t = new Uint32Array(N * N);
@@ -3781,27 +3797,38 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     }
   }
   /* ── 4층: 긴 복도와 거미(회복 장치) ── 값과 글은 `글 · 미로` 의 DP.SPIDER, DP.HALLWAY.
-     복도(10-board.js 의 hallway)는 두 칸 너비로 곧게 내려가고, 아치 벽 다섯이 길을 막는다. 토막마다 방송이 질문 하나를 하고,
-     왼쪽 아치(Y)나 오른쪽 아치(N)로 지나가면 그것이 대답이다. 마지막 토막의 책상에서 백 년의 답을 쓴다(시험 4).
-     거미는 걸음이 아니라 시간으로 온다: 이 층에서 첫 걸음을 떼고 head 초 뒤, 복도의 맨 위 벽 너머에서 나타나 일 초에 speed 칸씩 내려온다.
+     복도(10-board.js 의 hallway)는 한 칸 너비의 길 둘이 나란히 내려가는 것이고, 토막의 끝마다 두 길을 잇는 가로길과 아치가 있다.
+     토막마다 방송이 질문 하나를 하고, 왼쪽 길의 아치(Y)나 오른쪽 길의 아치(N)로 지나가면 그것이 대답이다. 마지막 토막의 책상에서 백 년의 답을 쓴다(시험 4).
+     거미는 걸음이 아니라 시간으로 온다: 이 층에서 첫 걸음을 떼고 head 초 뒤, 복도의 맨 위 벽 너머에서 나타나 일 초에 speed 칸씩 온다(내가 있는 길로 건너온다).
      복도를 꽉 채운 몸이 양쪽 벽을 짚고 스멀스멀 다가오고, 다리는 gait 초마다 차착차착 걸음새를 바꾼다.
      reach 칸 안으로 들어오면 잡힌다. 처음 잡히면 멘탈이 깎이고 체력이 한 칸 돌아오고 복도의 처음으로 되돌려진다.
      두 번째는 수거되어 회복된 뒤 사회로 배출된다(엔딩 1). 답을 내면 거미는 그 자리에 멈춰 내려다본다 */
   const SPC = () => DP.SPIDER || {};
   const spiderFloor = () => (SPC().floor === undefined ? 3 : SPC().floor);
-  const hallOf = function () { const fl = run && run.floors[run.floor]; return fl && fl.hallway && typeof fl.hallway === 'object' && fl.hallway.cx !== undefined ? fl.hallway : null; };
+  const hallOf = function () { const fl = run && run.floors[run.floor]; return fl && fl.hallway && typeof fl.hallway === 'object' && Array.isArray(fl.hallway.junctions) ? fl.hallway : null; };
   let chasing = false, spOn = false, spLast = 0, corrCache = null;
   function spiderInit() {
     const keep = run.spider ? run.spider.caught : 0;
-    run.spider = { f: run.floor, on: false, started: false, done: false, t: 0, y: 0, gait: 0, acc: 0, caught: keep, tick0: run.tick };
+    run.spider = { f: run.floor, on: false, started: false, done: false, t: 0, x: 0, y: 0, gait: 0, acc: 0, caught: keep, tick0: run.tick };
   }
-  /* 거미가 지금 있는 곳: 복도 한가운데, 사람 머리 위. 양쪽 벽을 짚고 내려온다(그림의 너비 2.3칸에서 벽은 가운데로부터 한 칸). 몸이 조금 흔들린다 */
+  /* 거미가 지금 있는 곳: 길의 한가운데, 사람 머리 위. 한 칸 너비, 두 칸 높이의 길을 꽉 채우고 양쪽 벽을 짚는다. 몸이 조금 흔들린다 */
   function spiderPose() {
     const s = run.spider, H = hallOf();
     if (!s || !s.on || !H) return null;
-    return { x: H.cx, y: s.y, lift: 0.65 + 0.025 * Math.sin(s.t * 5.1), roll: 0.06 * Math.sin(s.t * 2.3), size: 2.3 };
+    return { x: s.x, y: s.y, lift: 0.5 + 0.02 * Math.sin(s.t * 5.1), roll: 0.06 * Math.sin(s.t * 2.3), size: 2 };
   }
-  M.spiderDist = function () { const s = run.spider; if (!s || !s.on || !view) return -1; return Math.max(0, view.y - s.y); };
+  M.spiderDist = function () { const s = run.spider; if (!s || !s.on || !view) return -1; return Math.abs(view.y - s.y) + Math.abs(view.x - s.x); };
+  /* 거미의 한 걸음(d 칸): 같은 길에 있으면 곧장 다가온다. 다른 길에 있으면 가장 가까운 가로길까지 가서 그 길을 건너온다(벽은 넘지 못한다) */
+  function spiderMove(d) {
+    const s = run.spider, H = hallOf(), px = view.x, py = view.y;
+    const toward = function (v, to) { return Math.abs(to - v) <= d ? to : v + (to > v ? d : -d); };
+    if (Math.abs(s.x - px) < 0.3) { s.y = toward(s.y, py); return; }
+    const J = H.junctions.map(function (y) { return y + 0.5; });
+    const here = J.filter(function (jy) { return Math.abs(jy - s.y) < 0.02; })[0];
+    if (here !== undefined) { s.y = here; s.x = toward(s.x, px); return; }
+    const ahead = py >= s.y ? J.filter(function (jy) { return jy >= s.y; })[0] : J.filter(function (jy) { return jy <= s.y; }).slice(-1)[0];
+    s.y = toward(s.y, ahead !== undefined ? ahead : J.slice().sort(function (p, q) { return Math.abs(p - s.y) - Math.abs(q - s.y); })[0]);
+  }
   /* 복도 층의 화면: 벽이 두 칸 높이다(VHS 화면에서만). 아치는 안이 뚫린 그림을 그 칸에 세운다(sprites) */
   function corridorView() {
     const H = hallOf();
@@ -3851,7 +3878,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     lines = [];
     M.fx('mp', C.catchMp === undefined ? -1 : C.catchMp);
     M.fx('hp', C.catchHp === undefined ? 1 : C.catchHp);
-    run.x = H.tx; run.y = H.top; run.dir = 1;
+    run.x = H.mid; run.y = H.top; run.dir = 1;
     view.x = run.x + 0.5; view.y = run.y + 0.5; view.a = angleOf(1);
     run.path.push(run.y * run.w + run.x);
     spiderInit();
@@ -3867,17 +3894,17 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     if (live && !s.done) {
       /* 이 층에서 첫 걸음을 뗀 뒤부터 시간을 잰다 */
       if (run.tick !== s.tick0 || s.t > 0 || chasing) s.t += dt;
-      if (s.t >= (C.head === undefined ? 3 : C.head)) {
-        if (!s.started) { s.started = true; s.y = H.top - 1.5; }
-        if (view.y - s.y > 0.05) s.y += (C.speed || 0.42) * dt;
+      if (s.t >= (C.head === undefined ? 2 : C.head)) {
+        if (!s.started) { s.started = true; s.x = H.mid + 0.5; s.y = H.top - 1.5; }
+        spiderMove((C.speed || 0.6) * dt);
         if (!s.on && s.y >= H.top - 0.6) { s.on = true; if (C.appear) { say(C.appear); refresh(); } }
         s.acc += dt;
         if (s.acc >= (C.gait || 0.16)) {
           s.acc = 0; s.gait = (s.gait + 1) % 4;
-          const d = view.y - s.y;
+          const d = Math.hypot(view.x - s.x, view.y - s.y);
           if (s.on && s.gait % 2 && d < 10) { const v = 0.012 + 0.08 * (1 - Math.max(0, d) / 10); DP.audio.noise(0.025, v, 0, 3200); DP.audio.noise(0.02, v * 0.7, 0.05, 2400); }
         }
-        if (s.on && view.y - s.y < (C.reach || 0.8) && (!busy || mode === 'event')) { spiderCatch(); return; }
+        if (s.on && Math.hypot(view.x - s.x, view.y - s.y) < (C.reach || 0.8) && (!busy || mode === 'event')) { spiderCatch(); return; }
       }
     }
     if (mode === 'move' && !busy && s.started) { draw(); drawMap(); }
@@ -4071,7 +4098,12 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       if (c === 'T') t = 'term_' + (floorOf(y) + 1); else if (c === 't') t = 'termoff_' + (floorOf(y) + 1);
       else if (c === 'U') t = 'tulip'; else if (c === 'H') t = hv ? null : 'hole'; else if (c === 'O') t = hv ? null : 'outlet'; else if (c === 'P') t = hv ? seraph(x + 0.5, y + 0.5) : 'placard';
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
-      else if (c === 'Y' || c === 'N') out.push({ x: x + 0.5, y: y + 0.5, t: c === 'Y' ? 'archy' : 'archn', size: cvw ? 2 : 1 });
+      else if (c === 'Y' || c === 'N') {
+        /* 아치의 벽에는 두께가 있다: 글자판이 붙은 앞뒤 두 장 사이에 속살(archr)을 겹겹이 세운다. 안을 들여다보면 굴처럼 보인다 */
+        const face = c === 'Y' ? 'archy' : 'archn';
+        if (!cvw) out.push({ x: x + 0.5, y: y + 0.5, t: face, size: 1 });
+        else [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].forEach(function (o, i) { out.push({ x: x + 0.5, y: y + 0.5 + o, t: i === 0 || i === 6 ? face : 'archr', size: 2 }); });
+      }
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
     }
     const sp = spiderPose();
@@ -10617,10 +10649,11 @@ setup.DP.LOOK = {
 /* 4층의 거미(회복 장치, engine/30-maze.js). 2026-12-02 사용자: 처음 잡히면 멘탈이 깎이고 체력 한 칸 회복 후 층의 입구로, 두 번째는 수거되어 회복 후 사회로 배출.
    2026-12-03 사용자: 미로에서는 잡힐 수밖에 없다 → 4층을 긴 복도로. 거미는 벽을 타고, 한 칸씩이 아니라 스멀스멀, 다리는 차착차착. 크고, 위에서 내려다본다.
    (같은 날) 복도가 넓어 거미가 날아오는 것 같다 → 복도를 좁히고 거미가 벽을 짚고 오게. 더 빨리 출발. 질문은 다섯 개쯤, 복도는 더 길게.
+   (같은 날) 아직 넓다, 아치 벽이 종이처럼 얇다 → 길을 한 칸 너비로(두 길이 나란히), 아치에 두께. 첫 걸음 2초 뒤 출발, 속도를 더 올린다.
    floor: 나오는 층(0부터), head: 이 층에서 첫 걸음을 뗀 뒤 나타나기까지의 초, speed: 일 초에 내려오는 칸 수, reach: 이 칸 안으로 오면 잡힌다,
    gait: 다리가 걸음새를 바꾸는 초, catchMp·catchHp: 처음 잡혔을 때, meter: 답을 쓰는 동안의 거리 표시, appear: 나타날 때의 한 줄, caught: 잡혔을 때의 글 */
 setup.DP.SPIDER = {
-  floor: 3, head: 3, speed: 0.48, reach: 0.8, gait: 0.16, catchMp: -1, catchHp: 1,
+  floor: 3, head: 2, speed: 0.62, reach: 0.8, gait: 0.16, catchMp: -1, catchHp: 1,
   meter: "회복 장치",
   appear: "뒤에서 다리 여럿이 벽을 짚는다. 차착, 차착. 회복 장치다.",
   caught: ["다리 여덟 개가 위에서 나를 덮는다. 따끔하다. 다친 데가 아문다.", "눈을 뜨니 복도의 처음이다. 한 번 더 잡히면 수거된다."]
