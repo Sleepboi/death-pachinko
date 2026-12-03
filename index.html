@@ -2973,6 +2973,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       const cx = (w / 2) * (1 + tX / tY);
       let top = kind.at === 'floor' ? half + cell / 2 - size : kind.at === 'ceil' ? half - cell / 2 : half - size / 2;
       if (liftK) top -= cell * liftK;
+      if (v.ez) top += cell * (v.ez - 0.5);      /* 눈높이가 올라가면 물건들은 그만큼 아래로 보인다 */
       let sh = kind.glow ? 0 : shadeOf(tY);
       if (sh >= SH) sh = SH - 1;
       const t = set[sh];
@@ -3554,6 +3555,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     const dark = v.dark || 1;
     /* 큰 방(v.hall): 벽의 높이가 칸의 HC 배다. 데스 홀과 배출구의 칸은 벽으로 그리고, 그 자리에 큰 그림을 붙인다 */
     const hall = v.hall || null, HC = hall ? hall.h : 1, sideM = hall ? L.side : 200;
+    /* 눈높이(칸의 높이에 대한 비). 보통은 0.5. 거미에게 들어 올려질 때 높아진다(벽이 두 칸 높이인 곳에서만 쓴다) */
+    const ez = v.ez || 0.5;
     /* 반으로 나뉜 방: x 가 split 보다 작은 쪽은 검은 방의 무늬(L.dark)로 그린다 */
     const D = hall && hall.split != null && L.dark ? L.dark : null, split = D ? hall.split : 0;
     /* 바닥의 두 길(hall.path): 천사의 입에서는 금빛 물길이, 악마의 입에서는 붉은 미끄럼 길이 방 안으로 흘러나온다. 둘 다 제 빛으로 보인다 */
@@ -3584,7 +3587,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     /* 바닥과 천장 */
     const r0x = dirX - plX, r0y = dirY - plY, r1x = dirX + plX, r1y = dirY + plY;
     for (let y = Math.ceil(half); y < h; y++) {
-      const dist = ph / 2 / (y - half + 0.5), m = light(dist);
+      const dist = ph * ez / (y - half + 0.5), m = light(dist);
       const sx = dist * (r1x - r0x) / w, sy = dist * (r1y - r0y) / w;
       let fx = v.x + dist * r0x, fy = v.y + dist * r0y;
       let o = y * w * 4, o2 = (h - 1 - y) * w * 4;
@@ -3599,7 +3602,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     }
     /* 높은 천장: 눈높이(0.5)에서 천장(HC)까지의 거리로 따로 깐다 */
     if (HC > 1) for (let y = 0; y < half; y++) {
-      const dist = (HC - 0.5) * ph / Math.max(0.5, half - y - 0.5), m = light(dist);
+      const dist = (HC - ez) * ph / Math.max(0.5, half - y - 0.5), m = light(dist);
       const sx = dist * (r1x - r0x) / w, sy = dist * (r1y - r0y) / w;
       let fx = v.x + dist * r0x, fy = v.y + dist * r0y, o = y * w * 4;
       for (let x = 0; x < w; x++) {
@@ -3634,8 +3637,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       const W = D && (side === 0 ? mx + 0.5 : v.x + perp * rdx) < split ? D : L;
       const t = ch === 'G' ? W.shutter : ch === 'x' ? W.sealed : ch === '#' ? W.outer : W.wall;
       const m = (light(perp) * (side === 1 ? sideM : 256)) >> 8;
-      const lineH = ph / perp, step = TV / lineH, topF = half - lineH * (HC - 0.5);
-      let y0 = Math.floor(topF), y1 = Math.floor(half + lineH / 2), tp = 0;
+      const lineH = ph / perp, step = TV / lineH, topF = half - lineH * (HC - ez);
+      let y0 = Math.floor(topF), y1 = Math.floor(half + lineH * ez), tp = 0;
       if (y0 < 0) { tp = -y0 * step; y0 = 0; }
       if (y1 > h - 1) y1 = h - 1;
       const mu = hall ? hall.murals[my * v.w + mx] : null;
@@ -3826,7 +3829,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     if (s.lunge) {
       /* 덮친다: 0.12초 만에 눈앞(0.42칸)까지 튀어 와서, 붉은 눈이 화면 한가운데에 오도록 내려온다. 몸을 떤다 */
       const L = s.lunge, k = Math.min(1, L.t / 0.12), e = k * k, tx = view.x + Math.cos(view.a) * 0.42, ty = view.y + Math.sin(view.a) * 0.42;
-      return { x: L.x + (tx - L.x) * e, y: L.y + (ty - L.y) * e, lift: 0.5 - 0.4 * e + 0.02 * Math.sin(L.t * 70), roll: 0.22 * Math.sin(L.t * 46), size: 2 + 0.6 * e };
+      /* 나를 들어 올리는 동안에는 눈높이(view.z)를 따라 같이 올라와서, 눈이 계속 화면 한가운데에 있다 */
+      return { x: L.x + (tx - L.x) * e, y: L.y + (ty - L.y) * e, lift: 0.5 - 0.4 * e + ((view.z || 0.5) - 0.5) * 1.75 + 0.02 * Math.sin(L.t * 70), roll: 0.22 * Math.sin(L.t * 46), size: 2 + 0.6 * e };      /* 올라가는 동안 거미는 조금 더 위로 비켜서, 아래로 멀어지는 바닥이 보인다 */
     }
     return { x: s.x, y: s.y, lift: 0.5 + 0.02 * Math.sin(s.t * 5.1), roll: 0.06 * Math.sin(s.t * 2.3), size: 2 };
   }
@@ -3905,7 +3909,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     hallQuestion();
   }
   /* 잡혔다(미로에서도, 시험 도중에도 부른다). 먼저 덮치는 장면이 나온다: 등을 지고 있었으면 고개가 홱 돌아가고,
-     거미가 눈앞으로 튀어 와 붉은 눈이 화면을 채우고, 화면이 뭉개지며 꺼진다(lungeTick). 그 뒤에 결과(spiderCaught) */
+     거미가 눈앞으로 튀어 와 붉은 눈이 화면을 채우고, 나를 들어 올리고(눈높이가 올라간다), 화면이 뭉개지며 꺼진다(lungeTick). 그 뒤에 결과(spiderCaught) */
   function spiderCatch() {
     const s = run.spider;
     chasing = false;
@@ -3929,14 +3933,17 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     L.t += dt;
     view.a = L.a0 + L.da * Math.min(1, L.t / 0.1);
     s.acc += dt; if (s.acc >= 0.05) { s.acc = 0; s.gait = (s.gait + 1) % 4; }      /* 다리를 마구 휘젓는다 */
-    if (L.t > 0.6) { const f = Math.min(1, (L.t - 0.6) / 0.3); screenFx.fade = f * f; screenFx.mosaic = 1 + Math.floor(f * 30); }
-    if (L.t >= 0.95) { spiderCaught(); return; }
+    /* 붙잡혀 들어 올려진다: 눈높이가 0.5 에서 0.95 까지 스르륵 올라가고, 바닥이 멀어진다 */
+    const r = Math.max(0, Math.min(1, (L.t - 0.14) / 0.6));
+    view.z = 0.5 + 0.45 * r * r * (3 - 2 * r);
+    if (L.t > 0.8) { const f = Math.min(1, (L.t - 0.8) / 0.3); screenFx.fade = f * f; screenFx.mosaic = 1 + Math.floor(f * 30); }
+    if (L.t >= 1.15) { spiderCaught(); return; }
     draw();
   }
   /* 덮친 뒤: 처음이면 멘탈이 깎이고 체력이 한 칸 돌아오고 복도의 처음으로 되돌려진다. 두 번째는 수거된다(엔딩 1) */
   function spiderCaught() {
     const s = run.spider, C = SPC(), H = hallOf();
-    s.lunge = null; s.caught++;
+    s.lunge = null; s.caught++; view.z = 0.5;
     if (s.caught >= 2) { run.out = 'spider'; screenFx.mosaic = 1; screenFx.fade = 0; M.finish(); return; }
     lines = [];
     M.fx('mp', C.catchMp === undefined ? -1 : C.catchMp);
@@ -4196,7 +4203,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
   function draw() {
     if (!ray) return;
-    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView() || corridorView(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
+    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView() || corridorView(), ez: view.z || 0.5, dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
   }
   function tween(to, ms, done) {
     const from = { x: view.x, y: view.y, a: view.a };
@@ -10743,7 +10750,7 @@ setup.DP.LOOK = {
    floor: 나오는 층(0부터), head: 이 층에서 첫 걸음을 뗀 뒤 나타나기까지의 초, speed: 일 초에 내려오는 칸 수, reach: 이 칸 안으로 오면 잡힌다,
    gait: 다리가 걸음새를 바꾸는 초, catchMp·catchHp: 처음 잡혔을 때, meter: 답을 쓰는 동안의 거리 표시, appear: 나타날 때의 한 줄, caught: 잡혔을 때의 글 */
 setup.DP.SPIDER = {
-  floor: 3, head: 2, speed: 0.62, reach: 0.8, gait: 0.16, catchMp: -1, catchHp: 1,
+  floor: 3, head: 2, speed: 0.72, reach: 0.8, gait: 0.16, catchMp: -1, catchHp: 1,
   meter: "회복 장치",
   appear: "뒤에서 다리 여럿이 벽을 짚는다. 차착, 차착. 회복 장치다.",
   caught: ["다리 여덟 개가 위에서 나를 덮는다. 따끔하다. 다친 데가 아문다.", "눈을 뜨니 복도의 처음이다. 한 번 더 잡히면 수거된다."]
