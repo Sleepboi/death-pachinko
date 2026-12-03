@@ -3746,6 +3746,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   let run = null, ray = null, ui = null, busy = false, mode = 'move', evDone = null, view = null, lines = [];
 
   /* ── 새 판 ── */
+  /* 판의 짜임이 바뀔 때마다 올린다(층의 크기, 4층 복도의 모양 …). 새로 고침으로 이어 온 판이 예전 짜임이면 mount 가 판을 다시 짓는다(refit) */
+  M.RUN_V = 4;
   M.newRun = function (seed) {
     /* 주소 뒤에 ?seed=숫자 를 붙이면 같은 미로가 나온다(검증용) */
     const q = /[?&]seed=(\d+)/.exec(location.search);
@@ -3754,7 +3756,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     const b = DP.genBoard(seed, DP.ENCOUNTERS);
     try { sessionStorage.removeItem(SNAP); } catch (e) { /* 무시 */ }
     const R = {
-      seed: seed, w: b.w, h: b.h, d: b.d, floors: b.floors, ev: b.ev, mid: b.mid,
+      v: M.RUN_V, seed: seed, w: b.w, h: b.h, d: b.d, floors: b.floors, ev: b.ev, mid: b.mid,
       x: b.start.x, y: b.start.y, dir: 1,
       hp: M.MAX_HP, mp: M.MAX_MP, balls: M.START_BALLS,
       tick: 0, floor: 0, leadFloor: 0, remain: 50, rank: 1, npcs: [],
@@ -4480,6 +4482,22 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     setTimeout(function () { if (ui && mode === 'intro' && i === 0 && !closing) speak(0, steps.length > 1 ? auto(0) : null); }, 650);
   }
 
+  /* 예전 짜임의 판을 지금의 짜임으로 다시 짓는다: 같은 씨앗으로 판을 새로 만들고, 있던 층의 입구에 세운다. 체력·멘탈·구슬·답은 그대로다.
+     (2026-12-03: 업데이트 전에 시작한 판을 새로 고침으로 이어 오면 4층이 예전 모양으로 남아 거미도 질문도 나오지 않았다) */
+  function refit() {
+    const b = DP.genBoard(run.seed, DP.ENCOUNTERS), f = Math.max(0, Math.min(run.floor || 0, b.floors.length - 1));
+    run.w = b.w; run.h = b.h; run.d = b.d; run.floors = b.floors; run.ev = b.ev; run.mid = b.mid;
+    const en = f > 0 ? b.floors[f].entries[0] : b.start;
+    run.x = en.x; run.y = en.y; run.dir = 1; run.floor = f;
+    run.seen = new Array(b.w * b.h).fill(0); run.path = [en.y * b.w + en.x];
+    for (let i = 0; i < f; i++) { const fl = b.floors[i]; if (fl.test) run.d[fl.test.y * b.w + fl.test.x] = 't'; fl.gates.forEach(function (g) { run.d[g.y * b.w + g.x] = 'x'; }); }
+    /* 다른 참가자들도 있던 층의 입구로 옮긴다 */
+    (run.npcs || []).forEach(function (n) { const nf = Math.max(0, Math.min(n.f || 0, b.floors.length - 1)), es = b.floors[nf].entries, e = nf > 0 && es.length ? es[n.id % es.length] : b.start; n.f = nf; n.x = e.x; n.y = e.y; });
+    run.spider = null; run.hall = []; delete run.hallAsked; if (run.ans) delete run.ans.tomorrow;
+    run.v = M.RUN_V;
+    try { sessionStorage.removeItem(SNAP); } catch (e) { /* 무시 */ }
+  }
+
   /* ── 붙이기 ── */
   M.mount = function (root) {
     run = State.variables.run;
@@ -4489,6 +4507,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       const s = JSON.parse(sessionStorage.getItem(SNAP) || 'null');
       if (s && s.seed === run.seed && s.tick >= run.tick) { Object.keys(s).forEach((k) => { run[k] = s[k]; }); }
     } catch (e) { /* 무시 */ }
+    if (run.v !== M.RUN_V) refit();
     if (!run.npcs || !run.npcs.length) DP.racers.init(run);
     M.leaving = false; busy = false; mode = 'move'; evDone = null; lines = []; seraphAt = null; clearTimeout(blinkTimer); blinkTimer = 0; seraphLid = 0; clearTimeout(liveTimer); liveTimer = 0;
     screenFx.mosaic = 1; screenFx.fade = 0;
