@@ -1622,7 +1622,17 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 .pp.bleed.miss { box-shadow: inset 0 0 0 10px #e0281c; }
 @media (max-width: 560px) { .pp.bleed .pp-ctl { padding-bottom: calc(124px + env(safe-area-inset-bottom)); } }
 /* 2층: 방 위에서는 십자, 자물쇠가 뜨면 손 */
-.pp.lo .pp-cv { cursor: crosshair; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp.lo .pp-cv { cursor: crosshair; }
+/* 1층 시계의 숫자: Caprasimo 에서 숫자 열 개만 떼어 넣었다(Cooper Black 을 닮은 둥글고 굵은 글씨. 기기마다 같게 보이도록)
+Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org) */
+@font-face { font-family: DPClockNum; font-weight: 900; src: url("data:font/woff2;base64,d09GMgABAAAAAAf4AA0AAAAADEwAAAelAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG4IKBmAAPBEICo1IjAwLGgABNgIkAx4EIAWEFgcgDAcbjgpRVJN6INNIWTh/P3ig98LeJLOa1EhNLQomrZOCOthB8XX2X+cH/mavsdag5oTJf8kza0IN5HWQ9D+X0/u18bDnbbGUbuz24LEWBVqUJjaoF63tEURh5NQinu2Q7RBSOBeuQQCK2rTE6N138GiKLZ6RX0oxJDXzVihaNCe7lPSC7BlLDNIIczXUtoqXOcx2VrOQ6YylN22pj1FhfLMFmJj6A5L6KzL6wQbytYIiKiQSeWutPk5a/0pG/4+BqV/h5h8WcN/8Jx5+5lO5+Au4C1L8LPwAmeQ9FMZuk46R+m8SEi36D1L6FdIaW6+i9OdY+lFAXlXq3w75ESljsZ8EJE4mWgHvzvSMukIYpY5IZ6Q0LUNKB+YBA+kf1m/YsH50x6ZDYvqDAqTGi9CmCS+ciZN50MYAAsDky3CzqFBJfSIGgqSUTQetkeXNtdZf6s/lSbpTQmuKr8xFJlAhXhKMCdxrzkSYZUZZsYsBsXqHiSFlmSpNRvbs3rtOidY1ixarW8JaV3TNzKLriqzzwzDECYJAeVEUCTeO4zV+nF8vXDeKIuUFQcD5ACcMwwZHbqxzY8t/y/Ljcc80Qp+RPFQe4nyqSniS+8bCdF9X3pPKi8a58aBy5T8YV/7aC/W0LYmix5V3+zw4pkiwWcYXj778bu23QsuP33jF8vPI8TKBR6VjT55V3u0Kq7F1XhLnlOCElv+F2rog+li4caNxPPhs49ug/7mYdCm2ijc5Qf3Dh8tMP2andJb7SfxJ9SKW041eiDvd8olWhfHXg86zrVNPNBp36xXLf4wJlv8RzqtKnXnpvZdwVDFvnE3ZR61KXX5Xea8LMy1CHfdDg45dk7Q4XQsR9hHMJByHsBBuen2jP7G9VHnRPeHe/3qK98MjrNyDHfbO3kzXiuTl55nJpkMHfOZESJZiK4GbwBKUyZQVtDNXy6a5ntbkGeOEN+GkL8mmjquJi3UXHTIZupLRYUq5fvFs0pwrmhQLa32IXaeeqVuxw1dvQseNB01433H3G+UPdz4Yqq+DoXodsx8MLfuBudSp/1hBxwb+w6ZO5G/bhfOt02ZcLGnfGfKpv1v8cWjfFS06b9CJGG3VaNQJhTZOjUY66wFqCoFIllnkGKThDFAlgRRUO3rEuhYzVwIGNQ4hSimCX4BPqXaMJgvC7FnIXITtIaKosGorkR8buRbcFiQMQvgKvyKLIrSC7PUqWBeC0+GkGV4gOxgpKoiw0s2JMLSU3nJO56S14ecWWaGk2LAtjqSVSvuSrJK67CLVWFZ++uDUuA20hKyN9LGkBJ1Wm7t0QWOq597iU1NqjDl8OeNgHcETF0fB6KENIykzQluaw7IydKnO6XG1zo5osXNBZlhZnmocQsmtdXkLl6pPuOeFrrebzy+oU2XU9Kuz8kozVO4RVCqyDpfumeQTFYlLRkUamvEYZOW1I1PO+JfxPGkRfJ9Ub5eYyFgB9wsikAd7IfK7iavzoj9vMC/aGVkzAwq1HBeJdSx/MNhf6cfyTHiuiQ3WxPgJaUoXFklBCnNvXFCqKeoq0fCQqoTcZWL6A1cryqMX1Cd4RiER5RrtrfIJvI5EyL+vW+ddXkYqg/Q/mdWjORm52jQV6yk1CINNcpUSquMVMR2rtxE8r7r/VAiTI1wKlyzBLxf0mCx/es6SsZw00r7kkqIlaqZtuNWwGD9mG9lyI6F3w2BD9qIl6hOuBfIl9jpBZhW4T3USTcH3iOI1MbmahvxsTXo+X8hn+sW4tJtOQgmfT3MVbDhwfP30Kcc+qof2/ljZSNhwZECCOzj4iTBf7WHUYt/gG+PhzZKZpJNpFjneoRC04EHDrIm6iblLxjKz5g/1iAIFmKI9yo0SEuacZwTHY7EX2mkOIg7lSOUJocoQJDs5ynknSwuon9+whUU5kXyullMDIYzYxc4D8vi23Kjw7IZAMVZBrI6TtKnr1csWFZ3wKdReDO2f09bY1aNyfFsaIaxOriqesSrtONP4CV2VWC1kPjIqCSChwxUewc5R8NnZSEWOZFHOlDmoItJFeImeEqxYYh2+SxyricnVNORna9PzeUQxleUXgW8yHSbcmMoSbN53fv1M3amPuSN7fqxswm84NiDBHbBYvJtmXuAd6UcYV3saddm3+yV4eLPC0GoAAAAUAKBA/JA/slhlwf2KxqIBAOD+lyAKAMCD9aOB/zl/f2AGjVsAwAj0AAAABWCc8s8dAPPvP+ePA2YQUAD9pL7efMj/gOxpcBbkwAM5pAENMnigH4uYT9/vUWkRbpFmzTdrIDcbm6E0c79uTpmpom/yy0otKMU9tUExPlSbtOewWlKTrDpBJcark9SkLV8M1sN88uRZTo6ONKMZNM4iywKWk++gTcnxi/l2y8gyj2YMoy+D6cUMlpMF4hS/BBY1YSRzmEeBxZDIMpY5HQK+tYyl2LSgKc1pTgs5U3Yf7lM70Y9hDKMfnewN2RiBLe3FMpazJjbzvKh/2aYlzWlJK2xGM5852L6tGk6WZSxkDrMkSntQIM98QubnsKlPYXgeC04mCsykaV64jCU0Y3ZGUAtz+Bl5KksT5pJDED2tGbPi6zsVbkDTfx68MUGXEncL3S9+Vuhtj8o9AAAA") format("woff2"); }
+/* 4층 복도의 질문: 화면 위쪽에 계속 떠 있다(Y 와 N 은 아치에 쓰여 있다) */
+.dp-q4 { position: absolute; left: 50%; top: calc(max(6px, env(safe-area-inset-top)) + clamp(70px, 9.5vw, 98px)); transform: translateX(-50%); z-index: 8; display: none; align-items: center; gap: 0.7em;
+  padding: 0.3em 0.5em; background: rgba(5, 5, 6, 0.84); border: 2px solid #ffee00; color: #ffee00; font-size: clamp(14px, 2.4vw, 22px); white-space: nowrap; pointer-events: none; }
+.dp-q4.show { display: flex; }
+.dp-q4 b { font-weight: normal; color: #050506; background: #ffee00; padding: 0 0.4em; }
+.dp-maze.in-event .dp-q4, .dp-maze.intro .dp-q4 { display: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -2243,11 +2253,13 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
        들어온 곳 → 한 칸 내려가면 핀(벽)에 막혀 왼쪽·오른쪽으로 갈린다 → 두 갈래가 나란히 내려간다 → 맨 아랫줄 가운데의 시험 방에서 만난다.
      파친코 구슬이 핀에 맞아 좌우로 갈리며 떨어지는 모양이다. 늘 아래로 내려가고, 꺾는 곳이 적다.
      2층부터는 한쪽 갈래에 튤립(옆으로 난 막다른 칸), 다른 쪽 갈래에 만남이 놓인다 */
+  /* hallway: true 인 층은 '긴 복도'로 짓는다(2026-12-03, 4층): 너비 세 칸의 복도가 곧게 내려가고, 가로벽 셋이 복도를 네 토막으로 나눈다.
+     가로벽마다 (걸어가는 사람이 볼 때) 왼쪽 칸은 Y, 오른쪽 칸은 N 이라고 쓰인 아치(지나갈 수 있는 칸), 가운데는 기둥이다. 마지막 토막에 시험 방(책상)이 길목을 막고 있다 */
   DP.FLOORS = [
-    { cols: 5, rows: 4, fork: true },
+    { cols: 3, rows: 2 },                 /* 1층: 2026-12-03 갈림길 시험을 접고 처음의 작은 미로로 되돌렸다(fork: true 를 주면 다시 갈림길) */
     { cols: 5, rows: 2 },
     { cols: 7, rows: 3 },
-    { cols: 7, rows: 3 },
+    { cols: 7, rows: 10, hallway: true },  /* 4층: 긴 복도. 아치 셋(Y/N)을 지나 끝의 책상까지 곧게 내려간다. 뒤에서 거미가 쫓아온다 */
     { cols: 7, rows: 3 },
     { cols: 5, rows: 2 },
     { cols: 5, rows: 3, hall: true }   /* 마지막 층: 안쪽 벽이 없는 큰 방 하나 */
@@ -2258,6 +2270,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
      G 잠긴 셔터  g 열린 셔터  x 지나온(닫힌) 셔터
      T 시험 방  t 치른 시험 방   E 만남  e 지나간 만남   U 튤립
      H 데스 홀  O 배출구(미끄럼틀)  P 설명패
+     Y N 긴 복도의 아치(지나가는 칸. 화면에는 안이 뚫린 아치를 세워 그린다. 그 너머가 들여다보인다)
      마지막 층(hall)은 못이 없는 큰 방이다: 서쪽 벽 가운데에 배출구, 동쪽 벽 가운데에 데스 홀, 방 한가운데에 설명패 */
   DP.isWall = (c) => c === '#' || c === 'B' || c === 'G' || c === 'x';
 
@@ -2276,7 +2289,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     let r0 = 0;
     F.forEach(function (f, i) {
       const off = (maxC - f.cols) / 2;
-      const fl = { i: i, cols: f.cols, rows: f.rows, x0: 2 * off, x1: 2 * (off + f.cols), y0: 2 * r0, y1: 2 * (r0 + f.rows), gates: [], entries: [], hall: !!f.hall, fork: !!f.fork };
+      const fl = { i: i, cols: f.cols, rows: f.rows, x0: 2 * off, x1: 2 * (off + f.cols), y0: 2 * r0, y1: 2 * (r0 + f.rows), gates: [], entries: [], hall: !!f.hall, fork: !!f.fork, hallway: !!f.hallway };
       for (let y = fl.y0 + 1; y < fl.y1; y++) for (let x = fl.x0 + 1; x < fl.x1; x++) put(x, y, fl.hall ? '.' : 'B');
       floors.push(fl);
       r0 += f.rows;
@@ -2284,14 +2297,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
     /* 2. 씨앗 하나씩 → MazeGrowth. 층들이 동시에 자란다 */
     floors.forEach(function (fl) {
-      if (fl.hall || fl.fork) return;
+      if (fl.hall || fl.fork || fl.hallway) return;
       put(fl.x0 + 1 + 2 * DP.randInt(st, fl.cols), fl.y0 + 1 + 2 * DP.randInt(st, fl.rows), 'W');
     });
     DP.mj.one(G, [{ in: 'WBB', out: 'WAW' }], st);
 
     /* 3. 고리를 몇 개 낸다. 막다른 길뿐인 미로는 1인칭에서 답답하다 */
     floors.forEach(function (fl) {
-      if (fl.hall || fl.fork) return;
+      if (fl.hall || fl.fork || fl.hallway) return;
       DP.mj.one(G, [{ in: 'WBW', out: 'WAW' }], st, { steps: Math.max(1, Math.round(fl.cols * fl.rows / 7)), region: fl });
     });
 
@@ -2332,6 +2345,21 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       fl.shape = { cm: cm, bl: bl, br: br, R: R, junction: { x: cx(cm), y: cy(1) }, peg: { x: cx(cm), y: cy(1) + 1 } };
     });
 
+    /* 4-c. 긴 복도 층을 판다 */
+    floors.forEach(function (fl) {
+      if (!fl.hallway) return;
+      const x0 = mid - 1, x1 = mid + 1, top = fl.y0 + 1, bottom = fl.y1 - 1, n = bottom - top + 1;
+      const dig = function (xa, ya, xb, yb) { for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) for (let y = Math.min(ya, yb); y <= Math.max(ya, yb); y++) put(x, y, '.'); };
+      const ex = fl.entries.map((e) => e.x).concat([x0, x1]), gx = fl.gates.map((g) => g.x).concat([x0, x1]);
+      dig(Math.min.apply(null, ex), top, Math.max.apply(null, ex), top);                /* 들어온 곳들에서 복도로 모이는 윗줄 */
+      dig(x0, top, x1, bottom);                                                           /* 복도 */
+      dig(Math.min.apply(null, gx), bottom, Math.max.apply(null, gx), bottom);          /* 셔터 밑까지 이어지는 맨 아랫줄 */
+      const a = Math.floor((n - 4) / 3), arches = [];
+      for (let k = 1; k <= 3; k++) { const y = top + a * k - 1; put(x1, y, 'Y'); put(mid, y, 'B'); put(x0, y, 'N'); arches.push(y);      /* 아래로 걸을 때 왼손 쪽이 x 가 큰 쪽이다 */ }
+      const ty = bottom - 2; put(x0, ty, 'B'); put(x1, ty, 'B');                          /* 책상이 놓일 길목 */
+      fl.hallway = { x0: x0, x1: x1, mid: mid, top: top, bottom: bottom, arches: arches, test: ty };
+    });
+
     /* 5. 맨 아래. 큰 방이면 서쪽 벽에 배출구, 동쪽 벽에 데스 홀, 한가운데에 설명패. 아니면 예전처럼 아래 벽 가운데에 데스 홀, 양옆에 배출구 */
     const last = floors[floors.length - 1], yEnd = last.y1;
     if (last.hall) {
@@ -2353,6 +2381,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     DP.shuffle(st, pool);
     floors.forEach(function (fl) {
       const isLast = fl.i === floors.length - 1;
+      if (fl.hallway) {
+        /* 긴 복도 층: 시험 방은 마지막 토막의 길목. 튤립과 만남은 두지 않는다 */
+        const H = fl.hallway;
+        put(H.mid, H.test, 'T'); ev[H.test * W + H.mid] = '시험 ' + (fl.i + 1); fl.test = { x: H.mid, y: H.test };
+        return;
+      }
       if (fl.fork) {
         /* 갈림길 층: 시험 방은 맨 아랫줄 가운데. 2층부터는 한쪽 갈래 옆에 튤립(막다른 칸), 다른 쪽 갈래 위에 만남 */
         const S = fl.shape, cx = (c) => fl.x0 + 1 + 2 * c, cy = (r) => fl.y0 + 1 + 2 * r;
@@ -2720,6 +2754,19 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       '..g.kwwccwwk.g..', '.g..kwrwwrwk..g.', '.g.g.kwwwwk.g.g.', 'g..g..kkkk..g..g',
       'g...g......g...g', 'g...g......g...g', '....g......g....', '................'
     ],
+    /* 긴 복도의 아치(픽셀 화면에서 쓰는 작은 그림. VHS 화면의 것은 25-vhs.js 가 그린다) */
+    archy: [
+      '....kkkkkkkk....', '....kyyyyyyk....', '....kykyykyk....', '....kyykkyyk....',
+      '....kyykkyyk....', '....kyyyyyyk....', '....kkkkkkkk....', '....gg....gg....',
+      '....gg....gg....', '....gg....gg....', '....gg....gg....', '....gg....gg....',
+      '....gg....gg....', '....gg....gg....', '....gg....gg....', '....gg....gg....'
+    ],
+    archn: [
+      '....kkkkkkkk....', '....kyyyyyyk....', '....kykyykyk....', '....kykkykyk....',
+      '....kykykkyk....', '....kyyyyyyk....', '....kkkkkkkk....', '....gg....gg....',
+      '....gg....gg....', '....gg....gg....', '....gg....gg....', '....gg....gg....',
+      '....gg....gg....', '....gg....gg....', '....gg....gg....', '....gg....gg....'
+    ],
     pins: [
       '................', '................', '................', '................',
       '................', '................', '................', '................',
@@ -2766,7 +2813,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     balls: { size: 0.7, at: 'floor' }, hole: { size: 1, at: 'floor', glow: true }, outlet: { size: 0.9, at: 'floor' },
     arrow: { size: 0.6, at: 'ceil', glow: true }, drone: { size: 0.6, at: 'ceil' }, pins: { size: 0.8, at: 'floor' },
     scrawl: { size: 0.7, at: 'mid' }, placard: { size: 0.66, at: 'floor' },
-    spider: { size: 0.86, at: 'floor', glow: true },
+    /* 거미: 크기와 높이는 30-maze.js 가 그때그때 넘긴다(벽과 천장을 타고 다닌다) */
+    spider: { size: 2.3, at: 'mid', lift: 0.4, glow: true }, archy: { size: 2, at: 'floor' }, archn: { size: 2, at: 'floor' },
     /* 7층의 눈: 사람 키보다 크고, 공중에 떠 있고, 어둠 속에서도 제 밝기로 보인다. lift 는 떠오른 높이(칸의 높이에 대한 비) */
     seraph: { size: 0.84, at: 'mid', lift: 0.14, glow: true }
   };
@@ -2908,13 +2956,14 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       const base = it.s.t.split('_')[0];
       const kind = DP.SPRITE_KIND[base] || { size: 0.85, at: 'floor' };
       /* VHS 화면에서는 더 세밀하게 그린 그림이 있으면 그것을 쓴다 */
-      const set = (DP.look === 'vhs' && DP.spriteOverride && DP.spriteOverride[it.s.t]) || SPR[it.s.t] || SPR[base];
+      /* 스프라이트가 제 그림(set), 크기(size), 떠 있는 높이(lift)를 들고 올 수도 있다 */
+      const set = it.s.set || (DP.look === 'vhs' && DP.spriteOverride && DP.spriteOverride[it.s.t]) || SPR[it.s.t] || SPR[base];
       if (!set) continue;
       const n = set.n || 16;
-      const cell = this.ph / tY, size = cell * kind.size;
+      const cell = this.ph / tY, size = cell * (it.s.size || kind.size), liftK = it.s.lift !== undefined ? it.s.lift : kind.lift;
       const cx = (w / 2) * (1 + tX / tY);
       let top = kind.at === 'floor' ? half + cell / 2 - size : kind.at === 'ceil' ? half - cell / 2 : half - size / 2;
-      if (kind.lift) top -= cell * kind.lift;
+      if (liftK) top -= cell * liftK;
       let sh = kind.glow ? 0 : shadeOf(tY);
       if (sh >= SH) sh = SH - 1;
       const t = set[sh];
@@ -3373,6 +3422,99 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     return murals[name];
   };
 
+  /* ── 4층 긴 복도의 아치 ── 칸 하나 너비, 두 칸 높이의 벽에 아치가 뚫려 있다. 안은 비어 있어 그 너머(다음 토막, 따라오는 거미)가 들여다보인다.
+     벽은 그 층의 벽 무늬, 아치의 둘레는 돌 테두리, 위에는 제 빛으로 보이는 글자판(Y / N). 그림은 192×192 이고 가운데 절반(한 칸 너비)만 쓴다 */
+  function archSet(letter) {
+    const N = 192, X0 = 48, CW = 96, cv = document.createElement('canvas');
+    cv.width = N; cv.height = N;
+    const c = cv.getContext('2d', { willReadFrequently: true }), L = looksFor(3), img = c.createImageData(N, N), d0 = img.data, up = L.up || L.wall, k = TV / CW;
+    for (let y = 0; y < N; y++) {
+      const src = y < CW ? up : L.wall, ty = Math.min(TM, ((y % CW) * k) | 0);
+      for (let x = 0; x < CW; x++) { const ti = (ty * TV + Math.min(TM, (x * k) | 0)) * 3, o = (y * N + X0 + x) * 4; d0[o] = src[ti]; d0[o + 1] = src[ti + 1]; d0[o + 2] = src[ti + 2]; d0[o + 3] = 255; }
+    }
+    c.putImageData(img, 0, 0);
+    const arch = function (grow) { c.beginPath(); c.moveTo(62 - grow, N + 4); c.lineTo(62 - grow, 122); c.arc(96, 122, 34 + grow, Math.PI, 0); c.lineTo(130 + grow, N + 4); c.closePath(); };
+    arch(10); c.fillStyle = '#120e16'; c.fill();
+    arch(8); c.fillStyle = '#d6cfc0'; c.fill();
+    c.strokeStyle = 'rgba(60, 50, 60, 0.6)'; c.lineWidth = 1;      /* 돌의 이음매 */
+    for (let i = 0; i <= 6; i++) { const a = Math.PI + i * Math.PI / 6; c.beginPath(); c.moveTo(96 + Math.cos(a) * 34, 122 + Math.sin(a) * 34); c.lineTo(96 + Math.cos(a) * 42, 122 + Math.sin(a) * 42); c.stroke(); }
+    for (let y = 138; y < N; y += 18) { c.beginPath(); c.moveTo(54, y); c.lineTo(62, y); c.moveTo(130, y); c.lineTo(138, y); c.stroke(); }
+    arch(1); c.fillStyle = '#120e16'; c.fill();
+    c.globalCompositeOperation = 'destination-out'; arch(-1); c.fill(); c.globalCompositeOperation = 'source-over';      /* 아치의 안을 뚫는다 */
+    c.fillStyle = '#120e16'; c.fillRect(66, 12, 60, 64);
+    c.fillStyle = '#ffe01a'; c.fillRect(69, 15, 54, 58);
+    c.fillStyle = '#120e16'; c.fillRect(73, 19, 46, 50);
+    c.fillStyle = '#ffe01a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 44px "Arial Black", "Helvetica Neue", sans-serif'; c.fillText(letter, 96, 46);
+    const d = c.getImageData(0, 0, N, N).data, set = [];
+    for (let s2 = 0; s2 < 8; s2++) {
+      const m0 = Math.pow(1 - s2 / 8, 1.35), t = new Uint32Array(N * N);
+      for (let i = 0; i < N * N; i++) {
+        if (d[i * 4 + 3] < 128) continue;
+        const x = i % N, y = (i - x) / N, m = x >= 66 && x < 126 && y >= 12 && y < 76 ? Math.max(m0, 0.9) : m0;      /* 글자판은 어둠 속에서도 보인다 */
+        t[i] = ((255 << 24) | ((d[i * 4 + 2] * m) << 16) | ((d[i * 4 + 1] * m) << 8) | (d[i * 4] * m)) >>> 0;
+      }
+      set.push(t);
+    }
+    set.n = N;
+    return set;
+  }
+  DP.spriteOverride.archy = archSet('Y'); DP.spriteOverride.archn = archSet('N');
+
+  /* ── 4층의 거미(회복 장치) ── 벽과 천장을 타고 오는 큰 기계 거미를 그때그때 그린다(128×128).
+     머리는 아래(보는 사람 쪽)를 향한다. gait: 다리의 걸음새 0~3(두 무리가 번갈아 들렸다 짚는다), roll: 몸이 기운 각도,
+     dim: 밝기(0~1, 멀수록 어둡다. 눈과 십자는 제 빛으로 보인다), lid: 눈을 감았는가 */
+  const spCache = {}; let spCount = 0, spCv = null;
+  DP.spiderTex = function (gait, roll, dim, lid) {
+    const rb = Math.round(roll * 6), db = Math.max(1, Math.min(4, Math.round(dim * 4))), key = gait + '/' + rb + '/' + db + '/' + (lid ? 1 : 0);
+    if (spCache[key]) return spCache[key];
+    if (spCount > 140) { Object.keys(spCache).forEach(function (k) { delete spCache[k]; }); spCount = 0; }
+    const N = 128;
+    if (!spCv) { spCv = document.createElement('canvas'); spCv.width = N; spCv.height = N; }
+    const c = spCv.getContext('2d', { willReadFrequently: true });
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, N, N);
+    c.translate(64, 62); c.rotate(rb / 6); c.scale(0.86, 0.86);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    /* 다리 여덟: 엉덩이 → 무릎 → 발. 무릎이 몸보다 높이 솟는다 */
+    const ANG = [1.0, 0.42, -0.2, -0.8];
+    [-1, 1].forEach(function (s) {
+      ANG.forEach(function (a0, i) {
+        const grp = (i + (s > 0 ? 0 : 1)) % 2, sw = grp ? [-0.2, 0, 0.2, 0.2][gait] : [0.2, 0.2, -0.2, 0][gait], up = grp ? gait === 1 : gait === 3;
+        const a = a0 + sw, reach = up ? 46 : 58, hx = s * 10, hy = 12 - i * 4.6;
+        const fx = hx + s * Math.cos(a) * reach, fy = hy + Math.sin(a) * reach, kx = (hx + fx) / 2 + s * 4, ky = (hy + fy) / 2 - (up ? 24 : 15);
+        c.strokeStyle = '#0c0d11'; c.lineWidth = 6.5; c.beginPath(); c.moveTo(hx, hy); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+        c.strokeStyle = '#5b606e'; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy - 1); c.lineTo(kx, ky - 1.5); c.lineTo(fx, fy - 1); c.stroke();
+        c.fillStyle = '#c8ccd6'; c.fillRect(kx - 3, ky - 3, 6, 6);                                   /* 무릎의 마디 */
+        c.fillStyle = '#0c0d11'; c.beginPath(); c.moveTo(fx - 3, fy - 2); c.lineTo(fx + s * 5, fy + 6); c.lineTo(fx + 3, fy - 2); c.fill();      /* 발톱 */
+      });
+    });
+    /* 배(흰 통), 가슴, 머리, 주삿바늘 */
+    let g = c.createRadialGradient(-6, -22, 2, 0, -14, 24);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#d9d6cc'); g.addColorStop(1, '#77756e');
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, -14, 19, 23, 0, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -14, 17, 21, 0, 0, 7); c.fill();
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.arc(0, 9, 13, 0, 7); c.fill();
+    c.fillStyle = '#2c2f38'; c.beginPath(); c.arc(0, 9, 11, 0, 7); c.fill();
+    c.fillStyle = '#0c0d11'; c.beginPath(); c.ellipse(0, 23, 12, 10.5, 0, 0, 7); c.fill();
+    c.fillStyle = '#1b1d24'; c.beginPath(); c.ellipse(0, 23, 10, 8.5, 0, 0, 7); c.fill();
+    c.strokeStyle = '#d6dce8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4, 30); c.lineTo(-2, 45); c.moveTo(4, 30); c.lineTo(2, 45); c.stroke();
+    /* 멀수록 어둡다 */
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(4, 2, 8, ' + ((1 - db / 4) * 0.85).toFixed(2) + ')'; c.fillRect(-90, -90, 180, 180); c.globalCompositeOperation = 'source-over';
+    /* 제 빛으로 보이는 것: 배의 초록 십자, 붉은 눈들 */
+    c.fillStyle = '#35f08c'; c.fillRect(-3.5, -27, 7, 24); c.fillRect(-12, -18.5, 24, 7);
+    if (lid) { c.strokeStyle = '#7a1420'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, 25); c.lineTo(6, 25); c.stroke(); }
+    else {
+      c.fillStyle = '#ff2038'; c.beginPath(); c.arc(0, 25, 5.2, 0, 7); c.fill();
+      [[-7, 19.5, 2.2], [7, 19.5, 2.2], [-4.5, 31, 1.7], [4.5, 31, 1.7]].forEach(function (e) { c.beginPath(); c.arc(e[0], e[1], e[2], 0, 7); c.fill(); });
+      c.fillStyle = '#ffe1e1'; c.beginPath(); c.arc(-1.2, 23.8, 1.9, 0, 7); c.fill();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const d = c.getImageData(0, 0, N, N).data, t = new Uint32Array(N * N);
+    for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] >= 120) t[i] = ((255 << 24) | (d[i * 4 + 2] << 16) | (d[i * 4 + 1] << 8) | d[i * 4]) >>> 0;
+    const set = [t]; set.n = N;
+    spCache[key] = set; spCount++;
+    return set;
+  };
+
   /* ── 그리기 ── */
   const NOISE = new Float32Array(8192);
   for (let i = 0; i < NOISE.length; i++) NOISE[i] = Math.random() - 0.5;
@@ -3633,95 +3775,116 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       });
     }
   }
-  /* ── 4층의 거미(회복 장치) ── 다친 참가자를 고쳐 주려고 쫓아온다. 값과 글은 `글 · 미로` 의 DP.SPIDER.
-     그 층에 들어서서 head 걸음을 걸으면 층의 입구에 나타나, 내가 pace 걸음 걸을 때마다 pace−1 칸씩 따라온다.
-     시험(백 년의 답)을 쓰는 동안에는 걸음이 아니라 시간으로 다가온다(<<chase>>).
-     처음 잡히면 멘탈이 깎이고 체력이 한 칸 돌아오고 층의 입구로 되돌려진다. 두 번째는 수거되어 회복된 뒤 사회로 배출된다(엔딩 1) */
+  /* ── 4층: 긴 복도와 거미(회복 장치) ── 값과 글은 `글 · 미로` 의 DP.SPIDER, DP.HALLWAY.
+     복도(10-board.js 의 hallway)는 세 칸 너비로 곧게 내려가고, 아치 셋이 길을 막는다. 토막마다 방송이 질문 하나를 하고,
+     왼쪽 아치(Y)나 오른쪽 아치(N)로 지나가면 그것이 대답이다. 마지막 토막의 책상에서 백 년의 답을 쓴다(시험 4).
+     거미는 걸음이 아니라 시간으로 온다: 이 층에서 첫 걸음을 떼고 head 초 뒤, 복도의 맨 위 벽 너머에서 나타나 일 초에 speed 칸씩 내려온다.
+     벽과 천장을 번갈아 타며(몸이 좌우로 넘어간다) 스멀스멀 다가오고, 다리는 gait 초마다 차착차착 걸음새를 바꾼다.
+     reach 칸 안으로 들어오면 잡힌다. 처음 잡히면 멘탈이 깎이고 체력이 한 칸 돌아오고 복도의 처음으로 되돌려진다.
+     두 번째는 수거되어 회복된 뒤 사회로 배출된다(엔딩 1). 답을 내면 거미는 그 자리에 멈춰 내려다본다 */
   const SPC = () => DP.SPIDER || {};
   const spiderFloor = () => (SPC().floor === undefined ? 3 : SPC().floor);
-  /* 내 자리에서 잰 걸음 수(벽과 셔터는 못 지난다) */
-  function stepsFromMe() {
-    const d = new Int16Array(run.w * run.h).fill(-1), q = [run.y * run.w + run.x];
-    d[q[0]] = 0;
-    for (let i = 0; i < q.length; i++) {
-      const k = q[i], x = k % run.w, y = (k - x) / run.w;
-      for (let n = 0; n < 4; n++) {
-        const nx = x + DX[n], ny = y + DY[n], nk = ny * run.w + nx;
-        if (nx < 0 || ny < 0 || nx >= run.w || ny >= run.h || d[nk] >= 0 || DP.isWall(cell(nx, ny)) || cell(nx, ny) === 'P') continue;
-        d[nk] = d[k] + 1; q.push(nk);
-      }
-    }
-    return d;
-  }
+  const hallOf = function () { const fl = run && run.floors[run.floor]; return fl && fl.hallway && typeof fl.hallway === 'object' ? fl.hallway : null; };
+  let chasing = false, spOn = false, spLast = 0, corrCache = null;
   function spiderInit() {
     const keep = run.spider ? run.spider.caught : 0;
-    run.spider = { on: false, x: run.x, y: run.y, hx: run.x, hy: run.y, wait: SPC().head || 6, n: 0, caught: keep };
+    run.spider = { f: run.floor, on: false, started: false, done: false, t: 0, y: 0, gait: 0, acc: 0, caught: keep, tick0: run.tick };
   }
-  M.spiderDist = function () { const s = run.spider; if (!s || !s.on) return -1; return stepsFromMe()[s.y * run.w + s.x]; };
-  /* 거미를 n 칸 움직인다. 나와 같은 칸에 닿으면 true */
-  function spiderMove(n) {
-    const s = run.spider;
-    for (let i = 0; i < n; i++) {
-      const d = stepsFromMe(), here = d[s.y * run.w + s.x];
-      if (here <= 0) return here === 0;
-      let best = null;
-      for (let k = 0; k < 4; k++) { const nx = s.x + DX[k], ny = s.y + DY[k], v = d[ny * run.w + nx]; if (v >= 0 && v < here && (!best || v < best.v)) best = { x: nx, y: ny, v: v }; }
-      if (!best) return false;
-      s.x = best.x; s.y = best.y;
-      if (best.v === 0) return true;
+  /* 거미가 지금 있는 곳: 복도를 내려오며 왼쪽 벽 → 천장 → 오른쪽 벽으로 넘어 다닌다 */
+  function spiderPose() {
+    const s = run.spider, H = hallOf();
+    if (!s || !s.on || !H) return null;
+    const sw = Math.sin(s.y * 0.85);
+    return { x: H.mid + 0.5 + 1.1 * sw, y: s.y, lift: 0.3 + 0.5 * (1 - sw * sw), roll: sw * 0.8, size: 2.3 };
+  }
+  M.spiderDist = function () { const s = run.spider; if (!s || !s.on || !view) return -1; return Math.max(0, view.y - s.y); };
+  /* 복도 층의 화면: 벽이 두 칸 높이다(VHS 화면에서만). 아치는 안이 뚫린 그림을 그 칸에 세운다(sprites) */
+  function corridorView() {
+    const H = hallOf();
+    if (!H || DP.look !== 'vhs') return null;
+    if (!corrCache || corrCache.seed !== run.seed || corrCache.f !== run.floor) {
+      corrCache = { seed: run.seed, f: run.floor, v: { h: 2, murals: {}, split: null, path: null } };
     }
-    return false;
+    return corrCache.v;
   }
-  function spiderSound() {
-    const d = M.spiderDist();
-    if (d < 0 || d > 9) return;
-    const vol = 0.02 + 0.09 * (1 - d / 9);
-    for (let i = 0; i < 5; i++) DP.audio.noise(0.03, vol, i * 0.055, 2600 + (i % 2) * 900);
+  /* 지금 서 있는 토막의 질문을 화면 위에 띄운다(대답했으면 지운다) */
+  function hallQuestion() {
+    if (!ui) return;
+    const H = hallOf(), qs = (DP.HALLWAY && DP.HALLWAY.questions) || [];
+    let t = '';
+    if (H) {
+      const sec = H.arches.filter(function (y) { return y < run.y; }).length;
+      run.hall = run.hall || [];
+      if (sec < qs.length && sec < H.arches.length && !run.hall[sec]) {
+        t = qs[sec].q;
+        if (run.hallAsked !== sec) { run.hallAsked = sec; note('“' + t + '”'); }
+      }
+    }
+    ui.q.toggleClass('show', !!t).find('span').text(t);
+  }
+  /* 아치를 지나갔다: 아래로 가는 길에 처음 지난 것이면 그것이 대답이다 */
+  function passArch(a) {
+    const H = hallOf(), Q = DP.HALLWAY || {};
+    if (!H) return;
+    const i = H.arches.indexOf(a.y);
+    run.hall = run.hall || [];
+    if (i >= 0 && a.d === 1 && !run.hall[i]) {
+      run.hall[i] = a.c;
+      run.ans.tomorrow = run.hall.map(function (x) { return x || '-'; }).join('');
+      const q = (Q.questions || [])[i];
+      if (q && q.att) M.fx('att', a.c === 'Y' ? q.att[0] : q.att[1]);
+      DP.sfx.stamp();
+      note((a.c === 'Y' ? Q.yes : Q.no) || '');
+    }
+    hallQuestion();
   }
   /* 잡혔다. 미로에서도, 시험 도중에도 부른다 */
   function spiderCatch() {
-    const s = run.spider, C = SPC();
-    s.caught++;
+    const s = run.spider, C = SPC(), H = hallOf();
+    s.caught++; chasing = false;
     if (mode === 'event') { mode = 'move'; evDone = null; if (DP.scene) DP.scene('미로'); ui.root.removeClass('in-event has-art'); ui.text.empty(); }
     if (s.caught >= 2) { run.out = 'spider'; flash('mind'); M.finish(); return; }
     lines = [];
     M.fx('mp', C.catchMp === undefined ? -1 : C.catchMp);
     M.fx('hp', C.catchHp === undefined ? 1 : C.catchHp);
-    run.x = s.hx; run.y = s.hy; run.dir = 1;
+    run.x = H.mid; run.y = H.top; run.dir = 1;
     view.x = run.x + 0.5; view.y = run.y + 0.5; view.a = angleOf(1);
     run.path.push(run.y * run.w + run.x);
-    s.on = false; s.wait = C.head || 6; s.n = 0;
+    spiderInit();
     (C.caught || []).forEach(function (t) { say(t); });
-    see(); busy = false; after();
+    see(); busy = false; hallQuestion(); after(); draw();
   }
-  /* 내가 한 걸음 걸은 뒤. 잡혔으면 true(그 걸음의 다른 일은 일어나지 않는다) */
-  function spiderStep() {
-    if (run.floor !== spiderFloor()) { if (run.spider) run.spider.on = false; return false; }
-    if (!run.spider || run.spider.f !== run.floor) { spiderInit(); run.spider.f = run.floor; }
-    const s = run.spider, C = SPC();
-    if (!s.on) {
-      if (--s.wait > 0 || stepsFromMe()[s.hy * run.w + s.hx] < 4) return false;
-      s.on = true; s.x = s.hx; s.y = s.hy; s.n = 0;
-      if (C.appear) say(C.appear);
-      spiderSound();
-      return false;
+  function spiderTick(now) {
+    if (!ui || !run || run.out || M.leaving || run.floor !== spiderFloor() || !hallOf()) { spOn = false; return; }
+    const s = run.spider, C = SPC(), H = hallOf(), dt = Math.min(0.1, (now - spLast) / 1000);
+    spLast = now;
+    if (!s || DP.paused) return;
+    const live = mode === 'move' || (mode === 'event' && chasing);
+    if (live && !s.done) {
+      /* 이 층에서 첫 걸음을 뗀 뒤부터 시간을 잰다 */
+      if (run.tick !== s.tick0 || s.t > 0 || chasing) s.t += dt;
+      if (s.t >= (C.head === undefined ? 6 : C.head)) {
+        if (!s.started) { s.started = true; s.y = H.top - 2.5; }
+        if (view.y - s.y > 0.05) s.y += (C.speed || 0.42) * dt;
+        if (!s.on && s.y >= H.top - 0.6) { s.on = true; if (C.appear) { say(C.appear); refresh(); } }
+        s.acc += dt;
+        if (s.acc >= (C.gait || 0.16)) {
+          s.acc = 0; s.gait = (s.gait + 1) % 4;
+          const d = view.y - s.y;
+          if (s.on && s.gait % 2 && d < 10) { const v = 0.012 + 0.08 * (1 - Math.max(0, d) / 10); DP.audio.noise(0.025, v, 0, 3200); DP.audio.noise(0.02, v * 0.7, 0.05, 2400); }
+        }
+        if (s.on && view.y - s.y < (C.reach || 0.8) && (!busy || mode === 'event')) { spiderCatch(); return; }
+      }
     }
-    s.n++;
-    const pace = C.pace || 3;
-    if (s.n % pace !== 0 && spiderMove(1)) { spiderCatch(); return true; }
-    spiderSound();
-    return false;
+    if (mode === 'move' && !busy && s.started) { draw(); drawMap(); }
   }
-  /* 시험 도중에 한 칸 다가온다(<<chase>>). 아직 나타나지 않았으면 입구에 세운다. 잡혔으면 true */
-  M.spiderCreep = function () {
-    if (run.floor !== spiderFloor()) return false;
-    if (!run.spider || run.spider.f !== run.floor) { spiderInit(); run.spider.f = run.floor; }
-    const s = run.spider;
-    if (!s.on) { s.on = true; s.x = s.hx; s.y = s.hy; s.n = 0; if (stepsFromMe()[s.y * run.w + s.x] <= 0) return false; spiderSound(); return false; }
-    if (spiderMove(1)) { spiderCatch(); return true; }
-    spiderSound(); draw();
-    return false;
-  };
+  function spiderStart() {
+    if (!run.spider || run.spider.f !== run.floor) spiderInit();
+    if (spOn) return;
+    spOn = true; spLast = performance.now();
+    const f = function (now) { spiderTick(now); if (spOn) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
 
   /* 셔터가 어느 쪽에 있는지: 시험을 치르고 나면 소리로 알려 준다 */
   function gateSide() {
@@ -3804,9 +3967,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       if (n.out || Math.abs(i) > R || Math.abs(j) > R || !run.seen[n.y * run.w + n.x]) return;
       c.fillStyle = '#aaaaaa'; c.fillRect((i + R) * cs + 3, (j + R) * cs + 3, 2, 2);
     });
-    if (run.spider && run.spider.on) {
-      const i = run.spider.x - run.x, j = run.spider.y - run.y;
-      if (Math.abs(i) <= R && Math.abs(j) <= R) { c.fillStyle = '#55ff55'; c.fillRect((i + R) * cs + 2, (j + R) * cs + 2, 4, 4); }
+    const sp = spiderPose();
+    if (sp) {
+      const i = Math.floor(sp.x) - run.x, j = Math.floor(sp.y) - run.y;
+      if (Math.abs(i) <= R && Math.abs(j) <= R) { c.fillStyle = '#55ff55'; c.fillRect((i + R) * cs + 1, (j + R) * cs + 1, 6, 6); }
     }
     /* 나: 바라보는 쪽으로 뾰족한 표시 */
     const p = R * cs;
@@ -3894,7 +4058,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     }, ms);
   }
   function sprites() {
-    const out = [], hv = hallView();
+    const out = [], hv = hallView(), cvw = corridorView();
     const y0 = Math.max(0, run.y - 9), y1 = Math.min(run.h - 1, run.y + 9);
     for (let y = y0; y <= y1; y++) for (let x = 0; x < run.w; x++) {
       const c = run.d[y * run.w + x];
@@ -3902,9 +4066,15 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       if (c === 'T') t = 'term_' + (floorOf(y) + 1); else if (c === 't') t = 'termoff_' + (floorOf(y) + 1);
       else if (c === 'U') t = 'tulip'; else if (c === 'H') t = hv ? null : 'hole'; else if (c === 'O') t = hv ? null : 'outlet'; else if (c === 'P') t = hv ? seraph(x + 0.5, y + 0.5) : 'placard';
       else if (c === 'g') t = 'arrow'; else if (c === 'E') t = EV_SPRITE(run.ev[y * run.w + x]);
+      else if (c === 'Y' || c === 'N') out.push({ x: x + 0.5, y: y + 0.5, t: c === 'Y' ? 'archy' : 'archn', size: cvw ? 2 : 1 });
       if (t) out.push({ x: x + 0.5, y: y + 0.5, t: t });
     }
-    if (run.spider && run.spider.on && !(run.spider.x === run.x && run.spider.y === run.y)) out.push({ x: run.spider.x + 0.5, y: run.spider.y + 0.5, t: 'spider' });
+    const sp = spiderPose();
+    if (sp) {
+      const d = Math.hypot(sp.x - view.x, sp.y - view.y), s = run.spider;
+      out.push({ x: sp.x, y: sp.y, t: 'spider', size: sp.size, lift: sp.lift,
+        set: DP.look === 'vhs' && DP.spiderTex ? DP.spiderTex(s.gait, sp.roll, Math.max(0.3, Math.min(1, 1.3 - d / 7)), Math.floor(s.t * 3) % 13 === 0) : null });
+    }
     (run.npcs || []).forEach(function (n) {
       if (n.out || n.y < y0 || n.y > y1 || (n.x === run.x && n.y === run.y)) return;
       /* 같은 칸에 여럿이 겹치지 않게 조금씩 비껴 세운다 */
@@ -3916,7 +4086,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
   function draw() {
     if (!ray) return;
-    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
+    ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView() || corridorView(), dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
   }
   function tween(to, ms, done) {
     const from = { x: view.x, y: view.y, a: view.a };
@@ -4051,13 +4221,15 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   function snapshot() {
     try { sessionStorage.setItem(SNAP, JSON.stringify(run)); } catch (e) { /* 무시 */ }
   }
+  /* 앞으로, 왼쪽·오른쪽으로 돌기, 그리고 뒤로 한 칸(보는 쪽은 그대로 두고 물러선다. 2026-12-03: 예전에는 뒤로 돌았다) */
   M.act = function (a) {
     if (!run || busy || mode !== 'move') return;
-    if (a === 'fwd') { step(); return; }
+    if (a === 'fwd') { go(run.dir, 190, true); return; }
+    if (a === 'back') { go((run.dir + 2) % 4, 250, false); return; }
     busy = true;
-    run.dir = (run.dir + (a === 'left' ? 3 : a === 'right' ? 1 : 2)) % 4;
+    run.dir = (run.dir + (a === 'left' ? 3 : 1)) % 4;
     DP.sfx.turn();
-    tween({ x: view.x, y: view.y, a: angleOf(run.dir) }, a === 'back' ? 260 : 150, function () {
+    tween({ x: view.x, y: view.y, a: angleOf(run.dir) }, 150, function () {
       view.a = angleOf(run.dir); busy = false; after();
     });
   };
@@ -4066,17 +4238,27 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     ui.view.removeClass('bump').each(function () { void this.offsetWidth; }).addClass('bump');
     refresh();
   }
-  function step() {
-    const nx = run.x + DX[run.dir], ny = run.y + DY[run.dir], c = cell(nx, ny);
-    if (c === 'G') { say('셔터가 내려와 있다. 이 층의 시험을 치러야 열린다.'); bump(); return; }
-    if (c === 'x') { say('닫힌 셔터. 올라가는 길은 없다.'); bump(); return; }
+  /* d 쪽으로 한 칸. talk: 막혔을 때 한마디 한다(앞으로 갈 때만). 아치의 칸은 서지 않고 그대로 지나간다 */
+  function go(d, ms, talk) {
+    let nx = run.x + DX[d], ny = run.y + DY[d];
+    const c = cell(nx, ny);
+    if (c === 'G') { if (talk) say('셔터가 내려와 있다. 이 층의 시험을 치러야 열린다.'); bump(); return; }
+    if (c === 'x') { if (talk) say('닫힌 셔터. 올라가는 길은 없다.'); bump(); return; }
     if (DP.isWall(c)) { bump(); return; }
-    if (c === 'P') { say('눈은 비켜 주지 않는다. 보고만 있다.'); bump(); return; }
+    if (c === 'P') { if (talk) say('눈은 비켜 주지 않는다. 보고만 있다.'); bump(); return; }
+    let arch = null;
+    if (c === 'Y' || c === 'N') {
+      const bx = nx + DX[d], by = ny + DY[d];
+      if (DP.isWall(cell(bx, by))) { bump(); return; }
+      arch = { x: nx, y: ny, c: c, d: d };
+      run.path.push(ny * run.w + nx); run.tick++;
+      nx = bx; ny = by;
+    }
     busy = true;
     run.x = nx; run.y = ny; run.tick++;
     run.path.push(ny * run.w + nx);
     DP.sfx.step();
-    tween({ x: nx + 0.5, y: ny + 0.5, a: view.a }, 190, arrive);
+    tween({ x: nx + 0.5, y: ny + 0.5, a: view.a }, arch ? ms * 2 : ms, function () { if (arch) passArch(arch); arrive(); });
   }
   function arrive() {
     busy = false;
@@ -4098,9 +4280,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         run.floors[run.floor].gates.forEach((g) => setCell(g.x, g.y, 'x'));
         setCell(run.x, gy, 'x');
         run.floor = floorOf(run.y);
-        if (run.floor === spiderFloor()) { spiderInit(); run.spider.f = run.floor; } else if (run.spider) run.spider.on = false;
+        if (run.floor === spiderFloor() && hallOf()) { spiderInit(); spiderStart(); } else if (run.spider) run.spider.on = false;
         lines = [];
         say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || (run.floor + 1) + '층.');
+        hallQuestion();
         raceTick(1); see();
         screenFx.mosaic = 48; screenFx.fade = 1; draw(); hud();
         if (ui) ui.card.html((run.floor + 1) + '층' + (DP.FLOOR_NAMES && DP.FLOOR_NAMES[run.floor] ? '<small>' + DP.FLOOR_NAMES[run.floor] + '</small>' : '')).removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
@@ -4115,7 +4298,6 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       return;
     }
     raceTick(1); see();
-    if (spiderStep()) return;
     if (c === 'T') { M.event(run.ev[k], function () { setCell(run.x, run.y, 't'); openGates(); }); return; }
     if (c === 'E') { setCell(run.x, run.y, 'e'); M.event(run.ev[k]); return; }
     if (c === 'U') { M.event('튤립'); return; }
@@ -4129,7 +4311,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
       DP.sfx.pin();
       after(); return;
     }
-    if (DP.AMBIENT && run.floor < run.floors.length - 1 && DP.rand(run.rs) < 0.14) { say(DP.pick(run.rs, DP.AMBIENT)); if (DP.rand(run.rs) < 0.5) DP.sfx.pin(); }
+    if (DP.AMBIENT && run.floor < run.floors.length - 1 && !hallOf() && DP.rand(run.rs) < 0.14) { say(DP.pick(run.rs, DP.AMBIENT)); if (DP.rand(run.rs) < 0.5) DP.sfx.pin(); }
     after();
   }
   function openGates() {
@@ -4288,11 +4470,12 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
         '<div class="st">' + icon('ball') + '<b class="balls"></b></div>' +
       '</div>' +
       '<p class="dp-sub"></p>' +
+      '<div class="dp-q4"><span></span></div>' +
       '<div class="dp-text dp-flow"></div>' +
       '<div class="dp-ctl">' +
         '<button type="button" data-act="fwd" aria-label="앞으로">' + ARROW + '</button>' +
         '<button type="button" data-act="left" aria-label="왼쪽으로 돌기">' + ARROW + '</button>' +
-        '<button type="button" data-act="back" aria-label="뒤로 돌기">' + ARROW + '</button>' +
+        '<button type="button" data-act="back" aria-label="뒤로 한 칸">' + ARROW + '</button>' +
         '<button type="button" data-act="right" aria-label="오른쪽으로 돌기">' + ARROW + '</button>' +
       '</div>' +
       '<div class="dp-intro"><p></p><i>▼</i></div>'
@@ -4300,7 +4483,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     ui = {
       root: $r, view: $r.find('.dp-view'), cv: $r.find('.dp-cv')[0], map: $r.find('.dp-map')[0], art: $r.find('.dp-art')[0],
       hp: $r.find('.hp'), mp: $r.find('.mp'), balls: $r.find('.balls'), floor: $r.find('.dp-floor'), card: $r.find('.dp-card'), lead: $r.find('.lead'), rank: $r.find('.rank'),
-      remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash'), sub: $r.find('.dp-sub'), intro: $r.find('.dp-intro')
+      remain: $r.find('.remain'), text: $r.find('.dp-text'), ctl: $r.find('.dp-ctl'), flash: $r.find('.dp-flash'), sub: $r.find('.dp-sub'), intro: $r.find('.dp-intro'), q: $r.find('.dp-q4')
     };
     shownSeq = lineSeq;
     ray = null; fit();
@@ -4359,6 +4542,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
     see();
     say((DP.FLOOR_LINES && DP.FLOOR_LINES[run.floor]) || '');
+    if (run.floor === spiderFloor() && hallOf()) spiderStart();
+    hallQuestion();
     draw();
     if (!run.intro) { run.intro = true; intro(refresh); }
     else {
@@ -4497,24 +4682,23 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     }
   });
 
-  /* <<chase>> : 4층의 시험. 답을 쓰는 동안 거미가 creep 초마다 한 칸씩 다가온다. 답을 내면 멈춘다. 닿으면 잡힌다 */
+  /* <<chase>> : 4층의 마지막 질문. 답을 쓰는 동안에도 거미가 내려온다(남은 거리를 보여 준다). 답을 내면 거미는 멈춘다. 닿으면 잡힌다 */
   Macro.add('chase', {
     handler: function () {
       const C = SPC(), $m = $('<p class="chase"></p>').appendTo(this.output);
-      if (DP.fast || !run || run.floor !== spiderFloor()) { $m.remove(); return; }
+      if (DP.fast || !run || run.floor !== spiderFloor() || !hallOf()) { $m.remove(); return; }
+      if (!run.spider || run.spider.f !== run.floor) spiderInit();
+      chasing = true;
       const show = function () {
-        const d = M.spiderDist(), n = Math.max(0, Math.min(10, d));
-        $m.text(d < 0 ? '' : (C.meter || '회복 장치') + ' ' + '■'.repeat(10 - n) + '□'.repeat(n) + ' ' + d + '칸').toggleClass('near', d >= 0 && d <= 3);
+        const d = M.spiderDist(), n = Math.max(0, Math.min(10, Math.round(d)));
+        $m.text(d < 0 ? '' : (C.meter || '회복 장치') + ' ' + '■'.repeat(10 - n) + '□'.repeat(n) + ' ' + d.toFixed(1) + '칸').toggleClass('near', d >= 0 && d <= 3);
       };
-      const stop = function () { clearInterval(timer); };
       const timer = setInterval(function () {
-        if (DP.paused) return;
-        if (!document.body.contains($m[0]) || mode !== 'event') { stop(); return; }
-        if (!$m.closest('.dp-flow').find('.dp-ask input').length) { stop(); $m.remove(); return; }
-        if (M.spiderCreep()) { stop(); return; }
+        if (!document.body.contains($m[0]) || mode !== 'event') { clearInterval(timer); chasing = false; return; }
+        if (!$m.closest('.dp-flow').find('.dp-ask input').length) { clearInterval(timer); chasing = false; if (run.spider) run.spider.done = true; $m.remove(); return; }
         show();
-      }, (C.creep || 3) * 1000);
-      setTimeout(function () { if (document.body.contains($m[0])) { M.spiderCreep(); show(); } }, 0);
+      }, 250);
+      show();
     }
   });
 
@@ -5368,7 +5552,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   if (typeof document === 'undefined') return;
   const TAU = Math.PI * 2;
   /* 숫자: 둥글고 굵은 옛 간판 글씨(사진의 시계). 없는 기기에서는 굵은 명조로 */
-  const NUM = '900 58px "Cooper Black", "Cooper Std Black", "Bookman Old Style", Georgia, "Times New Roman", serif';
+  const NUM = '900 58px DPClockNum, "Cooper Black", "Cooper Std Black", "Bookman Old Style", Georgia, "Times New Roman", serif';
   const RIMS = ['#a8d020', '#18b0a0', '#ff7a1a', '#f03a80', '#ffd21a', '#2a50f0'];
   const INKS = ['#1420d8', '#e0281c', '#ff7a00', '#8a1ad8', '#0a8a2a', '#e01a8a', '#141417'];      /* 숫자와 바늘의 색 */
   const wrap = function (d, n) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };      /* −n/2 ~ n/2 */
@@ -5380,7 +5564,7 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
   const shuffled = function (a) { const o = a.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } return o; };
 
   /* ── 시계의 몸(테두리와 판): 한 번만 그려 둔다. S: 한 변의 크기, 테두리의 바깥 반지름 0.46 S, 판의 반지름은 그 0.775 ── */
-  function plate(rim, S, inks) {
+  function plate(rim, S, inks, jit) {
     const cv = sheet(S, S), c = cv.getContext('2d'), R1 = S * 0.46, R0 = R1 * 0.775, band = R1 - R0;
     c.translate(S / 2, S / 2);
     /* 테두리: 둥글게 부푼 플라스틱 띠. 안쪽 턱과 바깥 가장자리는 어둡고 등은 밝다 */
@@ -5412,8 +5596,8 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
     const k = S / 600;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = NUM.replace('58px', Math.round(58 * k) + 'px');
     for (let i = 1; i <= 12; i++) {
-      c.save(); c.rotate(i / 12 * TAU); c.translate(0, -R0 * 0.74); c.rotate((Math.random() - 0.5) * 0.2);
-      const sc = 0.72 + Math.random() * 0.66; c.scale(sc, sc);      /* 크기도 제각각 */
+      c.save(); c.rotate(i / 12 * TAU); c.translate(0, -R0 * 0.74); c.rotate(jit[i][0]);
+      const sc = jit[i][1]; c.scale(sc, sc);      /* 크기도 제각각 */
       c.fillStyle = inks[i % inks.length]; c.fillText(i, 0, 2 * k); c.restore();
     }
     return cv;
@@ -5522,7 +5706,13 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 
       /* 그려 둘 것들: 시계의 몸, 유리, 그림자. 숫자와 바늘의 색은 판마다 섞는다 */
       const inks = shuffled(INKS), rim = RIMS[Math.floor(Math.random() * RIMS.length)];
-      const main = plate(rim, S, inks), cover = glass(S), shade = shadow(S);
+      /* 숫자마다의 비뚤기와 크기(0.72~1.38배). 글꼴이 늦게 실리면 같은 값으로 판을 다시 굽는다 */
+      const jit = []; for (let i = 0; i <= 12; i++) jit.push([(Math.random() - 0.5) * 0.2, 0.72 + Math.random() * 0.66]);
+      let main = plate(rim, S, inks, jit);
+      const cover = glass(S), shade = shadow(S);
+      if (document.fonts && document.fonts.load && !document.fonts.check('900 58px DPClockNum')) {
+        document.fonts.load('900 58px DPClockNum', '0123456789').then(function () { main = plate(rim, S, inks, jit); drawn = ''; }).catch(function () { /* 다른 글꼴로 둔다 */ });
+      }
       const handCol = shuffled(INKS.slice(0, 6)).slice(0, 2);
       const eye = { x: 0, y: 0, lid: 0, iris: inks[0] === '#141417' ? inks[1] : inks[0], skin: rim };
 
@@ -10420,13 +10610,26 @@ setup.DP.LOOK = {
 };
 
 /* 4층의 거미(회복 장치, engine/30-maze.js). 2026-12-02 사용자: 처음 잡히면 멘탈이 깎이고 체력 한 칸 회복 후 층의 입구로, 두 번째는 수거되어 회복 후 사회로 배출.
-   floor: 나오는 층(0부터), head: 층에 들어서서 이만큼 걸으면 입구에 나타난다, pace: 내가 pace 걸음 걸을 때 pace−1 칸 따라온다(3이면 세 걸음에 두 칸),
-   creep: 시험의 답을 쓰는 동안 한 칸 다가오는 초, catchMp·catchHp: 처음 잡혔을 때, appear: 나타날 때의 한 줄, caught: 잡혔을 때의 글 */
+   2026-12-03 사용자: 미로에서는 잡힐 수밖에 없다 → 4층을 긴 복도로. 거미는 벽을 타고, 한 칸씩이 아니라 스멀스멀, 다리는 차착차착. 크고, 위에서 내려다본다.
+   floor: 나오는 층(0부터), head: 이 층에서 첫 걸음을 뗀 뒤 나타나기까지의 초, speed: 일 초에 내려오는 칸 수, reach: 이 칸 안으로 오면 잡힌다,
+   gait: 다리가 걸음새를 바꾸는 초, catchMp·catchHp: 처음 잡혔을 때, meter: 답을 쓰는 동안의 거리 표시, appear: 나타날 때의 한 줄, caught: 잡혔을 때의 글 */
 setup.DP.SPIDER = {
-  floor: 3, head: 8, pace: 3, creep: 6, catchMp: -1, catchHp: 1,
+  floor: 3, head: 6, speed: 0.42, reach: 0.8, gait: 0.16, catchMp: -1, catchHp: 1,
   meter: "회복 장치",
-  appear: "등 뒤에서 다리 여럿이 바닥을 긁는다. 회복 장치다. 다친 사람을 고치러 온다.",
-  caught: ["다리 여덟 개가 나를 감싼다. 따끔하다. 다친 데가 아문다.", "눈을 뜨니 4층의 입구다. 한 번 더 잡히면 수거된다."]
+  appear: "뒤쪽 벽에서 다리 여럿이 차착차착 내려온다. 회복 장치다.",
+  caught: ["다리 여덟 개가 위에서 나를 덮는다. 따끔하다. 다친 데가 아문다.", "눈을 뜨니 복도의 처음이다. 한 번 더 잡히면 수거된다."]
+};
+
+/* 4층의 복도(engine/30-maze.js, 10-board.js). 토막마다 방송이 질문 하나를 하고, 왼쪽 아치(Y)나 오른쪽 아치(N)로 지나가면 그것이 대답이다.
+   questions: { q 질문, att [Y 일 때, N 일 때] 미련(보이지 않는 값)에 더하는 수 }. 대답은 run.ans.tomorrow 에 "YNY" 처럼 남는다.
+   yes·no: 지나간 뒤의 방송 한 줄. 마지막 질문(백 년의 답)은 `시험 4` 에 있다 */
+setup.DP.HALLWAY = {
+  yes: "“예. 기록합니다.”", no: "“아니오. 기록합니다.”",
+  questions: [
+    { q: "내일도 오늘과 같겠습니까?", att: [0, 1] },
+    { q: "기다리는 사람이 있습니까?", att: [1, 0] },
+    { q: "돌아갈 곳이 있습니까?", att: [1, 0] }
+  ]
 };
 
 /* 5층의 시험(재생기, engine/36-rhythm.js). 한 마디를 두 번 듣고, 들은 대로 칸에 다시 놓는다.
@@ -10447,7 +10650,7 @@ setup.DP.FLOOR_LINES = [
   "1층. 등 뒤에서 발사구의 문이 닫혔다. 바닥이 아주 조금, 아래로 기울어 있다.",
   "2층. 공기가 차갑다. 위층의 소리가 천장 너머로 멀어진다.",
   "3층. 복도가 넓어진다. 벽의 못들이 보라색으로 빛난다.",
-  "4층. 판의 한가운데다. 여기까지 온 사람은 절반이 안 된다.",
+  "4층. 긴 복도다. 심사 항목 4, 내일. 질문에는 문으로 답한다.",
   "5층. 붉은 벽. 소독약 냄새가 짙어진다.",
   "6층. 복도가 다시 좁아진다. 모든 길이 한쪽으로 모인다.",
   "7층. 못이 없다. 방 하나가 전부다. 반은 희고, 반은 검다. 한가운데에 눈이 떠 있다."
@@ -10630,8 +10833,8 @@ setup.DP.POSE_LINES = {
 &lt;&lt;chorus&gt;&gt;
 &lt;p&gt;목소리들이 물러난다. 맞은편에 문이 보인다.&lt;/p&gt;
 &lt;p&gt;손을 떼도 한 문장이 귀에 남아 있다. 다행이다.&lt;/p&gt;
-&lt;&lt;/chorus&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="시험 4" tags="scene-014" position="400,275" size="100,100">&lt;p&gt;하얀 방. 책상 위에 종이 한 장과 펜. 문은 둘이다. 아래로 가는 문, 그리고 초록 불이 켜진 출구.&lt;/p&gt;
-&lt;p class=&quot;pa&quot;&gt;“심사 항목 4, 내일. 백 년을 더 산다면, 무엇을 하겠습니까?”&lt;/p&gt;
+&lt;&lt;/chorus&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="시험 4" tags="scene-014" position="400,275" size="100,100">&lt;p&gt;복도의 끝. 책상 위에 종이 한 장과 펜. 옆에 초록 불이 켜진 출구가 있다.&lt;/p&gt;
+&lt;p class=&quot;pa&quot;&gt;“마지막 질문입니다. 백 년을 더 산다면, 무엇을 하겠습니까?”&lt;/p&gt;
 &lt;&lt;chase&gt;&gt;
 &lt;&lt;ask &quot;hundred&quot; &quot;백 년 동안 할 일&quot;&gt;&gt;
 &lt;&lt;if $run.ans.hundred&gt;&gt;
