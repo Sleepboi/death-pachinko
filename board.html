@@ -6,45 +6,78 @@
 <title>피드백 게시판 · 데스 파친코</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@1.530/neodgm/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
-  /* 데스 파친코 피드백 게시판(따로 떨어진 페이지). 게임의 일시정지 메뉴에서 새 탭으로 연다. 서버는 feedback/Code.gs */
-  html { background: #000; color-scheme: dark; }
+  /* 데스 파친코 피드백 게시판(따로 떨어진 페이지). 게임의 일시정지 메뉴에서 새 탭으로 연다. 서버는 feedback/Code.gs
+     파친코 기계처럼: 못이 박힌 판(바탕), 전구가 도는 금빛 간판(머리), 숫자판(댓글 수), 은빛 구슬에 번호가 찍힌 댓글 쪽지, 구슬 받이 같은 '더 보기' */
+  :root { --gold: #f2c230; --gold2: #9a6a08; --red: #e0281c; --ink: #0a0a26; --lcd: #ff3a2a; }
+  html { background: #05051a; color-scheme: dark; }
   [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #000; color: #e6e6e6; font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: 17px; -webkit-font-smoothing: none; }
-  main { box-sizing: border-box; width: min(680px, 100%); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 18px 60px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: .9em; border-bottom: 2px dashed #e6e6e6; }
-  h1 { margin: 0; font: inherit; font-size: 1.45em; color: #fff; }
-  h1 small { display: block; margin-bottom: .2em; font-size: .62em; color: #ffee00; letter-spacing: .08em; }
-  a.game { color: #9aa0ac; font-size: .85em; text-decoration: underline; text-underline-offset: 3px; }
-  a.game:hover, a.game:focus-visible { color: #ffee00; }
-  ul { padding: 0; margin: .4em 0 0; list-style: none; }
-  li { padding: .8em 0; border-bottom: 1px solid #3a3d42; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: #ecebf5; font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: 17px; -webkit-font-smoothing: none;
+    /* 판: 짙은 남색 위에 엇갈려 박힌 금빛 못 */
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 214, 90, .5) 0 1.6px, rgba(120, 80, 10, .5) 2.2px, transparent 2.8px) 0 0 / 34px 30px,
+      radial-gradient(circle at 50% 50%, rgba(255, 214, 90, .5) 0 1.6px, rgba(120, 80, 10, .5) 2.2px, transparent 2.8px) 17px 15px / 34px 30px,
+      radial-gradient(ellipse at 50% 0%, #2a2a7a 0%, #0a0a26 55%, #05051a 100%) fixed; }
+  main { box-sizing: border-box; width: min(700px, 100%); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 16px 70px; }
+  /* 간판: 금빛 테에 전구가 돌아가며 켜진다 */
+  .marquee { position: relative; margin: 0 0 18px; padding: 20px 18px 16px; text-align: center; background: linear-gradient(#2a0a12, #120408); border: 6px solid var(--gold);
+    border-radius: 120px 120px 10px 10px / 46px 46px 10px 10px; box-shadow: 0 0 0 3px #0c0d11, 0 0 0 6px var(--gold2), 0 10px 30px rgba(0, 0, 0, .6), inset 0 0 26px rgba(224, 40, 28, .45); }
+  .bulbs { position: absolute; left: 10px; right: 10px; height: 10px; display: flex; justify-content: space-between; }
+  .bulbs.t { top: 6px; } .bulbs.b { bottom: 6px; }
+  .bulbs i { width: 8px; height: 8px; border-radius: 50%; background: #5a3c04; box-shadow: 0 0 0 1px #0c0d11; animation: bulb 1.2s steps(1) infinite; }
+  .bulbs i:nth-child(3n+2) { animation-delay: .4s; } .bulbs i:nth-child(3n) { animation-delay: .8s; }
+  @keyframes bulb { 0%, 33% { background: #fff3b8; box-shadow: 0 0 6px 2px rgba(255, 220, 90, .9), 0 0 0 1px #0c0d11; } 34%, 100% { background: #5a3c04; box-shadow: 0 0 0 1px #0c0d11; } }
+  .marquee small { display: block; color: var(--gold); font-size: .72em; letter-spacing: .32em; }
+  h1 { margin: .15em 0 .2em; font-family: Galmuri11, NeoDunggeunmo, monospace; font-weight: 700; font-size: clamp(30px, 7vw, 46px); color: #fff3b8; letter-spacing: .06em;
+    text-shadow: 3px 3px 0 var(--red), 0 0 14px rgba(255, 200, 60, .6); }
+  /* 숫자판(댓글 수)과 '게임으로' */
+  .deck { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: .3em; }
+  .lcd { padding: .12em .55em; background: #120203; border: 2px solid #3a0a0a; color: var(--lcd); font-size: 1.05em; letter-spacing: .14em; text-shadow: 0 0 6px rgba(255, 58, 42, .9); }
+  .lcd b { font-weight: normal; }
+  a.game { color: var(--gold); font-size: .85em; text-decoration: none; padding: .15em .6em; border: 2px solid var(--gold2); }
+  a.game:hover, a.game:focus-visible { background: var(--gold); color: #120408; outline: none; }
+  /* 댓글 쪽지: 왼쪽에 번호가 찍힌 은빛 구슬, 오른쪽에 금테 두른 쪽지 */
+  ul { padding: 0; margin: 0; list-style: none; counter-reset: ball; }
+  li { position: relative; margin: 0 0 12px; padding: 12px 14px 12px 64px; background: linear-gradient(#141448, #0c0c30); border: 2px solid #3a3a8a; box-shadow: 4px 4px 0 rgba(0, 0, 0, .55); }
+  li::before { counter-increment: ball; content: counter(ball); position: absolute; left: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #c8ccd8 38%, #5a5e72 100%); color: #14141e; font-size: 14px; box-shadow: 0 2px 0 #000, inset -3px -4px 6px rgba(0, 0, 0, .35); }
+  li:first-child { border-color: var(--gold); }
+  li:first-child::after { content: "NEW"; position: absolute; right: -2px; top: -12px; padding: 0 .4em; background: var(--red); color: #fff3b8; font-size: .72em; letter-spacing: .1em; }
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .meta small { color: #b4b7bd; font-size: .82em; }
-  .text { margin: .3em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
-  button { margin: 0; padding: .3em .7em; border: 1px solid #888; background: #111; color: #fff; font: inherit; cursor: pointer; }
+  .meta small { color: #9fa3c8; font-size: .82em; }
+  .meta small b { font-weight: normal; color: var(--gold); }
+  .text { margin: .35em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #f4f3fb; }
+  button { margin: 0; padding: .3em .7em; border: 2px solid #55558a; background: #0c0c30; color: #fff; font: inherit; cursor: pointer; }
   button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #ffee00; outline-offset: -2px; }
-  button[type=submit] { color: #ffee00; border-color: currentColor; }
+  button[type=submit] { color: #120408; background: var(--gold); border-color: var(--gold); }
   button:disabled { opacity: .5; cursor: default; }
-  .edit { padding: .1em .55em; font-size: .82em; color: #b4b7bd; border-color: #55585e; }
-  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: .5em 0 0; }
-  input, textarea { box-sizing: border-box; padding: .45em .55em; background: #101112; color: #fff; border: 1px solid #737780; font: inherit; }
+  .edit { flex: none; white-space: nowrap; padding: .05em .55em; font-size: .8em; color: #9fa3c8; border-width: 1px; }
+  .edit:hover { color: var(--gold); border-color: var(--gold); }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: .55em 0 0; }
+  input, textarea { box-sizing: border-box; padding: .45em .55em; background: #05051a; color: #fff; border: 2px solid #55558a; font: inherit; }
   .gate input { width: 9em; }
-  .editor { margin: .5em 0 0; }
+  .editor { margin: .55em 0 0; }
   .editor textarea { display: block; width: 100%; resize: vertical; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: .4em; }
   .msg { color: #ff9a8a; font-size: .85em; flex-basis: 100%; }
   .row .msg { flex-basis: auto; }
-  .status { color: #ccc; font-size: .9em; text-align: center; margin: 1.4em 0 0; }
+  .status { margin: 1.4em 0 0; padding: 1.2em; text-align: center; color: #c8cbe8; background: rgba(10, 10, 38, .8); border: 2px dashed #3a3a8a; }
   .status:empty { display: none; }
-  .more { display: block; margin: 1.2em auto 0; }
+  /* 구슬 받이 같은 '더 보기' */
+  .more { display: block; margin: 16px auto 0; padding: .45em 1.6em; color: #120408; background: linear-gradient(var(--gold), #c8920c); border: 0; border-radius: 0 0 40px 40px; box-shadow: 0 0 0 3px #0c0d11, 0 6px 0 #5a3c04; }
+  .more:hover { filter: brightness(1.12); }
+  @media (prefers-reduced-motion: reduce) { .bulbs i { animation: none; background: #c89a2a; } }
+  @media (max-width: 480px) { li { padding-left: 56px; } li::before { width: 32px; height: 32px; left: 10px; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1><small>DEATH PACHINKO</small>피드백 게시판</h1>
-    <a class="game" href="./">게임으로</a>
+  <header class="marquee">
+    <span class="bulbs t" aria-hidden="true"></span><span class="bulbs b" aria-hidden="true"></span>
+    <small>DEATH PACHINKO</small>
+    <h1>피드백 게시판</h1>
+    <div class="deck"><span class="lcd" aria-label="댓글 수">댓글 <b>000</b></span><a class="game" href="./">게임으로</a></div>
   </header>
   <ul aria-label="등록된 댓글"></ul>
   <p class="status" role="status"></p>
@@ -57,6 +90,10 @@
   var endpoint = 'https://script.google.com/macros/s/AKfycbwX2WjDJqeCRESv4pu6LL3hbmhf_1M7eyYi43KTSv0iE3y_aJmkxMC_QJBRFy8Z8uqJag/exec';
   var list = document.querySelector('ul'), status = document.querySelector('.status'), more = document.querySelector('.more');
   var next = null, version = 0;
+  /* 간판의 전구 */
+  document.querySelectorAll('.bulbs').forEach(function (b) { for (var k = 0; k < 18; k++) b.appendChild(document.createElement('i')); });
+  var lcd = document.querySelector('.lcd b');
+  var count = function () { lcd.textContent = String(list.children.length).padStart(3, '0') + (next ? '+' : ''); };
   var ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
   var two = function (n) { return String(n).padStart(2, '0'); };
   var when = function (at) { var d = new Date(at); return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
@@ -70,7 +107,10 @@
   /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' */
   function item(entry) {
     var li = el('li'), meta = el('div', 'meta');
-    meta.appendChild(el('small', '', (entry.nick ? entry.nick + ' · ' : '') + when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
+    var info = el('small');
+    if (entry.nick) { info.appendChild(el('b', '', entry.nick)); info.appendChild(document.createTextNode(' · ')); }
+    info.appendChild(document.createTextNode(when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
+    meta.appendChild(info);
     if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry); }); meta.appendChild(b); }
     li.appendChild(meta);
     li.appendChild(el('p', 'text', entry.body));
@@ -131,6 +171,7 @@
       next = data.next;
       status.textContent = list.children.length ? '' : '아직 등록된 댓글이 없어요.';
       more.textContent = '더 보기'; more.hidden = !next;
+      count();
     }).catch(function () {
       if (ticket !== version) return;
       next = before; status.textContent = '댓글을 불러오지 못했어요.'; more.textContent = '다시 불러오기'; more.hidden = false;
