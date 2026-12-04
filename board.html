@@ -6,81 +6,69 @@
 <title>피드백 게시판 · 데스 파친코</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@1.530/neodgm/style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
   /* 데스 파친코 피드백 게시판(따로 떨어진 페이지). 게임의 일시정지 메뉴에서 새 탭으로 연다. 서버는 feedback/Code.gs
-     파친코 기계처럼: 못이 박힌 판(바탕), 전구가 도는 금빛 간판(머리), 숫자판(댓글 수), 은빛 구슬에 번호가 찍힌 댓글 쪽지, 구슬 받이 같은 '더 보기' */
-  :root { --gold: #f2c230; --gold2: #9a6a08; --red: #e0281c; --ink: #0a0a26; --lcd: #ff3a2a; }
-  html { background: #05051a; color-scheme: dark; }
+     게임의 미로 화면과 같은 말투로 그린다: 뒤에는 VHS 로 찍은 파친코 판(점으로 찍은 못, 끊기듯 떨어지는 구슬, 주사선, REC 글자),
+     앞에는 게임의 사건 글상자(검은 바탕, 흰 3px 테두리, 둥근모꼴), 이름은 방송처럼 노란색, 단추는 ▶ 글자 */
+  html { background: #000; color-scheme: dark; }
   [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: #ecebf5; font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: 17px; -webkit-font-smoothing: none;
-    /* 판: 짙은 남색 위에 엇갈려 박힌 금빛 못 */
-    background:
-      radial-gradient(circle at 50% 50%, rgba(255, 214, 90, .5) 0 1.6px, rgba(120, 80, 10, .5) 2.2px, transparent 2.8px) 0 0 / 34px 30px,
-      radial-gradient(circle at 50% 50%, rgba(255, 214, 90, .5) 0 1.6px, rgba(120, 80, 10, .5) 2.2px, transparent 2.8px) 17px 15px / 34px 30px,
-      radial-gradient(ellipse at 50% 0%, #2a2a7a 0%, #0a0a26 55%, #05051a 100%) fixed; }
-  main { box-sizing: border-box; width: min(700px, 100%); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 16px 70px; }
-  /* 간판: 금빛 테에 전구가 돌아가며 켜진다 */
-  .marquee { position: relative; margin: 0 0 18px; padding: 20px 18px 16px; text-align: center; background: linear-gradient(#2a0a12, #120408); border: 6px solid var(--gold);
-    border-radius: 120px 120px 10px 10px / 46px 46px 10px 10px; box-shadow: 0 0 0 3px #0c0d11, 0 0 0 6px var(--gold2), 0 10px 30px rgba(0, 0, 0, .6), inset 0 0 26px rgba(224, 40, 28, .45); }
-  .bulbs { position: absolute; left: 10px; right: 10px; height: 10px; display: flex; justify-content: space-between; }
-  .bulbs.t { top: 6px; } .bulbs.b { bottom: 6px; }
-  .bulbs i { width: 8px; height: 8px; border-radius: 50%; background: #5a3c04; box-shadow: 0 0 0 1px #0c0d11; animation: bulb 1.2s steps(1) infinite; }
-  .bulbs i:nth-child(3n+2) { animation-delay: .4s; } .bulbs i:nth-child(3n) { animation-delay: .8s; }
-  @keyframes bulb { 0%, 33% { background: #fff3b8; box-shadow: 0 0 6px 2px rgba(255, 220, 90, .9), 0 0 0 1px #0c0d11; } 34%, 100% { background: #5a3c04; box-shadow: 0 0 0 1px #0c0d11; } }
-  .marquee small { display: block; color: var(--gold); font-size: .72em; letter-spacing: .32em; }
-  h1 { margin: .15em 0 .2em; font-family: Galmuri11, NeoDunggeunmo, monospace; font-weight: 700; font-size: clamp(30px, 7vw, 46px); color: #fff3b8; letter-spacing: .06em;
-    text-shadow: 3px 3px 0 var(--red), 0 0 14px rgba(255, 200, 60, .6); }
-  /* 숫자판(댓글 수)과 '게임으로' */
-  .deck { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: .3em; }
-  .lcd { padding: .12em .55em; background: #120203; border: 2px solid #3a0a0a; color: var(--lcd); font-size: 1.05em; letter-spacing: .14em; text-shadow: 0 0 6px rgba(255, 58, 42, .9); }
-  .lcd b { font-weight: normal; }
-  a.game { color: var(--gold); font-size: .85em; text-decoration: none; padding: .15em .6em; border: 2px solid var(--gold2); }
-  a.game:hover, a.game:focus-visible { background: var(--gold); color: #120408; outline: none; }
-  /* 댓글 쪽지: 왼쪽에 번호가 찍힌 은빛 구슬, 오른쪽에 금테 두른 쪽지 */
-  ul { padding: 0; margin: 0; list-style: none; counter-reset: ball; }
-  li { position: relative; margin: 0 0 12px; padding: 12px 14px 12px 64px; background: linear-gradient(#141448, #0c0c30); border: 2px solid #3a3a8a; box-shadow: 4px 4px 0 rgba(0, 0, 0, .55); }
-  li::before { counter-increment: ball; content: counter(ball); position: absolute; left: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #c8ccd8 38%, #5a5e72 100%); color: #14141e; font-size: 14px; box-shadow: 0 2px 0 #000, inset -3px -4px 6px rgba(0, 0, 0, .35); }
-  li:first-child { border-color: var(--gold); }
-  li:first-child::after { content: "NEW"; position: absolute; right: -2px; top: -12px; padding: 0 .4em; background: var(--red); color: #fff3b8; font-size: .72em; letter-spacing: .1em; }
-  .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .meta small { color: #9fa3c8; font-size: .82em; }
-  .meta small b { font-weight: normal; color: var(--gold); }
-  .text { margin: .35em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #f4f3fb; }
-  button { margin: 0; padding: .3em .7em; border: 2px solid #55558a; background: #0c0c30; color: #fff; font: inherit; cursor: pointer; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #ffee00; outline-offset: -2px; }
-  button[type=submit] { color: #120408; background: var(--gold); border-color: var(--gold); }
-  button:disabled { opacity: .5; cursor: default; }
-  .edit { flex: none; white-space: nowrap; padding: .05em .55em; font-size: .8em; color: #9fa3c8; border-width: 1px; }
-  .edit:hover { color: var(--gold); border-color: var(--gold); }
-  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: .55em 0 0; }
-  input, textarea { box-sizing: border-box; padding: .45em .55em; background: #05051a; color: #fff; border: 2px solid #55558a; font: inherit; }
-  .gate input { width: 9em; }
-  .editor { margin: .55em 0 0; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #000; color: #e6e6e6; font-family: NeoDunggeunmo, "DungGeunMo", monospace; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: none; }
+  #board { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; filter: blur(.4px) contrast(1.1) saturate(1.1); z-index: 0; }
+  .crt { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .7) 100%); }
+  .osd { position: fixed; z-index: 3; pointer-events: none; font-family: "VCR OSD Mono", "Courier New", monospace; font-weight: bold; font-size: 17px; color: #f4f4f4; text-shadow: 2px 0 0 rgba(255, 0, 80, .55), -2px 0 0 rgba(0, 200, 255, .45), 0 0 3px #000; letter-spacing: 1px; }
+  .osd.tl { left: 12px; top: max(8px, env(safe-area-inset-top)); line-height: 1.3; }
+  .osd.bl { left: 12px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .osd .rec { color: #ff5a4a; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  main { position: relative; z-index: 2; box-sizing: border-box; width: min(720px, 100%); margin: 0 auto; padding: max(64px, env(safe-area-inset-top)) 14px 90px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font: inherit; font-size: 1.5em; color: #fff; text-shadow: 0 0 3px #000, 2px 2px 0 #000; }
+  .count { display: inline-flex; align-items: center; gap: 8px; color: #ffee00; font-size: 1.1em; text-shadow: 0 0 3px #000; }
+  .count svg { width: 20px; height: 20px; fill: #e9e9f2; filter: drop-shadow(1px 1px 0 #000); }
+  a.game { color: #00e5ff; text-decoration: none; text-shadow: 0 0 3px #000; }
+  a.game:hover, a.game:focus-visible { background: #00e5ff; color: #000; text-shadow: none; outline: none; }
+  .box { margin: 0 0 12px; padding: .7em 1em .6em; background: rgba(0, 0, 0, .86); border: 3px solid #fff; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .who { color: #ffee00; }
+  .when { color: #8a8a8a; font-size: .8em; margin-left: .5em; }
+  .text { margin: .25em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  button { margin: 0; padding: 0 .2em; border: 0; background: none; color: #ffee00; font: inherit; cursor: pointer; }
+  button::before { content: "▶ "; }
+  button:hover:not(:disabled), button:focus-visible { background: #ffee00; color: #000; outline: none; }
+  button:disabled { opacity: .45; cursor: default; }
+  .edit { flex: none; white-space: nowrap; font-size: .85em; }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: .5em 0 .1em; }
+  input, textarea { box-sizing: border-box; padding: .3em .5em; background: #000; color: #fff; border: 2px solid #fff; border-radius: 0; font: inherit; }
+  input:focus-visible, textarea:focus-visible { outline: none; border-color: #ffee00; }
+  .gate input { width: 8.5em; }
+  .editor { margin: .5em 0 .1em; }
   .editor textarea { display: block; width: 100%; resize: vertical; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: .4em; }
-  .msg { color: #ff9a8a; font-size: .85em; flex-basis: 100%; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: .4em; }
+  .msg { color: #ff5a4a; font-size: .85em; flex-basis: 100%; }
   .row .msg { flex-basis: auto; }
-  .status { margin: 1.4em 0 0; padding: 1.2em; text-align: center; color: #c8cbe8; background: rgba(10, 10, 38, .8); border: 2px dashed #3a3a8a; }
+  .status { text-align: center; color: #e6e6e6; }
   .status:empty { display: none; }
-  /* 구슬 받이 같은 '더 보기' */
-  .more { display: block; margin: 16px auto 0; padding: .45em 1.6em; color: #120408; background: linear-gradient(var(--gold), #c8920c); border: 0; border-radius: 0 0 40px 40px; box-shadow: 0 0 0 3px #0c0d11, 0 6px 0 #5a3c04; }
-  .more:hover { filter: brightness(1.12); }
-  @media (prefers-reduced-motion: reduce) { .bulbs i { animation: none; background: #c89a2a; } }
-  @media (max-width: 480px) { li { padding-left: 56px; } li::before { width: 32px; height: 32px; left: 10px; } }
+  .more { display: block; margin: 6px auto 0; padding: .1em .5em; text-shadow: 0 0 3px #000; }
+  @media (prefers-reduced-motion: reduce) { .osd .rec { animation: none; } }
+  @media (max-width: 480px) { body { font-size: 16px; } main { padding-top: 70px; } }
 </style>
 </head>
 <body>
+<canvas id="board" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<div class="osd tl" aria-hidden="true"><span class="rec">● REC</span><br>CAM 00</div>
+<div class="osd bl" aria-hidden="true">SP <span class="tc">0:00:00</span></div>
 <main>
-  <header class="marquee">
-    <span class="bulbs t" aria-hidden="true"></span><span class="bulbs b" aria-hidden="true"></span>
-    <small>DEATH PACHINKO</small>
-    <h1>피드백 게시판</h1>
-    <div class="deck"><span class="lcd" aria-label="댓글 수">댓글 <b>000</b></span><a class="game" href="./">게임으로</a></div>
+  <header>
+    <div>
+      <h1>피드백 게시판</h1>
+      <span class="count" aria-label="댓글 수"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h4v1h-4zM1 1h6v1h-6zM0 2h2v1h-2zM4 2h4v1h-4zM0 3h2v1h-2zM3 3h5v1h-5zM0 4h8v1h-8zM0 5h8v1h-8zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><b>0</b></span>
+    </div>
+    <a class="game" href="./">◀ 게임으로</a>
   </header>
   <ul aria-label="등록된 댓글"></ul>
-  <p class="status" role="status"></p>
+  <p class="status box" role="status"></p>
   <button type="button" class="more" hidden>더 보기</button>
 </main>
 <script>
@@ -90,10 +78,8 @@
   var endpoint = 'https://script.google.com/macros/s/AKfycbwX2WjDJqeCRESv4pu6LL3hbmhf_1M7eyYi43KTSv0iE3y_aJmkxMC_QJBRFy8Z8uqJag/exec';
   var list = document.querySelector('ul'), status = document.querySelector('.status'), more = document.querySelector('.more');
   var next = null, version = 0;
-  /* 간판의 전구 */
-  document.querySelectorAll('.bulbs').forEach(function (b) { for (var k = 0; k < 18; k++) b.appendChild(document.createElement('i')); });
-  var lcd = document.querySelector('.lcd b');
-  var count = function () { lcd.textContent = String(list.children.length).padStart(3, '0') + (next ? '+' : ''); };
+  var countEl = document.querySelector('.count b');
+  var count = function () { countEl.textContent = list.children.length + (next ? '+' : ''); };
   var ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
   var two = function (n) { return String(n).padStart(2, '0'); };
   var when = function (at) { var d = new Date(at); return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
@@ -106,10 +92,10 @@
 
   /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' */
   function item(entry) {
-    var li = el('li'), meta = el('div', 'meta');
-    var info = el('small');
-    if (entry.nick) { info.appendChild(el('b', '', entry.nick)); info.appendChild(document.createTextNode(' · ')); }
-    info.appendChild(document.createTextNode(when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
+    var li = el('li', 'box'), meta = el('div', 'meta');
+    var info = el('span');
+    if (entry.nick) info.appendChild(el('span', 'who', entry.nick));
+    info.appendChild(el('span', 'when', when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
     meta.appendChild(info);
     if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry); }); meta.appendChild(b); }
     li.appendChild(meta);
@@ -177,6 +163,60 @@
       next = before; status.textContent = '댓글을 불러오지 못했어요.'; more.textContent = '다시 불러오기'; more.hidden = false;
     });
   }
+
+  /* ── 뒤의 파친코 판 ── 세로로 긴 판 하나가 글 뒤에 서 있다(바깥은 어둠). 작은 그림판(짧은 변 200점)에 그려 늘려 붙인다.
+     위가 둥근 금빛 레일, 엇갈려 박힌 못, 양옆의 튤립 둘, 맨 아래의 OUT. 구슬은 1초에 12번만 움직여 끊기듯 떨어진다. 움직임 줄이기면 멈춘 판 */
+  (function () {
+    var cv = document.getElementById('board'), c = cv.getContext('2d'), W = 0, H = 0, X0 = 0, X1 = 0, pins = [], balls = [], tulips = [], last = 0, tick = 0;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function layout() {
+      var k = 200 / Math.min(innerWidth, innerHeight);
+      W = Math.round(innerWidth * k); H = Math.round(innerHeight * k); cv.width = W; cv.height = H;
+      var bw = Math.min(W - 4, Math.round(Math.min(innerWidth, 780) * k)); X0 = Math.round((W - bw) / 2); X1 = X0 + bw;
+      pins = []; tulips = [[X0 + bw * 0.22, H * 0.62], [X1 - bw * 0.22, H * 0.62]];
+      for (var y = 30, r = 0; y < H - 18; y += 10, r++) for (var x = X0 + (r % 2 ? 7 : 13); x < X1 - 5; x += 12) {
+        if (tulips.some(function (t) { return Math.abs(x - t[0]) < 9 && Math.abs(y - t[1]) < 9; })) continue;
+        pins.push([x, y]);
+      }
+      draw();
+    }
+    function drop() { balls.push({ x: X0 + 10 + Math.random() * (X1 - X0 - 20), y: 8, vx: (Math.random() - .5) * 0.6, vy: 0 }); }
+    function step() {
+      tick++;
+      balls.forEach(function (b) {
+        b.vy = Math.min(3.2, b.vy + 0.35); b.x += b.vx; b.y += b.vy;
+        for (var i = 0; i < pins.length; i++) { var dx = b.x - pins[i][0], dy = b.y - pins[i][1]; if (dx * dx + dy * dy < 9) { b.vy = -0.4 * Math.abs(b.vy); b.vx = (dx >= 0 ? 1 : -1) * (0.6 + Math.random() * 0.8); b.y = pins[i][1] - 3; break; } }
+        if (b.x < X0 + 4 || b.x > X1 - 4) b.vx = -b.vx;
+        tulips.forEach(function (t) { if (Math.abs(b.x - t[0]) < 3 && Math.abs(b.y - t[1]) < 3) b.y = H + 10; });      /* 튤립에 들어갔다 */
+      });
+      balls = balls.filter(function (b) { return b.y < H - 8; });
+      if (balls.length < 6 && Math.random() < 0.16) drop();
+    }
+    function draw() {
+      c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+      /* 판: 짙은 남색, 위가 둥근 금빛 레일 */
+      c.fillStyle = '#0a0a24'; c.beginPath(); c.moveTo(X0, H); c.lineTo(X0, 34); c.quadraticCurveTo(X0, 3, (X0 + X1) / 2, 3); c.quadraticCurveTo(X1, 3, X1, 34); c.lineTo(X1, H); c.closePath(); c.fill();
+      c.strokeStyle = '#8a6a18'; c.lineWidth = 2; c.stroke();
+      c.strokeStyle = '#3a2c08'; c.lineWidth = 1; c.beginPath(); c.moveTo(X0 + 4, H); c.lineTo(X0 + 4, 36); c.quadraticCurveTo(X0 + 4, 8, (X0 + X1) / 2, 8); c.quadraticCurveTo(X1 - 4, 8, X1 - 4, 36); c.lineTo(X1 - 4, H); c.stroke();
+      c.fillStyle = '#9a7a26'; pins.forEach(function (p) { c.fillRect(p[0], p[1], 1, 1); });
+      /* 튤립: 꽃잎 둘이 가끔 벌어진다 */
+      var open = Math.floor(tick / 10) % 3 === 0;
+      tulips.forEach(function (t) { c.fillStyle = '#b01828'; c.fillRect(t[0] - (open ? 4 : 3), t[1] - 3, 2, 4); c.fillRect(t[0] + (open ? 3 : 2), t[1] - 3, 2, 4); c.fillStyle = '#5a0a10'; c.fillRect(t[0] - 2, t[1] + 1, 5, 2); });
+      /* 맨 아래의 OUT */
+      c.fillStyle = '#000'; c.fillRect(X0 + 6, H - 7, X1 - X0 - 12, 5);
+      c.fillStyle = '#c9cbd6'; balls.forEach(function (b) { c.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 2, 2); });
+    }
+    function frame(t) {
+      if (t - last > 83) { last = t; step(); draw(); }
+      requestAnimationFrame(frame);
+    }
+    addEventListener('resize', layout);
+    layout();
+    if (!still) { for (var i = 0; i < 4; i++) { drop(); balls[i].y = Math.random() * H * 0.8; } requestAnimationFrame(frame); }
+    /* 테이프 시간 */
+    var t0 = Date.now(), tc = document.querySelector('.tc'), two = function (n) { return String(n).padStart(2, '0'); };
+    setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); tc.textContent = Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); }, 1000);
+  })();
   more.addEventListener('click', function () { load(next); });
   load(null);
 })();
