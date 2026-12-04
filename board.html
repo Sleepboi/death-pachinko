@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>피드백 게시판 · 데스 파친코</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@1.530/neodgm/style.css">
+<style>
+  /* 데스 파친코 피드백 게시판(따로 떨어진 페이지). 게임의 일시정지 메뉴에서 새 탭으로 연다. 서버는 feedback/Code.gs */
+  html { background: #000; color-scheme: dark; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #000; color: #e6e6e6; font-family: NeoDunggeunmo, Galmuri11, "DungGeunMo", monospace; font-size: 17px; -webkit-font-smoothing: none; }
+  main { box-sizing: border-box; width: min(680px, 100%); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 18px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: .9em; border-bottom: 2px dashed #e6e6e6; }
+  h1 { margin: 0; font: inherit; font-size: 1.45em; color: #fff; }
+  h1 small { display: block; margin-bottom: .2em; font-size: .62em; color: #ffee00; letter-spacing: .08em; }
+  a.game { color: #9aa0ac; font-size: .85em; text-decoration: underline; text-underline-offset: 3px; }
+  a.game:hover, a.game:focus-visible { color: #ffee00; }
+  ul { padding: 0; margin: .4em 0 0; list-style: none; }
+  li { padding: .8em 0; border-bottom: 1px solid #3a3d42; }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .meta small { color: #b4b7bd; font-size: .82em; }
+  .text { margin: .3em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  button { margin: 0; padding: .3em .7em; border: 1px solid #888; background: #111; color: #fff; font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #ffee00; outline-offset: -2px; }
+  button[type=submit] { color: #ffee00; border-color: currentColor; }
+  button:disabled { opacity: .5; cursor: default; }
+  .edit { padding: .1em .55em; font-size: .82em; color: #b4b7bd; border-color: #55585e; }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: .5em 0 0; }
+  input, textarea { box-sizing: border-box; padding: .45em .55em; background: #101112; color: #fff; border: 1px solid #737780; font: inherit; }
+  .gate input { width: 9em; }
+  .editor { margin: .5em 0 0; }
+  .editor textarea { display: block; width: 100%; resize: vertical; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: .4em; }
+  .msg { color: #ff9a8a; font-size: .85em; flex-basis: 100%; }
+  .row .msg { flex-basis: auto; }
+  .status { color: #ccc; font-size: .9em; text-align: center; margin: 1.4em 0 0; }
+  .status:empty { display: none; }
+  .more { display: block; margin: 1.2em auto 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><small>DEATH PACHINKO</small>피드백 게시판</h1>
+    <a class="game" href="./">게임으로</a>
+  </header>
+  <ul aria-label="등록된 댓글"></ul>
+  <p class="status" role="status"></p>
+  <button type="button" class="more" hidden>더 보기</button>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* 게임 안의 피드백(engine/56-feedback.js)과 같은 서버 */
+  var endpoint = 'https://script.google.com/macros/s/AKfycbwX2WjDJqeCRESv4pu6LL3hbmhf_1M7eyYi43KTSv0iE3y_aJmkxMC_QJBRFy8Z8uqJag/exec';
+  var list = document.querySelector('ul'), status = document.querySelector('.status'), more = document.querySelector('.more');
+  var next = null, version = 0;
+  var ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
+  var two = function (n) { return String(n).padStart(2, '0'); };
+  var when = function (at) { var d = new Date(at); return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  function request(url, options) {
+    return fetch(url, Object.assign({ credentials: 'omit', cache: 'no-store' }, options)).then(function (r) { if (!r.ok) throw new Error('network'); return r.json(); });
+  }
+  function post(params) { return request(endpoint, { method: 'POST', body: new URLSearchParams(params) }); }
+  var digits = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); };
+
+  /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' */
+  function item(entry) {
+    var li = el('li'), meta = el('div', 'meta');
+    meta.appendChild(el('small', '', (entry.nick ? entry.nick + ' · ' : '') + when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
+    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry); }); meta.appendChild(b); }
+    li.appendChild(meta);
+    li.appendChild(el('p', 'text', entry.body));
+    return li;
+  }
+  function closeAll() {
+    list.querySelectorAll('.gate, .editor').forEach(function (f) { var t = f.parentNode.querySelector('.text'); if (t) t.hidden = false; f.remove(); });
+  }
+  /* 수정: 비밀번호 → 확인되면 본문을 고치는 칸 → 저장 */
+  function openGate(li, entry) {
+    if (li.querySelector('.gate, .editor')) return;
+    closeAll();
+    var f = el('form', 'gate'), pin = el('input'), ok = el('button', '', '확인'), no = el('button', '', '취소'), msg = el('small', 'msg');
+    pin.inputMode = 'numeric'; pin.maxLength = 4; pin.autocomplete = 'off'; pin.placeholder = '비밀번호 4자리'; pin.setAttribute('aria-label', '비밀번호');
+    pin.addEventListener('input', digits);
+    ok.type = 'submit'; no.type = 'button'; msg.setAttribute('role', 'status');
+    no.addEventListener('click', closeAll);
+    f.append(pin, ok, no, msg);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!/^\d{4}$/.test(pin.value)) { msg.textContent = '숫자 4자리를 넣어 주세요.'; return; }
+      ok.disabled = no.disabled = true; msg.textContent = '확인 중…';
+      post({ action: 'check', id: entry.id, pin: pin.value }).then(function (data) {
+        if (!data.ok) throw new Error(data.error);
+        f.remove(); openEditor(li, entry, pin.value, data.comment.body);
+      }).catch(function (err) { ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '확인하지 못했어요. 다시 해 주세요.'; });
+    });
+    li.appendChild(f);
+    pin.focus();
+  }
+  function openEditor(li, entry, pin, body) {
+    li.querySelector('.text').hidden = true;
+    var f = el('form', 'editor'), ta = el('textarea'), row = el('div', 'row'), msg = el('small', 'msg'), btns = el('span'), no = el('button', '', '취소'), ok = el('button', '', '저장');
+    ta.rows = 3; ta.maxLength = 500; ta.value = body; no.type = 'button'; ok.type = 'submit'; msg.setAttribute('role', 'status');
+    no.addEventListener('click', closeAll);
+    btns.append(no, document.createTextNode(' '), ok); row.append(msg, btns); f.append(ta, row);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (!text) { msg.textContent = '내용을 입력해 주세요.'; return; }
+      ta.disabled = ok.disabled = no.disabled = true; msg.textContent = '저장 중…';
+      post({ action: 'edit', id: entry.id, pin: pin, body: text }).then(function (data) {
+        if (!data.ok) throw new Error(data.error);
+        li.replaceWith(item(data.comment));
+      }).catch(function (err) { ta.disabled = ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '저장하지 못했어요. 다시 해 주세요.'; });
+    });
+    li.appendChild(f);
+    ta.focus();
+  }
+  function load(before) {
+    var ticket = ++version;
+    more.hidden = true; status.textContent = '댓글을 불러오는 중…';
+    request(endpoint + (before ? '?before=' + before : '')).then(function (data) {
+      if (ticket !== version) return;
+      if (!data.ok || !Array.isArray(data.comments)) throw new Error('network');
+      if (!before) list.textContent = '';
+      data.comments.forEach(function (c) { list.appendChild(item(c)); });
+      next = data.next;
+      status.textContent = list.children.length ? '' : '아직 등록된 댓글이 없어요.';
+      more.textContent = '더 보기'; more.hidden = !next;
+    }).catch(function () {
+      if (ticket !== version) return;
+      next = before; status.textContent = '댓글을 불러오지 못했어요.'; more.textContent = '다시 불러오기'; more.hidden = false;
+    });
+  }
+  more.addEventListener('click', function () { load(next); });
+  load(null);
+})();
+</script>
+</body>
+</html>

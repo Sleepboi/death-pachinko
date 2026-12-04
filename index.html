@@ -1098,9 +1098,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 닉네임·비밀번호 칸, 내 댓글 고치기 */
 .pz-feedback form, .pz-feedback ul, .pz-feedback .fb-result { text-align: left; }
 .pz-feedback .fb-go { display: block; margin: 1.1em 0 0 auto; padding: .15em .5em; border: 0; background: none; color: #9aa0ac; font-size: .82em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.pz-feedback .fb-to-write { margin: 1em auto 0 0; }
+.pz-feedback .fb-actions { align-items: flex-end; }
+.pz-feedback .fb-actions .fb-to-board { margin: 0; padding-left: 0; line-height: 1.2; }
 .pz-feedback .fb-go:hover, .pz-feedback .fb-go:focus-visible { color: #ffee00; }
-.pz-feedback .fb-board { min-height: 8em; }
+
 .pz-feedback .fb-who { display: flex; gap: 10px; margin-bottom: .5em; }
 .pz-feedback .fb-who label { display: flex; flex-direction: column; gap: .25em; flex: 1; min-width: 0; }
 .pz-feedback .fb-who label:last-child { flex: 0 0 8.5em; }
@@ -10722,7 +10723,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 
 /* ───── engine/56-feedback.js ───── */
 /* 일시정지를 유지한 채 여는 피드백(공개 댓글). 서버 원본은 feedback/Code.gs.
-   두 화면이다: 남기기(닉네임·비밀번호·댓글)와, 그 아래의 작은 '피드백 게시판' 단추로 넘어가는 게시판(모아 보기, 내 댓글 수정).
+   여기서는 남기기만 한다(닉네임·비밀번호·댓글). '피드백 게시판'은 새 탭으로 여는 따로 떨어진 페이지(board.html, 원본 board/index.html)에서 모아 보고 고친다.
    닉네임(12자까지, 이 기기에 기억해 둔다)과 숫자 4자리 비밀번호를 정해 남긴다. 내 댓글은 '수정'을 눌러 비밀번호를 확인한 뒤에 고칠 수 있다.
    비밀번호는 서버에 해시로만 남고, 틀리면 10분에 다섯 번까지 다시 해 볼 수 있다. 예전(닉네임·비밀번호가 없던 때)의 댓글은 고칠 수 없다. */
 (function () {
@@ -10741,36 +10742,17 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           '<label>비밀번호<input class="fb-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="숫자 4자리"></label></div>' +
           '<label for="dp-fb-body">댓글</label>' +
           '<textarea id="dp-fb-body" rows="3" maxlength="500" required placeholder="플레이하며 느낀 점을 남겨주세요"></textarea>' +
-          '<div class="fb-actions"><span></span><button type="submit">댓글 등록</button></div>' +
+          '<div class="fb-actions"><a class="fb-go fb-to-board" href="board.html" target="_blank" rel="noopener">피드백 게시판 ↗</a><button type="submit">댓글 등록</button></div>' +
         '</form>' +
         '<p class="fb-result" role="status"></p>' +
-        '<button type="button" class="fb-go fb-to-board">피드백 게시판 ▸</button>' +
-        '</div>' +
-        '<div class="fb-board" hidden>' +
-        '<ul aria-label="등록된 댓글"></ul>' +
-        '<p class="fb-list-status" role="status"></p><button type="button" class="fb-more" hidden>더 보기</button>' +
-        '<button type="button" class="fb-go fb-to-write">◂ 남기기</button>' +
         '</div>' +
       '</section>').appendTo($box);
     const $nick = $panel.find('.fb-nick'), $pin = $panel.find('.fb-pin'), $body = $panel.find('#dp-fb-body'), $submit = $panel.find('.fb-new [type=submit]');
-    const $list = $panel.find('ul'), $status = $panel.find('.fb-list-status'), $more = $panel.find('.fb-more');
     const $result = $panel.find('.fb-result');
-    let next = null, version = 0, pending = null, posting = false;
-    /* 날짜와 24시 시각: 2026.12.04 15:58 */
-    const two = (n) => String(n).padStart(2, '0');
-    const date = { format: function (at) { const d = new Date(at); return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); } };
-    /* 남기기 ↔ 게시판 */
-    const showBoard = function (on) {
-      $panel.find('.fb-write').prop('hidden', on); $panel.find('.fb-board').prop('hidden', !on);
-      $panel.find('h2').text(on ? '피드백 게시판' : '피드백');
-      if (on) loadPage(null);
-      $panel.find(on ? '.fb-to-write' : '.fb-to-board').trigger('focus');
-    };
-    $panel.on('click', '.fb-to-board', function () { showBoard(true); }).on('click', '.fb-to-write', function () { showBoard(false); });
+    let pending = null, posting = false;
     try { $nick.val(localStorage.getItem(NICK_KEY) || ''); } catch (e) { /* 무시 */ }
     const digits = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); };
     $pin.on('input', digits);
-    const ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
 
     async function request(url, options) {
       const response = await fetch(url, Object.assign({ credentials: 'omit', cache: 'no-store' }, options));
@@ -10779,81 +10761,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     }
     const post = function (params) { return request(endpoint, { method: 'POST', body: new URLSearchParams(params) }); };
 
-    /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' 단추 */
-    function item(entry) {
-      const $item = $('<li><div class="fb-meta"><small></small></div><p class="fb-text"></p></li>').attr('data-id', entry.id || '');
-      $item.find('small').text((entry.nick ? entry.nick + ' · ' : '') + date.format(entry.at) + (entry.edited ? ' · 수정됨' : ''));
-      $item.find('.fb-text').text(entry.body);
-      if (entry.editable && entry.id) $('<button type="button" class="fb-edit">수정</button>').appendTo($item.find('.fb-meta'));
-      $item.data('entry', entry);
-      return $item;
-    }
-    async function loadPage(before) {
-      const ticket = ++version;
-      $more.prop('hidden', true);
-      $status.text('댓글을 불러오는 중…');
-      try {
-        const data = await request(endpoint + (before ? '?before=' + before : ''));
-        if (ticket !== version) return;
-        if (!data.ok || !Array.isArray(data.comments)) throw new Error('network');
-        if (!before) $list.empty();
-        for (const entry of data.comments) $list.append(item(entry));
-        next = data.next;
-        $status.text($list.children().length ? '' : '아직 등록된 댓글이 없어요.');
-        $more.text('더 보기').prop('hidden', !next);
-      } catch (error) {
-        if (ticket !== version) return;
-        next = before;
-        $status.text('댓글을 불러오지 못했어요.');
-        $more.text('다시 불러오기').prop('hidden', false);
-      }
-    }
-
-    /* 수정: 비밀번호 칸 → 확인되면 본문을 고치는 칸 → 저장 */
-    $list.on('click', '.fb-edit', function () {
-      const $item = $(this).closest('li');
-      if ($item.find('.fb-gate, .fb-editor').length) return;
-      $list.find('.fb-gate, .fb-editor').each(function () { $(this).closest('li').find('.fb-text').prop('hidden', false); $(this).remove(); });
-      const $gate = $('<form class="fb-gate"><input class="fb-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="비밀번호 4자리" aria-label="비밀번호">' +
-        '<button type="submit">확인</button><button type="button" class="fb-cancel">취소</button><small class="fb-msg" role="status"></small></form>').appendTo($item);
-      $gate.find('.fb-pin').on('input', digits).trigger('focus');
-    });
-    $list.on('click', '.fb-cancel', function () { const $item = $(this).closest('li'); $item.find('.fb-gate, .fb-editor').remove(); $item.find('.fb-text').prop('hidden', false); });
-    $list.on('submit', '.fb-gate', async function (event) {
-      event.preventDefault();
-      const $gate = $(this), $item = $gate.closest('li'), entry = $item.data('entry'), pin = $gate.find('.fb-pin').val();
-      if (!/^\d{4}$/.test(pin)) { $gate.find('.fb-msg').text('숫자 4자리를 넣어 주세요.'); return; }
-      $gate.find('button').prop('disabled', true); $gate.find('.fb-msg').text('확인 중…');
-      try {
-        const data = await post({ action: 'check', id: entry.id, pin: pin });
-        if (!data.ok) throw new Error(data.error);
-        $gate.remove();
-        $item.find('.fb-text').prop('hidden', true);
-        const $ed = $('<form class="fb-editor"><textarea rows="3" maxlength="500" required></textarea>' +
-          '<div class="fb-actions"><small class="fb-msg" role="status"></small><span><button type="button" class="fb-cancel">취소</button> <button type="submit">저장</button></span></div></form>').appendTo($item);
-        $ed.data('pin', pin).find('textarea').val(data.comment.body).trigger('focus');
-      } catch (error) {
-        $gate.find('button').prop('disabled', false);
-        $gate.find('.fb-msg').text(ERR[error.message] || '확인하지 못했어요. 다시 해 주세요.');
-      }
-    });
-    $list.on('submit', '.fb-editor', async function (event) {
-      event.preventDefault();
-      const $ed = $(this), $item = $ed.closest('li'), entry = $item.data('entry'), body = $ed.find('textarea').val().trim();
-      if (!body) { $ed.find('.fb-msg').text('내용을 입력해 주세요.'); return; }
-      $ed.find('button, textarea').prop('disabled', true); $ed.find('.fb-msg').text('저장 중…');
-      try {
-        const data = await post({ action: 'edit', id: entry.id, pin: $ed.data('pin'), body: body });
-        if (!data.ok) throw new Error(data.error);
-        $item.replaceWith(item(data.comment));
-      } catch (error) {
-        $ed.find('button, textarea').prop('disabled', false);
-        $ed.find('.fb-msg').text(ERR[error.message] || '저장하지 못했어요. 다시 해 주세요.');
-      }
-    });
-
     $panel.find('.fb-back').on('click', back);
-    $more.on('click', () => loadPage(next));
     $panel.find('.fb-new').on('submit', async function (event) {
       event.preventDefault();
       const nick = $nick.val().replace(/\s+/g, ' ').trim(), pin = $pin.val(), body = $body.val().trim();
@@ -10875,7 +10783,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         try { localStorage.setItem(NICK_KEY, nick); } catch (e) { /* 무시 */ }
         $body.val(''); $pin.val('');
         pending = null;
-        $result.text('댓글을 등록했어요. 게시판에서 볼 수 있어요.');
+        $result.text('댓글을 등록했어요. 피드백 게시판에서 볼 수 있어요.');
       } catch (error) {
         $result.text(error.message === 'busy' ? '잠시 후 다시 등록해 주세요.' : '등록을 확인하지 못했어요. 다시 시도해 주세요.');
       } finally {
@@ -10888,12 +10796,11 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       open() {
         $panel.prop('hidden', false);
         $result.text('');
-        showBoard(false);
         $panel.find('.fb-back').trigger('focus');
       },
       hide() { $panel.prop('hidden', true); },
       containTab(event) {
-        const controls = $panel.find('button:visible:enabled, textarea:visible, input:visible').toArray();
+        const controls = $panel.find('button:visible:enabled, textarea:visible, input:visible, a:visible').toArray();
         const first = controls[0], last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
