@@ -1095,6 +1095,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .pz-feedback li { padding: .65em 0; border-top: 1px solid #484b50; }
 .pz-feedback li p { margin: .15em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pz-feedback .fb-result, .pz-feedback .fb-list-status { color: #ccc; font-size: .9em; }
+/* 닉네임·비밀번호 칸, 내 댓글 고치기 */
+.pz-feedback form, .pz-feedback ul, .pz-feedback .fb-result { text-align: left; }
+.pz-feedback .fb-who { display: flex; gap: 10px; margin-bottom: .5em; }
+.pz-feedback .fb-who label { display: flex; flex-direction: column; gap: .25em; flex: 1; min-width: 0; }
+.pz-feedback .fb-who label:last-child { flex: 0 0 8.5em; }
+.pz-feedback input { width: 100%; min-width: 0; box-sizing: border-box; padding: .45em .55em; background: #101112; color: #fff; border: 1px solid #737780; font: inherit; }
+.pz-feedback input:focus-visible { outline: 2px solid #ffee00; outline-offset: -2px; }
+.pz-feedback .fb-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pz-feedback .fb-edit { padding: .1em .55em; font-size: .85em; color: #b4b7bd; border-color: #55585e; }
+.pz-feedback .fb-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: .45em 0 0; }
+.pz-feedback .fb-gate input { width: 8.5em; }
+.pz-feedback .fb-gate .fb-msg { flex-basis: 100%; }
+.pz-feedback .fb-editor { margin: .4em 0 0; }
+.pz-feedback .fb-msg { color: #ff9a8a; }
 .pz-feedback p:empty { display: none; }
 @media (max-height: 480px) { .pz-box:not(.with-feedback) { max-height: 96vh; padding-block: .8em; overflow-y: auto; } }
 
@@ -10504,7 +10518,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 /* ═══ 데스 파친코 엔진 55 · 일시정지 ═══
    Esc(또는 화면 오른쪽 아래의 || 단추)를 누르면 게임이 멈추고 메뉴가 뜬다: 돌아가기, 다시 시작, 배경음과 효과음의 크기, 소리 켬/끔.
    엔딩을 하나라도 본 사람에게는 여는 장면(쇠구슬, 방송)과 사무실에서 ▶▶ 단추가 생긴다: 여는 장면은 사무실로, 사무실은 컴퓨터 화면으로 건너뛴다.
-   소리 켬/끔과 익명 피드백은 일시정지 메뉴에서 연다.
+   소리 켬/끔과 피드백은 일시정지 메뉴에서 연다.
    멈춘 동안에는 자판 입력이 게임으로 넘어가지 않고, 영상과 목소리가 멈춘다. 화면도 선다: 움직이던 모양(CSS 애니메이션)이 그 자리에서 멈추고,
    그림을 다시 그리는 신호(requestAnimationFrame)와 타이머(setTimeout, setInterval)는 풀릴 때까지 붙잡아 둔다:
    멈춘 동안 때가 된 setTimeout 은 모아 두었다가 풀릴 때 차례대로 돌리고, setInterval 은 멈춘 동안의 박자를 건너뛴다.
@@ -10556,7 +10570,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     '<button type="button" data-d="1" aria-label="' + label + ' 키우기">&gt;</button></div>';
   function showFeedback(visible) {
     showingFeedback = visible;
-    $m.attr('aria-label', visible ? '익명 피드백' : '일시정지');
+    $m.attr('aria-label', visible ? '피드백' : '일시정지');
     $m.find('.pz-title, .pz-list').prop('hidden', visible);
     $m.find('.pz-box').toggleClass('with-feedback', visible);
     if (visible) {
@@ -10577,7 +10591,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     } else {
       $list.html('<button type="button" class="pz-item" data-k="resume">돌아가기</button><button type="button" class="pz-item" data-k="restart">다시 시작</button>' +
         vol('bgm', '배경음') + vol('sfx', '효과음') +
-        '<button type="button" class="pz-item" data-k="mute" aria-pressed="' + A.muted + '">음소거 ' + (A.muted ? '[켜짐]' : '[꺼짐]') + '</button>' +
+        '<button type="button" class="pz-item" data-k="mute" aria-pressed="' + !A.muted + '">소리 ' + (A.muted ? '[꺼짐]' : '[켜짐]') + '</button>' +
         '<button type="button" class="pz-item" data-k="feedback">피드백 남기기</button>');
     }
     const $items = $list.find('.pz-item');
@@ -10703,33 +10717,55 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 })();
 
 /* ───── engine/56-feedback.js ───── */
-/* 일시정지를 유지한 채 여는 공개 익명 댓글. 서버 원본은 feedback/Code.gs. */
+/* 일시정지를 유지한 채 여는 피드백(공개 댓글). 서버 원본은 feedback/Code.gs.
+   닉네임(12자까지, 이 기기에 기억해 둔다)과 숫자 4자리 비밀번호를 정해 남긴다. 내 댓글은 '수정'을 눌러 비밀번호를 확인한 뒤에 고칠 수 있다.
+   비밀번호는 서버에 해시로만 남고, 틀리면 10분에 다섯 번까지 다시 해 볼 수 있다. 예전(닉네임·비밀번호가 없던 때)의 댓글은 고칠 수 없다. */
 (function () {
   'use strict';
   const endpoint = 'https://script.google.com/macros/s/AKfycbwX2WjDJqeCRESv4pu6LL3hbmhf_1M7eyYi43KTSv0iE3y_aJmkxMC_QJBRFy8Z8uqJag/exec';
+  const NICK_KEY = 'dp-fb-nick';
 
   setup.DP.feedback = function ($box, back) {
-    const $panel = jQuery(
+    const $ = jQuery;
+    const $panel = $(
       '<section class="pz-feedback" hidden>' +
-        '<header><h2>익명 피드백</h2><button type="button" class="fb-back">메뉴로</button></header>' +
-        '<form><label for="dp-fb-body">공개 댓글</label>' +
-        '<textarea id="dp-fb-body" rows="3" maxlength="500" required placeholder="플레이하며 느낀 점을 남겨주세요"></textarea>' +
-        '<div class="fb-actions"><small>최대 500자</small><button type="submit">댓글 등록</button></div></form>' +
+        '<header><h2>피드백</h2><button type="button" class="fb-back">메뉴로</button></header>' +
+        '<form class="fb-new">' +
+          '<div class="fb-who"><label>닉네임<input class="fb-nick" maxlength="12" required autocomplete="nickname" placeholder="12자까지"></label>' +
+          '<label>비밀번호<input class="fb-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="숫자 4자리"></label></div>' +
+          '<label for="dp-fb-body">댓글</label>' +
+          '<textarea id="dp-fb-body" rows="3" maxlength="500" required placeholder="플레이하며 느낀 점을 남겨주세요"></textarea>' +
+          '<div class="fb-actions"><small>최대 500자 · 비밀번호는 수정할 때 쓴다</small><button type="submit">댓글 등록</button></div>' +
+        '</form>' +
         '<p class="fb-result" role="status"></p><ul aria-label="등록된 댓글"></ul>' +
         '<p class="fb-list-status" role="status"></p><button type="button" class="fb-more" hidden>더 보기</button>' +
       '</section>').appendTo($box);
-    const $body = $panel.find('textarea'), $submit = $panel.find('[type=submit]');
+    const $nick = $panel.find('.fb-nick'), $pin = $panel.find('.fb-pin'), $body = $panel.find('#dp-fb-body'), $submit = $panel.find('.fb-new [type=submit]');
     const $list = $panel.find('ul'), $status = $panel.find('.fb-list-status'), $more = $panel.find('.fb-more');
     const $result = $panel.find('.fb-result');
     let next = null, version = 0, pending = null, posting = false;
     const date = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    try { $nick.val(localStorage.getItem(NICK_KEY) || ''); } catch (e) { /* 무시 */ }
+    const digits = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); };
+    $pin.on('input', digits);
+    const ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
 
     async function request(url, options) {
       const response = await fetch(url, Object.assign({ credentials: 'omit', cache: 'no-store' }, options));
       if (!response.ok) throw new Error('network');
       return response.json();
     }
+    const post = function (params) { return request(endpoint, { method: 'POST', body: new URLSearchParams(params) }); };
 
+    /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' 단추 */
+    function item(entry) {
+      const $item = $('<li><div class="fb-meta"><small></small></div><p class="fb-text"></p></li>').attr('data-id', entry.id || '');
+      $item.find('small').text((entry.nick ? entry.nick + ' · ' : '') + date.format(entry.at) + (entry.edited ? ' · 수정됨' : ''));
+      $item.find('.fb-text').text(entry.body);
+      if (entry.editable && entry.id) $('<button type="button" class="fb-edit">수정</button>').appendTo($item.find('.fb-meta'));
+      $item.data('entry', entry);
+      return $item;
+    }
     async function loadPage(before) {
       const ticket = ++version;
       $more.prop('hidden', true);
@@ -10739,12 +10775,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         if (ticket !== version) return;
         if (!data.ok || !Array.isArray(data.comments)) throw new Error('network');
         if (!before) $list.empty();
-        for (const entry of data.comments) {
-          const $item = jQuery('<li><small></small><p></p></li>');
-          $item.find('small').text('익명 · ' + date.format(entry.at));
-          $item.find('p').text(entry.body);
-          $list.append($item);
-        }
+        for (const entry of data.comments) $list.append(item(entry));
         next = data.next;
         $status.text($list.children().length ? '' : '아직 등록된 댓글이 없어요.');
         $more.text('더 보기').prop('hidden', !next);
@@ -10755,25 +10786,72 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         $more.text('다시 불러오기').prop('hidden', false);
       }
     }
+
+    /* 수정: 비밀번호 칸 → 확인되면 본문을 고치는 칸 → 저장 */
+    $list.on('click', '.fb-edit', function () {
+      const $item = $(this).closest('li');
+      if ($item.find('.fb-gate, .fb-editor').length) return;
+      $list.find('.fb-gate, .fb-editor').each(function () { $(this).closest('li').find('.fb-text').prop('hidden', false); $(this).remove(); });
+      const $gate = $('<form class="fb-gate"><input class="fb-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="비밀번호 4자리" aria-label="비밀번호">' +
+        '<button type="submit">확인</button><button type="button" class="fb-cancel">취소</button><small class="fb-msg" role="status"></small></form>').appendTo($item);
+      $gate.find('.fb-pin').on('input', digits).trigger('focus');
+    });
+    $list.on('click', '.fb-cancel', function () { const $item = $(this).closest('li'); $item.find('.fb-gate, .fb-editor').remove(); $item.find('.fb-text').prop('hidden', false); });
+    $list.on('submit', '.fb-gate', async function (event) {
+      event.preventDefault();
+      const $gate = $(this), $item = $gate.closest('li'), entry = $item.data('entry'), pin = $gate.find('.fb-pin').val();
+      if (!/^\d{4}$/.test(pin)) { $gate.find('.fb-msg').text('숫자 4자리를 넣어 주세요.'); return; }
+      $gate.find('button').prop('disabled', true); $gate.find('.fb-msg').text('확인 중…');
+      try {
+        const data = await post({ action: 'check', id: entry.id, pin: pin });
+        if (!data.ok) throw new Error(data.error);
+        $gate.remove();
+        $item.find('.fb-text').prop('hidden', true);
+        const $ed = $('<form class="fb-editor"><textarea rows="3" maxlength="500" required></textarea>' +
+          '<div class="fb-actions"><small class="fb-msg" role="status"></small><span><button type="button" class="fb-cancel">취소</button> <button type="submit">저장</button></span></div></form>').appendTo($item);
+        $ed.data('pin', pin).find('textarea').val(data.comment.body).trigger('focus');
+      } catch (error) {
+        $gate.find('button').prop('disabled', false);
+        $gate.find('.fb-msg').text(ERR[error.message] || '확인하지 못했어요. 다시 해 주세요.');
+      }
+    });
+    $list.on('submit', '.fb-editor', async function (event) {
+      event.preventDefault();
+      const $ed = $(this), $item = $ed.closest('li'), entry = $item.data('entry'), body = $ed.find('textarea').val().trim();
+      if (!body) { $ed.find('.fb-msg').text('내용을 입력해 주세요.'); return; }
+      $ed.find('button, textarea').prop('disabled', true); $ed.find('.fb-msg').text('저장 중…');
+      try {
+        const data = await post({ action: 'edit', id: entry.id, pin: $ed.data('pin'), body: body });
+        if (!data.ok) throw new Error(data.error);
+        $item.replaceWith(item(data.comment));
+      } catch (error) {
+        $ed.find('button, textarea').prop('disabled', false);
+        $ed.find('.fb-msg').text(ERR[error.message] || '저장하지 못했어요. 다시 해 주세요.');
+      }
+    });
+
     $panel.find('.fb-back').on('click', back);
     $more.on('click', () => loadPage(next));
-    $panel.find('form').on('submit', async function (event) {
+    $panel.find('.fb-new').on('submit', async function (event) {
       event.preventDefault();
-      const body = $body.val().trim();
+      const nick = $nick.val().replace(/\s+/g, ' ').trim(), pin = $pin.val(), body = $body.val().trim();
+      if (!nick) { $result.text('닉네임을 정해 주세요.'); $nick.trigger('focus'); return; }
+      if (!/^\d{4}$/.test(pin)) { $result.text('비밀번호는 숫자 4자리예요.'); $pin.trigger('focus'); return; }
       if (!body) { $result.text('댓글 내용을 입력해 주세요.'); $body.trigger('focus'); return; }
       if (posting) return;
-      if (!pending || pending.body !== body) {
+      if (!pending || pending.body !== body || pending.nick !== nick || pending.pin !== pin) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
-        pending = { id: Array.from(bytes, n => n.toString(16).padStart(2, '0')).join(''), body };
+        pending = { id: Array.from(bytes, n => n.toString(16).padStart(2, '0')).join(''), nick, pin, body };
       }
       posting = true;
-      $body.prop('readOnly', true);
+      $panel.find('.fb-new input, .fb-new textarea').prop('readOnly', true);
       $submit.prop('disabled', true);
       $result.text('등록 중…');
       try {
-        const data = await request(endpoint, { method: 'POST', body: new URLSearchParams(pending) });
+        const data = await post(pending);
         if (!data.ok) throw new Error(data.error);
-        $body.val('');
+        try { localStorage.setItem(NICK_KEY, nick); } catch (e) { /* 무시 */ }
+        $body.val(''); $pin.val('');
         pending = null;
         $result.text('댓글을 등록했어요.');
         loadPage(null);
@@ -10781,7 +10859,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         $result.text(error.message === 'busy' ? '잠시 후 다시 등록해 주세요.' : '등록을 확인하지 못했어요. 다시 시도해 주세요.');
       } finally {
         posting = false;
-        $body.prop('readOnly', false);
+        $panel.find('.fb-new input, .fb-new textarea').prop('readOnly', false);
         $submit.prop('disabled', false);
       }
     });
@@ -10793,7 +10871,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       },
       hide() { $panel.prop('hidden', true); },
       containTab(event) {
-        const controls = $panel.find('button:visible:enabled, textarea:visible').toArray();
+        const controls = $panel.find('button:visible:enabled, textarea:visible, input:visible').toArray();
         const first = controls[0], last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
