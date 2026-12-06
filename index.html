@@ -4013,7 +4013,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       off += tear;
       const inBand = y >= band && y < band + 9;
       if (inBand) off += 5 + ((y - band) * 2);
-      if (y >= h - 5) off += 6 + (h - y) * 3 + Math.round(Math.random() * 4);    /* 화면 맨 아래의 일그러짐 */
+      if (y >= h - 5 && !this.noFoot) off += 6 + (h - y) * 3 + Math.round(Math.random() * 4);    /* 화면 맨 아래의 일그러짐(사무실 사진에서는 없다: noFoot) */
       /* 밝기와 색으로 나눈다 */
       const base = y * w * 4;
       for (let x = 0; x < w; x++) {
@@ -4140,9 +4140,12 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   /* ── 거미의 소리 ── 기계의 웅웅거림(모터 둘과 유압의 쉿 소리, 걸음에 맞춰 울렁인다. 돌 때는 모터가 힘을 쓴다),
      다리를 들어 옮길 때의 서보 소리, 발이 벽을 짚을 때의 금속성 딸깍·쿵과 거미 같은 마른 딸깍임. 가까울수록 크다 */
   let spSnd = null;
+  /* 4층의 질문 다섯에 모두 답했는가: 그 뒤로는 거미의 소리를 끈다 */
+  function hallAnswered() { const H = hallOf(); return !!(H && run.hall && H.arches.length && H.arches.every(function (y, i) { return run.hall[i]; })); }
   function spiderHum(s, d, moving) {
     const A = DP.audio;
     if (!A || !A.ctx || !A.gain) return;
+    if (hallAnswered()) { spiderHumOff(); return; }
     const c = A.ctx;
     if (!spSnd) {
       try {
@@ -4388,7 +4391,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         if (f.k >= 1) { f.wall = f.tw; f.kick = 0.12; planted++; if (f.tw) wallHit = true; }
       } else f.kick = Math.max(0, f.kick - dt);
     });
-    if (s.on && (stepped || planted)) {
+    if (s.on && (stepped || planted) && !hallAnswered()) {
       const d = Math.hypot(view.x - s.x, view.y - s.y), v = Math.pow(Math.max(0, 1 - d / 10), 1.3) * 0.11;
       if (v > 0.002) { if (stepped) spiderStepSound(v); if (planted) spiderPlantSound(v, wallHit); }
     }
@@ -10156,7 +10159,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       const cv = $o.find('canvas')[0], ctx = cv.getContext('2d'), $zoom = $o.find('.office-zoom');
       const src = document.createElement('canvas'); src.width = W; src.height = H;
       const sc = src.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H);
-      const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03 };
+      /* noFoot: 화면 맨 아래의 일그러짐(헤드 스위칭)은 사무실 사진에서는 넣지 않는다(서랍이 비틀려 보였다) */
+      const tape = { w: W, h: H, ctx: ctx, img: img, px8: new Uint8ClampedArray(img.data.buffer), clean: new Uint32Array(W * H), glitch: 0.03, noFoot: true };
       /* drawer: 서랍이 열렸다, key: 열쇠를 가졌다, box: 액자 뒷면의 칸이 열렸다, dial: 자물쇠의 숫자,
          cal: 달력에 펼쳐진 달, calTip: 달력을 넘겨 봤다, sawLock: 자물쇠를 봤다 */
       const st = { drawer: false, solved: false, key: false, box: false, dial: [0, 0, 0], at: 0 };
