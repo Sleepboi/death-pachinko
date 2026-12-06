@@ -4140,8 +4140,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   /* ── 거미의 소리 ── 기계의 웅웅거림(모터 둘과 유압의 쉿 소리, 걸음에 맞춰 울렁인다. 돌 때는 모터가 힘을 쓴다),
      다리를 들어 옮길 때의 서보 소리, 발이 벽을 짚을 때의 금속성 딸깍·쿵과 거미 같은 마른 딸깍임. 가까울수록 크다 */
   let spSnd = null;
-  /* 4층의 질문 다섯에 모두 답했는가: 그 뒤로는 거미의 소리를 끈다 */
-  function hallAnswered() { const H = hallOf(); return !!(H && run.hall && H.arches.length && H.arches.every(function (y, i) { return run.hall[i]; })); }
+  /* 4층의 마지막 질문("백 년을 더 산다면, 무엇을 하겠습니까?")에 답했는가(백지로 내도 답한 것이다): 그 뒤로는 거미의 소리를 끈다 */
+  function hallAnswered() { return !!(run && run.ans && Object.prototype.hasOwnProperty.call(run.ans, 'hundred')); }
   function spiderHum(s, d, moving) {
     const A = DP.audio;
     if (!A || !A.ctx || !A.gain) return;
