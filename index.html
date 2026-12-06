@@ -437,7 +437,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .bc-osd .a { left: 4%; top: 5%; } .bc-osd .b { right: 4%; top: 5%; } .bc-osd .c { left: 4%; bottom: 5%; }
 .bc-sub { position: absolute; left: 10%; right: 10%; bottom: 14%; margin: 0; text-align: center; color: #fff; z-index: 6;
   font-family: var(--font); font-size: clamp(15px, 2.6vw, 28px); line-height: 1.5; text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
-.bc-next { position: absolute; left: auto; right: 4%; bottom: 3%; transform: none; z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
+.bc-next { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
 .bc-next:hover, .bc-next:focus { background: none; color: var(--y); border: 0; outline: none; }
 @keyframes bc-bob { 50% { transform: translate(-50%, 10px); } }
 /* 세로 화면에서는 영상이 가운데 띠로만 나온다(폭 100vw, 높이 56.25vw). 자막은 그 띠의 아래쪽 안에 둔다 */
@@ -1376,7 +1376,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .lt-back, .lt-back:hover, .lt-back:focus { display: block; margin: 4px 0 0 auto; padding: 4px 10px; border: 1px solid #6b5f4566; background: none; color: #5a4f3a; cursor: pointer; font-family: "Noto Serif KR", Batang, serif; font-size: 13px; }
 .lt-back:hover { background: #2a26201a; }
 /* 칸 안의 쪽지: 편지를 여러 번 접은 작은 네모. 접힌 겹이 옆으로 보이고, 한 귀가 살짝 들려 있다 */
-.fb-letter, .fb-letter:hover, .fb-letter:focus { position: absolute; right: 16%; top: 30%; z-index: 1; width: 26%; height: 34%; margin: 0; padding: 0; border: 0; cursor: pointer; outline: none; transform: rotate(-8deg); background: none; box-shadow: none; filter: drop-shadow(1px 3px 2px #000b); }
+.fb-letter, .fb-letter:hover, .fb-letter:focus { position: absolute; right: 16%; top: 30%; z-index: 1; width: 26%; height: 34%; margin: 0; padding: 0; border: 0; cursor: pointer; outline: none; transform: rotate(-3deg); background: none; box-shadow: none; filter: drop-shadow(1px 3px 2px #000b) drop-shadow(0 0 1px #0006); }
 .fb-letter svg { display: block; width: 100%; height: 100%; }
 .fb.has-img .fb-letter { right: auto; }
 .fb-letter:hover, .fb-letter:focus-visible { filter: brightness(1.14); }
@@ -1572,8 +1572,10 @@ html.dp-paused #dp-pause, html.dp-paused #dp-pause *, html.dp-paused #dp-pause *
 @media (min-width: 700px) { .pc .reg-more.scan-on .rs-read { min-height: 5.5em; } }
 
 /* ── 슬롯 기계: 세로형(휴대폰을 세워 든 화면) ── */
-.slot.vert .mview { width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; }
-@supports (height: 100dvh) { .slot.vert .mview { width: min(100vw, calc(100dvh * 9 / 16)); } }
+/* 세로형: 위아래로 늘린 판(1080×2340)이 화면을 덮는다. 남는 위아래는 잘린다(본디의 판 1080×1920은 9:16 화면까지 다 보인다) */
+.mstage.slot.vert { overflow: hidden; }
+.slot.vert .mview { width: max(100vw, calc(100vh * 1080 / 2340)); aspect-ratio: 1080 / 2340; flex: none; }
+@supports (height: 100dvh) { .slot.vert .mview { width: max(100vw, calc(100dvh * 1080 / 2340)); } }
 
 /* ── 3층의 시험: 줄에 매달린 인형 ── 화면 가득 검은 무대. 위에 질문과 상태 글자, 가운데에 기계와 인형, 아래에 낱말 */
 .pp { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; background: #050506; color: #d9d4c6;
@@ -1706,7 +1708,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 .photo .ph-slip > span { font-weight: 700; letter-spacing: .06em; border-bottom: 1.5px solid #5d5848; padding-bottom: 3px; }
 .photo .ph-slip dt { color: #6d6858; font-size: 10.5px; }
 .photo .ph-slip dd { border-bottom: 1px dotted #a39b83; }
-.photo .ph-slip dd.ph-result { border-bottom: 0; }
+.photo .ph-slip dd.ph-result { border: 2px solid #a83026b0; }
 .photo .ph-slip, .photo .ph-slip dl, .photo .ph-slip dd { overflow: visible; }
 .photo .ph-slip { padding-right: 18px; padding-bottom: 11px; }
 .photo .ph-result { display: inline-block; justify-self: start; margin: 5px 8px 3px 2px; padding: 0 5px 0 10px; border: 2px solid #a83026b0; border-radius: 3px; color: #a83026; font-size: 15px; font-weight: 800; letter-spacing: .3em; transform: rotate(-7deg); opacity: .9; }
@@ -1716,13 +1718,13 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 .bc-osd.vcr .tp, .bc-osd.vcr .clk { right: 4%; left: auto; text-align: right; }
 .bc-osd.vcr .tp { top: 5%; } .bc-osd.vcr .clk { top: calc(5% + 1.3em); }
 .bc-osd.vcr .cas { width: 1.35em; height: 0.86em; vertical-align: -0.04em; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.bc-osd.vcr .tcb { left: 50%; bottom: 5%; transform: translateX(-50%); padding: 0.05em 0.4em; background: #000c; letter-spacing: 1px; white-space: nowrap; }
+.bc-osd.vcr .tcb { left: 50%; top: 5%; bottom: auto; transform: translateX(-50%); padding: 0.05em 0.4em; background: #000c; letter-spacing: 1px; white-space: nowrap; }
 /* 시험 안내 글: 회색 대리석 결의 띠, 검은 글자에 흰 그림자, *강조* 는 빨강 */
 .pp .pp-q, .pp.bleed .pp-q, .pp.bleed.ok .pp-q { padding: 0.32em 0.9em 0.28em; border: 0; border-top: 2px solid #fdfdfd; border-bottom: 2px solid #6d6d72; border-radius: 0; box-shadow: 0 3px 0 #0008;
   background: linear-gradient(176deg, #0000 0 30%, #ffffff8c 34%, #0000 40% 62%, #9a9aa055 66%, #0000 72%), linear-gradient(183deg, #0000 0 18%, #8c8c9244 22%, #0000 27% 80%, #ffffff77 84%, #0000 88%),
     repeating-linear-gradient(97deg, #d9d9dc 0 7px, #cacace 7px 9px, #e4e4e6 9px 15px, #bfbfc4 15px 16px), #d4d4d8;
-  color: #111114; text-shadow: 1px 1px 0 #ffffffd9; letter-spacing: 0.04em; font-size: clamp(16px, 3.2vw, 26px); }
-.pp .pp-q em { font-style: normal; color: #e0102a; text-shadow: 1px 1px 0 #4a0008; }
+  color: #111114; text-shadow: 1px 1px 0 #ffffffd9; letter-spacing: 0.05em; font-size: clamp(16px, 3.2vw, 26px); -webkit-text-stroke: 0.06em #111114; paint-order: stroke fill; }
+.pp .pp-q em { font-style: normal; color: #e0102a; text-shadow: 1px 1px 0 #4a0008; -webkit-text-stroke-color: #e0102a; }
 /* 2층: 자물쇠를 그리는 고해상도 판(그림판 위에 겹친다). 대사는 그 위에 */
 .pp.lo .lo-ov { position: absolute; z-index: 1; pointer-events: none; }
 .pp.lo .pp-say { z-index: 3; }
@@ -1745,7 +1747,9 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 }
 /* 2층: 맞힌 뒤의 혼잣말은 자물쇠 아래로 */
 .pp.lo .pp-say { bottom: 7%; }
-@media (max-aspect-ratio: 4/3) { .pp.pz .pp-st { top: calc(66px + env(safe-area-inset-top)); } }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+@media (max-aspect-ratio: 4/3) { .pp.pz .pp-st { top: calc(66px + env(safe-area-inset-top)); } }
+/* 2층: 확대한 자물쇠를 3D로 그리는 판 */
+.pp.lo .lo-ov3 { position: absolute; z-index: 2; pointer-events: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -5815,22 +5819,32 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       const SKIN = ['#1f2836', '#6f829c', '#bccbde', '#d4e0ee', '#8597b0', '#1c2431'];
       const drawMachine = function (tp) {
         c.lineCap = 'round'; c.lineJoin = 'round';
+        const WARM = ['#2a1d22', '#8a5f62', '#d49a8a', '#e9b8a6', '#9c6a66', '#24171b'];
         KEYS.forEach(function (k, i) {
           const b = { x: KNUCKLE[k][0], y: KNUCKLE[k][1] }, t = tp[k], s = i - 2, val = v[k], w = FW[k];
-          const out = (s === 0 ? 0 : Math.sign(s)) * (5 + 9 * val), mid = { x: b.x + (t.x - b.x) * 0.52 + out, y: b.y + (t.y - b.y) * 0.52 - 7 * val };
-          rod(b, mid, w[0], (w[0] + w[1]) / 2, SKIN, '#161c27');
-          rod(mid, t, (w[0] + w[1]) / 2 - 0.5, w[1], SKIN, '#161c27');
-          /* 마디의 주름, 붉은 손끝, 손톱, 감긴 줄 */
-          c.strokeStyle = 'rgba(20, 26, 38, 0.45)'; c.lineWidth = 1; c.beginPath(); c.arc(mid.x, mid.y, w[0] * 0.55, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
-          const dx = t.x - mid.x, dy = t.y - mid.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-          const warm = c.createRadialGradient(t.x, t.y, 1, t.x, t.y, w[1] * 2.2); warm.addColorStop(0, 'rgba(214, 132, 112, 0.85)'); warm.addColorStop(1, 'rgba(214, 132, 112, 0)');
-          c.fillStyle = warm; c.beginPath(); c.arc(t.x - ux * w[1] * 0.6, t.y - uy * w[1] * 0.6, w[1] * 1.15, 0, 7); c.fill();
-          c.save(); c.translate(t.x - ux * w[1] * 0.55, t.y - uy * w[1] * 0.55); c.rotate(Math.atan2(uy, ux));
-          c.fillStyle = '#e8cfc6'; c.beginPath(); c.ellipse(0, 0, w[1] * 0.85, w[1] * 0.58, 0, 0, 7); c.fill();
-          c.fillStyle = 'rgba(255, 255, 255, 0.55)'; c.beginPath(); c.ellipse(-w[1] * 0.2, -w[1] * 0.18, w[1] * 0.4, w[1] * 0.16, 0, 0, 7); c.fill();
+          const dx = t.x - b.x, dy = t.y - b.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, side = s === 0 ? 0 : Math.sign(s);
+          /* 마디가 바깥으로 조금 불거지고, 당길수록 더 굽는다 */
+          const bend = (7 + 10 * val) * (side || 0.6) * (k === 'l0' ? -1 : 1);
+          const j1 = { x: b.x + dx * 0.4 + nx * bend * 0.8, y: b.y + dy * 0.4 + ny * bend * 0.8 - 6 * val };
+          const j2 = { x: b.x + dx * 0.72 + nx * bend * 0.45, y: b.y + dy * 0.72 + ny * bend * 0.45 - 3 * val };
+          const r1 = w[0] * 0.92, r2 = (w[0] + w[1]) / 2, r3 = w[1];
+          rod(b, j1, w[0], r1, SKIN, '#161c27');
+          rod(j1, j2, r1 - 0.4, r2, ['#22202c', '#7b7f98', '#c3c6d8', '#d6d2de', '#8d8496', '#1f1b25'], '#161c27');
+          rod(j2, t, r2 - 0.4, r3, WARM, '#1c1418');
+          /* 마디의 주름 */
+          [j1, j2].forEach(function (j, n) { c.strokeStyle = 'rgba(30, 22, 30, 0.5)'; c.lineWidth = 0.9; for (let q = -1; q <= 1; q += 2) { c.beginPath(); c.arc(j.x, j.y - q * 1.6, (n ? r2 : r1) * 0.62, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } });
+          const ux = (t.x - j2.x) / (Math.hypot(t.x - j2.x, t.y - j2.y) || 1), uy = (t.y - j2.y) / (Math.hypot(t.x - j2.x, t.y - j2.y) || 1);
+          /* 손톱: 손등 쪽에서 보이는 끝마디의 윗면 */
+          c.save(); c.translate(t.x - ux * r3 * 0.55, t.y - uy * r3 * 0.55); c.rotate(Math.atan2(uy, ux));
+          const ng = c.createLinearGradient(-r3, 0, r3, 0); ng.addColorStop(0, '#d9b2a6'); ng.addColorStop(1, '#f3dcd2');
+          c.fillStyle = ng; c.beginPath(); c.ellipse(0, 0, r3 * 0.9, r3 * 0.6, 0, 0, 7); c.fill();
+          c.strokeStyle = 'rgba(80, 40, 40, 0.45)'; c.lineWidth = 0.7; c.stroke();
+          c.fillStyle = 'rgba(255, 255, 255, 0.6)'; c.beginPath(); c.ellipse(-r3 * 0.25, -r3 * 0.2, r3 * 0.38, r3 * 0.14, 0, 0, 7); c.fill();
           c.restore();
-          const rx = t.x - ux * w[1] * 1.7, ry = t.y - uy * w[1] * 1.7;
-          c.strokeStyle = '#a3141f'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(rx - uy * w[1] * 1.05, ry + ux * w[1] * 1.05); c.lineTo(rx + uy * w[1] * 1.05, ry - ux * w[1] * 1.05); c.stroke();
+          /* 줄이 끝마디를 한 바퀴 감고 작은 세모 매듭으로 내려간다 */
+          const rx = t.x - ux * r3 * 1.9, ry = t.y - uy * r3 * 1.9, px = -uy * r3 * 1.12, py = ux * r3 * 1.12;
+          c.strokeStyle = '#a3141f'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(rx - px, ry - py); c.lineTo(rx + px, ry + py); c.stroke();
+          c.lineWidth = 1.6; c.beginPath(); c.moveTo(rx - px, ry - py); c.lineTo(t.x + ux * 3, t.y + uy * 3); c.lineTo(rx + px, ry + py); c.stroke();
         });
         /* 손등: 손목에서 손가락 뿌리까지. 위가 밝고 아래(손가락 쪽)로 갈수록 어둡다 */
         c.beginPath();
@@ -5861,34 +5875,70 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       };
       const grain = function (a, b, r) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L * r * 0.35, ny = dx / L * r * 0.35; c.strokeStyle = 'rgba(40, 20, 8, 0.28)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(a.x + nx, a.y + ny); c.lineTo(b.x + nx * 0.8, b.y + ny * 0.8); c.stroke(); };
       const limb = function (a, b, r0, r1) { rod(a, b, r0, r1, WOOD, '#1a0e06'); grain(a, b, r0); };
+      /* 네모나게 깎은 나무 토막(a→b): 빛 받는 면, 옆면, 모서리 */
+      const SQ = ['#1b1008', '#4e301a', '#94653b', '#a87a4c', '#6b4527', '#3a2312', '#170d06'];
+      const stick = function (a, b, w0, w1) {
+        const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+        const g = c.createLinearGradient(a.x + nx * w0, a.y + ny * w0, a.x - nx * w0, a.y - ny * w0);
+        [0, 0.1, 0.16, 0.52, 0.58, 0.9, 1].forEach(function (o, i) { g.addColorStop(o, SQ[i]); });
+        c.fillStyle = g; c.strokeStyle = '#120a04'; c.lineWidth = 1; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(a.x + nx * w0, a.y + ny * w0); c.lineTo(b.x + nx * w1, b.y + ny * w1); c.lineTo(b.x - nx * w1, b.y - ny * w1); c.lineTo(a.x - nx * w0, a.y - ny * w0); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(30, 16, 6, 0.35)'; c.lineWidth = 0.7;
+        [0.3, -0.2].forEach(function (f) { c.beginPath(); c.moveTo(a.x + nx * w0 * f + dx * 0.08, a.y + ny * w0 * f + dy * 0.08); c.lineTo(b.x + nx * w1 * f - dx * 0.1, b.y + ny * w1 * f - dy * 0.1); c.stroke(); });
+      };
+      /* 쇠 볼트 마디 */
+      const bolt = function (p, r) {
+        const g = c.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, '#e4e0d6'); g.addColorStop(0.55, '#8a857a'); g.addColorStop(1, '#2e2b27');
+        c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+        c.fillStyle = '#1e1b18'; c.fillRect(p.x - r * 0.5, p.y - r * 0.12, r, r * 0.24);
+      };
+      /* 비스듬히 깎은 덩어리(몸통): 겉면, 안쪽의 밝은 면, 이음매, 모서리의 볼트 */
+      const slab = function (pts, inset) {
+        block(pts);
+        let cx = 0, cy = 0; pts.forEach(function (q) { cx += q.x; cy += q.y; }); cx /= pts.length; cy /= pts.length;
+        const inner = pts.map(function (q) { return { x: cx + (q.x - cx) * inset, y: cy + (q.y - cy) * inset }; });
+        const g = c.createLinearGradient(cx - 30, cy - 30, cx + 30, cy + 30); g.addColorStop(0, 'rgba(230, 180, 120, 0.35)'); g.addColorStop(1, 'rgba(40, 20, 8, 0.25)');
+        c.fillStyle = g; c.beginPath(); inner.forEach(function (q, i) { if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }); c.closePath(); c.fill();
+      };
       const drawWood = function (P) {
         const add = (p, x, y) => ({ x: p.x + x, y: p.y + y }), lerp = (p, q, t) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
-        const hipC = lerp(P.legs[0].h, P.legs[1].h, 0.5), waist = lerp(P.neck, hipC, 0.62);
-        /* 다리: 허벅지, 무릎, 정강이, 발목, 나막신 */
+        const hipC = lerp(P.legs[0].h, P.legs[1].h, 0.5), waist = lerp(P.neck, hipC, 0.6), belly = lerp(P.neck, hipC, 0.78);
+        /* 다리: 허벅지와 정강이는 네모난 토막, 무릎과 발목은 볼트, 발은 납작한 나무 발 */
         P.legs.forEach(function (l) {
-          limb(l.h, l.k, 9, 7.5); limb(l.k, l.a, 7.2, 5.6);
-          const toe = { x: l.f.x + (l.f.x - l.a.x) * 0.7, y: l.f.y + (l.f.y - l.a.y) * 0.7 };
-          limb(l.a, toe, 7, 9.5); ball(l.k, 8.2); ball(l.a, 6);
+          stick(l.h, l.k, 8.5, 7); stick(l.k, l.a, 6.8, 5.2);
+          const toe = { x: l.f.x + (l.f.x - l.a.x) * 0.9, y: l.f.y + (l.f.y - l.a.y) * 0.9 };
+          stick({ x: l.a.x, y: l.a.y + 2 }, toe, 5.5, 7.5);
+          bolt(l.k, 4.6); bolt(l.a, 3.6); bolt(l.h, 4.4);
         });
-        /* 골반과 가슴: 깎은 덩어리 둘, 그 사이 허리의 마디 */
-        block([add(P.legs[0].h, -12, -10), add(P.legs[1].h, 12, -10), add(P.legs[1].h, 9, 8), add(hipC, 0, 14), add(P.legs[0].h, -9, 8)]);
-        ball(waist, 9);
-        block([add(P.sh[0], -7, -5), add(P.sh[1], 7, -5), add(P.sh[1], 3, 14), add(waist, 15, -4), add(waist, -15, -4), add(P.sh[0], -3, 14)]);
-        /* 목과 머리: 매끈한 달걀꼴 */
-        limb(P.neck, lerp(P.neck, P.head, 0.6), 4.6, 4.2);
+        /* 몸통: 골반, 허리, 가슴의 세 덩어리 */
+        slab([add(P.legs[0].h, -13, -12), add(P.legs[1].h, 13, -12), add(P.legs[1].h, 10, 7), add(P.legs[0].h, -10, 7)], 0.7);
+        slab([add(belly, -12, -9), add(belly, 12, -9), add(belly, 13, 9), add(belly, -13, 9)], 0.65); bolt(belly, 3.4);
+        slab([add(P.sh[0], -8, -6), add(P.sh[1], 8, -6), add(P.sh[1], 4, 18), add(waist, 15, 2), add(waist, -15, 2), add(P.sh[0], -4, 18)], 0.72);
+        bolt(add(waist, 0, 2), 3.8);
+        /* 목: 쇠막대. 머리: 하얗게 칠한 얼굴과 검은 머리칼 */
+        c.strokeStyle = '#4a4640'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(P.neck.x, P.neck.y); c.lineTo(lerp(P.neck, P.head, 0.6).x, lerp(P.neck, P.head, 0.6).y); c.stroke();
+        c.strokeStyle = '#b8b2a6'; c.lineWidth = 1.5; c.stroke();
         const ha = Math.atan2(P.head.y - P.neck.y, P.head.x - P.neck.x) + Math.PI / 2;
         c.save(); c.translate(P.head.x, P.head.y); c.rotate(ha);
-        const hg = c.createRadialGradient(-8, -10, 3, 0, 0, 30); hg.addColorStop(0, '#efc492'); hg.addColorStop(0.55, '#a8703c'); hg.addColorStop(1, '#3a200c');
-        c.fillStyle = hg; c.strokeStyle = '#1a0e06'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, 0, 21, 27, 0, 0, 7); c.fill(); c.stroke();
-        c.fillStyle = 'rgba(40, 20, 8, 0.3)'; c.beginPath(); c.ellipse(5, 4, 5, 8, 0.2, 0, 7); c.fill();      /* 코의 그늘 */
+        const fg = c.createRadialGradient(-6, -2, 3, 0, 2, 28); fg.addColorStop(0, '#f4e6d4'); fg.addColorStop(0.6, '#d8bfa2'); fg.addColorStop(1, '#7e6248');
+        c.fillStyle = fg; c.strokeStyle = '#2a1a0e'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 2, 19, 25, 0, 0, 7); c.fill(); c.stroke();
+        c.save(); c.beginPath(); c.ellipse(0, 2, 19, 25, 0, 0, 7); c.clip();
+        const hg = c.createLinearGradient(0, -24, 0, -6); hg.addColorStop(0, '#2a1d14'); hg.addColorStop(1, '#4a3626');
+        c.fillStyle = hg; c.beginPath(); c.moveTo(-22, -6); c.quadraticCurveTo(-8, -14, 0, -10); c.quadraticCurveTo(10, -15, 22, -5); c.lineTo(22, -30); c.lineTo(-22, -30); c.closePath(); c.fill();
         c.restore();
-        /* 팔: 어깨, 위팔, 팔꿈치, 아래팔, 손목, 손가락이 벌어진 손 */
+        c.fillStyle = '#2a1a12'; [[-7, 2], [7, 2]].forEach(function (e) { c.beginPath(); c.ellipse(e[0], e[1], 3, 1.6, 0, 0, 7); c.fill(); });
+        c.strokeStyle = 'rgba(60, 36, 20, 0.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-10, -3); c.lineTo(-4, -3.6); c.moveTo(4, -3.6); c.lineTo(10, -3); c.stroke();
+        c.beginPath(); c.moveTo(0.5, 4); c.lineTo(1.5, 11); c.lineTo(-1, 11.5); c.stroke();
+        c.fillStyle = 'rgba(150, 60, 50, 0.65)'; c.beginPath(); c.ellipse(0, 17, 4, 1.4, 0, 0, 7); c.fill();
+        c.restore();
+        /* 팔: 위팔과 아래팔은 토막, 어깨·팔꿈치·손목은 볼트, 손은 손가락을 벌린 나무 손 */
         P.arms.forEach(function (a) {
-          limb(a.s, a.e, 6.8, 5.6); limb(a.e, a.w, 5.6, 4.4); ball(a.s, 8); ball(a.e, 6);
-          const dx = a.w.x - a.e.x, dy = a.w.y - a.e.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, palm = { x: a.w.x + ux * 9, y: a.w.y + uy * 9 };
-          limb(a.w, palm, 4.5, 6.5);
-          [-0.55, -0.18, 0.18, 0.55].forEach(function (o) { const fx = Math.cos(o) * ux - Math.sin(o) * uy, fy = Math.sin(o) * ux + Math.cos(o) * uy; limb({ x: palm.x + fx * 4, y: palm.y + fy * 4 }, { x: palm.x + fx * 13, y: palm.y + fy * 13 }, 1.9, 1.6); });
-          ball(a.w, 4.6);
+          stick(a.s, a.e, 6.4, 5.4); stick(a.e, a.w, 5.2, 4.2); bolt(a.s, 4.6); bolt(a.e, 3.8);
+          const dx = a.w.x - a.e.x, dy = a.w.y - a.e.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, palm = { x: a.w.x + ux * 10, y: a.w.y + uy * 10 };
+          stick(a.w, palm, 4.2, 6.2);
+          [-0.5, -0.17, 0.17, 0.5].forEach(function (o) { const fx = Math.cos(o) * ux - Math.sin(o) * uy, fy = Math.sin(o) * ux + Math.cos(o) * uy; stick({ x: palm.x + fx * 3, y: palm.y + fy * 3 }, { x: palm.x + fx * 13, y: palm.y + fy * 13 }, 1.6, 1.3); });
+          bolt(a.w, 3);
         });
       };
       /* 테두리를 그린다: 도형들을 색으로 조금 부풀려 칠하고, 그 위에 제 크기로 어둡게 덮으면 한 덩어리의 윤곽선만 남는다 */
@@ -6509,13 +6559,13 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         /* 복도: 벽에 기대 선 흰 문들과 비상구 표지 */
         { kind: 'door2', x: 1.62, z: 7.5 }, { kind: 'door2', x: 1.62, z: 12 }, { kind: 'door2', x: 0, z: 20.5 }, { kind: 'sign', x: -2.2, y: 2.2, z: 14 },
         /* 행성: 기둥과 아치, 큰 행성들 */
-        { kind: 'arch', x: 0, z: 4.4, w: 2.9 }, { kind: 'arch', x: 0.2, z: 9.5, w: 1.9 }, { kind: 'arch', x: 0.4, z: 15, w: 1.4 },
+        { kind: 'arch', x: 0, z: 4.4, w: 2.9 }, { kind: 'arch', x: 0.2, z: 9.5, w: 1.9 }, { kind: 'arch', x: 0.4, z: 15, w: 1.4 }, { kind: 'arch', x: 0.5, z: 21, w: 1.2 }, { kind: 'arch', x: 0.55, z: 28, w: 1.1 },
         { kind: 'planet', x: -3.7, y: 0.95, z: 6.2, r: 0.78, p: 'jupiter' }, { kind: 'planet', x: 3.5, y: 3.6, z: 9.2, r: 0.5, p: 'blue' },
         { kind: 'planet', x: 4.3, y: 1.1, z: 12.5, r: 0.42, p: 'earth' }, { kind: 'planet', x: -2.6, y: 3.3, z: 10.5, r: 0.2, p: 'mars' }
       ]).filter(function (o) {
         /* 방마다 놓이는 것: 낱말의 점은 어디에나 있고, 색 구슬은 복도에만 없다 */
         const look = S.look || 'hall';
-        if (o.kind === 'ball') return o.code || look !== 'corridor';
+        if (o.kind === 'ball') return o.code || look === 'hall' || look === 'gallery';
         return { hall: /^(pillar|door|pyramid|eye|cone)$/, gallery: /^eye$/, corridor: /^(door2|sign)$/, planets: /^(arch|planet)$/ }[look].test(o.kind);
       }).sort(function (p, q) { return q.z - p.z; });
       const eye = { x: 0, y: 0 }, to = { x: 0, y: 0 };
@@ -6552,7 +6602,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           return false;
         },
         dev: [{ text: '맞는 자리로', on: function () { lock.open = false; to.x = S.ex; to.y = S.ey; } }, { text: '낱말 맞추기', on: function () { S.idx = S.code.split('').map(function (ch, i) { return S.wheels[i].indexOf(ch); }); lock.open = true; } }],
-        shut: function () { $(window).off('resize.dplook'); },
+        shut: function () { $(window).off('resize.dplook'); if (L3) { L3.dispose(); L3 = null; } },
         frame: function (dt, now, a) {
           eye.x += (to.x - eye.x) * Math.min(1, dt * 9); eye.y += (to.y - eye.y) * Math.min(1, dt * 9);
           if (Math.abs(to.x - eye.x) < 0.0006) eye.x = to.x; if (Math.abs(to.y - eye.y) < 0.0006) eye.y = to.y;
@@ -6594,6 +6644,71 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         ov.style.left = (r.left - par.left) + 'px'; ov.style.top = (r.top - par.top) + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
         ov.width = Math.max(1, Math.round(r.width * pr)); ov.height = Math.max(1, Math.round(r.height * pr)); OK = ov.width / LW; drawn = '';
       };
+      /* ── 3D 자물쇠 ── 좌표는 그림의 자물쇠와 같다(원점은 자물쇠 가운데, 몸통의 가운데는 아래로 40). 3D 에서는 위가 +y */
+      let L3 = null;
+      const sh3 = function () { return lock.shake > 0 ? Math.sin(lock.shake * 60) * 7 * U : 0; };
+      const makeLock3 = function (THREE) {
+        const cv3 = document.createElement('canvas'); cv3.className = 'lo-ov3'; cv3.setAttribute('aria-hidden', 'true'); ov.parentNode.insertBefore(cv3, ov.nextSibling);
+        const renderer = new THREE.WebGLRenderer({ canvas: cv3, antialias: true, alpha: true });
+        renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.outputColorSpace = THREE.SRGBColorSpace;
+        const scene = new THREE.Scene();
+        /* 비칠 거리: 큰 방에 빛나는 판 몇 장(위의 큰 조명, 왼쪽의 따뜻한 빛, 오른쪽의 푸른 테두리 빛) */
+        const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
+        env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x2c2f3a, side: THREE.BackSide })));
+        const panel = function (w, h, x, y, z, rx, ry, c) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+        panel(6, 3, -1.5, 4.8, 1.5, Math.PI / 2, 0, 0xffffff); panel(3, 4, -4.8, 1.2, 2.5, 0, Math.PI / 2, 0xffeedd); panel(2, 4, 4.8, 0.5, -1, 0, -Math.PI / 2, 0x9ab0ff); panel(4, 2, 0, 0.5, 4.8, 0, 0, 0xcfd6e6);
+        scene.environment = pm.fromScene(env, 0.035).texture;
+        const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-220, 300, 420); scene.add(key);
+        scene.add(new THREE.HemisphereLight(0xe2e8ff, 0x3a2a20, 0.45));
+        const camera = new THREE.PerspectiveCamera(12, 1, 10, 200000);
+        const root = new THREE.Group(); scene.add(root);
+        const orange = new THREE.MeshPhysicalMaterial({ color: 0xff6a0c, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
+        const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.1 });
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(46, 138, 20, 64), orange); body.rotation.z = Math.PI / 2; body.position.set(0, -40, 0); root.add(body);
+        /* 고리: 긴 다리(왼쪽)를 축으로 돈다 */
+        const pivot = new THREE.Group(); pivot.position.set(-72, 0, 0); root.add(pivot);
+        const R0 = 12.5;
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0, 110, 40), chrome); legL.position.set(0, 25, 0);
+        const legR = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0, 88, 40), chrome); legR.position.set(144, 36, 0);
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(72, R0, 32, 96, Math.PI), chrome); arc.position.set(72, 80, 0);
+        pivot.add(legL, legR, arc);
+        /* 바퀴: 둘레에 글자 열 개. 글자 j 는 앞에서 아래쪽으로 (j+0.5)칸 자리에 있다 */
+        const wheels = [0, 1, 2, 3].map(function (i) {
+          const t = document.createElement('canvas'); t.width = 1024; t.height = 128; const g = t.getContext('2d');
+          const bgk = g.createLinearGradient(0, 0, 0, 128); bgk.addColorStop(0, '#c9ccd6'); bgk.addColorStop(0.5, '#ffffff'); bgk.addColorStop(1, '#c9ccd6');
+          g.fillStyle = bgk; g.fillRect(0, 0, 1024, 128);
+          for (let j = 0; j < 10; j++) {
+            const cx = 1024 * (1 - (j + 0.5) / 10);
+            g.fillStyle = 'rgba(60, 64, 80, 0.55)'; g.fillRect(Math.round(1024 * (1 - j / 10)) - 2, 0, 3, 128);
+            g.save(); g.translate(cx, 64); g.rotate(Math.PI / 2); g.fillStyle = '#1a28c8'; g.font = '900 86px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(S.wheels[i][j], 0, 4); g.restore();
+          }
+          const tex = new THREE.CanvasTexture(t); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+          const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0.05 });
+          const cap = new THREE.MeshStandardMaterial({ color: 0x8a909c, roughness: 0.35, metalness: 0.8 });
+          const geo = new THREE.CylinderGeometry(54, 54, 30, 80, 1, false); geo.rotateZ(Math.PI / 2);
+          const m = new THREE.Mesh(geo, [side, cap, cap]); m.position.set(-49.5 + i * 33, -40, 0); root.add(m);
+          return { m: m, side: side };
+        });
+        let sw = 0, shh = 0;
+        const render = function (show, shake) {
+          const w = parseFloat(ov.style.width) || cv.clientWidth, h = parseFloat(ov.style.height) || cv.clientHeight;
+          if (w !== sw || h !== shh) { sw = w; shh = h; cv3.style.left = ov.style.left; cv3.style.top = ov.style.top; cv3.style.width = w + 'px'; cv3.style.height = h + 'px'; renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(w, h, false); }
+          root.visible = !!show;
+          if (show) {
+            camera.aspect = w / h; camera.position.set(0, 0, h / (2 * Math.tan(6 * Math.PI / 180))); camera.updateProjectionMatrix();
+            const k = w / LW, o = lockPos(), sc3 = U * 1.02 * (0.5 + 0.5 * lock.k) * k;
+            root.position.set((o.x + shake) * k - w / 2, h / 2 - o.y * k, 0); root.scale.setScalar(sc3);
+            const up = Math.min(1, lock.pop / 0.26), lift = (1 - (1 - up) * (1 - up)) * 22;
+            const s0 = Math.max(0, Math.min(1, (lock.pop - 0.3) / 0.7)), ease = s0 < 0.5 ? 2 * s0 * s0 : 1 - 2 * (1 - s0) * (1 - s0);
+            pivot.position.y = lift; pivot.rotation.y = -ease * Math.PI * 0.9;
+            wheels.forEach(function (wh, i) { wh.m.rotation.x = (lock.frac[i] - S.idx[i] - 0.5) * Math.PI / 5; wh.side.emissive.setHex(i === lock.cur && api.won < 0 ? 0x3a3000 : 0x000000); });
+          }
+          renderer.render(scene, camera);
+        };
+        return { render: render, dispose: function () { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 무시 */ } } };
+      };
+      DP._three = DP._three || import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').catch(function () { return null; });
+      DP._three.then(function (THREE) { if (!THREE || api.finished || L3) return; try { L3 = makeLock3(THREE); } catch (e) { L3 = null; } drawn = ''; });
       layout(); fitOv(); requestAnimationFrame(fitOv);
       let resizeT = 0;
       $(window).on('resize.dplook', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { layout(); fitOv(); }, 160); });
@@ -6739,7 +6854,14 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           lowWalls(cam); return;
         }
         if (S.look === 'planets') {
-          openAir(cam, [[22, 70, 160], [140, 186, 230], false], function (x, z, sx, sy) { const k = 0.85 + 0.15 * n1(x * 1.3 + z * 1.9) + (hash(sx * 5.1 + sy * 7.9) - 0.5) * 0.1; return [38 * k, 104 * k, 108 * k, 120, 170, 190]; });
+          openAir(cam, [[14, 52, 140], [150, 192, 232], false], function (x, z, sx, sy) {
+            const wave = 0.5 + 0.5 * Math.sin(z * 2.4 + n1(x * 0.7 + z * 0.3) * 5), k = 0.8 + 0.18 * wave + (hash(sx * 5.1 + sy * 7.9) - 0.5) * 0.08;
+            const glint = hash(Math.floor(x * 4) * 7.1 + Math.floor(z * 3) * 13.3) > 0.985 && wave > 0.8 ? 1 : 0;
+            return [34 * k + glint * 150, 100 * k + glint * 120, 112 * k + glint * 110, 150, 188, 206];
+          });
+          /* 수평선의 옅은 안개 */
+          const hz = sc.createLinearGradient(0, HY - 18, 0, HY + 10); hz.addColorStop(0, 'rgba(190, 214, 236, 0)'); hz.addColorStop(0.6, 'rgba(196, 218, 236, 0.55)'); hz.addColorStop(1, 'rgba(160, 196, 210, 0)');
+          sc.fillStyle = hz; sc.fillRect(0, HY - 18, LW, 28);
           return;
         }
         for (let sy = 0; sy < LH; sy++) {
@@ -6815,7 +6937,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
             sc.fillStyle = '#f4f4ee'; sc.fillRect(p.x - w - 1, p.y - h - 1, w * 2 + 2, h * 2 + 2);
             sc.fillStyle = '#14a24a'; sc.fillRect(p.x - w, p.y - h, w * 2, h * 2);
             sc.fillStyle = '#ffffff'; sc.fillRect(p.x - w * 0.15, p.y - h * 0.6, w * 0.3, h * 1.2); sc.fillRect(p.x - w * 0.7, p.y - h * 0.12, w * 0.4, h * 0.24);
-          } else if (look === 'planets') planet(sc, p, rad, PLANET[(o.code ? o.i : Math.round(o.z * 7)) % 4]);
+          } else if (look === 'planets') planet(sc, p, rad * 1.15, 'jupiter');
           else if (o.code) sphere(sc, p, rad, '#ffffff', '#c4cae8', '#1a1a44');
           else sphere(sc, p, rad, '#ffffff', o.color, '#18102a');
         } else if (o.kind === 'planet') {
@@ -6889,7 +7011,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
          big: 글자 바퀴까지 그린다(작은 것은 몸통과 고리만) */
       /* 바닥에 번진 그림자(가장자리가 흐리다) */
       const shadowUnder = function (g, x, y, rx, ry, a) { g.save(); g.translate(x, y); g.scale(rx, ry); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 1); sg.addColorStop(0, 'rgba(0, 0, 20, ' + a + ')'); sg.addColorStop(1, 'rgba(0, 0, 20, 0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); };
-      const drawLock = function (g, big, tx) {
+      const drawLock = function (g, big, tx, old) {
         /* 풀릴 때: 고리가 먼저 툭 튀어 오르고(0~0.3), 왼쪽 다리를 축으로 옆으로 돌아간다(0.3~1) */
         const up = Math.min(1, lock.pop / 0.26), lift = (1 - (1 - up) * (1 - up)) * 22;
         const s0 = Math.max(0, Math.min(1, (lock.pop - 0.3) / 0.7)), sw = s0 < 0.5 ? 2 * s0 * s0 : 1 - 2 * (1 - s0) * (1 - s0), cs = Math.cos(sw * Math.PI * 0.9);
@@ -6905,6 +7027,15 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         hoop(30, '#1a1d26', 0); hoop(26, '#555c6c', 0); hoop(22, '#7d8496', -1); hoop(8, 'rgba(20, 24, 36, 0.55)', 9); hoop(16, '#aab1c0', -3); hoop(11, '#d3d8e2', -5); hoop(6, '#f1f3f8', -6); hoop(2.5, '#ffffff', -7);
         /* 몸통: 둥근 주황 통. 위는 밝고 아래는 어둡다. 가운데에 이음매 */
         const body = function (x, y, w, h, fill) { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill(); };
+        if (old) {      /* 확대 전의 작은 자물쇠: 예전 모양 그대로 */
+          body(-119, -10, 238, 100, '#14161c');
+          const og0 = g.createLinearGradient(0, -6, 0, 86); og0.addColorStop(0, '#ffb060'); og0.addColorStop(0.22, '#f47a1c'); og0.addColorStop(0.62, '#e0600c'); og0.addColorStop(1, '#7a2c04');
+          body(-115, -6, 230, 92, og0);
+          g.strokeStyle = 'rgba(90, 30, 0, 0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-112, 48); g.lineTo(112, 48); g.stroke();
+          g.strokeStyle = 'rgba(255, 240, 220, 0.75)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-88, 6); g.lineTo(-30, 6); g.stroke();
+          g.fillStyle = '#eef0f6'; g.fillRect(-30, 12, 60, 54); g.fillStyle = '#1a28c8'; for (let i = 0; i < 4; i++) g.fillRect(-25 + i * 14, 32, 8, 12);
+          return;
+        }
         body(-117, -8, 234, 96, '#3a1604');
         /* 매끈한 주황 플라스틱(참고: 광택 있는 3D 그림). 원통처럼 위가 밝고 아래가 어둡다. 양 끝은 둥글게 어두워지고, 아래에는 되비친 빛 */
         const og = g.createLinearGradient(0, -6, 0, 86);
@@ -6946,10 +7077,18 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         const cam = camOf(eye), won = a.won >= 0;
         /* 방은 눈이 움직였을 때만 다시 그린다 */
         const sk = eye.x.toFixed(4) + '/' + eye.y.toFixed(4) + '/' + (won ? 1 : 0);
-        if (sk !== sceneKey) { sceneKey = sk; backdrop(cam); things.forEach(function (o) { drawThing(cam, o, won); }); }
+        if (sk !== sceneKey) { sceneKey = sk; backdrop(cam); things.forEach(function (o) { if (!o.code) drawThing(cam, o, won); }); things.forEach(function (o) { if (o.code) drawThing(cam, o, won); }); }
         lc.setTransform(1, 0, 0, 1, 0, 0);
         lc.drawImage(scene, 0, 0);
-        /* 방은 어두워진다(자물쇠는 아래에서 따로 그린다) */
+        /* 아래 가운데의 작은 자물쇠(누르면 커진다). 가만히 있을 때는 살짝 들썩인다 */
+        const ic = iconPos(), bob = lock.k < 0.5 && Math.floor(a.clock * 2) % 2 ? -2 : 0;
+        if (lock.k < 1 && !won) {
+          const sz = U * (hot ? 0.2 : 0.18);
+          lc.save(); lc.translate(ic.x, ic.y + bob * U); lc.scale(sz, sz);
+          lc.fillStyle = 'rgba(0, 0, 20, 0.4)'; lc.beginPath(); lc.ellipse(0, 104, 130, 18, 0, 0, TAU); lc.fill();
+          drawLock(lc, false, 0, true); lc.restore();
+        }
+        /* 방은 어두워진다(확대한 자물쇠는 아래에서 따로 그린다) */
         if (lock.k > 0) { lc.fillStyle = 'rgba(8, 8, 30, ' + (0.55 * lock.k).toFixed(3) + ')'; lc.fillRect(0, 0, LW, LH); }
         if (missT > 0) { lc.fillStyle = 'rgba(224, 40, 28, 0.4)'; lc.fillRect(0, 0, LW, LH); }
         if (flash > 0) { lc.fillStyle = 'rgba(255, 255, 255, ' + (flash * 0.5).toFixed(3) + ')'; lc.fillRect(0, 0, LW, LH); }
@@ -6964,17 +7103,13 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         c.drawImage(low, 0, 0);
         /* 자물쇠: 아래 가운데의 작은 것(가만히 있을 때는 살짝 들썩인다), 누르면 화면 한가운데로 커진다 */
         oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, ov.width, ov.height); oc.setTransform(OK, 0, 0, OK, 0, 0);
-        const ic = iconPos(), bob = lock.k < 0.5 && Math.floor(a.clock * 2) % 2 ? -2 : 0;
-        if (lock.k < 1 && !won) {
-          const sz = U * (hot ? 0.2 : 0.18);
-          oc.save(); oc.translate(ic.x, ic.y + bob * U); oc.scale(sz, sz); shadowUnder(oc, 0, 108, 130, 16, 0.45);
-          drawLock(oc, false, 0); oc.restore();
-        }
         if (lock.k > 0) {
           const o = lockPos(), s = U * 1.02 * (0.5 + 0.5 * lock.k), sh = lock.shake > 0 ? Math.sin(lock.shake * 60) * 7 * U : 0;
-          oc.save(); oc.translate(o.x + sh, o.y); oc.scale(s, s); shadowUnder(oc, 0, 120, 128, 16, 0.5);
-          drawLock(oc, true, 0); oc.restore();
+          oc.save(); oc.translate(o.x + sh, o.y); oc.scale(s, s); shadowUnder(oc, 0, 122, 132, 17, 0.55);
+          if (!L3) drawLock(oc, true, 0);      /* 3D 를 못 불러왔을 때만 그림으로 */
+          oc.restore();
         }
+        if (L3) L3.render(lock.k > 0, sh3());
       }
       DP.stageLive.lab = { S: S, eye: eye, to: to, lock: lock, shown: shown, pull: function () { pull(api); }, size: function () { return [LW, LH, U]; }, icon: iconPos, lockPos: lockPos };
     }
@@ -8443,7 +8578,9 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
      위에 화면, 가운데에 큰 릴 세 개, 오른쪽에 레버. 레버를 잡아 아래로 끌어내리면 릴이 돌다가 6 · 6 · 6 으로 멈춘다.
      그러면 위 화면에 글이 번쩍이며 뜨고, 그 화면으로 빨려 들어가듯 커지면서 다음 장면(방송)으로 넘어간다.
      뒤에는 기계 영상(media/machine-loop.mp4)이 조명처럼 깔린다. 안내 문구는 없고, 레버의 손잡이가 까딱거릴 뿐이다.
-     화면이 세로로 길면(휴대폰을 세워 든 때) 세로형 기계를 쓴다: 자리표 slot-v.json, 원판 slot-v-plate*.jpg (1080×1920. 위에 화면, 그 아래 릴, 맨 아래 가운데에 레버).
+     화면이 세로로 길면(휴대폰을 세워 든 때) 세로형 기계를 쓴다: 자리표 slot-v.json, 원판 slot-v-plate*.jpg (1080×2340. 위에 화면, 그 아래 릴, 맨 아래 가운데에 레버.
+     요즘 휴대폰의 길쭉한 화면을 꽉 채우도록 위아래로 늘린 판이다. 9:16 화면에서는 늘린 위아래가 잘리고 본디의 판만 보인다).
+     화면을 돌리거나 창의 비율이 바뀌면, 레버를 당기기 전이라면 그 자리에서 맞는 기계로 바꿔 다시 세운다
      나머지 그림(릴 띠, 가면, 레버)은 가로형과 같이 쓴다. 장면을 연 뒤에 화면을 돌려도 기계는 바뀌지 않는다.
      그림(media/slot-*.png|jpg, slot.json)이 있으면 그것으로 기계를 그린다: 기계는 또렷하게 그리고, 테이프 신호(VHS)는 위쪽 화면에만 건다
      (2026-12-01 사용자: 화면 전체에 VHS 가 걸릴 필요가 없다. 릴 위의 빛도 어색하다). 릴의 유리는 그림(slot-glass.png) 대신 코드로 그린다:
@@ -8937,7 +9074,19 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         setTimeout(function () { $lever.removeClass('held'); setPull(0); spin(); }, DP.ms(260));
       });
       if (DP.fast) $(knob).on('click', spin);
-      onLeave(function () { alive = false; $(document).off('keydown.dpslot'); $s.remove(); });
+      onLeave(function () { alive = false; $(window).off('resize.dpslot'); $(document).off('keydown.dpslot'); $s.remove(); });
+      /* 실시간 반응형: 세로/가로가 바뀌면(레버를 당기기 전) 맞는 기계로 다시 세운다 */
+      const self = this;
+      let resizeT = 0;
+      $(window).off('resize.dpslot').on('resize.dpslot', function () {
+        clearTimeout(resizeT);
+        resizeT = setTimeout(function () {
+          const want = !!DP.slotLayoutV && window.innerHeight > window.innerWidth * 1.15;
+          if (!alive || want === vertical || state !== 'idle') return;
+          alive = false; $(window).off('resize.dpslot'); $(document).off('keydown.dpslot'); $s.remove();
+          Macro.get('slot').handler.call(self);
+        }, 220);
+      });
       DP.tab('');
     }
   });
@@ -9052,10 +9201,10 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   };
   const CUTS = ['blue', 'text', 'bars', 'blue'];
 
-  /* 방송(테이프 재생) 화면의 글자. 왼쪽 위: 채널(제7관할), 재생, 카운터. 오른쪽 위: 테이프와 SP(표준 속도 녹화), 녹화된 시각. 아래 가운데: 타임코드(초 아래는 장면 번호).
+  /* 방송(테이프 재생) 화면의 글자. 왼쪽 위: 채널(제7관할), 재생, 카운터. 오른쪽 위: SP(표준 속도 녹화), 녹화된 시각. 위 가운데: 타임코드(초 아래는 장면 번호).
      카운터(.b)는 부르는 쪽이 채운다. 시각과 타임코드는 여기서 혼자 간다(일시정지 중에는 멈춘다) */
   DP.BC_OSD = '<div class="bc-osd vcr"><span class="ch">CH07</span><span class="a">PLAY ▶</span><span class="b">0:00:00</span>' +
-    '<span class="tp"><svg class="cas" viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" rx="1.5"/><circle cx="7" cy="6.5" r="2.3"/><circle cx="15" cy="6.5" r="2.3"/><path d="M5 13l2-3h8l2 3"/></svg> SP</span>' +
+    '<span class="tp">SP</span>' +
     '<span class="clk"></span><span class="tcb"></span></div>';
   DP.bcOsdRun = function ($o) {
     const el = $o[0], START = 15 * 3600 + 48 * 60 + 47;
@@ -9527,7 +9676,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 
   const SPOTS = [
     { k: 'monitor', label: '모니터', x: 144, y: 42, w: 96, h: 70 }, { k: 'note', label: '메모', x: 252, y: 44, w: 28, h: 30 }, { k: 'calendar', label: '달력', x: 22, y: 152, w: 108, h: 56 },
-    { k: 'drawer', label: '서랍', x: 300, y: 176, w: 84, h: 40 }, { k: 'frame', label: '사진과 통보 기록', x: 294, y: 68, w: 44, h: 54 }
+    { k: 'drawer', label: '서랍', x: 244, y: 188, w: 140, h: 28 }, { k: 'frame', label: '사진과 통보 기록', x: 294, y: 68, w: 44, h: 54 }
   ];
 
   Macro.add('office', {
@@ -9799,7 +9948,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         } else {
           /* 열린 칸: 열쇠, 그리고 여러 번 접은 쪽지 하나(열쇠의 오른쪽에 비스듬히) */
           /* 열쇠는 칸의 왼쪽, 접은 편지는 그 오른쪽(자리는 media/office-frame.json 의 keyAt, letter) */
-          if (T.letter) html += '<button type="button" class="fb-letter" aria-label="접힌 편지"' + (img ? at(L.letter || [L.key[0] + L.key[2] * 1.2, L.key[1] - L.key[3] * 0.4, L.key[3] * 1.6, L.key[3] * 1.6]) : '') + '><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,66 88,65 68,95" fill="#c8bfa8"/><polyline points="69,66 68,93" fill="none" stroke="#b3ac98" stroke-width="0.8"/><polygon points="44,3 60,1 62,58 46,59" fill="#dad2bd"/><polygon points="44,3 47,3 49,59 46,59" fill="#bdb49c"/><polyline points="52,2 54,58" fill="none" stroke="#c9c2ad" stroke-width="0.6"/><polygon points="5,50 75,49 89,66 6,68" fill="#e4ddca"/><polygon points="6,65 87,64 89,66 6,68" fill="#bab199"/><polyline points="8,57 79,56" fill="none" stroke="#d8d1bd" stroke-width="0.6"/></svg></button>';
+          if (T.letter) html += '<button type="button" class="fb-letter" aria-label="접힌 편지"' + (img ? at(L.letter || [L.key[0] + L.key[2] * 1.2, L.key[1] - L.key[3] * 0.4, L.key[3] * 1.6, L.key[3] * 1.6]) : '') + '><svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="lpTex" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.9 2.2" numOctaves="3" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.17  0 0 0 0.5 0" result="c"/><feComposite in="c" in2="SourceGraphic" operator="in" result="t"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge></filter><linearGradient id="lpA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9c0a9"/><stop offset=".38" stop-color="#ebe5d4"/><stop offset="1" stop-color="#d9d0bb"/></linearGradient><linearGradient id="lpB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2ede0"/><stop offset=".72" stop-color="#e1d9c6"/><stop offset="1" stop-color="#c6bca5"/></linearGradient><linearGradient id="lpC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6cdb8"/><stop offset="1" stop-color="#ada38c"/></linearGradient></defs><g filter="url(#lpTex)"><polygon points="47,64.5 86.2,61.4 66.8,93.6" fill="url(#lpC)"/><polyline points="66.2,62.6 66.7,92.4" fill="none" stroke="#0000002a" stroke-width="0.7"/><polygon points="42.4,4.4 58.7,1.5 62,57.6 45.7,59.8" fill="url(#lpA)"/><polygon points="42.4,4.4 44.7,4 47.9,59.5 45.7,59.8" fill="#b5ab94"/><polyline points="50.6,3.1 53.8,58.6" fill="none" stroke="#00000018" stroke-width="0.6"/><polygon points="45.2,52 62.1,50.2 62.5,57.2 45.6,59" fill="#2a1e0e44"/><polygon points="4.4,51.8 74.6,46.6 88.7,62.7 6.1,69.1" fill="url(#lpB)"/><polygon points="6.1,66.5 86.6,60.4 88.7,62.7 6.1,69.1" fill="#bcb29b"/><polyline points="7.8,58.8 78.6,53.3" fill="none" stroke="#00000014" stroke-width="0.6"/><polygon points="4.4,51.8 8.8,51.5 5.3,55.4" fill="#d3caB4"/></g></svg></button>';
           if (!st.key) html += '<button type="button" class="fb-key" aria-label="낡은 서랍 열쇠"' + (img ? at(L.keyAt || L.key) : '') + '>' + keyPic() + '</button>';
         }
         show(html + '</div><button type="button" class="ph-flip" data-to="front" aria-label="사진 앞면 보기"><svg viewBox="0 0 100 58" aria-hidden="true"><polygon class="fl" points="13.3,37.9 14.5,39.3 16.0,40.7 17.8,42.0 20.0,43.2 22.5,44.4 25.3,45.4 28.3,46.3 31.5,47.1 34.9,47.8 38.5,48.3 42.2,48.7 45.9,48.9 49.7,49.0 53.5,48.9 57.3,48.7 61.0,48.4 64.5,47.9 68.0,47.2 71.2,46.4 74.3,45.5 77.1,44.5 79.6,43.4 81.8,42.2 83.8,40.9 85.3,39.5 86.5,38.1 87.4,36.6 87.9,35.2 88.0,33.7 87.7,32.2 87.1,30.7 86.0,29.2 84.6,27.8 82.9,26.5 82.9,32.5 68.0,11.3 82.9,10.5 82.9,16.5 84.6,17.8 86.0,19.2 87.1,20.7 87.7,22.2 88.0,23.7 87.9,25.2 87.4,26.6 86.5,28.1 85.3,29.5 83.8,30.9 81.8,32.2 79.6,33.4 77.1,34.5 74.3,35.5 71.2,36.4 68.0,37.2 64.5,37.9 61.0,38.4 57.3,38.7 53.5,38.9 49.7,39.0 45.9,38.9 42.2,38.7 38.5,38.3 34.9,37.8 31.5,37.1 28.3,36.3 25.3,35.4 22.5,34.4 20.0,33.2 17.8,32.0 16.0,30.7 14.5,29.3 13.3,27.9" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></svg></button>', 'frameback');
@@ -11464,7 +11613,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 })();
 
 setup.DP.slotLayout = {"display":[576,167,768,432],"reels":[[576,644,244,390],[838,644,244,390],[1100,644,244,390]],"lever":{"top":[1471,545],"bottom":[1471,835],"knob":[94,94],"arm":27,"foot":860},"radius":12,"mask":[639,-105,654,354]};
-setup.DP.slotLayoutV = {"size":[1080,1920],"display":[109.8,339.2,860.2,483.8],"reels":[[109.8,873.4,273.3,436.8],[403.2,873.4,273.3,436.8],[696.7,873.4,273.3,436.8]],"radius":13.4,"lever":{"top":[536,1469],"bottom":[536,1759],"knob":[94,94],"arm":27,"foot":1784},"lights":[540,960,496.8,902.4],"mask":[200,-80,681,487]};
+setup.DP.slotLayoutV = {"size":[1080,2340],"display":[109.8,549.2,860.2,483.8],"reels":[[109.8,1083.4,273.3,436.8],[403.2,1083.4,273.3,436.8],[696.7,1083.4,273.3,436.8]],"radius":13.4,"lever":{"top":[536,1679],"bottom":[536,1969],"knob":[94,94],"arm":27,"foot":1994},"lights":[540,1170,496.8,902.4],"mask":[200,130,681,487],"note":"1080x1920 ������ ���Ʒ� 210px�� �ø� ��(2026-12-06). ���� ���� y 210~2130"};
 setup.DP.slotMask = {"size":[900,643],"old":[-0.0303,0.203,1.0426,0.8412],"eyes":[[0.3628,0.6033],[0.6558,0.6033]],"gem":[0.491,0.4132]};
 setup.DP.MEDIA = ["ball-idle.mp4","ball-roll.mp4","bc-01.mp4","bc-02.mp4","bc-03.mp4","bc-04.mp4","bc-05.mp4","bc-06.mp4","bc-07.mp4","bc-08.mp4","cut-bars.mp4","cut-blue.mp4","cut-face.mp4","cut-head.mp4","cut-show.mp4","cut-static.mp4","cut-text.mp4","cut-weather.mp4","end-0-1-idle.mp4","end-0-1.mp4","end-0-2-idle.mp4","end-0-2.mp4","end-1-1-idle.mp4","end-1-1.mp4","end-1-2-idle.mp4","end-1-2.mp4","end-2-1-idle.mp4","end-2-1.mp4","end-2-2-idle.mp4","end-2-2.mp4","end-2-3-idle.mp4","end-2-3.mp4","end-3-1-idle.mp4","end-3-1.mp4","end-3-2-idle.mp4","end-3-2.mp4","end-3-3-idle.mp4","end-3-3.mp4","end-4-1-idle.mp4","end-4-1.mp4","end-4-2.mp4","end-4-3-idle.mp4","end-4-3.mp4","end-5-1-idle.mp4","end-5-1.mp4","end-7-1-idle.mp4","end-7-1.mp4","end-7-2-idle.mp4","end-7-2.mp4","end-7-3-idle.mp4","end-7-3.mp4","end-7-4.mp4","end-7-5-idle.mp4","end-7-5.mp4","end-7-6-idle.mp4","end-7-6.mp4","end-cover.mp4","end-edge.mp4","end-hand.json","end-hand.mp4","end-rest.json","end-rest.mp4","end-wings.json","end-wings.mp4","hall-angel.jpg","hall-devil.jpg","hall-eye-iris.png","hall-eye.json","hall-eye.png","machine-hit.mp4","machine-loop.mp4","machine.jpg","machine.json","me-04be6c9b.mp3","me-092cb876.mp3","me-0d76080d.mp3","me-1963d053.mp3","me-2c4ac2ac.mp3","me-338dc0f4.mp3","me-4ad2f74a.mp3","me-512394aa.mp3","me-52105f86.mp3","me-5441bd7e.mp3","me-55120a12.mp3","me-65a5469f.mp3","me-69a9b44b.mp3","me-77e74375.mp3","me-811cc251.mp3","me-8b805d6c.mp3","me-8f7788c5.mp3","me-91f20e37.mp3","me-92a6c10a.mp3","me-93189ec3.mp3","me-95fdf042.mp3","me-a03000e9.mp3","me-a5abce8a.mp3","me-a695d9b5.mp3","me-ab038e0a.mp3","me-acad31f3.mp3","me-ae29d7de.mp3","me-c0252612.mp3","me-ca777cfb.mp3","me-ddf4eff5.mp3","me-e39bb42b.mp3","me-e3f05a22.mp3","me-eb575ff8.mp3","me-edc1f1dc.mp3","me-f1857826.mp3","me-f8bda939.mp3","me-fd47dce2.mp3","me-fd9b1ad3.mp3","me-ffba830d.mp3","office-cal-07.jpg","office-cal-08.jpg","office-cal-09.jpg","office-cal-10.jpg","office-cal-11.jpg","office-cal-12.jpg","office-frame-back-open.jpg","office-frame-back.jpg","office-frame.json","office-id.jpg","office-key.png","office-news.jpg","office-note.png","office-open.jpg","office-pair.jpg","office-room.json","office.jpg","pa-0cc5223d.mp3","pa-1bc41774.mp3","pa-255955fc.mp3","pa-2648ed48.mp3","pa-27cbe021.mp3","pa-2a1c456e.mp3","pa-33ff8ce1.mp3","pa-4ab59ca6.mp3","pa-4be7236a.mp3","pa-62aa1d1a.mp3","pa-71fab08d.mp3","pa-7a005d6c.mp3","pa-7f2966c7.mp3","pa-b0bdd523.mp3","pa-c1a03b9c.mp3","pa-c9bf6dd8.mp3","pa-e2b8ce05.mp3","share.jpg","slot-display-glass.png","slot-dokkaebi.png","slot-lever-arm.png","slot-lever-knob.png","slot-mask.json","slot-plate-b.jpg","slot-plate-hit.jpg","slot-plate.jpg","slot-reel-blur.jpg","slot-reel.jpg","slot-title.png","slot-v-plate-b.jpg","slot-v-plate-hit.jpg","slot-v-plate.jpg","slot-v.json","slot.json","tts-14e6d08c.mp3","tts-1e167f49.mp3","tts-215c11c1.mp3","tts-37363608.mp3","tts-4a3f924e.mp3","tts-4e6638dd.mp3","tts-697a3204.mp3","tts-700c9270.mp3","tts-76b17c25.mp3","tts-802a9b1a.mp3","tts-b9d98d90.mp3","tts-c34bcf77.mp3","tts-c8475663.mp3","tts-ca76f954.mp3","tts-cc240383.mp3","tts-dd4b4f1d.mp3","tts-fe2d3dde.mp3","w3-e1-1.mp3","w3-e1-2.mp3","w3-e1-3.mp3","w3-e1-4.mp3","w3-e1-5.mp3","w3-e2-1.mp3","w3-e2-2.mp3","w3-e2-3.mp3","w3-e2-4.mp3","w3-e2-5.mp3","w3-e2-6.mp3","w3-e3-1.mp3","w3-e3-2.mp3","w3-e3-3.mp3","w3-e3-4.mp3","w3-e3-5.mp3","w3-e4-1.mp3","w3-e4-2.mp3","w3-e4-3.mp3","w3-e4-4.mp3","w3-e4-5.mp3","w3-e4-6.mp3","w3-e5-1.mp3","w3-e5-2.mp3","w3-e5-3.mp3","w3-e5-4.mp3","w3-e5-5.mp3","w3-e5-6.mp3","w3-k1-1.mp3","w3-k1-2.mp3","w3-k1-3.mp3","w3-k1-4.mp3","w3-k1-5.mp3","w3-k2-1.mp3","w3-k2-2.mp3","w3-k2-3.mp3","w3-k2-4.mp3","w3-k2-5.mp3","w3-k3-1.mp3","w3-k3-2.mp3","w3-k3-3.mp3","w3-k3-4.mp3","w3-k3-5.mp3","w3-k3-6.mp3","w3-k4-1.mp3","w3-k4-2.mp3","w3-k4-3.mp3","w3-k4-4.mp3","w3-k4-5.mp3","w3-k5-1.mp3","w3-k5-2.mp3","w3-k5-3.mp3","w3-k5-4.mp3","w3-k5-5.mp3","w3-k6-1.mp3","w3-k6-2.mp3","w3-k6-3.mp3","w3-k6-4.mp3","w3-k6-5.mp3","w3-k6-6.mp3"];
 setup.DP.TRACKS = {"end-hand":{"face":[[0,0.4124,0.4018,0.1586,6.5,0.27],[0.083,0.4032,0.3225,0.1288,7.2,0.424],[0.167,0.4274,0.3383,0.1523,8.5,0.579],[0.25,0.436,0.3581,0.1383,6.3,0.733],[0.333,0.4442,0.3752,0.1375,2.8,0.886],[0.417,0.4417,0.3778,0.1411,4.8,1],[0.5,0.4357,0.3723,0.1471,2.8,1],[0.583,0.4358,0.3657,0.1583,2.2,1],[0.667,0.434,0.3615,0.1527,1.9,1],[0.75,0.4409,0.3784,0.1508,0.2,1],[0.833,0.44,0.3647,0.1485,1.8,1],[0.917,0.4446,0.3662,0.1413,1.1,1],[1,0.4374,0.3592,0.1531,2.2,1],[1.083,0.4413,0.3562,0.1461,-0.5,1],[1.167,0.4436,0.3621,0.1413,-1.1,1],[1.25,0.4485,0.3649,0.149,-0.1,1],[1.333,0.4342,0.359,0.1506,6,1],[1.417,0.4447,0.3717,0.1504,2.1,1],[1.5,0.4401,0.3669,0.159,0.5,1],[1.583,0.4545,0.3649,0.1363,-2.9,1],[1.667,0.4532,0.3641,0.144,-1.3,1],[1.75,0.4546,0.364,0.1397,-2.3,1],[1.833,0.4434,0.365,0.1453,3.6,1],[1.917,0.4376,0.3699,0.1505,3.2,1],[2,0.4414,0.3606,0.1478,0.7,1],[2.083,0.4503,0.3682,0.1439,1.3,1],[2.167,0.4533,0.3669,0.1372,0.2,1],[2.25,0.4535,0.3596,0.1546,-2.3,1],[2.333,0.4567,0.3706,0.1523,-0.6,1],[2.417,0.4571,0.372,0.1461,0.1,1],[2.5,0.4605,0.3705,0.1435,1.9,1],[2.583,0.4606,0.3682,0.1518,-3.1,1],[2.667,0.4631,0.3654,0.144,-1.3,1],[2.75,0.4632,0.3523,0.1466,-1.1,1],[2.833,0.4625,0.3606,0.1543,1,1],[2.917,0.4659,0.3628,0.1478,-0.8,1],[3,0.4599,0.3613,0.1436,1.4,1],[3.083,0.466,0.3653,0.1416,2.1,1],[3.167,0.4635,0.3631,0.1525,-0.5,1],[3.25,0.4588,0.3631,0.1573,0.2,1],[3.333,0.4572,0.3561,0.1529,-0.1,1],[3.417,0.4676,0.3645,0.1503,1.3,1],[3.5,0.4643,0.3565,0.1461,2.1,1],[3.583,0.4571,0.3695,0.1593,4.8,1],[3.667,0.4529,0.3644,0.1563,3.5,1],[3.75,0.4573,0.3706,0.1591,3.2,1],[3.833,0.4536,0.3655,0.1619,2.8,1],[3.917,0.4643,0.3665,0.1465,1,1],[4,0.4582,0.3688,0.1544,2.5,1],[4.083,0.4532,0.3688,0.1451,3.9,1],[4.167,0.4579,0.368,0.1443,2.3,1],[4.25,0.4473,0.3576,0.1614,3.7,1],[4.333,0.4459,0.3649,0.158,3.1,1],[4.417,0.4425,0.3701,0.1618,2.5,1],[4.5,0.4485,0.3692,0.1606,0.7,1],[4.583,0.4502,0.3647,0.1521,2.4,1],[4.667,0.4487,0.3661,0.1556,2,1],[4.75,0.4508,0.3678,0.1587,5.6,1],[4.833,0.4434,0.3665,0.1573,4.3,1],[4.917,0.4477,0.3709,0.1514,4.6,0.829],[5,0.4539,0.3719,0.1517,5,0.644],[5.083,0.4471,0.3782,0.1676,7.9,0.46],[5.167,0.4485,0.3828,0.1712,9,0.273],[5.25,0.4577,0.4009,0.1968,8,0.089],[5.333,0.4577,0.4009,0.1968,8,0],[5.417,0.4577,0.4009,0.1968,8,0],[5.5,0.4577,0.4009,0.1968,8,0],[5.583,0.4577,0.4009,0.1968,8,0],[5.667,0.4577,0.4009,0.1968,8,0],[5.75,0.4577,0.4009,0.1968,8,0],[5.833,0.4577,0.4009,0.1968,8,0],[5.917,0.4577,0.4009,0.1968,8,0],[6,0.4577,0.4009,0.1968,8,0]]},"end-rest":{"face":[[0,0.5016,0.6572,0.1727,-5.9,0.27],[0.083,0.4957,0.6578,0.169,3.2,0.424],[0.167,0.4978,0.6512,0.1702,-0.7,0.579],[0.25,0.5027,0.6557,0.173,3,0.733],[0.333,0.504,0.6538,0.1713,2.5,0.886],[0.417,0.502,0.661,0.1841,5,1],[0.5,0.5023,0.6589,0.1796,4.6,1],[0.583,0.5052,0.651,0.182,3.5,1],[0.667,0.5055,0.6437,0.1849,-4.6,1],[0.75,0.5016,0.6448,0.1767,-6.9,1],[0.833,0.5054,0.6405,0.1768,1.7,1],[0.917,0.5026,0.635,0.1737,1.8,1],[1,0.5076,0.6454,0.1733,5.7,1],[1.083,0.5044,0.6198,0.1829,-0.8,1],[1.167,0.5105,0.6132,0.1841,1.1,1],[1.25,0.4985,0.5933,0.1815,-4.1,1],[1.333,0.4988,0.5757,0.1741,-6.3,1],[1.417,0.5012,0.5737,0.1779,-4.8,1],[1.5,0.4974,0.5646,0.1739,-4.3,1],[1.583,0.5018,0.5447,0.1789,-2.7,1],[1.667,0.4963,0.5375,0.1736,1.5,1],[1.75,0.5011,0.5114,0.1772,-1.7,1],[1.833,0.4984,0.4911,0.1813,-2.2,1],[1.917,0.5008,0.4774,0.1803,-3.7,1],[2,0.5028,0.4677,0.168,-2.3,1],[2.083,0.4993,0.4433,0.1768,-2.5,1],[2.167,0.4987,0.4375,0.1716,-4,1],[2.25,0.5013,0.4156,0.1784,-7.2,1],[2.333,0.4957,0.3968,0.1878,-5.4,1],[2.417,0.4997,0.3772,0.1785,-0.7,1],[2.5,0.4937,0.3477,0.1703,-7.8,1],[2.583,0.4985,0.34,0.1706,1.2,1],[2.667,0.5074,0.3289,0.1822,6.5,1],[2.75,0.5022,0.2814,0.1761,-8.2,1],[2.833,0.5108,0.2695,0.1856,-4.4,1],[2.917,0.4978,0.262,0.1786,-5.9,1],[3,0.4896,0.2446,0.1623,-2.5,1],[3.083,0.5004,0.221,0.1653,-5.8,1],[3.167,0.5106,0.2238,0.1711,6.4,1],[3.25,0.5045,0.1931,0.1617,-0.9,1],[3.333,0.5005,0.1858,0.1515,1.1,1],[3.417,0.503,0.1724,0.1484,-9.5,1],[3.5,0.5017,0.1778,0.1302,-6.8,0.893],[3.583,0.4994,0.1833,0.1073,-13.4,0.596],[3.667,0.5004,0.1887,0.0951,-3.3,0],[3.75,0.4977,0.1749,0.076,-11,0],[3.833,0.4989,0.1635,0.0752,-20,0],[3.917,0.5012,0.1637,0.0883,9.3,0],[4,0.5012,0.1637,0.0883,9.3,0],[4.083,0.4636,0.5609,0.0906,-81.2,0],[4.167,0.5235,0.6522,0.0535,19.8,0],[4.25,0.4737,0.5935,0.0855,66.7,0],[4.333,0.4737,0.5935,0.0855,66.7,0],[4.417,0.4737,0.5935,0.0855,66.7,0],[4.5,0.4737,0.5935,0.0855,66.7,0],[4.583,0.4737,0.5935,0.0855,66.7,0],[4.667,0.4737,0.5935,0.0855,66.7,0],[4.75,0.4737,0.5935,0.0855,66.7,0],[4.833,0.4737,0.5935,0.0855,66.7,0],[4.917,0.4737,0.5935,0.0855,66.7,0],[5,0.4737,0.5935,0.0855,66.7,0],[5.083,0.4737,0.5935,0.0855,66.7,0],[5.167,0.4737,0.5935,0.0855,66.7,0],[5.25,0.4737,0.5935,0.0855,66.7,0],[5.333,0.4737,0.5935,0.0855,66.7,0],[5.417,0.4737,0.5935,0.0855,66.7,0],[5.5,0.4737,0.5935,0.0855,66.7,0],[5.583,0.4737,0.5935,0.0855,66.7,0],[5.667,0.4737,0.5935,0.0855,66.7,0],[5.75,0.4737,0.5935,0.0855,66.7,0],[5.833,0.4737,0.5935,0.0855,66.7,0],[5.917,0.4737,0.5935,0.0855,66.7,0],[6,0.4737,0.5935,0.0855,66.7,0]]},"end-wings":{"face":[[0,0.4561,0.376,0.1537,10.8,0.27],[0.083,0.4524,0.3197,0.1404,12.7,0.424],[0.167,0.4686,0.3086,0.1464,10.6,0.579],[0.25,0.4649,0.3026,0.1338,-3,0.733],[0.333,0.4602,0.3002,0.1448,-7.7,0.886],[0.417,0.4392,0.3106,0.1397,-12.7,1],[0.5,0.4473,0.3305,0.1436,-17.9,1],[0.583,0.466,0.3038,0.1422,-9.5,1],[0.667,0.4767,0.2854,0.1214,-11.8,1],[0.75,0.4493,0.2915,0.1367,-15.1,1],[0.833,0.4424,0.3032,0.1386,-16.8,1],[0.917,0.4569,0.2807,0.132,-13,1],[1,0.4553,0.2855,0.1371,-6.8,1],[1.083,0.4837,0.2456,0.1327,-7.4,1],[1.167,0.4589,0.2579,0.1269,-11.8,1],[1.25,0.4691,0.3071,0.1377,-7.4,1],[1.333,0.4772,0.3047,0.1412,-0.8,1],[1.417,0.4755,0.3038,0.1471,-9.1,1],[1.5,0.47,0.2907,0.1497,-10.3,1],[1.583,0.462,0.3201,0.152,-8.9,1],[1.667,0.4647,0.3183,0.1465,-9.3,1],[1.75,0.4585,0.3089,0.145,-13.2,1],[1.833,0.4835,0.2773,0.1443,-7.5,1],[1.917,0.4733,0.2943,0.1427,-5.6,1],[2,0.4775,0.305,0.1442,-2.5,1],[2.083,0.4705,0.3175,0.1443,-12.8,1],[2.167,0.4856,0.2929,0.1384,-10.3,1],[2.25,0.4869,0.3242,0.1355,-9.1,1],[2.333,0.4854,0.3078,0.1362,-12,1],[2.417,0.4783,0.3181,0.1427,-4.4,1],[2.5,0.3236,0.8864,0.1813,58.5,0],[2.583,0.4681,0.3064,0.1323,-11.7,1],[2.667,0.4886,0.3299,0.1378,-12.6,1],[2.75,0.4679,0.3221,0.1441,-14.9,1],[2.833,0.4758,0.3231,0.1357,-15,1],[2.917,0.4764,0.3282,0.1365,-18.9,1],[3,0.4826,0.3135,0.1396,-12.3,1],[3.083,0.4915,0.2892,0.1338,-3.8,1],[3.167,0.4833,0.2904,0.1341,-6.4,1],[3.25,0.5023,0.2781,0.1383,-1,1],[3.333,0.5095,0.2903,0.1352,0.2,1],[3.417,0.5309,0.2714,0.1301,3.1,1],[3.5,0.4867,0.2763,0.1408,5.4,1],[3.583,0.4833,0.2962,0.1366,7.9,1],[3.667,0.5104,0.2947,0.1485,4.5,1],[3.75,0.4803,0.2909,0.1338,-3.9,1],[3.833,0.5071,0.2832,0.1357,2.4,1],[3.917,0.4929,0.294,0.1324,-1.7,1],[4,0.4982,0.2962,0.1253,-10,1],[4.083,0.4893,0.3025,0.1239,-3.7,1],[4.167,0.5253,0.2931,0.1269,4,1],[4.25,0.5191,0.2992,0.1324,9.2,1],[4.333,0.5292,0.3034,0.1287,8.2,1],[4.417,0.5042,0.3019,0.1343,6.4,1],[4.5,0.4979,0.305,0.1294,-4,1],[4.583,0.4934,0.3079,0.1332,-1.2,1],[4.667,0.5048,0.3067,0.1331,2.6,1],[4.75,0.5202,0.3042,0.136,-0.5,1],[4.833,0.5199,0.2932,0.1327,0.3,0.882],[4.917,0.5448,0.286,0.1286,0.9,0.696],[5,0.4925,0.2768,0.1223,5.4,0.511],[5.083,0.5091,0.2852,0.1242,1.2,0.327],[5.167,0.5044,0.2663,0.1161,16.7,0.14],[5.25,0.5044,0.2663,0.1161,16.7,0],[5.333,0.5044,0.2663,0.1161,16.7,0],[5.417,0.5044,0.2663,0.1161,16.7,0],[5.5,0.5044,0.2663,0.1161,16.7,0],[5.583,0.5044,0.2663,0.1161,16.7,0],[5.667,0.5044,0.2663,0.1161,16.7,0],[5.75,0.5044,0.2663,0.1161,16.7,0],[5.833,0.5044,0.2663,0.1161,16.7,0],[5.917,0.5044,0.2663,0.1161,16.7,0],[6,0.5044,0.2663,0.1161,16.7,0]]}};
