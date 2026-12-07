@@ -1806,7 +1806,9 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   .dp-maze .pips, .pp.bleed .pips, .pp.pz .pips { gap: 2px; }
   .dp-hud .balls, .dp-maze.in-event .dp-hud .balls { font-size: 20px; }
   .pp.bleed .dp-hud, .pp.pz .dp-hud { padding: 6px 8px; border-width: 2px; box-shadow: 4px 4px 0 #e0281c; }
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+}
+/* 4층 질문 띠: 가운데(left 50%)에 놓으면 폭이 화면의 절반으로 묶여 글자 그림이 줄어든다. 화면 너비를 다 쓰고 그 안에서 가운데로 */
+.dp-q4.tq { left: 0; right: 0; transform: translateY(-50%); max-width: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -4496,7 +4498,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     if (!ui) return;
     clearTimeout(qTimer);
     const q = ((DP.HALLWAY && DP.HALLWAY.questions) || []).find(function (x) { return x.q === text; });
-    DP.qSet(ui.q.find('span')[0], q && q.em ? text.replace(q.em, '*' + q.em + '*') : text);
+    /* 좁은 화면(폰)에서는 질문을 타이틀보다 크게: 화면 너비가 허락하는 만큼 1.25배까지 */
+    DP.qSet(ui.q.find('span')[0], q && q.em ? text.replace(q.em, '*' + q.em + '*') : text, { scale: window.innerWidth < 600 ? 1.25 : 1 });
     ui.q.removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
     qTimer = setTimeout(function () { if (ui) ui.q.removeClass('show'); }, ms);
   }
@@ -5753,14 +5756,18 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     document.head.appendChild(l);
   };
   /* 글자를 그림으로 */
-  const tqDraw = function (text) {
-    const T = TQ, base = Math.max(20, Math.min(40, window.innerWidth * 0.042)) * T.size;
+  /* opt.scale: 글자를 그만큼 키운다(미로의 질문: 좁은 화면에서 타이틀 크기로는 작다). 화면 너비의 92% 를 넘으면 넘지 않을 만큼만 키운다 */
+  const tqDraw = function (text, opt) {
+    const T = TQ, base = Math.max(20, Math.min(40, window.innerWidth * 0.042)) * T.size * (opt && opt.scale || 1);
     let px = T.px; while (px > 1 && base / px < T.minFs) px--;      /* 좁은 화면에서는 점을 덜 굵게(한글이 뭉개지지 않게) */
-    const fs = Math.round(base / px), SX = T.sx;
+    let fs = Math.round(base / px); const SX = T.sx;
     const segs = []; String(text).split(/\*([^*]+)\*/).forEach(function (t, i) { Array.from(t).forEach(function (ch) { segs.push({ ch: ch, em: i % 2 === 1 }); }); });
-    const cv = document.createElement('canvas'), c = cv.getContext('2d'), font = T.font.replace('SIZE', fs);
+    const cv = document.createElement('canvas'), c = cv.getContext('2d'); let font = T.font.replace('SIZE', fs);
     c.font = font;
-    let w = 0; segs.forEach(function (g) { g.w = c.measureText(g.ch).width * SX + fs * T.track; w += g.w; });
+    let w = 0; const measure = function () { w = 0; segs.forEach(function (g) { g.w = c.measureText(g.ch).width * SX + fs * T.track; w += g.w; }); };
+    measure();
+    const room = window.innerWidth * 0.92 / px, need = w + Math.ceil(fs * 0.7) * 2;
+    if (opt && opt.scale > 1 && need > room) { fs = Math.max(8, Math.floor(fs * room / need)); font = T.font.replace('SIZE', fs); c.font = font; measure(); }
     const padX = Math.ceil(fs * 0.7), padY = Math.ceil(fs * 0.45), H = Math.ceil(fs * 1.25) + padY * 2;
     let pal = T; try { const rn = State.variables.run; if (rn && T.byFloor[rn.floor]) pal = T.byFloor[rn.floor]; } catch (e) { /* 무시 */ }
     cv.width = Math.ceil(w) + padX * 2; cv.height = H;
@@ -5778,11 +5785,11 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     return cv;
   };
   /* 문제 한 줄을 그 자리에 놓는다. el: .pp-q, 또는 4층 질문 띠 안의 span */
-  DP.qSet = function (el, text) {
+  DP.qSet = function (el, text, opt) {
     if (!el) return;
     el.__q = text;
     (el.closest('.dp-q4') || el).classList.add('tq'); el.setAttribute('aria-label', String(text).replace(/\*/g, ''));
-    const put = function () { if (el.__q !== text) return; el.textContent = ''; if (text) el.appendChild(tqDraw(text)); };
+    const put = function () { if (el.__q !== text) return; el.textContent = ''; if (text) el.appendChild(tqDraw(text, opt)); };
     put();
     if (document.fonts && document.fonts.load) {
       document.fonts.load(TQ.load, String(text) + '가').then(function () { setTimeout(put, 30); }, function () {});
