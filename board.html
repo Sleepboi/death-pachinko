@@ -17,14 +17,27 @@
   [hidden] { display: none !important; }
   body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #fff; color: #000; font-family: "Times New Roman", "Noto Serif KR", Batang, "바탕", serif; font-size: 17px; line-height: 1.5; }
   #board { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  main { position: relative; z-index: 2; box-sizing: border-box; width: min(700px, 100%); margin: 0 auto; padding: max(56px, env(safe-area-inset-top)) 16px 90px; }
-  header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; padding: 12px 12px 10px; border: 1px solid #000; background: #fff; }
+  main { position: relative; z-index: 2; box-sizing: border-box; width: min(700px, 100%); margin: 0 auto; padding: max(96px, calc(env(safe-area-inset-top) + 84px)) 16px 90px; }
+  header { position: relative; display: block; margin-bottom: 26px; padding: 12px 12px 10px; border: 1px solid #000; background: #fff; }
   h1 { position: absolute; left: 10px; top: -0.72em; margin: 0; padding: 0 5px; background: #fff; font: inherit; font-weight: 700; line-height: 1.3; }
   .count { position: absolute; right: 10px; top: -0.72em; padding: 0 5px; background: #fff; line-height: 1.3; }
   .count svg { display: none; }
   .count::before { content: "댓글 "; }
   .count b { font-weight: 400; }
   header > div { min-height: 1px; }
+  /* 헤더 인사말: 단어마다 칸 하나 */
+  .thanks { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; }
+  .thanks span { padding: 1px 8px 0; border: 1px solid #000; background: #fff; white-space: nowrap; }
+  /* 오른쪽 위 X: 가리키거나 누르면 '게임으로 / 종료' 두 단추로 바뀐다 */
+  .exit { position: absolute; right: 16px; top: max(10px, env(safe-area-inset-top)); z-index: 5; }
+  .exit .x { display: block; width: 30px; height: 30px; padding: 0; font-size: 20px; line-height: 26px; text-align: center; }
+  .exit .menu { display: none; position: absolute; right: 0; top: 0; flex-direction: column; gap: 5px; width: 7.4em; }
+  .exit .menu a, .exit .menu button { display: block; box-sizing: border-box; width: 100%; padding: 4px 0 3px; text-align: center; }
+  .exit:hover .menu, .exit:focus-within .menu, .exit.open .menu { display: flex; }
+  .exit:hover .x, .exit:focus-within .x, .exit.open .x { opacity: 0; }
+  .bye { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: #fff; }
+  .bye .box { margin: 0 16px; text-align: center; }
+  .bye p { margin: 0 0 12px; }
   a.game, button { display: inline-block; margin: 0; padding: 3px 14px 2px; border: 1px solid #000; background: #fff; color: #000; font: inherit; text-decoration: none; border-radius: 0; }
   a.game:hover, a.game:focus-visible, button:hover:not(:disabled), button:focus-visible { text-decoration: underline; outline: none; }
   button:disabled { color: #999; border-color: #999; cursor: default; }
@@ -38,8 +51,9 @@
   .when { margin-left: auto; padding: 0 5px; background: #fff; font-size: .88em; white-space: nowrap; }
   .text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-  .acts button { min-width: 4.6em; padding: 4px 14px 3px; text-align: center; }
+  .acts button { min-width: 4.6em; padding: 4px 14px 3px; text-align: center; white-space: nowrap; }
   .acts .edit { margin-left: auto; min-width: 0; }
+  .acts .fold { min-width: 0; }
   .like svg { width: 13px; height: 12px; margin-right: 5px; vertical-align: -1px; fill: #fff; stroke: #000; stroke-width: 1.4; }
   .like[aria-pressed="true"] svg { fill: #000; }
   .like[aria-pressed="true"] { font-weight: 700; }
@@ -68,18 +82,22 @@
   .status { text-align: center; }
   .status:empty { display: none; }
   .more { display: block; margin: 4px auto 0; }
-  @media (max-width: 480px) { body { font-size: 16px; } main { padding-top: 60px; } }
+  @media (max-width: 480px) { body { font-size: 16px; } .acts button { min-width: 3.6em; padding: 4px 9px 3px; } }
 </style>
 </head>
 <body>
 <canvas id="board" aria-hidden="true"></canvas>
 <main>
+  <nav class="exit" aria-label="나가기">
+    <button type="button" class="x" aria-label="나가기" aria-haspopup="true">×</button>
+    <div class="menu"><a class="game" href="./">게임으로</a><button type="button" class="quit">종료</button></div>
+  </nav>
   <header class="box">
     <div>
       <h1>피드백 게시판</h1>
       <span class="count" aria-label="댓글 수"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h4v1h-4zM1 1h6v1h-6zM0 2h2v1h-2zM4 2h4v1h-4zM0 3h2v1h-2zM3 3h5v1h-5zM0 4h8v1h-8zM0 5h8v1h-8zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><b>0</b></span>
     </div>
-    <a class="game" href="./">게임으로</a>
+    <p class="thanks" aria-label="플레이 해주셔서 감사합니다 피드백 부탁드립니다"><span>플레이</span><span>해주셔서</span><span>감사합니다</span><span>피드백</span><span>부탁드립니다</span></p>
   </header>
   <ul aria-label="등록된 댓글"></ul>
   <p class="status box" role="status"></p>
@@ -126,6 +144,7 @@
     });
     return b;
   }
+  var folded = {};
   /* 답글 하나 */
   function replyItem(entry, top) {
     var li = el('li'), head = el('div', 'rhead'), acts = el('div', 'acts');
@@ -147,16 +166,23 @@
     li.appendChild(el('p', 'text', entry.body));
     acts.appendChild(likeButton(entry));
     var rb = el('button', 'reply', '답글'); rb.type = 'button'; rb.addEventListener('click', function () { openReply(li, entry, replies); }); acts.appendChild(rb);
+    /* 답글 접기: 답글이 있을 때만 보인다. 접은 것은 이 화면에 있는 동안 기억한다 */
+    var fb = el('button', 'fold'); fb.type = 'button';
+    li.syncFold = function () { var n = (entry.replies || []).length, f = !!folded[entry.id]; fb.hidden = !n; fb.textContent = '답글 ' + n + (f ? ' 보기' : ' 접기'); fb.setAttribute('aria-expanded', f ? 'false' : 'true'); replies.hidden = f && n > 0; };
+    fb.addEventListener('click', function () { folded[entry.id] = !folded[entry.id]; li.syncFold(); });
+    acts.appendChild(fb);
     if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { c.replies = entry.replies; li.replaceWith(item(c)); }); }); acts.appendChild(b); }
     li.appendChild(acts);
     (entry.replies || []).forEach(function (r) { replies.appendChild(replyItem(r, entry)); });
     li.appendChild(replies);
+    li.syncFold();
     return li;
   }
   /* 답글 쓰기: 닉네임, 비밀번호 4자리, 내용 */
   function openReply(li, entry, replies) {
     if (li.querySelector('.replyform')) return;
     closeAll();
+    if (folded[entry.id]) { folded[entry.id] = false; li.syncFold(); }
     var f = el('form', 'replyform'), who = el('div', 'who2'), nick = el('input'), pin = el('input'), ta = el('textarea'), row = el('div', 'row'), msg = el('small', 'msg'), btns = el('span'), no = el('button', '', '취소'), ok = el('button', '', '등록');
     nick.maxLength = 12; nick.placeholder = '닉네임'; nick.setAttribute('aria-label', '닉네임'); nick.autocomplete = 'off';
     try { nick.value = localStorage.getItem('dp-fb-nick') || ''; } catch (e) { /* 무시 */ }
@@ -178,7 +204,7 @@
         if (!data.ok) throw new Error(data.error);
         try { localStorage.setItem('dp-fb-nick', name); } catch (err) { /* 무시 */ }
         (entry.replies = entry.replies || []).push(data.comment);
-        replies.appendChild(replyItem(data.comment, entry)); f.remove();
+        replies.appendChild(replyItem(data.comment, entry)); f.remove(); li.syncFold();
       }).catch(function (err) { nick.disabled = pin.disabled = ta.disabled = ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '등록하지 못했어요. 다시 해 주세요.'; });
     });
     li.insertBefore(f, replies);
@@ -228,6 +254,19 @@
     li.insertBefore(f, li.querySelector(':scope > .replies'));
     ta.focus();
   }
+  var exit = document.querySelector('.exit');
+  exit.querySelector('.x').addEventListener('click', function () { exit.classList.toggle('open'); });
+  document.addEventListener('click', function (e) { if (!exit.contains(e.target)) exit.classList.remove('open'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { exit.classList.remove('open'); if (exit.contains(document.activeElement)) document.activeElement.blur(); } });
+  exit.querySelector('.quit').addEventListener('click', function () {
+    window.close();
+    setTimeout(function () {
+      if (window.closed || document.querySelector('.bye')) return;
+      var bye = el('div', 'bye'), box = el('div', 'box'), a = el('a', 'game', '게임으로');
+      a.href = './'; box.appendChild(el('p', '', '끝났습니다. 이 창은 닫아도 됩니다.')); box.appendChild(a); bye.appendChild(box);
+      bye.setAttribute('role', 'dialog'); document.body.appendChild(bye); a.focus();
+    }, 250);
+  });
   function load(before) {
     var ticket = ++version;
     more.hidden = true; status.textContent = '댓글을 불러오는 중…';
