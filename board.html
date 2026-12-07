@@ -10,7 +10,10 @@
   /* 데스 파친코 피드백 게시판(따로 떨어진 페이지). 게임의 일시정지 메뉴에서 새 탭으로 연다. 서버는 feedback/Code.gs
      2026-12-07 사용자 참고 그림(글자뿐인 옛 웹 게임): 흰 바탕, 검은 명조, 가는 검은 테의 상자, 테두리에 걸친 이름표,
      가는 테의 단추, 떠 있는 상자에는 검은 그림자. 뒤의 파친코 판도 글자로 그린다(못은 점과 쌍점, 구슬은 o). 오래된 댓글일수록 옅어진다 */
-  html { background: #fff; }
+  /* 마우스 포인터도 옛 화면의 것으로: 흰 화살표와 가리키는 손(2026-12-07 사용자 참고 그림) */
+  html { background: #fff; cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAARCAYAAADpPU2iAAAAZklEQVR4nJWPCwrAMAhDY9j9r+woVCarvwqlreRFAwCKi+K+9QpQ1TFEe0wh+s8E4r/RQYyaFcTMKYOYbxtDrIAIejKhiBwsAGEjWg1/vpW2WAwqQ5u4y+MneHE5ZQEj50kt5yPDC5AJLRBMrXEHAAAAAElFTkSuQmCC) 0 0, default; }
+  a, button, .like { cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAWCAYAAAAmaHdCAAAAh0lEQVR4nNWTSw6AIAxEmcb7X3mMIqRU5FN04SQQFvR1WkoIdfFaQ5IagOSxJZgLMq1/QdjrzdYlMMYD0CDMOskyr8blnlCNgCgqvSCp2Lz1w56tinJaF1v3DgiAotnTSk4yiINuapAliTq7y5IVB4hJYSHwuPnsF2PETSrlNSdPKUeH5YzfAUMSOhNNJE5zAAAAAElFTkSuQmCC) 5 0, pointer; }
+  button:disabled { cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAARCAYAAADpPU2iAAAAZklEQVR4nJWPCwrAMAhDY9j9r+woVCarvwqlreRFAwCKi+K+9QpQ1TFEe0wh+s8E4r/RQYyaFcTMKYOYbxtDrIAIejKhiBwsAGEjWg1/vpW2WAwqQ5u4y+MneHE5ZQEj50kt5yPDC5AJLRBMrXEHAAAAAElFTkSuQmCC) 0 0, default; }
   [hidden] { display: none !important; }
   body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #fff; color: #000; font-family: "Times New Roman", "Noto Serif KR", Batang, "바탕", serif; font-size: 17px; line-height: 1.5; }
   #board { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
@@ -22,26 +25,42 @@
   .count::before { content: "댓글 "; }
   .count b { font-weight: 400; }
   header > div { min-height: 1px; }
-  a.game, button { display: inline-block; margin: 0; padding: 3px 14px 2px; border: 1px solid #000; background: #fff; color: #000; font: inherit; text-decoration: none; cursor: pointer; border-radius: 0; }
+  a.game, button { display: inline-block; margin: 0; padding: 3px 14px 2px; border: 1px solid #000; background: #fff; color: #000; font: inherit; text-decoration: none; border-radius: 0; }
   a.game:hover, a.game:focus-visible, button:hover:not(:disabled), button:focus-visible { text-decoration: underline; outline: none; }
   button:disabled { color: #999; border-color: #999; cursor: default; }
-  .box { position: relative; margin: 0 0 22px; padding: 14px 14px 10px; background: #fff; border: 1px solid #000; }
+  /* 댓글 상자: 떠 있는 창처럼 오른쪽 아래에 검은 그림자 */
+  .box { position: relative; margin: 0 0 26px; padding: 16px 16px 12px; background: #fff; border: 1px solid #000; box-shadow: 5px 5px 0 #000; }
+  header.box, .status.box { box-shadow: none; }
   ul { padding: 0; margin: 0; list-style: none; }
   .meta { display: block; }
   .meta > span { position: absolute; left: 10px; right: 10px; top: -0.72em; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; line-height: 1.3; pointer-events: none; }
   .who { padding: 0 5px; background: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .when { margin-left: auto; padding: 0 5px; background: #fff; font-size: .88em; white-space: nowrap; }
   .text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .edit { float: right; margin: 0 0 4px 10px; padding: 1px 9px 0; font-size: .88em; }
+  .acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .acts button { min-width: 4.6em; padding: 4px 14px 3px; text-align: center; }
+  .acts .edit { margin-left: auto; min-width: 0; }
+  .like svg { width: 13px; height: 12px; margin-right: 5px; vertical-align: -1px; fill: #fff; stroke: #000; stroke-width: 1.4; }
+  .like[aria-pressed="true"] svg { fill: #000; }
+  .like[aria-pressed="true"] { font-weight: 700; }
+  /* 답글: 댓글 안에, 왼쪽에 세로줄 */
+  .replies { margin: 12px 0 0; padding: 0; list-style: none; }
+  .replies:empty { display: none; }
+  .replies > li { margin: 0 0 10px 6px; padding: 0 0 0 12px; border-left: 1px solid #000; opacity: 1; }
+  .replies .rhead { display: flex; align-items: baseline; gap: 8px; }
+  .replies .rhead b { font-weight: 700; } .replies .rhead small { font-size: .85em; }
+  .replies .acts { margin-top: 6px; } .replies .acts button { padding: 1px 10px 0; min-width: 0; font-size: .9em; }
+  .replyform { margin: 12px 0 2px; }
+  .replyform .who2 { display: flex; gap: 8px; margin-bottom: 6px; } .replyform .who2 input { width: 9.5em; }
+  .replyform textarea { display: block; width: 100%; resize: vertical; }
   /* 오래된 것일수록 옅게(참고 그림의 지나간 줄들처럼). 가리키거나 고치는 중에는 또렷하게 */
   li:nth-child(n+5) { opacity: .82; } li:nth-child(n+8) { opacity: .64; } li:nth-child(n+11) { opacity: .48; } li:nth-child(n+14) { opacity: .36; }
-  li:hover, li:focus-within { opacity: 1; }
-  li:has(.gate), li:has(.editor) { opacity: 1; box-shadow: 5px 5px 0 #000; }
-  .gate { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: .6em 0 .1em; }
+  li:hover, li:focus-within, .replies > li { opacity: 1; }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: .6em 0 .1em; }
   input, textarea { box-sizing: border-box; padding: 3px 6px; background: #fff; color: #000; border: 1px solid #000; border-radius: 0; font: inherit; }
   input:focus-visible, textarea:focus-visible { outline: 1px solid #000; outline-offset: 1px; }
   .gate input { width: 9em; }
-  .editor { clear: both; margin: .6em 0 .1em; }
+  .editor { margin: .6em 0 .1em; }
   .editor textarea { display: block; width: 100%; resize: vertical; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: .5em; }
   .msg { font-size: .9em; flex-basis: 100%; }
@@ -55,7 +74,7 @@
 <body>
 <canvas id="board" aria-hidden="true"></canvas>
 <main>
-  <header>
+  <header class="box">
     <div>
       <h1>피드백 게시판</h1>
       <span class="count" aria-label="댓글 수"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h4v1h-4zM1 1h6v1h-6zM0 2h2v1h-2zM4 2h4v1h-4zM0 3h2v1h-2zM3 3h5v1h-5zM0 4h8v1h-8zM0 5h8v1h-8zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><b>0</b></span>
@@ -75,7 +94,7 @@
   var next = null, version = 0;
   var countEl = document.querySelector('.count b');
   var count = function () { countEl.textContent = list.children.length + (next ? '+' : ''); };
-  var ERR = { pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
+  var ERR = { invalid: '보낼 수 없는 내용이에요.', pin: '비밀번호가 맞지 않아요.', locked: '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).', missing: '없는 댓글이에요.', busy: '잠시 후 다시 해 주세요.' };
   var two = function (n) { return String(n).padStart(2, '0'); };
   var when = function (at) { var d = new Date(at); return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -85,24 +104,92 @@
   function post(params) { return request(endpoint, { method: 'POST', body: new URLSearchParams(params) }); }
   var digits = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); };
 
-  /* 댓글 하나: 닉네임 · 날짜(고쳤으면 '수정됨'), 본문, 고칠 수 있으면 '수정' */
+  var HEART = '<svg viewBox="0 0 13 12" aria-hidden="true"><path d="M6.5 11 1.6 6.2C.3 4.9.4 2.8 1.8 1.7c1.3-1 3.2-.7 4.2.6l.5.7.5-.7c1-1.3 2.9-1.6 4.2-.6 1.4 1.1 1.5 3.2.2 4.5z"/></svg>';
+  var liked = {};
+  try { (JSON.parse(localStorage.getItem('dp-fb-liked') || '[]') || []).forEach(function (k) { liked[k] = 1; }); } catch (e) { /* 무시 */ }
+  var saveLiked = function () { try { localStorage.setItem('dp-fb-liked', JSON.stringify(Object.keys(liked).slice(-400))); } catch (e) { /* 무시 */ } };
+  var newId = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
+  /* 좋아요 단추: 누르면 바로 바뀌고, 서버가 받지 못하면 되돌린다. 한 브라우저에서 한 번 */
+  function likeButton(entry) {
+    var b = el('button', 'like'), n = entry.likes || 0, busy = false;
+    var paint = function () { b.innerHTML = HEART; b.appendChild(document.createTextNode(String(n))); b.setAttribute('aria-pressed', liked[entry.id] ? 'true' : 'false'); b.setAttribute('aria-label', '좋아요 ' + n); };
+    b.type = 'button'; paint();
+    b.addEventListener('click', function () {
+      if (busy || !entry.id) return;
+      var undo = !!liked[entry.id]; busy = true;
+      if (undo) { delete liked[entry.id]; n = Math.max(0, n - 1); } else { liked[entry.id] = 1; n++; }
+      paint();
+      post(undo ? { action: 'like', id: entry.id, undo: '1' } : { action: 'like', id: entry.id }).then(function (data) {
+        if (!data.ok) throw new Error(data.error);
+        n = data.likes; saveLiked(); paint(); busy = false;
+      }).catch(function () { if (undo) { liked[entry.id] = 1; n++; } else { delete liked[entry.id]; n = Math.max(0, n - 1); } paint(); busy = false; });
+    });
+    return b;
+  }
+  /* 답글 하나 */
+  function replyItem(entry, top) {
+    var li = el('li'), head = el('div', 'rhead'), acts = el('div', 'acts');
+    head.appendChild(el('b', '', entry.nick || '')); head.appendChild(el('small', '', when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
+    li.appendChild(head); li.appendChild(el('p', 'text', entry.body));
+    acts.appendChild(likeButton(entry));
+    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { li.replaceWith(replyItem(c, top)); }); }); acts.appendChild(b); }
+    li.appendChild(acts);
+    return li;
+  }
+  /* 댓글 하나: 테두리에 걸친 닉네임과 날짜(고쳤으면 '수정됨'), 본문, 좋아요 · 답글 · 수정, 그 아래 답글들 */
   function item(entry) {
-    var li = el('li', 'box'), meta = el('div', 'meta');
+    var li = el('li', 'box'), meta = el('div', 'meta'), acts = el('div', 'acts'), replies = el('ul', 'replies');
     var info = el('span');
     if (entry.nick) info.appendChild(el('span', 'who', entry.nick));
     info.appendChild(el('span', 'when', when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
     meta.appendChild(info);
-    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry); }); meta.appendChild(b); }
     li.appendChild(meta);
     li.appendChild(el('p', 'text', entry.body));
+    acts.appendChild(likeButton(entry));
+    var rb = el('button', 'reply', '답글'); rb.type = 'button'; rb.addEventListener('click', function () { openReply(li, entry, replies); }); acts.appendChild(rb);
+    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { c.replies = entry.replies; li.replaceWith(item(c)); }); }); acts.appendChild(b); }
+    li.appendChild(acts);
+    (entry.replies || []).forEach(function (r) { replies.appendChild(replyItem(r, entry)); });
+    li.appendChild(replies);
     return li;
   }
+  /* 답글 쓰기: 닉네임, 비밀번호 4자리, 내용 */
+  function openReply(li, entry, replies) {
+    if (li.querySelector('.replyform')) return;
+    closeAll();
+    var f = el('form', 'replyform'), who = el('div', 'who2'), nick = el('input'), pin = el('input'), ta = el('textarea'), row = el('div', 'row'), msg = el('small', 'msg'), btns = el('span'), no = el('button', '', '취소'), ok = el('button', '', '등록');
+    nick.maxLength = 12; nick.placeholder = '닉네임'; nick.setAttribute('aria-label', '닉네임'); nick.autocomplete = 'off';
+    try { nick.value = localStorage.getItem('dp-fb-nick') || ''; } catch (e) { /* 무시 */ }
+    pin.inputMode = 'numeric'; pin.maxLength = 4; pin.autocomplete = 'off'; pin.placeholder = '비밀번호 4자리'; pin.setAttribute('aria-label', '비밀번호');
+    pin.addEventListener('input', digits);
+    ta.rows = 2; ta.maxLength = 500; ta.placeholder = '답글'; ta.setAttribute('aria-label', '답글');
+    no.type = 'button'; ok.type = 'submit'; msg.setAttribute('role', 'status');
+    no.addEventListener('click', closeAll);
+    who.append(nick, pin); btns.append(no, document.createTextNode(' '), ok); row.append(msg, btns); f.append(who, ta, row);
+    var id = newId();
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = nick.value.replace(/\s+/g, ' ').trim(), text = ta.value.trim();
+      if (!name) { msg.textContent = '닉네임을 넣어 주세요.'; return; }
+      if (!/^\d{4}$/.test(pin.value)) { msg.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+      if (!text) { msg.textContent = '내용을 입력해 주세요.'; return; }
+      nick.disabled = pin.disabled = ta.disabled = ok.disabled = no.disabled = true; msg.textContent = '등록 중…';
+      post({ id: id, nick: name, pin: pin.value, body: text, parent: entry.id }).then(function (data) {
+        if (!data.ok) throw new Error(data.error);
+        try { localStorage.setItem('dp-fb-nick', name); } catch (err) { /* 무시 */ }
+        (entry.replies = entry.replies || []).push(data.comment);
+        replies.appendChild(replyItem(data.comment, entry)); f.remove();
+      }).catch(function (err) { nick.disabled = pin.disabled = ta.disabled = ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '등록하지 못했어요. 다시 해 주세요.'; });
+    });
+    li.insertBefore(f, replies);
+    (nick.value ? (pin.value ? ta : pin) : nick).focus();
+  }
   function closeAll() {
-    list.querySelectorAll('.gate, .editor').forEach(function (f) { var t = f.parentNode.querySelector('.text'); if (t) t.hidden = false; f.remove(); });
+    list.querySelectorAll('.gate, .editor, .replyform').forEach(function (f) { var t = f.parentNode.querySelector(':scope > .text'); if (t) t.hidden = false; f.remove(); });
   }
   /* 수정: 비밀번호 → 확인되면 본문을 고치는 칸 → 저장 */
-  function openGate(li, entry) {
-    if (li.querySelector('.gate, .editor')) return;
+  function openGate(li, entry, done) {
+    if (li.querySelector(':scope > .gate, :scope > .editor')) return;
     closeAll();
     var f = el('form', 'gate'), pin = el('input'), ok = el('button', '', '확인'), no = el('button', '', '취소'), msg = el('small', 'msg');
     pin.inputMode = 'numeric'; pin.maxLength = 4; pin.autocomplete = 'off'; pin.placeholder = '비밀번호 4자리'; pin.setAttribute('aria-label', '비밀번호');
@@ -116,14 +203,14 @@
       ok.disabled = no.disabled = true; msg.textContent = '확인 중…';
       post({ action: 'check', id: entry.id, pin: pin.value }).then(function (data) {
         if (!data.ok) throw new Error(data.error);
-        f.remove(); openEditor(li, entry, pin.value, data.comment.body);
+        f.remove(); openEditor(li, entry, pin.value, data.comment.body, done);
       }).catch(function (err) { ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '확인하지 못했어요. 다시 해 주세요.'; });
     });
-    li.appendChild(f);
+    li.insertBefore(f, li.querySelector(':scope > .replies'));
     pin.focus();
   }
-  function openEditor(li, entry, pin, body) {
-    li.querySelector('.text').hidden = true;
+  function openEditor(li, entry, pin, body, done) {
+    li.querySelector(':scope > .text').hidden = true;
     var f = el('form', 'editor'), ta = el('textarea'), row = el('div', 'row'), msg = el('small', 'msg'), btns = el('span'), no = el('button', '', '취소'), ok = el('button', '', '저장');
     ta.rows = 3; ta.maxLength = 500; ta.value = body; no.type = 'button'; ok.type = 'submit'; msg.setAttribute('role', 'status');
     no.addEventListener('click', closeAll);
@@ -135,10 +222,10 @@
       ta.disabled = ok.disabled = no.disabled = true; msg.textContent = '저장 중…';
       post({ action: 'edit', id: entry.id, pin: pin, body: text }).then(function (data) {
         if (!data.ok) throw new Error(data.error);
-        li.replaceWith(item(data.comment));
+        done(data.comment);
       }).catch(function (err) { ta.disabled = ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '저장하지 못했어요. 다시 해 주세요.'; });
     });
-    li.appendChild(f);
+    li.insertBefore(f, li.querySelector(':scope > .replies'));
     ta.focus();
   }
   function load(before) {
