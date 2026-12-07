@@ -435,7 +435,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 .bc-osd { position: absolute; inset: 0; pointer-events: none; font-family: "VCR OSD Mono", "Courier New", monospace; font-weight: bold; color: #f4f4f4; font-size: clamp(14px, 2.4vw, 26px); letter-spacing: 2px; text-shadow: 2px 0 0 rgba(255, 0, 80, 0.55), -2px 0 0 rgba(0, 200, 255, 0.45), 0 0 4px #000; }
 .bc-osd span { position: absolute; }
 .bc-osd .a { left: 4%; top: 5%; } .bc-osd .b { right: 4%; top: 5%; } .bc-osd .c { left: 4%; bottom: 5%; }
-.bc-sub { position: absolute; left: 10%; right: 10%; bottom: calc(4% + 34px + clamp(28px, 5vw, 52px) * 1.2 + clamp(14px, 2.4vw, 26px) * 1.4); margin: 0; text-align: center; color: #fff; z-index: 6;
+.bc-sub { position: absolute; left: 10%; right: 10%; bottom: 14%; margin: 0; text-align: center; color: #fff; z-index: 6;
   font-family: var(--font); font-size: clamp(15px, 2.6vw, 28px); line-height: 1.5; text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
 .bc-next { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 7; background: none; border: 0; color: #fff; font-size: clamp(28px, 5vw, 52px); cursor: pointer; text-shadow: 0 0 8px #000; animation: bc-bob 0.9s steps(4) infinite; padding: 8px 24px; }
 .bc-next:hover, .bc-next:focus { background: none; color: var(--y); border: 0; outline: none; }
@@ -1718,7 +1718,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 .bc-osd.vcr .tp, .bc-osd.vcr .clk { right: 4%; left: auto; text-align: right; }
 .bc-osd.vcr .tp { top: 5%; } .bc-osd.vcr .clk { top: calc(5% + 1.3em); }
 .bc-osd.vcr .cas { width: 1.35em; height: 0.86em; vertical-align: -0.04em; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.bc-osd.vcr .tcb { left: 50%; top: auto; bottom: calc(4% + 22px + clamp(28px, 5vw, 52px) * 1.2); transform: translateX(-50%); padding: 0.05em 0.4em; background: #000c; letter-spacing: 1px; white-space: nowrap; }
+/* 타임코드: 왼쪽 아래, 바탕 없이 */
+.bc-osd.vcr .tcb { left: 4%; top: auto; bottom: 5%; transform: none; padding: 0; background: none; letter-spacing: 1px; white-space: nowrap; }
 /* 시험 안내 글: 회색 대리석 결의 띠, 검은 글자에 흰 그림자, *강조* 는 빨강 */
 .pp .pp-q, .pp.bleed .pp-q, .pp.bleed.ok .pp-q { padding: 0.32em 0.9em 0.28em; border: 0; border-top: 2px solid #fdfdfd; border-bottom: 2px solid #6d6d72; border-radius: 0; box-shadow: 0 3px 0 #0008;
   background: linear-gradient(176deg, #0000 0 30%, #ffffff8c 34%, #0000 40% 62%, #9a9aa055 66%, #0000 72%), linear-gradient(183deg, #0000 0 18%, #8c8c9244 22%, #0000 27% 80%, #ffffff77 84%, #0000 88%),
