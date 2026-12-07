@@ -1714,12 +1714,10 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 .photo .ph-result { display: inline-block; justify-self: start; margin: 5px 8px 3px 2px; padding: 0 5px 0 10px; border: 2px solid #a83026b0; border-radius: 3px; color: #a83026; font-size: 15px; font-weight: 800; letter-spacing: .3em; transform: rotate(-7deg); opacity: .9; }
 /* 방송 화면의 글자(테이프 재생) */
 .bc-osd.vcr .ch, .bc-osd.vcr .a, .bc-osd.vcr .b { left: 4%; right: auto; bottom: auto; }
-.bc-osd.vcr .ch { top: 5%; } .bc-osd.vcr .a { top: calc(5% + 1.3em); } .bc-osd.vcr .b { top: calc(5% + 2.6em); }
+.bc-osd.vcr .ch { top: 5%; margin: 0; } .bc-osd.vcr .a { top: calc(5% + 1.3em); } .bc-osd.vcr .b { top: calc(5% + 2.6em); }
 .bc-osd.vcr .tp, .bc-osd.vcr .clk { right: 4%; left: auto; text-align: right; }
 .bc-osd.vcr .tp { top: 5%; } .bc-osd.vcr .clk { top: calc(5% + 1.3em); }
 .bc-osd.vcr .cas { width: 1.35em; height: 0.86em; vertical-align: -0.04em; fill: none; stroke: currentColor; stroke-width: 1.7; }
-/* 타임코드: 왼쪽 아래, 바탕 없이 */
-.bc-osd.vcr .tcb { left: 4%; top: auto; bottom: 5%; transform: none; padding: 0; background: none; letter-spacing: 1px; white-space: nowrap; }
 /* 시험 안내 글: 회색 대리석 결의 띠, 검은 글자에 흰 그림자, *강조* 는 빨강 */
 .pp .pp-q, .pp.bleed .pp-q, .pp.bleed.ok .pp-q { padding: 0.32em 0.9em 0.28em; border: 0; border-top: 2px solid #fdfdfd; border-bottom: 2px solid #6d6d72; border-radius: 0; box-shadow: 0 3px 0 #0008;
   background: linear-gradient(176deg, #0000 0 30%, #ffffff8c 34%, #0000 40% 62%, #9a9aa055 66%, #0000 72%), linear-gradient(183deg, #0000 0 18%, #8c8c9244 22%, #0000 27% 80%, #ffffff77 84%, #0000 88%),
@@ -1761,7 +1759,12 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   color: #111114; text-shadow: 1px 1px 0 #ffffffd9; letter-spacing: 0.05em; font-family: NeoDunggeunmo, var(--font); font-size: clamp(16px, 3.2vw, 26px); -webkit-text-stroke: 0.06em #111114; paint-order: stroke fill; }
 .dp-q4 em { font-style: normal; color: #e0102a; text-shadow: 1px 1px 0 #4a0008; -webkit-text-stroke-color: #e0102a; }
 /* 도장은 조금 오른쪽으로 */
-.photo .ph-slip .ph-result { margin-left: 14px; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.photo .ph-slip .ph-result { margin-left: 14px; }
+/* 시험 타이틀 시안(그림으로 그린 글자): 대리석 띠를 걷어 낸다 */
+.pp .pp-q.tq, .pp.bleed .pp-q.tq, .pp.bleed.ok .pp-q.tq, .dp-q4.tq { padding: 0; border: 0; background: none; box-shadow: none; -webkit-text-stroke: 0; line-height: 0; }
+.tq canvas { display: block; max-width: 94vw; height: auto; margin: 0 auto; }
+.tq canvas.px { image-rendering: pixelated; }
+.dp-title-toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 99999; padding: 4px 10px; background: #000; border: 3px solid #fff; color: #fff; font: 16px NeoDunggeunmo, monospace; pointer-events: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -3391,8 +3394,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     }
   };
   function deviceSet(no, on) { return bake(DEVICES[no], on); }
-  function bake(paint, on) {
-    const N = 64, cv = document.createElement('canvas');
+  function bake(paint, on, size) {
+    const N = size || 64, cv = document.createElement('canvas');
     cv.width = N; cv.height = N;
     const c = cv.getContext('2d'), lit = new Uint8Array(N * N);
     const glow = function (x, y, w, h) { for (let j = Math.max(0, y | 0); j < Math.min(N, (y + h) | 0); j++) for (let i = Math.max(0, x | 0); i < Math.min(N, (x + w) | 0); i++) lit[j * N + i] = 1; };
@@ -3413,6 +3416,143 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   DP.spriteOverride = {};
   for (let no = 1; no <= 6; no++) { DP.spriteOverride['term_' + no] = deviceSet(no, true); DP.spriteOverride['termoff_' + no] = deviceSet(no, false); }
   Object.keys(THINGS).forEach(function (k) { DP.spriteOverride[k] = bake(THINGS[k], true); });
+
+  /* ── 시험 기기를 3D로 (128×128) ── three.js 로 작은 모형을 만들어 비스듬히 내려다본 모습으로 굽는다. 못 받아 오면 위의 그림(예전 것)이 그대로 쓰인다.
+       1층 권태: 받침대 위의 노란 테 벽시계      2층 정체: 주황 자물쇠가 걸린 동전 망원경     3층 상실: 붉은 줄에 인형이 매달린 인형극 무대
+       5층 망각: 물이 반쯤 찬 수조 속의 보라 재생기   6층 미련: 파친코 판의 튤립과 쇠구슬          (4층의 책상은 그림 그대로)
+     시험을 치른 뒤(off): 불이 꺼지고, 자물쇠는 풀려 있고, 인형은 줄이 끊겨 쓰러져 있고, 튤립은 닫혀 있다 */
+  let dev3Started = false;
+  DP.devices3d = function () {
+    if (dev3Started || !DP.three) return; dev3Started = true;
+    DP.three().then(function (THREE) { if (!THREE) return; try { bakeDevices3(THREE); } catch (e) { /* 예전 그림을 쓴다 */ } });
+  };
+  function bakeDevices3(THREE) {
+    const N = 128, R = 256, gl = document.createElement('canvas'); gl.width = R; gl.height = R;
+    const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x30323a, side: THREE.BackSide })));
+    const pan = function (w, h, x, y, z, rx, ry, col) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+    pan(6, 3, -1, 4.8, 1.5, Math.PI / 2, 0, 0xffffff); pan(3, 4, -4.8, 1, 2, 0, Math.PI / 2, 0xffe8d0); pan(2, 4, 4.8, 0.5, 0, 0, -Math.PI / 2, 0x9ab0ff);
+    scene.environment = pm.fromScene(env, 0.04).texture;
+    scene.add(new THREE.HemisphereLight(0xe6ecff, 0x2a2018, 0.6));
+    const key = new THREE.DirectionalLight(0xfff4e6, 2.6); key.position.set(-2, 3.2, 3); scene.add(key);
+    const camera = new THREE.OrthographicCamera(-0.56, 0.56, 0.56, -0.56, 0.1, 20);
+    camera.position.set(1.5, 1.85, 4.7); camera.lookAt(0, 0.5, 0);
+    const M = function (color, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.55, metalness: 0 }, o || {})); };
+    const G = { box: new THREE.BoxGeometry(1, 1, 1), sph: new THREE.SphereGeometry(1, 24, 16), cyl: new THREE.CylinderGeometry(1, 1, 1, 24) };
+    let grp = null;
+    const add = function (geo, mat, s, p, r) { const m = new THREE.Mesh(geo, mat); m.scale.set(s[0], s[1], s[2]); m.position.set(p[0], p[1], p[2]); if (r) m.rotation.set(r[0], r[1], r[2]); grp.add(m); return m; };
+    const box = function (m, w, h, d, x, y, z, r) { return add(G.box, m, [w, h, d], [x, y, z], r); };
+    const cyl = function (m, rad, h, x, y, z, r) { return add(G.cyl, m, [rad, h, rad], [x, y, z], r); };
+    const sph = function (m, rx, ry, rz, x, y, z, r) { return add(G.sph, m, [rx, ry, rz], [x, y, z], r); };
+    const tor = function (m, R0, t, x, y, z, r, arc) { const o = new THREE.Mesh(new THREE.TorusGeometry(R0, t, 14, 40, arc || Math.PI * 2), m); o.position.set(x, y, z); if (r) o.rotation.set(r[0], r[1], r[2]); grp.add(o); return o; };
+    const glow = function (o) { o.userData.glow = true; return o; };
+    const steel = M(0xc8ccd6, { metalness: 0.9, roughness: 0.25 }), dark = M(0x26282e, { roughness: 0.6 }), gold = M(0xe2b23a, { metalness: 0.85, roughness: 0.3 });
+    const stone = M(0xbdb9ae, { roughness: 0.85 }), wood = M(0x8a5a30, { roughness: 0.7 }), red = M(0xc8261c, { roughness: 0.5 });
+    const faceTex = function () {
+      const t = document.createElement('canvas'); t.width = 128; t.height = 128; const g = t.getContext('2d');
+      g.fillStyle = '#fbf8ec'; g.fillRect(0, 0, 128, 128);
+      const cols = ['#e0281c', '#f2a51e', '#2aa860', '#2a6cf0', '#c83ad8', '#e0281c', '#12a0b0', '#f2a51e', '#2aa860', '#c83ad8', '#2a6cf0', '#e0281c'];
+      g.font = '900 20px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let n = 1; n <= 12; n++) { const a = n / 12 * Math.PI * 2; g.fillStyle = cols[n - 1]; g.fillText(String(n), 64 + Math.sin(a) * 47, 64 - Math.cos(a) * 47); }
+      g.lineCap = 'round';
+      [[-0.9, 30, '#e0281c', 6], [1.3, 42, '#2a6cf0', 4]].forEach(function (h) { g.strokeStyle = h[2]; g.lineWidth = h[3]; g.beginPath(); g.moveTo(64, 64); for (let k = 1; k <= 8; k++) { const l = h[1] * k / 8, w = Math.sin(k * 1.6) * 5; g.lineTo(64 + Math.sin(h[0]) * l + Math.cos(h[0]) * w, 64 - Math.cos(h[0]) * l + Math.sin(h[0]) * w); } g.stroke(); });
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 11, 0, 7); g.fill(); g.fillStyle = '#3a8a5a'; g.beginPath(); g.arc(64, 64, 6, 0, 7); g.fill(); g.fillStyle = '#050506'; g.beginPath(); g.arc(64, 64, 3, 0, 7); g.fill();
+      const x = new THREE.CanvasTexture(t); x.colorSpace = THREE.SRGBColorSpace; return x;
+    };
+    const BUILD = {
+      1: function () {
+        box(stone, 0.34, 0.05, 0.34, 0, 0.025, 0); box(stone, 0.24, 0.36, 0.24, 0, 0.23, 0); box(stone, 0.32, 0.05, 0.32, 0, 0.43, 0);
+        const yel = M(0xf5c81e, { metalness: 0.35, roughness: 0.28 }), fm = M(0xffffff, { map: faceTex(), roughness: 0.45 });
+        const c = new THREE.Group(); c.position.set(0, 0.72, 0.02); c.rotation.set(-0.12, 0.1, 0.1); grp.add(c); const keep = grp; grp = c;
+        tor(yel, 0.235, 0.04, 0, 0, 0); cyl(yel, 0.23, 0.05, 0, 0, -0.02, [Math.PI / 2, 0, 0]);
+        const f = new THREE.Mesh(new THREE.CircleGeometry(0.2, 40), fm); f.position.set(0, 0, 0.012); c.add(f); glow(f);
+        grp = keep;
+      },
+      2: function (on) {
+        const enamel = M(0x2f7f8a, { roughness: 0.3, metalness: 0.3 });
+        cyl(dark, 0.17, 0.04, 0, 0.02, 0); cyl(steel, 0.035, 0.5, 0, 0.29, 0); box(dark, 0.11, 0.12, 0.1, 0, 0.36, 0.03); glow(box(M(0x4dff8a), 0.05, 0.012, 0.01, 0, 0.385, 0.082));
+        box(steel, 0.24, 0.045, 0.08, 0, 0.56, 0);
+        const h = new THREE.Group(); h.position.set(0, 0.7, 0); h.rotation.set(-0.22, 0.45, 0); grp.add(h); const keep = grp; grp = h;
+        [-0.085, 0.085].forEach(function (x) {
+          cyl(enamel, 0.075, 0.34, x, 0, 0, [Math.PI / 2, 0, 0]); cyl(steel, 0.082, 0.03, x, 0, 0.17, [Math.PI / 2, 0, 0]); cyl(steel, 0.06, 0.05, x, 0, -0.19, [Math.PI / 2, 0, 0]);
+          cyl(M(0x0c1420, { roughness: 0.1, metalness: 0.6 }), 0.066, 0.012, x, 0, 0.186, [Math.PI / 2, 0, 0]);
+        });
+        box(enamel, 0.1, 0.06, 0.14, 0, 0, 0);
+        grp = keep;
+        /* 주황 자물쇠: 기둥의 고리에 걸려 있다 */
+        const orange = new THREE.MeshPhysicalMaterial({ color: 0xff6a0c, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 });
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.07, 8, 20), orange); body.rotation.z = Math.PI / 2; body.position.set(0.13, 0.45, 0.07); grp.add(body);
+        const sh = tor(steel, 0.04, 0.012, 0.13, 0.5, 0.07, [0, 0, 0], Math.PI);
+        if (!on) { sh.rotation.set(0, 1.9, 0); sh.position.set(0.1, 0.53, 0.1); body.rotation.set(0, 0, Math.PI / 2 + 0.25); }
+      },
+      3: function (on) {
+        const drape = M(0xa8181c, { roughness: 0.75 }), skin = M(0xb9c3d2, { roughness: 0.6 }), pale = M(0xe8d4bd, { roughness: 0.55 });
+        box(M(0x6a1a1e, { roughness: 0.6 }), 0.7, 0.3, 0.34, 0, 0.15, 0); box(gold, 0.72, 0.03, 0.36, 0, 0.31, 0);
+        [-0.33, 0.33].forEach(function (x) { box(wood, 0.05, 0.5, 0.05, x, 0.57, 0.13); });
+        box(M(0x08080c), 0.64, 0.5, 0.02, 0, 0.57, -0.14); box(M(0x6a1a1e, { roughness: 0.6 }), 0.74, 0.12, 0.36, 0, 0.88, 0); box(gold, 0.76, 0.025, 0.38, 0, 0.815, 0);
+        [-0.22, 0, 0.22].forEach(function (x) { glow(sph(M(0xffe066), 0.022, 0.022, 0.022, x, 0.88, 0.185)); });
+        [-1, 1].forEach(function (s) { for (let k = 0; k < 3; k++) cyl(drape, 0.03, 0.47, s * (0.3 - k * 0.045), 0.565, 0.13 - k * 0.012); });
+        /* 손, 줄, 인형 */
+        sph(skin, 0.085, 0.045, 0.06, 0, 0.78, 0);
+        const fx = [-0.07, -0.035, 0, 0.035, 0.07];
+        fx.forEach(function (x) { cyl(skin, 0.011, 0.07, x, 0.735, 0.01); sph(M(0xd69a8a), 0.012, 0.012, 0.012, x, 0.7, 0.01); });
+        const str = M(0xb3202c, { roughness: 0.6 });
+        if (on) {
+          fx.forEach(function (x, i) { const tx = [-0.1, -0.05, 0, 0.05, 0.1][i], ty = [0.44, 0.52, 0.6, 0.52, 0.44][i], L = Math.hypot(tx - x, 0.7 - ty); cyl(str, 0.004, L, (x + tx) / 2, (0.7 + ty) / 2, 0.01, [0, 0, Math.atan2(tx - x, 0.7 - ty)]); });
+          sph(pale, 0.034, 0.042, 0.036, 0, 0.585, 0.01); box(wood, 0.075, 0.09, 0.04, 0, 0.5, 0.01); box(wood, 0.06, 0.03, 0.035, 0, 0.435, 0.01);
+          [-1, 1].forEach(function (s2) { cyl(wood, 0.012, 0.09, s2 * 0.075, 0.5, 0.01, [0, 0, s2 * 0.75]); cyl(wood, 0.014, 0.1, s2 * 0.03, 0.375, 0.01, [0, 0, s2 * 0.15]); });
+        } else {
+          fx.forEach(function (x, i) { cyl(str, 0.004, 0.07 + i % 2 * 0.03, x + (i - 2) * 0.004, 0.66 - i % 2 * 0.015, 0.01); });
+          box(wood, 0.09, 0.07, 0.04, 0.02, 0.36, 0.04, [0, 0, 1.35]); sph(pale, 0.034, 0.04, 0.036, 0.11, 0.35, 0.05); cyl(wood, 0.013, 0.1, -0.08, 0.34, 0.05, [0, 0, 1.2]); cyl(wood, 0.012, 0.09, 0.0, 0.345, 0.09, [0.3, 0, 1.6]);
+        }
+      },
+      5: function (on) {
+        box(dark, 0.62, 0.1, 0.44, 0, 0.05, 0);
+        const inner = new THREE.Mesh(G.box, new THREE.MeshStandardMaterial({ color: 0x0e3a48, roughness: 0.8, side: THREE.BackSide })); inner.scale.set(0.56, 0.6, 0.38); inner.position.set(0, 0.4, 0); grp.add(inner);
+        const purple = new THREE.MeshPhysicalMaterial({ color: 0x7a4ad8, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+        const p = new THREE.Group(); p.position.set(0, 0.33, 0.02); p.rotation.set(-0.25, 0.25, 0.14); grp.add(p); const keep = grp; grp = p;
+        box(purple, 0.36, 0.24, 0.07, 0, 0, 0);
+        const lcd = box(M(on ? 0xc8e060 : 0x3a4428), 0.28, 0.055, 0.012, 0, 0.065, 0.036); if (on) glow(lcd);
+        for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) box(M(0x22222a), 0.034, 0.03, 0.012, -0.11 + k * 0.044, 0.005 - r * 0.042, 0.036);
+        grp = keep;
+        const water = new THREE.Mesh(G.box, new THREE.MeshStandardMaterial({ color: 0x3ab0d0, roughness: 0.15, transparent: true, opacity: 0.5 })); water.scale.set(0.55, 0.3, 0.37); water.position.set(0, 0.25, 0); water.userData.skip = true; grp.add(water);
+        const glass = new THREE.Mesh(G.box, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.1 })); glass.scale.set(0.57, 0.6, 0.39); glass.position.set(0, 0.4, 0); glass.userData.skip = true; grp.add(glass);
+        [[-0.285, 0.195], [0.285, 0.195], [0.285, -0.195]].forEach(function (e) { box(steel, 0.018, 0.6, 0.018, e[0], 0.4, e[1]); });
+        box(M(0x9aa0aa, { metalness: 0.6, roughness: 0.4 }), 0.62, 0.03, 0.44, 0, 0.715, 0);
+      },
+      6: function (on) {
+        cyl(dark, 0.17, 0.04, 0, 0.02, 0); cyl(steel, 0.03, 0.26, 0, 0.16, 0);
+        const b = new THREE.Group(); b.position.set(0, 0.62, 0); b.rotation.set(-0.1, 0.12, 0); grp.add(b); const keep = grp; grp = b;
+        cyl(M(0x14195a, { roughness: 0.5 }), 0.33, 0.05, 0, 0, 0, [Math.PI / 2, 0, 0]); tor(gold, 0.33, 0.028, 0, 0, 0);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 5 - r % 2; k++) { const x = (k - (4 - r % 2) / 2) * 0.1, y = 0.2 - r * 0.075; if (Math.hypot(x, y) < 0.27) sph(gold, 0.012, 0.012, 0.02, x, y, 0.03); }
+        const op = on ? 0.62 : 0.12;
+        [-1, 1].forEach(function (s) { sph(red, 0.05, 0.1, 0.03, s * (on ? 0.075 : 0.035), -0.15, 0.05, [0, 0, -s * op]); tor(gold, 0.055, 0.008, s * (on ? 0.1 : 0.045), -0.085, 0.05, [0, 0, s * (Math.PI / 2 + op)], Math.PI * 0.6); });
+        sph(gold, 0.05, 0.04, 0.035, 0, -0.235, 0.05); glow(sph(M(0xffe066), 0.022, 0.05, 0.02, 0, -0.16, 0.055));
+        if (on) glow(sph(steel, 0.036, 0.036, 0.036, 0.02, 0.0, 0.07));
+        grp = keep;
+      }
+    };
+    const c2 = document.createElement('canvas'); c2.width = N; c2.height = N; const x2 = c2.getContext('2d', { willReadFrequently: true });
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff }), black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    [1, 2, 3, 5, 6].forEach(function (no) {
+      [true, false].forEach(function (on) {
+        grp = new THREE.Group(); scene.add(grp); BUILD[no](on);
+        renderer.render(scene, camera);
+        const col = document.createElement('canvas'); col.width = N; col.height = N; col.getContext('2d').drawImage(gl, 0, 0, N, N);
+        /* 빛나는 곳: 빛나는 것만 희게, 나머지는 검게 그려서 읽는다(물과 유리는 뺀다) */
+        const keep = []; grp.traverse(function (o) { if (!o.isMesh) return; keep.push([o, o.material, o.visible]); if (o.userData.skip) o.visible = false; o.material = o.userData.glow ? white : black; });
+        const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.render(scene, camera); renderer.toneMapping = tm;
+        x2.clearRect(0, 0, N, N); x2.drawImage(gl, 0, 0, N, N); const md = x2.getImageData(0, 0, N, N).data;
+        keep.forEach(function (k) { k[0].material = k[1]; k[0].visible = k[2]; });
+        scene.remove(grp);
+        DP.spriteOverride[(on ? 'term_' : 'termoff_') + no] = bake(function (c, glowAt) { c.drawImage(col, 0, 0); if (on) for (let i = 0; i < N * N; i++) if (md[i * 4] > 120) glowAt(i % N, (i / N) | 0, 1, 1); }, on, N);
+      });
+    });
+    renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 무시 */ }
+  }
 
   /* ── 7층 한가운데의 눈 ── 날개 여섯 장이 달린 눈 하나. 왼쪽 세 장은 흰 깃털 날개, 오른쪽 세 장은 검은 박쥐 날개.
      눈동자를 따로 떼어 둔 그림 두 장(hall-eye.png, hall-eye-iris.png)으로, 눈동자가 옆으로 돌아간 아홉 가지 모습을 만든다.
@@ -3619,7 +3759,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   DP.spriteOverride.archy = archSet('Y'); DP.spriteOverride.archn = archSet('N'); DP.spriteOverride.archr = archSet('');
 
   /* three.js(3D)는 처음 필요할 때 한 번만 받아 온다. 못 받으면 null(그때는 그림으로 대신한다) */
-  DP.three = function () { return DP._three || (DP._three = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').catch(function () { return null; })); };
+  DP.three = function () { return DP._three || (DP._three = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js').catch(function () { return null; })); };
 
   /* ── 감시 장치(층마다 하나, 천장 모서리) ── 64×64. 위에 천장에 박힌 막대, 그 아래 나란한 작은 브라운관 둘(누런 화면에 눈 하나씩),
      가운데 아래에 회색 함과 카메라, 늘어진 전선. lx·ly: 눈동자의 방향(−1~1), lid: 눈을 감았는가, dim: 밝기(0~1. 화면은 제 빛으로 보인다) */
@@ -4258,7 +4398,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
     if (!ui) return;
     clearTimeout(qTimer);
     const q = ((DP.HALLWAY && DP.HALLWAY.questions) || []).find(function (x) { return x.q === text; });
-    ui.q.find('span').html(DP.qHtml(q && q.em ? text.replace(q.em, '*' + q.em + '*') : text));
+    DP.qSet(ui.q.find('span')[0], q && q.em ? text.replace(q.em, '*' + q.em + '*') : text);
     ui.q.removeClass('show').each(function () { void this.offsetWidth; }).addClass('show');
     qTimer = setTimeout(function () { if (ui) ui.q.removeClass('show'); }, ms);
   }
@@ -5071,6 +5211,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
 
   /* ── 붙이기 ── */
   M.mount = function (root) {
+    if (DP.devices3d) DP.devices3d();      /* 시험 기기의 3D 그림을 굽기 시작한다 */
     run = State.variables.run;
     if (!run) { run = State.variables.run = M.newRun(); }
     /* 새로 고침을 해도 이어서 할 수 있게, 걸음마다 남겨 둔 기록을 되살린다 */
@@ -5490,6 +5631,105 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   if (typeof document === 'undefined') return;
   const $ = jQuery;
 
+  /* ── 시험 타이틀(문제 한 줄)의 모양 ── 고르는 중이라 여러 시안을 두고 바꿔 볼 수 있다.
+       marble   지금의 대리석 띠(둥근모꼴)
+       arcade   옛 오락실의 GAME OVER: 굵은 명조, 노랑→주황→빨강, 짙은 그림자, 굵은 점
+       continue CONTINUE?: 노랑→주황의 굵은 글자, 보라 그림자, 긁힌 자국. 강조는 분홍→빨강
+       hand     휴대 게임기 광고의 손글씨: 살구색 종이 띠에 검은 매직 글씨
+       chunk    장난감 광고의 두툼한 빨간 글자: 분홍 테, 검붉은 두께, 글자마다 비뚤다. 강조는 은색
+       cut      오려 붙인 듯 삐죽한 노란 글자, 검은 바탕
+     고르기: 주소에 ?title=이름, DEV 창의 '시험 타이틀', 또는 DEV 모드에서 T 키(차례로 바뀐다). 고른 것은 그 기기에 기억된다 */
+  const TQ = {
+    marble: { name: '대리석 띠(지금)' },
+    arcade: { name: 'A · 오락실 GAME OVER', font: '900 SIZEpx "Noto Serif KR", serif', load: '900 30px "Noto Serif KR"', px: 2, size: 1.2, track: 0.08,
+      fill: ['#fff27a', '#ffc21e', '#f0541a', '#c81e10'], emFill: ['#ffffff', '#9fe8ff', '#2aa0f0', '#1450c8'], shadow: [[2, 2, '#1a1410']], stroke: [0.9, '#3a1a08'] },
+    continue: { name: 'B · CONTINUE?', font: '400 SIZEpx "Black Han Sans", sans-serif', load: '400 30px "Black Han Sans"', px: 2, size: 1.25, track: 0.06,
+      fill: ['#fff23c', '#ffd21e', '#ff9a14'], emFill: ['#ff7ad8', '#ff3c8c', '#e01e1e'], shadow: [[3, 3, '#5a1e8c']], stroke: [1, '#4a167a'], scratch: 1 },
+    hand: { name: 'C · 손글씨 광고', font: '700 SIZEpx "Gaegu", cursive', load: '700 30px "Gaegu"', px: 1, size: 1.25, track: 0.02,
+      fill: ['#14110e'], emFill: ['#b0181e'], paper: 1, jit: [0.02, 0.03] },
+    chunk: { name: 'D · 두툼한 빨간 글자', font: '400 SIZEpx "Jua", sans-serif', load: '400 30px "Jua"', px: 2, size: 1.2, track: 0.1,
+      fill: ['#f0503c', '#d8281e', '#b01a14'], emFill: ['#ffffff', '#d8d8de', '#8a8a96'], extrude: [-1, 1, 5, '#4a0e12'], stroke: [2.4, '#ffb4b4'], glow: '#ff5ac8', jit: [0.09, 0.06] },
+    cut: { name: 'E · 오려 붙인 노란 글자', font: '400 SIZEpx "Kirang Haerang", cursive', load: '400 30px "Kirang Haerang"', px: 1, size: 1.5, track: 0.05,
+      fill: ['#fff000'], emFill: ['#ff3a24'], band: '#050506', jit: [0.07, 0.08], stroke: [1.2, '#fff000'] }
+  };
+  DP.TITLE_STYLES = Object.keys(TQ);
+  DP.titleName = function (k) { return (TQ[k] || TQ.marble).name; };
+  DP.titleStyle = 'marble';
+  try {
+    const tq = /[?&]title=(\w+)/.exec(location.search);
+    if (tq && TQ[tq[1]]) localStorage.setItem('dp-title', tq[1]);
+    const tv = localStorage.getItem('dp-title'); if (tv && TQ[tv]) DP.titleStyle = tv;
+  } catch (e) { /* 무시 */ }
+  let tqFonts = false;
+  const tqLoadFonts = function () {
+    if (tqFonts) return; tqFonts = true;
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=Jua&family=Kirang+Haerang&family=Noto+Serif+KR:wght@900&display=swap';
+    document.head.appendChild(l);
+  };
+  const tqHash = function (n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  /* 글자를 그림으로: 낮은 해상도로 그린 뒤 px 배로 키운다(오락실 화면의 굵은 점) */
+  const tqDraw = function (text, key) {
+    const T = TQ[key], px = T.px, base = Math.max(20, Math.min(40, window.innerWidth * 0.042)) * T.size, fs = Math.round(base / px);
+    const segs = []; String(text).split(/\*([^*]+)\*/).forEach(function (t, i) { Array.from(t).forEach(function (ch) { segs.push({ ch: ch, em: i % 2 === 1 }); }); });
+    const cv = document.createElement('canvas'), c = cv.getContext('2d'), font = T.font.replace('SIZE', fs);
+    c.font = font;
+    let w = 0; segs.forEach(function (g) { g.w = c.measureText(g.ch).width + fs * T.track; w += g.w; });
+    const padX = Math.ceil(fs * 0.7), padY = Math.ceil(fs * 0.45), H = Math.ceil(fs * 1.25) + padY * 2;
+    cv.width = Math.ceil(w) + padX * 2; cv.height = H;
+    c.font = font; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+    const by = padY + fs * 1.0;
+    if (T.band) { c.fillStyle = T.band; c.fillRect(0, 0, cv.width, H); }
+    if (T.paper) {
+      c.fillStyle = '#e9b78a'; c.fillRect(0, Math.round(H * 0.08), cv.width, Math.round(H * 0.84));
+      for (let i = 0; i < cv.width * H / 14; i++) { c.fillStyle = tqHash(i) > 0.5 ? 'rgba(255, 236, 214, 0.22)' : 'rgba(150, 90, 50, 0.16)'; c.fillRect(tqHash(i + 9) * cv.width, H * 0.08 + tqHash(i + 31) * H * 0.84, 1 + tqHash(i + 5) * 5, 1); }
+    }
+    const grad = function (cols) { if (cols.length === 1) return cols[0]; const g = c.createLinearGradient(0, by - fs * 0.86, 0, by + fs * 0.1); cols.forEach(function (col, i) { g.addColorStop(i / (cols.length - 1), col); }); return g; };
+    const each = function (fn) { let x = padX; segs.forEach(function (g, i) { const j = T.jit || [0, 0]; c.save(); c.translate(x + g.w / 2, by + (tqHash(i * 3 + 1) - 0.5) * 2 * j[1] * fs); c.rotate((tqHash(i * 7 + 2) - 0.5) * 2 * j[0]); fn(g, i); c.restore(); x += g.w; }); };
+    c.textAlign = 'center';
+    if (T.glow) { c.save(); c.shadowColor = T.glow; c.shadowBlur = fs * 0.5; c.fillStyle = T.glow; each(function (g) { c.fillText(g.ch, 0, 0); }); c.restore(); }
+    if (T.extrude) { const e = T.extrude; c.fillStyle = e[3]; c.strokeStyle = e[3]; c.lineWidth = T.stroke ? T.stroke[0] * 2 : 0; for (let k = e[2]; k >= 1; k--) each(function (g) { if (T.stroke) c.strokeText(g.ch, e[0] * k, e[1] * k); c.fillText(g.ch, e[0] * k, e[1] * k); }); }
+    (T.shadow || []).forEach(function (sh) { c.fillStyle = sh[2]; c.strokeStyle = sh[2]; c.lineWidth = T.stroke ? T.stroke[0] * 2 : 0; each(function (g) { if (T.stroke) c.strokeText(g.ch, sh[0], sh[1]); c.fillText(g.ch, sh[0], sh[1]); }); });
+    if (T.stroke) { c.strokeStyle = T.stroke[1]; c.lineWidth = T.stroke[0] * 2; each(function (g) { c.strokeText(g.ch, 0, 0); }); }
+    const fN = grad(T.fill), fE = grad(T.emFill || T.fill);
+    each(function (g) { c.fillStyle = g.em ? fE : fN; c.fillText(g.ch, 0, 0); });
+    if (T.scratch) {      /* 긁힌 자국: 글자에서만 가늘게 파낸다 */
+      c.globalCompositeOperation = 'destination-out'; c.strokeStyle = '#000'; c.lineWidth = 0.8;
+      for (let i = 0; i < Math.floor(w / 9); i++) { const x = padX + tqHash(i + 3) * w, y = padY + tqHash(i + 17) * fs * 1.1, a = tqHash(i + 29) * 6.28, l = 2 + tqHash(i + 41) * fs * 0.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+      c.globalCompositeOperation = 'source-over';
+    }
+    cv.style.width = (cv.width * px) + 'px'; if (px > 1) cv.className = 'px';
+    return cv;
+  };
+  /* 문제 한 줄을 그 자리에 놓는다. el: .pp-q, 또는 4층 질문 띠 안의 span */
+  DP.qSet = function (el, text) {
+    if (!el) return;
+    el.__q = text;
+    const key = TQ[DP.titleStyle] ? DP.titleStyle : 'marble', box = el.closest('.dp-q4') || el;
+    if (key === 'marble') { box.classList.remove('tq'); el.innerHTML = DP.qHtml(text); return; }
+    tqLoadFonts();
+    box.classList.add('tq'); el.setAttribute('aria-label', String(text).replace(/\*/g, ''));
+    const put = function () { if (el.__q !== text || DP.titleStyle !== key) return; el.textContent = ''; if (text) el.appendChild(tqDraw(text, key)); };
+    put();
+    if (document.fonts && document.fonts.load) document.fonts.load(TQ[key].load, String(text) + '가').then(function () { setTimeout(put, 30); }, function () {});
+  };
+  DP.setTitleStyle = function (key) {
+    if (!TQ[key]) return;
+    DP.titleStyle = key;
+    try { localStorage.setItem('dp-title', key); } catch (e) { /* 무시 */ }
+    document.querySelectorAll('.pp-q, .dp-q4 span').forEach(function (el) { if (el.__q !== undefined) DP.qSet(el, el.__q); });
+    $('.dev-title').val(key);
+  };
+  /* DEV 모드에서 T: 다음 시안으로 */
+  $(document).on('keydown.dptitle', function (e) {
+    if (!DP.dev || (e.key !== 't' && e.key !== 'T') || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+    const ks = DP.TITLE_STYLES, next = ks[(ks.indexOf(DP.titleStyle) + 1) % ks.length];
+    DP.setTitleStyle(next);
+    $('.dp-title-toast').remove();
+    const $t = $('<div class="dp-title-toast"></div>').text('타이틀: ' + DP.titleName(next)).appendTo(document.body);
+    setTimeout(function () { $t.remove(); }, 1400);
+  });
+
   /* 화면을 가득 채우는 시험(cls 에 bleed)이 같이 쓰는 것: 그림판을 창의 비율에 맞추고(짧은 변 short 점), 창이 바뀌면 다시 맞추고,
      미로의 상태 그림(체력·멘탈·구슬)을 왼쪽 아래에 옮겨 온다. onLayout(b): 그림판의 크기가 정해질 때마다 부른다.
      돌려주는 것 b: { LW, LH, at(e) 화면의 자리 → 그림판의 자리, hud() 상태 그림 맞추기(매 프레임 불러도 된다), off() 치우기 } */
@@ -5537,7 +5777,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         '<div class="pp-ctl"><button type="button" class="pp-quit">포기한다</button></div>' +
       '</div>'
     ).attr('aria-label', opts.label || '시험').appendTo(document.body);
-    $o.find('.pp-q').html(DP.qHtml(C.ask || ''));
+    DP.qSet($o.find('.pp-q')[0], C.ask || '');
     if (opts.word) $o.find('.pp-word').html(opts.word); else $o.find('.pp-word').remove();
     const cv = $o.find('.pp-cv')[0], $st = $o.find('.pp-st'), $note = $o.find('.pp-note');
     const api = { $o: $o, cv: cv, c: cv.getContext('2d'), W: W, H: H, won: -1, finished: false, clock: 0, run: R, cfg: C };
@@ -5996,7 +6236,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           '<video playsinline muted hidden></video>' +
         '</div>'
       ).appendTo(document.body);
-      $o.find('.pp-q').html(DP.qHtml(C.ask || ''));
+      DP.qSet($o.find('.pp-q')[0], C.ask || '');
       $o.find('.pp-st').appendTo($o);      /* 상태 글은 왼쪽 위 구석으로 */
       $o.find('.pp-word b').text(word.t);
       const cv = $o.find('.pp-cv')[0], c = cv.getContext('2d'), video = $o.find('video')[0], $st = $o.find('.pp-st'), $note = $o.find('.pp-note');
@@ -6241,7 +6481,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       let P3 = null;
       const makePuppet3 = function (THREE) {
         const stage = $o.find('.pp-stage')[0];
-        const cv3 = document.createElement('canvas'); cv3.className = 'pz-3d'; cv3.setAttribute('aria-hidden', 'true'); stage.appendChild(cv3);
+        const cv3 = document.createElement('canvas');      /* 화면에 붙이지 않는다: 여기에 그린 것을 그림판에 옮겨 그린다 */
         const renderer = new THREE.WebGLRenderer({ canvas: cv3, antialias: true, alpha: true });
         renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
         const scene = new THREE.Scene();
@@ -6284,7 +6524,9 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         const SQ = function (ratio) { const g = new THREE.CylinderGeometry(ratio / Math.SQRT2, 1 / Math.SQRT2, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); return g; };
         const RD = function (ratio) { const g = new THREE.CylinderGeometry(ratio, 1, 1, 18, 1, true); g.translate(0, 0.5, 0); return g; };
         const sphere = new THREE.SphereGeometry(1, 24, 16);
-        const root = new THREE.Group(); scene.add(root);
+        /* 인형과 손은 따로 그린다(인형에만 콜라주 무늬를 입힌다) */
+        const dollG = new THREE.Group(), handG = new THREE.Group(); scene.add(dollG); scene.add(handG);
+        let root = dollG;
         const mk = function (geo, mat, w, d) { const m = new THREE.Mesh(geo, mat); m.userData.w = w; m.userData.d = d === undefined ? w : d; root.add(m); return m; };
         const ball = function (r, mat) { const m = new THREE.Mesh(sphere, mat); m.scale.setScalar(r); root.add(m); return m; };
         const Yv = new THREE.Vector3(0, 1, 0), tv3 = new THREE.Vector3();
@@ -6300,6 +6542,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         const neck = mk(RD(1), metal, 4.6), head = new THREE.Mesh(sphere, faceMat); head.scale.set(19, 25, 20); root.add(head);
         const arms = [0, 1].map(function () { return { up: mk(SQ(0.85), wood, 12.8), fo: mk(SQ(0.8), wood, 10.4), palm: mk(SQ(1.45), wood, 8.5, 5.5), fing: [0, 1, 2, 3].map(function () { return mk(SQ(0.8), wood, 3.4); }), sh: ball(7.5, metal), el: ball(6, metal), wr: ball(4.6, metal) }; });
         /* 손 */
+        root = handG;
         const back = new THREE.Mesh(sphere, skinCool); back.scale.set(80, 60, 19); root.add(back);
         /* 손등의 마디 넷(검지~새끼)이 볼록하게 */
         const knucks = ['a0', 'head', 'a1', 'l1'].map(function (k) { const m = new THREE.Mesh(sphere, skinCool); m.scale.set(FW[k][0] * 1.25, FW[k][0] * 1.05, FW[k][0] * 0.9); m.position.set(KNUCKLE[k][0], -(KNUCKLE[k][1] - 10), 8); root.add(m); return m; });
@@ -6309,10 +6552,12 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         fingers.forEach(function (f) { root.add(f.nail); root.add(f.ring); });
         let cw = 0, ch = 0;
         const Zv = new THREE.Vector3(0, 0, 1);
+        const CELL = 6, GW = Math.round(W / CELL), GH = Math.round(H / CELL), smp = document.createElement('canvas'); smp.width = GW; smp.height = GH;
+        const sx = smp.getContext('2d', { willReadFrequently: true });
+        const ARROWS = ['←', '↑', '→', '↓', '↘', '↙', '↖', '↗'], MARKS = ['(', ')', '<', '>', '{', '}', '@', '~', '^', '!'];
+        const hs = function (x, y, k) { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
         const render = function (P, tp) {
-          const w = cv.clientWidth, h = cv.clientHeight;
-          if (w !== cw || h !== ch) { cw = w; ch = h; cv3.style.left = cv.offsetLeft + 'px'; cv3.style.top = cv.offsetTop + 'px'; cv3.style.width = w + 'px'; cv3.style.height = h + 'px'; renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(w, h, false); }
-          else if (cv3.style.left !== cv.offsetLeft + 'px' || cv3.style.top !== cv.offsetTop + 'px') { cv3.style.left = cv.offsetLeft + 'px'; cv3.style.top = cv.offsetTop + 'px'; }
+          if (cv.width !== cw || cv.height !== ch) { cw = cv.width; ch = cv.height; renderer.setPixelRatio(1); renderer.setSize(cw, ch, false); }
           const add = (p, x, y) => ({ x: p.x + x, y: p.y + y }), lerp = (p, q, t) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
           const hipC = lerp(P.legs[0].h, P.legs[1].h, 0.5), waist = lerp(P.neck, hipC, 0.6), belly2 = lerp(P.neck, hipC, 0.86);
           P.legs.forEach(function (l, i) {
@@ -6347,9 +6592,38 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
             F.nail.position.set(t.x - ux / UL * r3 * 0.45, -(t.y - uy / UL * r3 * 0.45), z3 + r3 * 0.72); F.nail.rotation.set(0, 0, -Math.atan2(uy, ux) + Math.PI / 2); F.nail.scale.set(r3 * 0.72, r3 * 0.95, r3 * 0.3);
             F.ring.position.set(t.x - ux / UL * r3 * 1.7, -(t.y - uy / UL * r3 * 1.7), (z2 + z3) / 2); tv3.set(ux / UL, -uy / UL, 0); F.ring.quaternion.setFromUnitVectors(Zv, tv3); F.ring.scale.setScalar(r3 * 1.12);
           });
-          renderer.render(scene, camera);
+          /* 손: 그대로 옮겨 그린다 */
+          dollG.visible = false; handG.visible = true; renderer.render(scene, camera); c.drawImage(cv3, 0, 0, W, H);
+          /* 인형: 굵은 모자이크로 줄인 뒤, 칸마다 글자·화살표·망점을 얹고 가장자리에는 형광펜 띠의 AAAA(사용자 참고 그림의 콜라주) */
+          dollG.visible = true; handG.visible = false; renderer.render(scene, camera);
+          sx.clearRect(0, 0, GW, GH); sx.drawImage(cv3, 0, 0, GW, GH);
+          const d = sx.getImageData(0, 0, GW, GH).data, salt = Math.floor(clock * 3);
+          const solid = function (x, y) { return x >= 0 && y >= 0 && x < GW && y < GH && d[(y * GW + x) * 4 + 3] > 70; };
+          c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold ' + CELL + 'px "Courier New", monospace';
+          for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+            if (solid(x, y) || hs(0, (y / 2) | 0, 3) < 0.55) continue;
+            let near = 9; for (let k = 1; k <= 3; k++) if (solid(x - k, y) || solid(x + k, y)) { near = k; break; }
+            if (near > 3 || hs(x, y, 4) < (near - 1) * 0.35) continue;
+            c.fillStyle = hs(x, y, 6) < 0.3 ? '#f4f46a' : '#d6d648'; c.fillRect(x * CELL, y * CELL, CELL, CELL);
+            c.fillStyle = '#6e5a26'; c.fillText('A', x * CELL + CELL / 2, y * CELL + CELL / 2 + 0.5);
+          }
+          for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+            if (!solid(x, y)) continue;
+            const i = (y * GW + x) * 4, h = hs(x, y, 1), px = x * CELL, py = y * CELL;
+            let r = d[i], g = d[i + 1], b = d[i + 2];
+            if (h < 0.1) { r = 241; g = 237; b = 224; } else if (h < 0.16) { r = 143; g = 160; b = 184; } else if (h < 0.2) { r = 232; g = 96; b = 150; }
+            else { r = Math.round(r / 28) * 28; g = Math.round(g / 28) * 28; b = Math.round(b / 28) * 28; }
+            c.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')'; c.fillRect(px, py, CELL, CELL);
+            const lum = 0.3 * r + 0.59 * g + 0.11 * b, t = hs(x, y, hs(x, y, 5) < 0.15 ? 7 + salt : 2);
+            if (t < 0.12) {      /* 망점 */
+              c.fillStyle = hs(x, y, 8) < 0.5 ? '#e8388a' : lum > 120 ? '#3a3a44' : '#f1ede0';
+              for (let q = 0; q < 4; q++) c.fillRect(px + (q % 2) * CELL / 2 + ((q >> 1) % 2 ? CELL / 4 : 0), py + (q >> 1) * CELL / 2, CELL / 4, CELL / 4);
+            } else if (t < 0.4) { c.fillStyle = lum > 105 ? '#0c0c10' : '#f1ede0'; c.fillText(ARROWS[(hs(x, y, 9) * ARROWS.length) | 0], px + CELL / 2, py + CELL / 2 + 0.5); }
+            else if (t < 0.52) { c.fillStyle = '#e8388a'; c.fillText(MARKS[(hs(x, y, 10) * MARKS.length) | 0], px + CELL / 2, py + CELL / 2 + 0.5); }
+          }
+          c.textAlign = 'start'; c.textBaseline = 'alphabetic';
         };
-        return { render: render, dispose: function () { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 무시 */ } cv3.remove(); } };
+        return { render: render, dispose: function () { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 무시 */ } } };
       };
       DP.three().then(function (THREE) { if (!THREE || !alive || P3) return; try { P3 = makePuppet3(THREE); } catch (e) { P3 = null; } });
       const draw = function () {
@@ -6695,7 +6969,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         flash = 1; api.win(says());
       };
       const says = function () { return [].concat(quiz.say || [], C.say || []); };
-      const setQuiz = function (api, q) { quiz = q; shuffle(); api.$o.find('.pp-q').html(DP.qHtml(q.q || q.t || '')); };
+      const setQuiz = function (api, q) { quiz = q; shuffle(); DP.qSet(api.$o.find('.pp-q')[0], q.q || q.t || ''); };
       /* 일그러짐: 가로와 세로가 서로 반대로 늘었다 줄고, 옆으로도 조금 기운다. 시간을 warpStep 초씩 끊어서 재므로 딱딱 끊겨서 바뀐다.
          맞힌 뒤에는 가라앉는다 */
       const stepOf = function (clock) { const step = C.warpStep === undefined ? 0.5 : C.warpStep; return step > 0 ? Math.floor(clock / step) * step : clock; };
@@ -7010,7 +7284,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
-      api.$o.find('.pp-q').html(DP.qHtml(C.q || ''));
+      DP.qSet(api.$o.find('.pp-q')[0], C.q || '');
 
       /* 화면을 가득 채운다: 짧은 변을 SHORT 점으로 잡고, 창의 비율대로 그림판을 만든다 */
       let LW = 480, LH = 360, HX = 240, HY = 172, U = 1, low = null, lc = null, scene = null, sc = null, base = null, bd = null, grain = null;
@@ -7682,7 +7956,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
-      api.$o.find('.pp-q').html(DP.qHtml(C.q || ''));
+      DP.qSet(api.$o.find('.pp-q')[0], C.q || '');
       /* 물결: 절반 크기로 셈해서 늘려 그린다 */
       let water = null, wc = null, wimg = null;
       bleed = DP.stageBleed(api, 480, function (b) {
@@ -7869,7 +8143,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
-      api.$o.find('.pp-q').html(DP.qHtml(C.q || ''));
+      DP.qSet(api.$o.find('.pp-q')[0], C.q || '');
 
       /* 한 번 그려 두는 것: 바탕(붉은 햇살 무늬)과 판(테두리, 못, 바닥의 구멍) */
       const paintStatic = function (b) {
@@ -9673,7 +9947,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
      카운터(.b)는 부르는 쪽이 채운다. 시각과 타임코드는 여기서 혼자 간다(일시정지 중에는 멈춘다) */
   DP.BC_OSD = '<div class="bc-osd vcr"><span class="ch">CH07</span><span class="a">PLAY ▶</span><span class="b">0:00:00</span>' +
     '<span class="tp">SP</span>' +
-    '<span class="clk"></span><span class="tcb"></span></div>';
+    '<span class="clk"></span></div>';
   DP.bcOsdRun = function ($o) {
     const el = $o[0], START = 15 * 3600 + 48 * 60 + 47;
     let run = 0, last = performance.now();
@@ -9682,7 +9956,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
       if (!el.isConnected) { clearInterval(h); return; }
       const now = performance.now(); if (!DP.paused) run += now - last; last = now;
       const t = START + Math.floor(run / 1000), f = Math.floor(run / (1000 / 30)) % 30, hh = Math.floor(t / 3600) % 24, mm = Math.floor(t / 60) % 60;
-      $o.find('.bc-osd.vcr .tcb').text(two(hh) + ':' + two(mm) + ':' + two(t % 60) + ':' + two(f));
       $o.find('.bc-osd.vcr .clk').text(((hh + 11) % 12 + 1) + ':' + two(mm) + (hh < 12 ? ' AM' : ' PM'));
     };
     const h = setInterval(tick, 1000 / 15); tick();
@@ -12013,6 +12286,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           '<label>이 층에서 시작 <select class="dev-floor"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>' +
           '<button type="button" class="go" data-k="floor">미로로 간다</button>' +
           '<h4>화면</h4>' +
+          '<label>시험 타이틀 <select class="dev-title">' + (DP.TITLE_STYLES || []).map(function (k) { return '<option value="' + k + '"' + (k === DP.titleStyle ? ' selected' : '') + '>' + DP.titleName(k) + '</option>'; }).join('') + '</select></label>' +
           '<button type="button" class="go" data-k="look"></button>' +
           '<button type="button" class="go" data-k="scene"></button>' +
           '<button type="button" class="go" data-k="title">제목 화면으로</button>' +
@@ -12023,6 +12297,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
         '</div>' +
       '</div>'
     ).appendTo(document.body);
+    $(document).on('change', '.dev-title', function () { DP.setTitleStyle(this.value); });
     const paint = function () {
       $w.find('[data-k=look]').text('미로 화면: ' + (DP.look === 'vhs' ? 'VHS → 픽셀로 바꾸기' : '픽셀 → VHS로 바꾸기'));
       $w.find('[data-k=scene]').text('장면 번호 표시: ' + (DP.sceneOn ? '켜짐 → 끄기' : '꺼짐 → 켜기'));
