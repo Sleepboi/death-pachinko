@@ -53,7 +53,10 @@
   .acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .acts button { min-width: 4.6em; padding: 4px 14px 3px; text-align: center; white-space: nowrap; }
   .acts .edit { margin-left: auto; min-width: 0; }
-  .acts .fold { min-width: 0; }
+  .acts .fold { min-width: 0; margin-left: -4px; padding: 4px 5px 3px; border: 0; background: none; font-size: .78em; line-height: 1; }
+  .acts .fold:hover, .acts .fold:focus-visible { text-decoration: none; }
+  .acts .del { min-width: 0; }
+  .text.gone { color: #777; }
   .like svg { width: 13px; height: 12px; margin-right: 5px; vertical-align: -1px; fill: #fff; stroke: #000; stroke-width: 1.4; }
   .like[aria-pressed="true"] svg { fill: #000; }
   .like[aria-pressed="true"] { font-weight: 700; }
@@ -151,7 +154,16 @@
     head.appendChild(el('b', '', entry.nick || '')); head.appendChild(el('small', '', when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
     li.appendChild(head); li.appendChild(el('p', 'text', entry.body));
     acts.appendChild(likeButton(entry));
-    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { li.replaceWith(replyItem(c, top)); }); }); acts.appendChild(b); }
+    if (entry.editable && entry.id) {
+      var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { li.replaceWith(replyItem(c, top)); }); }); acts.appendChild(b);
+      var d = el('button', 'del', '삭제'); d.type = 'button'; d.addEventListener('click', function () {
+        openGate(li, entry, function (data) {
+          var up = li.closest('li.box');
+          top.replies = (top.replies || []).filter(function (r) { return r.id !== entry.id; }); li.remove();
+          if (data.parentRemoved && up) { up.remove(); count(); emptyNote(); } else if (up && up.syncFold) up.syncFold();
+        }, 'delete');
+      }); acts.appendChild(d);
+    }
     li.appendChild(acts);
     return li;
   }
@@ -163,15 +175,23 @@
     info.appendChild(el('span', 'when', when(entry.at) + (entry.edited ? ' · 수정됨' : '')));
     meta.appendChild(info);
     li.appendChild(meta);
-    li.appendChild(el('p', 'text', entry.body));
-    acts.appendChild(likeButton(entry));
+    li.appendChild(el('p', entry.deleted ? 'text gone' : 'text', entry.deleted ? '삭제된 댓글입니다.' : entry.body));
+    if (!entry.deleted) acts.appendChild(likeButton(entry));
     var rb = el('button', 'reply', '답글'); rb.type = 'button'; rb.addEventListener('click', function () { openReply(li, entry, replies); }); acts.appendChild(rb);
-    /* 답글 접기: 답글이 있을 때만 보인다. 접은 것은 이 화면에 있는 동안 기억한다 */
+    /* 답글 접기: 답글 단추 옆의 삼각형(▲ 접기, ▼ 열기). 답글이 있을 때만 보인다. 접은 것은 이 화면에 있는 동안 기억한다 */
     var fb = el('button', 'fold'); fb.type = 'button';
-    li.syncFold = function () { var n = (entry.replies || []).length, f = !!folded[entry.id]; fb.hidden = !n; fb.textContent = '답글 ' + n + (f ? ' 보기' : ' 접기'); fb.setAttribute('aria-expanded', f ? 'false' : 'true'); replies.hidden = f && n > 0; };
+    li.syncFold = function () { var n = (entry.replies || []).length, f = !!folded[entry.id]; fb.hidden = !n; fb.textContent = f ? '▼' : '▲'; fb.setAttribute('aria-label', f ? '답글 ' + n + '개 열기' : '답글 ' + n + '개 접기'); fb.setAttribute('aria-expanded', f ? 'false' : 'true'); replies.hidden = f && n > 0; };
     fb.addEventListener('click', function () { folded[entry.id] = !folded[entry.id]; li.syncFold(); });
     acts.appendChild(fb);
-    if (entry.editable && entry.id) { var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { c.replies = entry.replies; li.replaceWith(item(c)); }); }); acts.appendChild(b); }
+    if (entry.editable && entry.id && !entry.deleted) {
+      var b = el('button', 'edit', '수정'); b.type = 'button'; b.addEventListener('click', function () { openGate(li, entry, function (c) { c.replies = entry.replies; li.replaceWith(item(c)); }); }); acts.appendChild(b);
+      var d = el('button', 'del', '삭제'); d.type = 'button'; d.addEventListener('click', function () {
+        openGate(li, entry, function (data) {
+          if (data.removed || !data.comment) { li.remove(); count(); emptyNote(); }
+          else { data.comment.replies = entry.replies; li.replaceWith(item(data.comment)); }      /* 답글이 달려 있으면 자리만 남는다 */
+        }, 'delete');
+      }); acts.appendChild(d);
+    }
     li.appendChild(acts);
     (entry.replies || []).forEach(function (r) { replies.appendChild(replyItem(r, entry)); });
     li.appendChild(replies);
@@ -214,10 +234,13 @@
     list.querySelectorAll('.gate, .editor, .replyform').forEach(function (f) { var t = f.parentNode.querySelector(':scope > .text'); if (t) t.hidden = false; f.remove(); });
   }
   /* 수정: 비밀번호 → 확인되면 본문을 고치는 칸 → 저장 */
-  function openGate(li, entry, done) {
+  var emptyNote = function () { if (!list.children.length) status.textContent = '아직 등록된 댓글이 없어요.'; };
+  /* mode 가 'delete' 면 비밀번호가 맞을 때 바로 지운다(단추 이름이 '삭제') */
+  function openGate(li, entry, done, mode) {
     if (li.querySelector(':scope > .gate, :scope > .editor')) return;
     closeAll();
-    var f = el('form', 'gate'), pin = el('input'), ok = el('button', '', '확인'), no = el('button', '', '취소'), msg = el('small', 'msg');
+    var del = mode === 'delete';
+    var f = el('form', 'gate'), pin = el('input'), ok = el('button', '', del ? '삭제' : '확인'), no = el('button', '', '취소'), msg = el('small', 'msg', del ? '비밀번호를 넣고 삭제를 누르면 지워져요.' : '');
     pin.inputMode = 'numeric'; pin.maxLength = 4; pin.autocomplete = 'off'; pin.placeholder = '비밀번호 4자리'; pin.setAttribute('aria-label', '비밀번호');
     pin.addEventListener('input', digits);
     ok.type = 'submit'; no.type = 'button'; msg.setAttribute('role', 'status');
@@ -226,11 +249,11 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!/^\d{4}$/.test(pin.value)) { msg.textContent = '숫자 4자리를 넣어 주세요.'; return; }
-      ok.disabled = no.disabled = true; msg.textContent = '확인 중…';
-      post({ action: 'check', id: entry.id, pin: pin.value }).then(function (data) {
+      ok.disabled = no.disabled = true; msg.textContent = del ? '지우는 중…' : '확인 중…';
+      post({ action: del ? 'delete' : 'check', id: entry.id, pin: pin.value }).then(function (data) {
         if (!data.ok) throw new Error(data.error);
-        f.remove(); openEditor(li, entry, pin.value, data.comment.body, done);
-      }).catch(function (err) { ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || '확인하지 못했어요. 다시 해 주세요.'; });
+        f.remove(); if (del) done(data); else openEditor(li, entry, pin.value, data.comment.body, done);
+      }).catch(function (err) { ok.disabled = no.disabled = false; msg.textContent = ERR[err.message] || (del ? '지우지 못했어요. 다시 해 주세요.' : '확인하지 못했어요. 다시 해 주세요.'); });
     });
     li.insertBefore(f, li.querySelector(':scope > .replies'));
     pin.focus();
