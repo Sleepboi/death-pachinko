@@ -408,7 +408,7 @@ button, .dp-view, .tv-screen, .dp-bar { touch-action: manipulation; -webkit-user
 
 /* ── 층이 바뀔 때 뜨는 이름 ── */
 .dp-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 7; pointer-events: none; opacity: 0;
-  font-family: Galmuri11, var(--font); font-weight: 700; font-size: clamp(34px, 9vw, 64px); color: var(--w); letter-spacing: 4px; text-shadow: 3px 0 0 rgba(255, 0, 80, 0.6), -3px 0 0 rgba(0, 200, 255, 0.5); }
+  font-family: Galmuri11, var(--font); font-weight: 700; font-size: clamp(34px, 9vw, 64px); color: var(--w); letter-spacing: 4px; text-indent: 4px; text-shadow: 3px 0 0 rgba(255, 0, 80, 0.6), -3px 0 0 rgba(0, 200, 255, 0.5); }
 .dp-card.show { animation: dp-card 1.25s steps(10) both; }
 @keyframes dp-card { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 
@@ -4409,7 +4409,11 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
   function spiderPlantSound(v, wall) {
     const A = DP.audio;
     A.tone(100, 0.08, 'sine', v * 0.6, 55);                                    /* 쿵 */
-    if (wall) { A.noise(0.02, v * 1.0, 0, 6500); A.tone(2000 + Math.random() * 500, 0.045, 'triangle', v * 0.16, 1500); }      /* 쇠발이 벽에 박히는 딸깍 */
+    if (wall) {
+      A.noise(0.02, v * 1.0, 0, 6500); A.tone(2000 + Math.random() * 500, 0.045, 'triangle', v * 0.16, 1500);      /* 쇠발이 벽에 박히는 딸깍 */
+      /* 척: 발이 벽을 짚는 짧고 단단한 소리(가운데 높이의 마찰음과 바로 꺼지는 낮은 울림). 두 무리가 번갈아 짚어서 척, 척 하고 이어진다 */
+      A.noise(0.045, v * 2.4, 0, 1700 + Math.random() * 300); A.tone(260, 0.05, 'square', v * 0.5, 120); A.tone(150, 0.07, 'triangle', v * 0.9, 70, 0.005);
+    }
     A.noise(0.008, v * 0.7, 0.035, 5200); A.noise(0.008, v * 0.5, 0.06, 4800);      /* 거미 같은 마른 딸깍임 */
   }
   function spiderInit() {
@@ -6591,7 +6595,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
           const m = (((x - 360) % 120) + 120) % 120, drop = 44 + 22 * Math.sin(Math.PI * m / 120);
           f.fillStyle = RED[1 + ((((x - 360) / 6) % 4) + 4) % 4 | 0]; f.fillRect(x, yT, 6.5, drop - yT); f.fillStyle = '#c9a040'; f.fillRect(x, drop, 6.5, 4);
         }
-        f.fillStyle = 'rgba(0, 0, 0, 0.28)'; f.globalCompositeOperation = 'source-atop'; f.fillRect(xL, yT, xR - xL, 14 - yT); f.globalCompositeOperation = 'source-over';      /* 위쪽은 조금 어둡게(타이틀이 놓이는 자리) */
         /* 점 그림답게: 색을 몇 단계로 줄이고 바둑판 무늬로 섞는다(그러데이션이 층으로 보이지 않게) */
         const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], STEP = 20;
         [B, F].forEach(function (L) {
@@ -6702,9 +6705,10 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
            손등이 보이고 손가락이 아래로 늘어진 오른손: 화면의 왼쪽부터 새끼, 약지, 중지, 검지, 엄지 */
         /* rot: 숙임, 옆으로 돌림, 기울임. pivot: 손바닥 가운데(손이 도는 중심). rest · pull: 늘어졌을 때와 다 당겼을 때의 마디 셋의 굽힘.
            세 마디의 합이 숙임(1.05)과 비슷해야 손끝이 아래를 본다: 더 굽으면 손끝이 손가락 뒤로 숨어서 줄이 가운데 마디에 묶인 것처럼 보인다.
-           spread: 새끼 · 약지 · 중지 · 검지를 옆으로 벌리는 각. sway: 손바닥을 중심으로 손이 도는 정도(기울임 · 숙임 · 옆 돌림) */
+           splay: 늘어진 손가락을 화면에서 좌우로 벌리는 각(새끼 쪽은 음수). twist: 손가락을 제 축으로 돌려 옆을 보게 하는 각(중지만 정면). side: 다 당겼을 때 더 벌어지는 각. sway: 손바닥을 중심으로 손이 도는 정도(기울임 · 숙임 · 옆 돌림) */
         const RIG = { s: 2500, pos: [352, 70, 0], rot: [-1.2, 0.05, 0], pivot: [0.036, 0.0, 0.008], rest: [1.2, 0.25, 0.15], pull: [0.1, 1.15, 0.4], thumb: 0.55,
-          spread: { 'pinky-finger': 0.36, 'ring-finger': 0.14, 'middle-finger': 0, 'index-finger': -0.16 }, sway: [0.8, 0.1, 0.12], mech: '' };      /* mech: 'index-finger' 로 두면 검지가 기계 마디가 된다(2026-12-08 사용자: 우선 끈다) */
+          splay: { 'pinky-finger': -0.3, 'ring-finger': -0.14, 'middle-finger': 0, 'index-finger': 0.16 }, twist: { 'pinky-finger': -0.45, 'ring-finger': -0.25, 'middle-finger': 0, 'index-finger': 0.3 },
+          side: { 'pinky-finger': -0.1, 'ring-finger': -0.05, 'middle-finger': 0, 'index-finger': 0.07 }, sway: [0.8, 0.1, 0.12], mech: '' };      /* mech: 'index-finger' 로 두면 검지가 기계 마디가 된다(2026-12-08 사용자: 우선 끈다) */
         const HEAD = { s: 66, y: -4, z: 3, rx: 0.06, ry: 0.3, rim: 0.15, key: 2.2, fill: 1.5 };      /* s: 머리의 높이(정수리~턱) */
         const FINGER = { l0: 'pinky-finger', a0: 'ring-finger', head: 'middle-finger', a1: 'index-finger', l1: 'thumb' };
         const handSkin = new THREE.MeshPhysicalMaterial({ color: 0xc99a84, roughness: 0.55, sheen: 0.5, sheenColor: new THREE.Color(0xffc8b4), sheenRoughness: 0.5 });
@@ -6732,8 +6736,9 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (htt
             }
             [base + '-phalanx-proximal', base + '-phalanx-intermediate', base + '-phalanx-distal'].forEach(function (n, i) {
               const q = rig.bones[n].quaternion.copy(rig.rest[n]);
-              if (!i && RIG.spread[base]) q.multiply(qv.setFromAxisAngle(Yb, RIG.spread[base]));      /* 옆으로 벌린다(뼈의 y 축: 손등 쪽) */
               q.multiply(qv.setFromAxisAngle(Xv, -(RIG.rest[i] + (RIG.pull[i] - RIG.rest[i]) * val)));
+              /* 첫 마디: 굽힌 다음에 옆으로 벌리고(늘어진 손가락이 화면에서 좌우로 갈라진다. 당길수록 조금 더 바깥으로), 제 축으로 조금 돌려 옆을 보게 한다(굽는 것이 옆에서 보인다) */
+              if (!i) { q.multiply(qv.setFromAxisAngle(Yb, (RIG.splay[base] || 0) + (RIG.side[base] || 0) * val)); q.multiply(qv.setFromAxisAngle(Zw, RIG.twist[base] || 0)); }
             });
           });
           w.updateMatrixWorld(true);
