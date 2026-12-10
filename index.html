@@ -1939,6 +1939,8 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
 .pp.bleed.rp .pp-ctl .rp-h, .pp.bleed.rp .pp-ctl .rp-h:hover:not(:disabled) { flex: none; width: var(--bs); height: var(--bs); margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: transparent; font-size: 0; opacity: 0; cursor: pointer; }
 .pp.bleed.rp .pp-ctl .rp-h:disabled { cursor: default; }
 .pp.bleed.rp .pp-dev { position: absolute; left: 12px; top: 46px; flex-direction: column; align-items: flex-start; }
+/* 제목은 기계의 머리(간판) 안에 놓인다 */
+.pp.bleed.rp .pp-top { padding-top: max(18px, env(safe-area-inset-top)); }
 /* ── 12/10 1차 ── */
 /* 1층 글상자의 모양 셋(시험해 보는 중. DEV 의 '글상자 모양' 단추로 바꾼다): rs1 분홍 테의 대화창, rs2 회색 명판, rs3 초록 전광판 */
 .pp.ck .ck-riddle { position: relative; }
@@ -1955,7 +1957,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
 /* 세로 화면: 1층의 탁상종은 오른쪽 아래로 내려가 왼쪽의 상태 상자와 아래를 맞춘다(일시정지 단추의 왼쪽). 그만큼 시계가 커진다 */
 @media (max-aspect-ratio: 1/1) {
   .pp.bleed.ck .pp-ctl { position: absolute; right: 50px; bottom: calc(22px + env(safe-area-inset-bottom)); padding: 0; }
-  .pp.bleed.ck .pp-ctl .ck-buzz { margin: 0; width: clamp(104px, 28vw, 150px); height: clamp(86px, 23vw, 124px); }
+  .pp.bleed.ck .pp-ctl .ck-buzz { margin: 0; width: clamp(84px, 22.5vw, 122px); height: clamp(70px, 18.5vw, 100px); }      /* 2026-12-10 2차: 조금 작게 */
   .pp.bleed.ck .pp-dev { position: absolute; left: 8px; top: 44px; flex-direction: column; align-items: flex-start; margin: 0; }
 }
 /* 세로로 긴 화면의 3층: 단추 둘을 오른쪽 아래(상태 상자의 옆)에 포개 쌓고, 안내는 그 위에. 그만큼 무대가 커진다 */
@@ -7638,7 +7640,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       /* 지문과 힌트: 문제 한 줄 아래의 글상자. 힌트는 구슬을 내고 한 줄씩 연다 */
       const hintCost = function () { const hc = C.hintCost || [5, 10]; return hc[Math.min(hintN, hc.length - 1)]; };
       /* 글상자의 모양 셋(2026-12-10 사용자: 세 가지를 시도해 본다. 1 분홍 테의 대화창, 2 회색 명판, 3 초록 전광판). DEV 의 '글상자 모양' 단추로 바꾼다 */
-      let rstyle = 1; try { rstyle = Math.max(1, Math.min(3, Number(localStorage.getItem('dp-riddle-style')) || 1)); } catch (e) { /* 무시 */ }
+      const rstyle = 1;      /* 2026-12-10 사용자: 1번(분홍 테의 대화창)으로 정했다 */
       const paintRiddle = function (api) {
         const $t = api.$o.find('.pp-top'); let $r = $t.find('.ck-riddle');
         if (!quiz.text) { $r.remove(); hintLabel = ''; api.$o.find('.ck-hint').prop('hidden', true); needLayout = true; return; }
@@ -7694,7 +7696,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
           return false;
         },
         devSay: function () { return says(); },
-        dev: pool.map(function (q) { return { text: q.t, on: function (a) { setQuiz(a, q); } }; }).concat([{ text: '글상자 모양', on: function (a) { rstyle = rstyle % 3 + 1; try { localStorage.setItem('dp-riddle-style', String(rstyle)); } catch (e) { /* 무시 */ } paintRiddle(a); } }]),
+        dev: pool.map(function (q) { return { text: q.t, on: function (a) { setQuiz(a, q); } }; }),
         shut: function () { jQuery(window).off('resize.dpclock'); },
         frame: function (dt, now, a) {
           if (a.won < 0) {
@@ -7852,9 +7854,8 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         if (!bell) return;
         const x = bell[0], y = bell[1], r = bell[2], rt = performance.now() - ring, hit = rt < 380, sh = hit ? Math.sin(rt / 16) * (1 - rt / 380) * 0.05 : 0, dn = rt < 130 ? r * 0.09 : 0;
         g.save(); g.translate(x, y + r * 0.1);
-        /* 무늬에 묻히지 않게: 검은 받침판 위에 놓고, 종의 둘레에 검은 테를 두른다 */
-        g.fillStyle = '#050506'; g.beginPath(); g.ellipse(0, r * 0.46, r * 1.42, r * 0.6, 0, 0, TAU); g.fill();
-        g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, r * 0.05); g.beginPath(); g.ellipse(0, r * 0.46, r * 1.32, r * 0.52, 0, 0, TAU); g.stroke();
+        /* 2026-12-10 사용자: 테가 너무 검다. 2층의 자물쇠처럼 자연스럽게 — 검은 받침판과 흰 테를 없애고 바닥의 부드러운 그림자만, 종의 테는 짙은 놋쇠빛으로 가늘게 */
+        g.fillStyle = 'rgba(20, 6, 30, 0.42)'; g.beginPath(); g.ellipse(r * 0.06, r * 0.82, r * 1.16, r * 0.24, 0, 0, TAU); g.fill();
         /* 받침: 톱니처럼 굴곡진 놋쇠 판 */
         g.fillStyle = '#6a4a0c'; g.beginPath(); g.ellipse(0, r * 0.7, r * 1.02, r * 0.26, 0, 0, TAU); g.fill();
         g.fillStyle = '#d8aa30'; g.beginPath(); g.ellipse(0, r * 0.62, r * 0.98, r * 0.22, 0, 0, TAU); g.fill();
@@ -7865,7 +7866,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         gr.addColorStop(0, '#6a4406'); gr.addColorStop(0.22, '#f0c23a'); gr.addColorStop(0.36, '#fff6c4'); gr.addColorStop(0.55, '#e6b422'); gr.addColorStop(0.85, '#9a6c0c'); gr.addColorStop(1, '#5a3a04');
         g.fillStyle = gr; g.beginPath(); g.moveTo(-r * 0.92, r * 0.4);
         g.quadraticCurveTo(-r * 0.54, r * 0.3, -r * 0.5, -r * 0.22); g.bezierCurveTo(-r * 0.5, -r * 0.78, r * 0.5, -r * 0.78, r * 0.5, -r * 0.22); g.quadraticCurveTo(r * 0.54, r * 0.3, r * 0.92, r * 0.4);
-        g.quadraticCurveTo(0, r * 0.62, -r * 0.92, r * 0.4); g.fill(); g.strokeStyle = '#050506'; g.lineWidth = Math.max(2.5, r * 0.07); g.stroke();
+        g.quadraticCurveTo(0, r * 0.62, -r * 0.92, r * 0.4); g.fill(); g.strokeStyle = '#4a2e04'; g.lineWidth = Math.max(1.5, r * 0.035); g.stroke();
         g.strokeStyle = '#5a3a04'; g.lineWidth = Math.max(1.5, r * 0.035); g.beginPath(); g.moveTo(-r * 0.52, r * 0.06); g.quadraticCurveTo(0, r * 0.2, r * 0.52, r * 0.06); g.stroke();
         g.beginPath(); g.moveTo(-r * 0.47, -r * 0.3); g.quadraticCurveTo(0, -r * 0.2, r * 0.47, -r * 0.3); g.stroke();
         /* 꼭지 */
@@ -8294,10 +8295,10 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       const at = function (e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * LW, y: (e.clientY - b.top) / b.height * LH }; };
       const lockPos = function () { return { x: LW / 2, y: LH * 0.56 }; };
       /* 아래의 작은 자물쇠. 세로 화면(2026-12-10 사용자: 너무 작다)에서는 1층의 탁상종과 같은 자리 · 같은 크기: 오른쪽 아래, 상태 상자와 아래를 맞춘다 */
-      const iconSz = function () { if (LH <= LW) return U * 0.18; const vw = Math.max(1, window.innerWidth), k = LW / vw; return Math.max(104, Math.min(150, vw * 0.28)) * k / 215; };
+      const iconSz = function () { if (LH <= LW) return U * 0.18; const vw = Math.max(1, window.innerWidth), k = LW / vw; return Math.max(84, Math.min(122, vw * 0.225)) * k / 215; };
       const iconPos = function () {
         if (LH <= LW) return { x: LW / 2, y: LH - 40 * U };
-        const vw = Math.max(1, window.innerWidth), k = LW / vw, s = iconSz(), bw = Math.max(104, Math.min(150, vw * 0.28));
+        const vw = Math.max(1, window.innerWidth), k = LW / vw, s = iconSz(), bw = Math.max(84, Math.min(122, vw * 0.225));
         return { x: LW - (50 + bw / 2) * k, y: LH - 16 * k - 118 * s };
       };
       const onIcon = function (p) { const ic = iconPos(), m = iconSz() / (U * 0.18); return Math.hypot(p.x - ic.x, p.y - (ic.y - 6 * U * m)) < 28 * U * m * (m > 1.2 ? 1.25 : 1); };
@@ -9459,7 +9460,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       });
       if (!api) return;
       const cv = api.cv, c = api.c;
-      DP.qSet(api.$o.find('.pp-q')[0], C.q || '');
+      DP.qSet(api.$o.find('.pp-q')[0], C.q || '', { scale: window.innerWidth > window.innerHeight ? 0.7 : 1 });      /* 제목은 기계의 머리 안에 들어간다: 가로 화면에서는 조금 작게 */
       if (C.voice && DP.voice) DP.voice.play(C.voice, null, 'pa');
       api.$o.find('.rp-h').each(function (i) { this.setAttribute('aria-label', NAMES[i]); });
       sync();
@@ -9529,78 +9530,95 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         if (kind === 2) dot(-EYE - 0.04, 0.14, r * 0.1, '#58c0ff');      /* 눈물 */
       };
 
-      /* 결과의 글씨(2026-12-10 사용자: 옛 게임기처럼 '이겼다! 졌다ㅠ 비겼다~'를 넣는다). 위 양쪽의 붉은 깃에 노란 글씨 '이겼다!',
-         아래 왼쪽에 '졌다ㅠ', 아래 오른쪽에 '비겼다~'(노란 바탕에 붉은 글씨). lit: 그 결과가 나왔을 때 밝게 */
+      /* 결과의 글씨(2026-12-10 사용자: 옛 게임기처럼. 네 낱말 모두 같은 글씨 — 노란 글자에 검붉은 테 — 로, 글자는 똑바로 선 채 고리를 따라 한 자씩 내려간다).
+         위 왼쪽 · 위 오른쪽의 붉은 부채꼴에 '이겼다!'(12시 쪽에서 바깥으로), 아래 왼쪽의 푸른 부채꼴에 '졌다ㅠ', 아래 오른쪽에 '비겼다~'(옆에서 아래로).
+         느낌표는 글꼴의 것이 느낌표로 보이지 않아 따로 그린다. lit: 그 결과가 나왔을 때 밝게 */
       const FLAGS = [['이겼다!', 1, -1, -1], ['이겼다!', 1, 1, -1], ['졌다ㅠ', 2, -1, 1], ['비겼다~', 0, 1, 1]];
-      const DEG = Math.PI / 180, ARC = [26, 80];      /* 붉은 부채꼴이 차지하는 각(12시에서 잰 것) */
+      const DEG = Math.PI / 180, ARC = { top: [17, 82], bot: [99, 159] };      /* 부채꼴이 차지하는 각(12시에서 잰 것) */
       const flag = function (g, i, lit) {
-        const F0 = FLAGS[i], top = F0[3] < 0, s = F0[2], Ro = G.Ro, dx = G.dx, dy = G.dy, chars = Array.from(F0[0]);
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-        if (top) {
-          /* 붉은 부채꼴: 흰 테, 글자는 원을 따라 놓인다(머리가 바깥쪽) */
-          const r1 = Ro * 1.06, r2 = Ro * 1.56, a0 = -Math.PI / 2 + s * ARC[0] * DEG, a1 = -Math.PI / 2 + s * ARC[1] * DEG, lo = Math.min(a0, a1), hi = Math.max(a0, a1);
-          const wedge = function (ra, rb, pad, col) { g.fillStyle = col; g.beginPath(); g.arc(dx, dy, rb, lo - pad / rb, hi + pad / rb); g.arc(dx, dy, ra, hi + pad / ra, lo - pad / ra, true); g.closePath(); g.fill(); };
-          wedge(r1 - 4, r2 + 4, 4, '#14151c'); wedge(r1 - 2, r2 + 2, 2, lit ? '#ffe22e' : '#ffffff'); wedge(r1, r2, 0, lit ? '#ff4a30' : '#d8241a');
-          const fs = Math.max(9, Math.round(Ro * 0.36)), rm = (r1 + r2) / 2, n = chars.length;
-          g.font = 'bold ' + fs + 'px ' + FONT;
-          chars.forEach(function (ch, k) {
-            const deg = ARC[0] + (ARC[1] - ARC[0]) * (k + 0.5) / n, an = (s > 0 ? deg : -(ARC[0] + ARC[1]) + deg) * DEG;      /* 시계 방향으로 읽는다 */
-            g.save(); g.translate(dx, dy); g.rotate(an); g.translate(0, -rm);
-            g.strokeStyle = '#5a0a06'; g.lineWidth = Math.max(2, fs * 0.24); g.strokeText(ch, 0, 1);
-            g.fillStyle = lit ? '#ffffff' : '#ffe22e'; g.fillText(ch, 0, 1); g.restore();
-          });
-        } else {
-          /* 노란 바탕 위에 세로로 한 글자씩: 붉은 글씨에 검은 그림자 */
-          const fs = Math.max(9, Math.round(Ro * 0.3)), x = dx + s * Ro * 1.38, y0 = dy + Ro * 0.44, step = fs * 0.98;      /* 네 글자가 판 안에 다 들어오게 */
-          g.font = 'bold ' + fs + 'px ' + FONT;
-          chars.forEach(function (ch, k) {
-            const y = y0 + k * step;
-            g.fillStyle = '#14151c'; g.fillText(ch, x + Math.max(1, fs * 0.1), y + Math.max(1, fs * 0.1));
-            g.strokeStyle = lit ? '#b0140c' : '#fff8d0'; g.lineWidth = Math.max(2, fs * 0.2); g.strokeText(ch, x, y);
-            g.fillStyle = lit ? '#ffffff' : '#d8241a'; g.fillText(ch, x, y);
-          });
-        }
+        const F0 = FLAGS[i], top = F0[3] < 0, s = F0[2], Ro = G.Ro, dx = G.dx, dy = G.dy, chars = Array.from(F0[0]), A0 = top ? ARC.top : ARC.bot;
+        const r1 = Ro * 1.08, r2 = Ro * 1.56, a0 = -Math.PI / 2 + s * A0[0] * DEG, a1 = -Math.PI / 2 + s * A0[1] * DEG, lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+        const wedge = function (ra, rb, pad, col) { g.fillStyle = col; g.beginPath(); g.arc(dx, dy, rb, lo - pad / rb, hi + pad / rb); g.arc(dx, dy, ra, hi + pad / ra, lo - pad / ra, true); g.closePath(); g.fill(); };
+        wedge(r1 - 4, r2 + 4, 4, '#14151c'); wedge(r1 - 2, r2 + 2, 2, lit ? '#ffe22e' : '#ffffff');
+        wedge(r1, r2, 0, top ? (lit ? '#ff4a30' : '#d8241a') : (lit ? '#4a66ff' : '#2a3cb4'));
+        const n = chars.length, rm = (r1 + r2) / 2, fs = Math.max(8, Math.round(Math.min(Ro * 0.31, rm * (A0[1] - A0[0]) * DEG / n * 0.86)));
+        g.font = 'bold ' + fs + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        chars.forEach(function (ch, k) {
+          const an = (A0[0] + (A0[1] - A0[0]) * (k + 0.5) / n) * DEG, x = dx + s * Math.sin(an) * rm, y = dy - Math.cos(an) * rm;
+          const ink = '#5a0a06', fill = lit ? '#ffffff' : '#ffe22e', lw = Math.max(2, fs * 0.24);
+          if (ch === '!') {      /* 느낌표: 위가 굵은 막대와 점 */
+            const bar = function (grow) { g.beginPath(); g.moveTo(x - fs * 0.11 - grow, y - fs * 0.46 - grow); g.lineTo(x + fs * 0.11 + grow, y - fs * 0.46 - grow); g.lineTo(x + fs * 0.05 + grow, y + fs * 0.1 + grow); g.lineTo(x - fs * 0.05 - grow, y + fs * 0.1 + grow); g.closePath(); g.fill(); g.beginPath(); g.arc(x, y + fs * 0.32, fs * 0.1 + grow, 0, TAU); g.fill(); };
+            g.fillStyle = ink; bar(lw / 2); g.fillStyle = fill; bar(0);
+          } else { g.strokeStyle = ink; g.lineWidth = lw; g.strokeText(ch, x, y + 1); g.fillStyle = fill; g.fillText(ch, x, y + 1); }
+        });
       };
 
-      /* ── 자리 재기(2026-12-10 사용자: 기계를 더 크게. 아래에 빈 데가 없으면 단추는 파친코의 오른쪽에 세로로) ──
-         기계는 제목 아래부터 화면 아래(세로 화면에서는 왼쪽 아래의 상태 상자 위)까지를 다 쓴다. 단추 셋은 파친코 칸의 오른쪽에 세로로 붙은 조작함에 놓인다.
+      /* ── 자리 재기(2026-12-10 사용자: 기계가 너무 작다. 가운데에 두고, 제목은 기계의 머리 안에, 단추는 아래 가운데에) ──
+         기계는 화면의 위에서 아래까지를 다 쓴다: 둥근 머리(제목이 그 안에 놓인다), 몸(가위바위보 칸 · 띠 · 파친코 칸), 아래의 조작판(단추 셋).
          보이지 않는 단추의 자리도 여기서 정한다(그 자리에 그림판이 둥근 단추를 그린다) */
       function measure() {
         const LW = bleed.LW, LH = bleed.LH, vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight), kx = LW / vw, ky = LH / vh, tall = LH > LW;
-        const q = api.$o.find('.pp-q')[0], hud = api.$o.find('.dp-hud')[0], qb = q ? q.getBoundingClientRect().bottom : vh * 0.12, hr = hud ? hud.getBoundingClientRect() : null;
-        const key = [LW, LH, Math.round(qb), hr ? Math.round(hr.top) : 0].join('/');
+        const qc = api.$o.find('.pp-q canvas')[0] || api.$o.find('.pp-q')[0], qr = qc ? qc.getBoundingClientRect() : { top: vh * 0.04, bottom: vh * 0.12, width: vw * 0.5 };
+        const key = [LW, LH, Math.round(qr.top), Math.round(qr.bottom), Math.round(qr.width), api.$o.find('.dp-hud').length].join('/');
         if (key === gKey && G) return;
         gKey = key;
-        const bs = Math.round(Math.max(50, Math.min(96, vw * 0.15, vh * 0.115))), gp = Math.round(bs * 0.18), colW = Math.round(bs * 1.34), m = Math.max(5, Math.round(vw * 0.014));
-        const y0c = qb + 8, ybc = tall && hr ? hr.top - 10 : vh * 0.978;
-        const Wc = Math.floor(Math.min((ybc - y0c) / 1.6, vw - colW - m * 3)), Hc = Wc * 1.6, Xc = Math.max(m, Math.round((vw - (Wc + m + colW)) / 2)), Yc = Math.round(y0c + (tall ? Math.max(0, (ybc - y0c - Hc) / 2) : 0));
-        const boxH = bs * 3 + gp * 2 + gp * 2, boxY = Math.round(Math.max(y0c, Math.min(vh - boxH - 6, Yc + Wc * 1.15 - boxH / 2))), boxX = Xc + Wc + m;
-        const ctl = api.$o.find('.pp-ctl')[0];
+        /* 단추 셋은 아래 한가운데. 왼쪽 아래의 상태 상자에 첫 단추가 가리지 않을 만큼만 작게 */
+        const hudEl = api.$o.find('.dp-hud')[0], hudR = hudEl ? hudEl.getBoundingClientRect().right + 8 : 0;
+        const bs = Math.round(Math.max(40, Math.min(84, vw * 0.14, vh * 0.1, hudR ? (vw - hudR * 2) / 3.32 : 999))), gp = Math.round(bs * 0.16), SH = Math.max(6, Math.round(Math.min(vw, vh) * 0.014));      /* 단추의 크기, 사이, 기계 껍데기의 두께 */
+        const topC = Math.max(4, qr.top - 12), DHc = qr.bottom - topC + 8, KHc = bs + 20, bodyC = vh - 8 - topC - DHc - KHc;
+        const Wc = Math.floor(Math.min((bodyC - SH) / 1.6, vw - 12 - SH * 2, Math.max(qr.width * 1.02, 0))) || Math.floor(Math.min((bodyC - SH) / 1.6, vw - 12 - SH * 2));
+        const Wp = Math.floor(Math.max(Math.min((bodyC - SH) / 1.6, vw - 12 - SH * 2), 120)), Hp = Math.round(Wp * 1.6), Xc = Math.round((vw - Wp) / 2), Yc = Math.round(topC + DHc);
+        const deckY = Yc + Hp + SH, ctl = api.$o.find('.pp-ctl')[0];
         if (ctl) {
           api.$o[0].style.setProperty('--bs', bs + 'px');
-          ctl.style.cssText = 'position:absolute;left:' + Math.round(boxX + (colW - bs) / 2) + 'px;top:' + (boxY + gp) + 'px;width:' + bs + 'px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:' + gp + 'px;padding:0;margin:0;';
+          ctl.style.cssText = 'position:absolute;left:' + Math.round(vw / 2 - (bs * 3 + gp * 2) / 2) + 'px;top:' + Math.round(deckY + (KHc - bs) / 2) + 'px;width:auto;display:flex;flex-direction:row;flex-wrap:nowrap;gap:' + gp + 'px;padding:0;margin:0;';
         }
         const rc = [0, 1, 2].map(function (h) { const e = api.$o.find('.rp-' + h)[0], b = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }; return [b.left * kx, b.top * ky, b.width * kx, b.height * ky]; });
-        const X = Math.round(Xc * kx), Y = Math.round(Yc * ky), W = Math.round(Wc * kx), H = Math.round(W * 1.6);
-        const T = Math.round(W * 0.63), ST = Math.round(W * 0.07), F = Math.max(3, Math.round(W * 0.022));
-        G = { X: X, Y: Y, W: W, H: H, T: T, ST: ST, F: F, rc: rc, tall: tall, deck: [Math.round(boxX * kx), Math.round(boxY * ky), Math.round(colW * kx), Math.round(boxH * ky)] };
-        G.dx = X + W / 2; G.dy = Y + T * 0.55; G.Ro = T * 0.3; G.Ri = T * 0.185; G.panel = [X + F, Y + F, W - F * 2, T - F];
+        const X = Math.round(Xc * kx), Y = Math.round(Yc * ky), W = Math.round(Wp * kx), H = Math.round(W * 1.6);
+        const T = Math.round(W * 0.63), ST = Math.round(W * 0.07), F = Math.max(3, Math.round(W * 0.022)), S2 = Math.round(SH * kx);
+        G = { X: X, Y: Y, W: W, H: H, T: T, ST: ST, F: F, rc: rc, tall: tall, SH: S2, top: Math.round(topC * ky), DH: Y - Math.round(topC * ky), KY: Y + H + S2, KH: Math.round(KHc * ky) };
+        G.dx = X + W / 2; G.dy = Y + T * 0.505; G.Ro = T * 0.305; G.Ri = T * 0.19; G.panel = [X + F, Y + F, W - F * 2, T - F];
         G.bx = X + F; G.by = Y + T + ST; G.bw = W - F * 2; G.bh = H - T - ST - F;
         G.cs = G.bw / (HALF * 2 + 1.9); G.cx = G.bx + G.bw / 2; G.y0 = G.by + G.bh * 0.15; G.y1 = G.by + G.bh * 0.74; G.rh = (G.y1 - G.y0) / ROWS; G.ty = G.by + G.bh * 0.815;
         paintBack(LW, LH);
       }
-      /* 바뀌지 않는 것은 한 번만 그려 둔다: 벽, 기계의 몸, 눈금판, 파친코 판, 조작판 */
+      /* 기계의 겉모습: 둥근 머리, 곧은 몸, 아래로 조금 벌어지는 조작판. grow 만큼 부풀린 모양을 한 색으로 칠한다 */
+      const shell = function (g, grow, col) {
+        const x0 = G.X - G.SH - grow, x1 = G.X + G.W + G.SH + grow, cx = G.X + G.W / 2, yb = G.Y, ky = G.KY, kb = G.KY + G.KH + grow, fl = G.W * 0.045, rr = Math.max(4, G.W * 0.05);
+        g.fillStyle = col; g.beginPath();
+        g.moveTo(x0, yb); g.ellipse(cx, yb, (x1 - x0) / 2, G.DH + grow, 0, Math.PI, 0);      /* 머리 */
+        g.lineTo(x1, ky); g.lineTo(x1 + fl, kb - rr); g.quadraticCurveTo(x1 + fl, kb, x1 + fl - rr, kb);      /* 오른쪽 옆과 조작판 */
+        g.lineTo(x0 - fl + rr, kb); g.quadraticCurveTo(x0 - fl, kb, x0 - fl, kb - rr); g.lineTo(x0, ky); g.closePath(); g.fill();
+      };
+      const bulbs = function () {      /* 머리의 둘레를 따라 놓인 전구들의 자리 */
+        const out = [], cx = G.X + G.W / 2, rx = G.W / 2 + G.SH * 0.35, ry = G.DH - G.SH * 0.65, n = Math.max(9, Math.round(G.W / 22));
+        for (let i = 0; i <= n; i++) { const a = Math.PI * (1.04 + 0.92 * i / n); out.push([cx + Math.cos(a) * rx, G.Y + Math.sin(a) * ry]); }
+        return out;
+      };
+      /* 바뀌지 않는 것은 한 번만 그려 둔다: 벽(글자로 그린 손들), 기계의 겉, 눈금판, 파친코 판, 조작판 */
       function paintBack(LW, LH) {
         back = sheet(LW, LH); const g = back.getContext('2d'), X = G.X, Y = G.Y, W = G.W, H = G.H, T = G.T, ST = G.ST, F = G.F;
-        g.fillStyle = '#3a0a10'; g.fillRect(0, 0, LW, LH);
-        for (let y = 0; y < LH; y += 14) for (let x = (y / 14) % 2 ? 7 : 0; x < LW; x += 14) { g.fillStyle = '#5a141a'; g.fillRect(x, y, 2, 2); g.fillStyle = '#22060a'; g.fillRect(x + 1, y + 2, 2, 1); }
-        /* 조작판(세로)이나 조작함(가로): 기계에 붙어 있다 */
-        const D = G.deck;
-        g.fillStyle = 'rgba(0, 0, 0, 0.45)'; g.fillRect(X + 5, Y + 7, W, H);
-        chrome(g, X + W, Math.round(D[1] + D[3] / 2 - F * 2), Math.max(1, D[0] - (X + W)), F * 4); g.fillStyle = 'rgba(0, 0, 0, 0.45)'; g.fillRect(D[0] + 4, D[1] + 6, D[2], D[3]);
-        g.fillStyle = '#14151c'; g.fillRect(D[0] - 2, D[1] - 2, D[2] + 4, D[3] + 4);
-        g.fillStyle = '#2b2d38'; g.fillRect(D[0], D[1], D[2], D[3]); g.fillStyle = '#3d4050'; g.fillRect(D[0], D[1], D[2], Math.max(2, Math.round(F * 0.8)));
-        g.fillStyle = '#1b1c24'; for (let x = D[0] + 6; x < D[0] + D[2] - 6; x += 6) g.fillRect(x, D[1] + D[3] - 5, 3, 2);      /* 스피커 구멍 */
+        /* 벽: 어두운 붉은 바탕에 글자(아스키)로 그린 큰 손들이 은은하게(2026-12-10 사용자: 옆에 기계를 복사해 늘어놓지 말고, 배경은 아스키 아트 같은 것으로) */
+        g.fillStyle = '#2a070c'; g.fillRect(0, 0, LW, LH);
+        const chh = Math.max(7, Math.round(LH / 58)), chw = chh * 0.6, TW = 30, TH = 22;
+        g.font = chh + 'px monospace'; g.textAlign = 'left'; g.textBaseline = 'top';
+        for (let row = 0; row * chh < LH; row++) for (let col = 0; col * chw < LW; col++) {
+          const tj = Math.floor(row / TH), cc = col + (tj % 2 ? TW / 2 : 0), ti = Math.floor(cc / TW), h = (((ti + tj * 2) % 3) + 3) % 3;
+          const bx = Math.floor(((cc % TW) - 3) / 24 * 16), by = Math.floor(((row % TH) - 2) / 18 * 16), on = at(h, bx, by);
+          const edge = on && !(at(h, bx - 1, by) && at(h, bx + 1, by) && at(h, bx, by - 1) && at(h, bx, by + 1)), hs = ((col * 73856093) ^ (row * 19349663)) >>> 0;
+          const ch = on ? (edge ? '#$%@8&'[hs % 6] : ':;=+*'[hs % 5]) : (hs % 23 === 0 ? '.' : hs % 37 === 0 ? "'" : '');
+          if (!ch) continue;
+          g.fillStyle = on ? (edge ? '#7c1c26' : '#57131b') : '#48111a'; g.fillText(ch, col * chw, row * chh);
+        }
+        /* 기계의 겉: 검은 테, 금빛 줄, 남빛 몸. 머리에는 어두운 간판(제목이 놓이는 곳), 아래에는 조작판 */
+        g.fillStyle = 'rgba(0, 0, 0, 0.4)'; g.save(); g.translate(6, 8); shell(g, 3, 'rgba(0, 0, 0, 0.4)'); g.restore();
+        shell(g, 3.5, '#14151c'); shell(g, 1.5, '#e8c45a'); shell(g, 0, '#2a2068');
+        const cxm = X + W / 2;
+        g.fillStyle = '#3c2f8c'; g.beginPath(); g.ellipse(cxm, Y, W / 2 + G.SH - 3, G.DH - 3, 0, Math.PI, Math.PI * 1.5); g.lineTo(cxm, Y); g.closePath(); g.fill();      /* 머리의 왼쪽 빛 */
+        g.fillStyle = '#0f0b26'; g.beginPath(); g.ellipse(cxm, Y, W / 2 - G.SH * 0.9, G.DH - G.SH * 1.9, 0, Math.PI, 0); g.closePath(); g.fill();      /* 간판 */
+        bulbs().forEach(function (b) { disc(g, b[0], b[1] + 0.5, Math.max(1.6, G.SH * 0.36) + 1, '#14151c'); disc(g, b[0], b[1], Math.max(1.6, G.SH * 0.36), '#6a5a1c'); });
+        g.fillStyle = '#3d4050'; g.fillRect(X - G.SH, G.KY, W + G.SH * 2, 2);
+        g.fillStyle = '#14103a'; for (let x = X + 4; x < X + W - 4; x += 6) g.fillRect(x, G.KY + G.KH - 6, 3, 2);      /* 스피커 구멍 */
         /* 기계의 몸: 크롬 테 */
         g.fillStyle = '#14151c'; g.fillRect(X - 2, Y - 2, W + 4, H + 4);
         g.fillStyle = '#9ba2ae'; g.fillRect(X, Y, W, H); g.fillStyle = '#eef1f6'; g.fillRect(X, Y, W, 2); g.fillRect(X, Y, 2, H); g.fillStyle = '#5d6470'; g.fillRect(X + W - 2, Y, 2, H); g.fillRect(X, Y + H - 2, W, 2);
@@ -9610,12 +9628,9 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         g.fillStyle = '#1f52c8'; g.fillRect(px, py, pw, ph); g.fillStyle = '#3a72ea'; g.fillRect(px, py, pw, Math.max(2, Math.round(ph * 0.03)));
         g.fillStyle = '#163c98'; g.fillRect(px, py + ph - Math.max(2, Math.round(ph * 0.04)), pw, Math.max(2, Math.round(ph * 0.04)));
         g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
-        /* 연두 원판, 그 아래 양쪽으로 넓게 깔린 노란 판(옛 게임기의 배치), 흰 테 */
-        const yw = Ro * 1.72, yt = dy + Ro * 0.22, yh = py + ph - yt - Math.max(2, Math.round(ph * 0.03));
-        g.fillStyle = '#14151c'; g.fillRect(dx - yw - 3, yt - 3, yw * 2 + 6, yh + 6); g.fillStyle = '#ffffff'; g.fillRect(dx - yw - 1, yt - 1, yw * 2 + 2, yh + 2); g.fillStyle = '#ffe22e'; g.fillRect(dx - yw + 1, yt + 1, yw * 2 - 2, yh - 2);
-        disc(g, dx, dy, Ro * 1.62 + 3, '#14151c'); disc(g, dx, dy, Ro * 1.62 + 1, '#ffffff');
-        g.save(); g.beginPath(); g.rect(px, py, pw, yt - py + 1); g.clip(); disc(g, dx, dy, Ro * 1.62 - 1, '#c8e23a'); g.restore();
-        g.save(); g.beginPath(); g.rect(px, yt + 1, pw, ph); g.clip(); disc(g, dx, dy, Ro * 1.62 - 1, '#ffe22e'); g.restore();
+        /* 연두 원판(아래쪽 반은 노랑), 흰 테. 그 위에 부채꼴 넷 */
+        disc(g, dx, dy, Ro * 1.62 + 3, '#14151c'); disc(g, dx, dy, Ro * 1.62 + 1, '#ffffff'); disc(g, dx, dy, Ro * 1.62 - 1, '#c8e23a');
+        g.save(); g.beginPath(); g.rect(px, dy, pw, ph); g.clip(); disc(g, dx, dy, Ro * 1.62 - 1, '#ffe22e'); g.restore();
         for (let i = 0; i < 4; i++) flag(g, i, false);
         g.restore();
         /* 고리: 열 칸(초록과 흰색이 번갈아), 칸마다 구슬 등 */
@@ -9624,7 +9639,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         g.strokeStyle = '#14151c'; g.lineWidth = 1; for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * TAU / 10; g.beginPath(); g.moveTo(dx + Math.cos(an) * Ri, dy + Math.sin(an) * Ri); g.lineTo(dx + Math.cos(an) * Ro, dy + Math.sin(an) * Ro); g.stroke(); }
         disc(g, dx, dy, Ri + 4, '#14151c'); disc(g, dx, dy, Ri + 2, '#d9dde4'); disc(g, dx, dy, Ri, '#12060a');
         /* 값을 넣는 곳: 위 가운데의 검은 창(구슬이나 심장 그림과 숫자는 그때그때 그린다) */
-        G.pl = [Math.round(dx - Ro * 0.42), py + 3, Math.round(Ro * 0.84), Math.max(11, Math.round(ph * 0.085))];
+        G.pl = [Math.round(dx - Ro * 0.3), py + 3, Math.round(Ro * 0.6), Math.max(10, Math.round(Ro * 0.2))];
         chrome(g, G.pl[0] - 2, G.pl[1] - 2 + 2, G.pl[2] + 4, G.pl[3] + 4 - 2); g.fillStyle = '#0c0e14'; g.fillRect(G.pl[0], G.pl[1] + 1, G.pl[2], G.pl[3] - 1);
         /* ── 가운데 띠: 판 수의 등 ── */
         chrome(g, X + F, Y + T, W - F * 2, ST);
@@ -9666,34 +9681,16 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         /* 옆의 받이 둘(장식), 아래의 빠지는 구멍 */
         [-1, 1].forEach(function (s) { const qx = Math.round(cx + s * cs * 2.6), qy = Math.round(G.ty + cs * 0.1), qw = Math.round(cs * 0.9); chrome(g, qx - qw / 2, qy, qw, Math.round(cs * 0.5)); g.fillStyle = '#0c0e14'; g.fillRect(qx - qw / 2 + 2, qy + 2, qw - 4, Math.round(cs * 0.2)); });
         chrome(g, Math.round(cx - cs * 1.1), Math.round(by + bh * 0.925), Math.round(cs * 2.2), Math.max(5, Math.round(bh * 0.045))); g.fillStyle = '#0c0e14'; g.fillRect(Math.round(cx - cs * 0.8), Math.round(by + bh * 0.925) + 2, Math.round(cs * 1.6), Math.max(2, Math.round(bh * 0.045) - 4));
-        /* 가로 화면은 양옆이 빈다(2026-12-10 사용자): 같은 기계가 줄지어 선 오락실처럼, 옆자리의 기계들을 조금 작고 어둡게 세운다.
-           옆 기계들도 손이 깜빡이고 등이 몇 개 켜져 있다(draw 에서) */
-        G.nb = [];
-        if (X > W * 0.3) {      /* 옆에 자리가 있을 때만 */
-          const mach = sheet(W + 4, H + 4); mach.getContext('2d').drawImage(back, X - 2, Y - 2, W + 4, H + 4, 0, 0, W + 4, H + 4);
-          const k = 0.92, w = Math.round((W + 4) * k), h = Math.round((H + 4) * k), gap = Math.round(W * 0.16), y = Y + H + 2 - h, D2 = G.deck;
-          const put = function (x, i) {
-            g.imageSmoothingEnabled = false; g.drawImage(mach, x, y, w, h);
-            g.fillStyle = 'rgba(34, 6, 10, 0.62)'; g.fillRect(x, y, w, h);
-            G.nb.push({ x: x, y: y, k: k, n: 2 + ((i * 5 + 3) % 9), ph: i * 1.7 });
-          };
-          let i = 0;
-          for (let x = X - gap - w; x + w > 0; x -= w + gap) put(x, i++);
-          for (let x = D2[0] + D2[2] + gap; x < LW; x += w + gap) put(x, i++);
-        }
       }
 
       function draw(a) {
         const LW = bleed.LW, LH = bleed.LH, g = lc, won = a.won >= 0, X = G.X, Y = G.Y, W = G.W, T = G.T, ST = G.ST, F = G.F, dx = G.dx, dy = G.dy, Ro = G.Ro, Ri = G.Ri;
         g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(back, 0, 0);
         const showR = phase === 'show' || phase === 'drop' || phase === 'lost' || won, blink = Math.floor(clock * 7) % 2 === 0;
-        /* 옆자리의 기계들: 어두운 채로 손이 깜빡이고, 등이 몇 개 켜져 있다 */
-        (G.nb || []).forEach(function (nb) {
-          const sx = function (v) { return nb.x + (v - (X - 2)) * nb.k; }, sy0 = function (v) { return nb.y + (v - (Y - 2)) * nb.k; };
-          const hd = Math.floor(clock * 1.1 + nb.ph) % 3, du0 = (Ri * 1.5) / 16 * nb.k;
-          EDGE[hd].forEach(function (q) { disc(g, sx(dx) - du0 * 8 + (q[0] + 0.5) * du0, sy0(dy) - du0 * 8.2 + (q[1] + 0.5) * du0, Math.max(0.7, du0 * 0.34), '#8a1a16'); });
-          const sp0 = (W - F * 2 - ST) / (MAX - 1);
-          for (let i = 0; i < nb.n; i++) disc(g, sx(X + F + ST / 2 + i * sp0), sy0(Y + T + ST / 2), Math.max(1, ST * 0.24 * nb.k), '#a02018');
+        /* 머리의 전구: 차례로 켜지며 돈다. 결과가 나오면 다 같이 깜빡인다 */
+        bulbs().forEach(function (b, i) {
+          const on = showR ? (result === 2 ? false : blink) : (i + Math.floor(clock * 5)) % 3 === 0;
+          if (on) { disc(g, b[0], b[1], Math.max(1.6, G.SH * 0.36) + 2, 'rgba(255, 230, 120, 0.45)'); disc(g, b[0], b[1], Math.max(1.6, G.SH * 0.36), '#fff2a0'); }
         });
         /* 결과의 글씨: 맞는 것은 깜빡이며 빛나고, 나머지는 어두워진다 */
         if (showR) {
@@ -14647,7 +14644,7 @@ setup.DP.ENCOUNTERS = [
    warp: 시계의 가로·세로 비율이 바뀌는 주기(초), tol: 맞았다고 보는 틈의 오차(분 눈금),
    every: 이 초마다 멘탈 −1, miss: 틀렸을 때 경쟁자가 앞서가는 턴, sayHold: 혼잣말이 머무는 초 */
 setup.DP.CLOCK = {
-  warp: 2.6, every: 30, miss: 2, sayHold: 3.2,
+  warp: 2.6, every: 30, miss: 2, sayHold: 2.0,
   tip: "휠을 굴리거나 시계를 잡고 돌려 시간을 감는다. 답이 되는 시각에서 아래의 종을 누른다. 옆의 태엽은 힌트다.",
   win: "정답!",
   say: ["오만 번쯤 본 시간이다.", "어제도 이 시간이었고, 내일도 이 시간이겠지.", "시계는 안 지겨운가."],
@@ -14707,7 +14704,7 @@ setup.DP.CLOCK = {
    q: 화면에 뜨는 한 줄, words: 네 글자 영어 낱말들(하나가 뽑힌다. 2026-12-03 사용자: 우선 LOOP, 이야기에 맞춰 나중에 늘린다) */
 setup.DP.LOOK = {
   win: "통과!",
-  every: 30, miss: 2, sayHold: 4.6,
+  every: 30, miss: 2, sayHold: 3.3,
   looks: ["hall", "gallery", "corridor", "planets"],      /* 방의 모습(판마다 하나): hall 체크무늬 현관(쇠구슬), gallery 풀 언덕의 흰 전시실(이끼 공), corridor 하늘 아래 낮은 벽의 복도(비상구 표지), planets 기둥과 아치 사이의 행성들(작은 행성) */
   q: "*숨은 낱말*로 자물쇠를 연다",
   words: ["LOOP", "SAME", "STAY", "WAIT", "ECHO", "REST"],
@@ -14781,7 +14778,7 @@ setup.DP.RHYTHM = {
    hint · hintFor: 또렷하게 하는 값(구슬)과 그 동안(초) */
 setup.DP.FACE = {
   win: "통과!",
-  tol: 0.08, fadeFirst: 9, fade: 8, hint: 5, hintFor: 5, every: 40, sayHold: 3.2,
+  tol: 0.08, fadeFirst: 9, fade: 8, hint: 5, hintFor: 5, every: 40, sayHold: 2.0,
   q: "*얼굴*을 편다",
   voice: "심사 항목 5, 망각. 기억나는 대로 얼굴을 펴십시오.",
   axes: ["목소리", "웃음", "눈매", "손", "이름", "냄새"],
@@ -14796,7 +14793,7 @@ setup.DP.FACE = {
    say: 통과한 뒤의 혼잣말(few 3판 안, some 9판 안, many 그보다 많이, body 체력으로 낸 적이 있다) */
 setup.DP.RPS = {
   win: "통과!",
-  cost: 10, hpCost: 1, max: 15, p0: 0.01, dp: 0.005, drop: { win: 10, draw: 5, lose: 0 }, every: 45, sayHold: 3.4,
+  cost: 10, hpCost: 1, max: 15, p0: 0.01, dp: 0.005, drop: { win: 10, draw: 5, lose: 0 }, every: 45, sayHold: 2.2,
   q: "가위 바위 *보!*",
   voice: "심사 항목 6, 미련. 마지막 항목은 운입니다.",
   say: {
@@ -14866,7 +14863,7 @@ setup.DP.CHORUS = {
    side: true(공룡)면 인형의 두 팔이 한쪽 어깨에 몰려 있다. 든 팔이 위턱, 늘어뜨린 팔이 아래턱이 되어 큰 입이 벌어진다 */
 setup.DP.PUPPET = {
   win: "통과!",
-  hold: 2.2, winPause: 0.8, sayDelay: 0.7, sayHold: 3.2, every: 30,
+  hold: 2.2, winPause: 0.8, sayDelay: 0.7, sayHold: 2.0, every: 30,
   ask: "*단어*에 맞게 인형을 움직인다",
   askWord: "인형으로 *{w}* 모양을 만든다",
   tip: "기계 손가락의 끝이나 인형의 손·무릎·머리를 잡고 끈다.",
