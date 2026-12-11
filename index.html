@@ -2009,7 +2009,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
 @media (hover: none) and (max-width: 480px) { .dp-maze.vhs .dp-osd .cam { top: 58px; } .dp-maze.vhs .dp-osd .tc { top: 74px; } }
 
 /* 3층(2026-12-11 5차 · 6차): 설명 글은 뺐다. 「손으로 조종한다」는 글자 단추가 아니라 물건(인형극의 조종대. 33-puppet.js 의 paintCam 이 그린다), 포기는 다른 층처럼 오른쪽 위 */
-.pp.pz .pp-ctl .pp-cam { box-sizing: content-box; width: clamp(96px, 18vmin, 140px); aspect-ratio: 4 / 3; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; }
+.pp.pz .pp-ctl .pp-cam { box-sizing: content-box; width: clamp(84px, 16vmin, 124px); aspect-ratio: 70 / 75; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; }
 .pp.pz .pp-ctl .pp-cam canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45)); }
 .pp.pz .pp-ctl .pp-cam:hover:not(:disabled) { background: none; filter: brightness(1.18); }
 .pp.pz .pp-ctl .pp-cam:active:not(:disabled) { transform: translateY(3px); }
@@ -2027,7 +2027,17 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
 .pp.an .an-in { flex: 1; min-width: 0; width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; background: none; color: #eafff1; caret-color: #8dffb0; font: inherit; text-shadow: inherit; }
 .pp.an .an-in::placeholder { color: #2f8f58; text-shadow: none; }
 .pp.an .an-screen.blank .an-in::placeholder { color: #ff5a4a; text-shadow: 0 0 8px rgba(255, 60, 40, 0.6); animation: blink2 0.6s steps(2) infinite; }
-.pp.an .an-key { position: fixed; z-index: 3; margin: 0; padding: 0; background: none; border: 0; opacity: 0; cursor: pointer; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pp.an .an-key { position: fixed; z-index: 3; margin: 0; padding: 0; background: none; border: 0; opacity: 0; cursor: pointer; }
+
+/* 3층(2026-12-12 7차): 카메라를 켜기 전에 묻는 글상자. 미로의 글상자와 같은 모양 */
+.pp.pz .pz-ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; box-sizing: border-box; width: max-content; max-width: 88vw; padding: 14px 18px 14px; background: #000; border: 3px solid #fff; box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6); color: #fff; font-family: var(--font); font-size: clamp(15px, 2.2vw, 19px); text-align: center; pointer-events: auto; }
+.pp.pz .pz-ask p { margin: 0 0 12px; word-break: keep-all; }
+.pp.pz .pz-ask div { display: flex; justify-content: center; gap: 12px; }
+.pp.pz .pz-ask .dp-opt { min-width: 4.6em; }
+/* 4층(7차): 폰에서는 질문을 더 크게 */
+.pp.an .an-screen.tall .an-head { font-size: calc(var(--sw, 300px) * 0.045); }
+.pp.an .an-screen.tall .an-ask { font-size: calc(var(--sw, 300px) * 0.076); }
+.pp.an .an-screen.tall .an-line { font-size: calc(var(--sw, 300px) * 0.068); }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -6693,7 +6703,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
           '<div class="pp-top"><div class="pp-q"></div><pre class="pp-st"></pre></div>' +
           '<div class="pp-stage"><canvas class="pp-cv" width="720" height="800"></canvas></div>' +
           '<p class="pp-note"></p>' +
-          '<div class="pp-ctl"><button type="button" class="pp-cam" aria-label="손으로 조종한다" title="손으로 조종한다"><canvas width="64" height="48"></canvas></button>' +
+          '<div class="pp-ctl"><button type="button" class="pp-cam" aria-label="손으로 조종한다" title="손으로 조종한다"><canvas width="70" height="75"></canvas></button>' +
             '<button type="button" class="pp-quit">포기한다</button></div>' +
           '<video playsinline muted hidden></video>' +
         '</div>'
@@ -6717,29 +6727,43 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         [0.95, 0.3, 0.8, 0.1, 0.18, 0.9], [0.3, 0.95, 0.1, 0.8, -0.18, 0.9], [0.6, 0.6, 0.9, 0.9, 0, 0.6], [0.05, 0.05, 0.05, 0.05, 0, 1]];
       let alive = true, last = performance.now(), held = 0, clock = 0, sinceTax = 0, fall = -1, after = 0, drag = null, creak = 0, finished = false, won = -1, said = false;
       const note = function (t) { $note.text(t || ''); };
-      /* 「손으로 조종한다」의 단추는 물건이다(2026-12-11 6차: 다른 층의 호출벨 · 자물쇠처럼): 인형극의 조종대. 나무 십자 막대에 붉은 줄이 늘어져 있고 가운데에 카메라의 눈이 박혀 있다.
-         카메라가 켜지면 눈에 붉은 불이 들어오고 줄이 팽팽해진다. 64×48 의 점 그림으로 그려 단추 안의 캔버스에 넣는다 */
-      const paintCam = function (on) {
+      /* 「손으로 조종한다」의 단추는 손이 인식되는 작은 화면이다(2026-12-12 7차: 조종대는 없앴다). 70×75 의 점 그림.
+         꺼져 있을 때: 손 그림 위로 훑는 줄이 오르내린다(손을 읽는 곳이라는 표시). 누르면 카메라로 손을 인식하겠느냐고 묻는다.
+         켜는 중: 손 그림이 깜빡인다. 켜진 뒤: 읽은 손의 뼈대가 그대로 보이고, 손이 안 보이면 붉은 손이 깜빡인다. 켜진 것을 누르면 끈다 */
+      const HANDPIX = [[25, 18, 5, 22], [31, 13, 5, 27], [37, 16, 5, 24], [43, 23, 4, 17], [24, 38, 23, 21], [16, 38, 9, 6], [18, 43, 8, 6], [27, 58, 16, 5]];
+      let camKey = '';
+      const paintCam = function () {
         const cvb = $o.find('.pp-cam canvas')[0]; if (!cvb) return;
-        const g = cvb.getContext('2d', { willReadFrequently: true }), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        const R = function (x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); };
-        g.clearRect(0, 0, 64, 48);
-        /* 줄: 다섯 가닥 */
-        [8, 20, 32, 44, 56].forEach(function (x, i) { const len = on ? 30 : [24, 28, 30, 27, 23][i], sway = on ? 0 : [1, -1, 0, 1, -1][i]; R(x - 1, 20, 3, len, '#14151c'); R(x, 20, 1, Math.round(len * 0.6), '#d9303c'); R(x + sway, 20 + Math.round(len * 0.6), 1, len - Math.round(len * 0.6) - 1, '#d9303c'); });
-        /* 십자 막대: 검은 테, 나무결 */
-        R(2, 11, 60, 10, '#14151c'); R(26, 1, 12, 30, '#14151c');
-        R(3, 12, 58, 8, '#b07a3c'); R(3, 12, 58, 2, '#d9a25a'); R(3, 18, 58, 2, '#7a5226'); R(27, 2, 10, 28, '#b07a3c'); R(27, 2, 2, 28, '#d9a25a'); R(35, 2, 2, 28, '#7a5226');
-        [10, 22, 42, 54].forEach(function (x) { R(x, 14, 4, 1, '#8a5e2c'); }); R(3, 12, 2, 8, '#7a5226'); R(59, 12, 2, 8, '#7a5226');
-        [8, 20, 44, 56].forEach(function (x) { R(x - 1, 19, 3, 2, '#c9ccd6'); });      /* 줄을 맨 쇠고리 */
-        /* 가운데의 눈(카메라): 쇠테, 검은 유리, 빛. 켜지면 붉은 불 */
-        R(26, 10, 12, 12, '#14151c'); R(27, 11, 10, 10, '#c9ccd6'); R(28, 12, 8, 8, '#14151c'); R(29, 13, 6, 6, on ? '#e0281c' : '#1c2a44'); R(29, 13, 2, 2, on ? '#ffd0c0' : '#9fc4ff');
-        if (on) { R(31, 15, 2, 2, '#ff8a7a'); R(50, 3, 4, 4, '#14151c'); R(51, 4, 2, 2, '#ff3b2a'); }
-        /* 색을 몇 단계로 줄여 점으로 섞는다(다른 층의 물건처럼) */
-        const im = g.getImageData(0, 0, 64, 48), q = im.data, STEP = 36;
-        for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) { const i = (y * 64 + x) * 4; if (!q[i + 3]) continue; const th = (B[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * STEP; for (let k = 0; k < 3; k++) q[i + k] = Math.max(0, Math.min(255, Math.round((q[i + k] + th) / STEP) * STEP)); }
-        g.putImageData(im, 0, 0);
+        const now = performance.now(), on = cam.state === 'on', seen = on && cam.hand && now - cam.seen < 700, tick = Math.floor(now / 110);
+        const key = seen ? 'h' + cam.lastT : cam.state + '/' + tick; if (key === camKey) return; camKey = key;
+        const g = cvb.getContext('2d'), Wc = 70, Hc = 75, R = function (x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+        R(0, 0, Wc, Hc, '#14151c'); R(1, 1, Wc - 2, Hc - 2, '#8a90a0'); R(2, 2, Wc - 4, Hc - 4, '#3a3e4a'); R(4, 4, Wc - 8, Hc - 8, '#070a10');
+        for (let y = 5; y < Hc - 5; y += 3) R(4, y, Wc - 8, 1, 'rgba(110, 232, 255, 0.05)');
+        const mark = on ? (seen ? '#f2eee2' : '#ff6a7e') : '#6fe8ff';
+        [[6, 6, 1, 1], [Wc - 7, 6, -1, 1], [6, Hc - 7, 1, -1], [Wc - 7, Hc - 7, -1, -1]].forEach(function (q) { R(q[2] > 0 ? q[0] : q[0] - 6, q[1], 7, 1, mark); R(q[0], q[3] > 0 ? q[1] : q[1] - 6, 1, 7, mark); });      /* 네 귀의 꺾쇠 */
+        if (seen) {
+          /* 읽은 손의 뼈대 */
+          const asp = (video.videoWidth || 4) / (video.videoHeight || 3), pts = cam.hand.map(function (q) { return { x: (1 - q.x) * asp, y: q.y }; });
+          let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+          const k = Math.min((Wc - 22) / (x1 - x0 || 1), (Hc - 22) / (y1 - y0 || 1)), ox = Wc / 2 - (x0 + x1) / 2 * k, oy = Hc / 2 - (y0 + y1) / 2 * k;
+          const Q = pts.map(function (q) { return [ox + q.x * k, oy + q.y * k]; });
+          g.strokeStyle = '#f2eee2'; g.lineWidth = 1.5; HAND.forEach(function (h) { g.beginPath(); g.moveTo(Q[h[0]][0], Q[h[0]][1]); g.lineTo(Q[h[1]][0], Q[h[1]][1]); g.stroke(); });
+          Q.forEach(function (q) { R(q[0] - 1.5, q[1] - 1.5, 3, 3, '#ff3b55'); });
+          return;
+        }
+        /* 손 그림: 꺼져 있으면 하늘색 줄이 훑고, 켜는 중이면 깜빡이고, 손이 안 보이면 붉게 깜빡인다 */
+        const blink = cam.state === 'loading' ? tick % 4 < 2 : on ? tick % 6 < 3 : true, col = on ? '#ff6a7e' : cam.state === 'loading' ? '#f2eee2' : '#9fb4c8';
+        if (blink) HANDPIX.forEach(function (h) { R(h[0], h[1], h[2], h[3], col); });
+        if (!cam.state) { const sy = 12 + (Math.abs((now / 1500) % 2 - 1)) * 50; R(8, sy - 3, Wc - 16, 7, 'rgba(110, 232, 255, 0.16)'); R(8, sy, Wc - 16, 1, '#6fe8ff'); }
       };
-      paintCam(false);
+      /* 카메라를 켜기 전에 묻는다 */
+      const askCam = function () {
+        if ($o.find('.pz-ask').length || finished || won >= 0) return;
+        const $q = $('<div class="pz-ask" role="dialog" aria-label="카메라"><p>' + (C.camAsk || '카메라로 손을 인식하겠습니까?') + '</p><div><button type="button" class="dp-opt" data-k="y">' + (C.camYes || '예') + '</button><button type="button" class="dp-opt" data-k="n">' + (C.camNo || '아니오') + '</button></div></div>').appendTo($o);
+        $q.on('click', 'button', function (e) { e.stopPropagation(); DP.sfx.pick(); const y = this.getAttribute('data-k') === 'y'; $q.remove(); if (y) startCam(); });
+        $q.find('button').first().trigger('focus');
+      };
+      paintCam();
       note(C.tip || '');
 
       /* 무대(720×800)가 화면의 어디에 얼마나 크게 놓이는가: k · x · y 는 화면의 점, K · OX · OY 는 그림판의 점 */
@@ -7387,7 +7411,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
             blitLow(shLo);
           }
         }
-        if (cam.state) drawHand();
+        paintCam();      /* 손이 인식되는 작은 화면(단추) */
       };
 
       /* ── 손 읽기 ── */
@@ -7411,7 +7435,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
           const model = await lib.HandLandmarker.createFromOptions(assets, { baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO', numHands: 1 });
           if (!alive) { model.close(); return; }
           cam.model = model; cam.state = 'on';
-          $o.addClass('cam'); $o.find('.pp-cam').attr({ 'aria-label': '카메라를 끈다', title: '카메라를 끈다' }).prop('disabled', false); paintCam(true);
+          $o.addClass('cam'); $o.find('.pp-cam').attr({ 'aria-label': '카메라를 끈다', title: '카메라를 끈다' }).prop('disabled', false);
           note('');
         } catch (e) {
           stopCam();
@@ -7518,7 +7542,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         requestAnimationFrame(frame);
       };
 
-      $o.on('click', '.pp-cam', function () { DP.sfx.pick(); if (cam.state === 'on') { stopCam(); $o.removeClass('cam'); $(this).attr({ 'aria-label': '손으로 조종한다', title: '손으로 조종한다' }); paintCam(false); note(C.tip || ''); } else startCam(); });
+      $o.on('click', '.pp-cam', function () { DP.sfx.pick(); if (cam.state === 'on') { stopCam(); $o.removeClass('cam'); $(this).attr({ 'aria-label': '손으로 조종한다', title: '손으로 조종한다' }); note(C.tip || ''); } else if (!cam.state) askCam(); });
       $o.on('click', '.pp-quit', function () {
         if (finished || won >= 0) return;
         finished = true; DP.sfx.pick();
@@ -8041,12 +8065,12 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
    <<answer "키">>적은 뒤의 글<</answer>>
    2026-12-11 5차 · 6차 사용자: 책상과 종이의 화면을 걷어내고, 낡은 모니터 한 대. 화면에는 질문만, 아래에는 거미 로봇이 걸어오는 줄.
      · 누런 플라스틱 테두리의 브라운관 모니터. 화면은 초록빛이 돌고, 빛이 테두리로 살짝 번지고, 주사선이 흐른다.
-     · 질문 아래의 `>` 뒤에 바로 적는다. 빈칸일 때는 그 자리에 흐리게 「백지」가 적혀 있다(백지도 답이라는 것을 알려 준다).
-     · 내는 것은 Enter, 또는 모니터 아래턱의 ⏎ 글쇠(자판이 없는 기기). 백지인 채로 누르면 「백지로 낸다」가 붉게 깜빡이고, 한 번 더 누르면 나간다(글자를 치면 취소).
+     · 질문 아래의 `>` 뒤에 바로 적는다. 빈칸일 때는 그 자리에 흐리게 「빈칸」이 적혀 있다(비워 두는 것도 답이라는 것을 알려 준다. 7차: 종이가 아니므로 '백지' 대신 '빈칸').
+     · 내는 것은 Enter, 또는 모니터 아래턱의 ⏎ 글쇠(자판이 없는 기기). 빈칸인 채로 누르면 「빈칸으로 낸다」가 붉게 깜빡이고, 한 번 더 누르면 나간다(글자를 치면 취소).
      · 아래의 줄: 왼쪽에서 거미 로봇이 다리를 번갈아 디디며 오른쪽 끝의 나에게 걸어온다(<<chase>> 의 남은 거리). 3칸 안이면 줄이 붉게 깜빡인다.
      · 소리: 브라운관이 우는 소리가 깔리고, 글자를 칠 때마다 글쇠 소리, 낼 때 덜컥, 거미가 가까우면 발 디디는 소리.
    이기고 지는 것이 없다: 내면 무대를 닫고, 뒤의 글(심사 결과와 갈림)은 예전처럼 이어진다.
-   답은 $run.ans.키 에 남는다(백지면 ""). 값과 글은 `글 · 미로` 의 DP.ANSWER */
+   답은 $run.ans.키 에 남는다(빈칸이면 ""). 값과 글은 `글 · 미로` 의 DP.ANSWER */
 (function () {
   'use strict';
   const DP = setup.DP;
@@ -8106,7 +8130,7 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
       const $key = $('<button type="button" class="an-key" aria-label="낸다"></button>').appendTo(api.$o);
       $scr.find('.an-head').text(C.head || '');
       $scr.find('.an-ask').text(C.screen || String(C.q || '').replace(/\*/g, ''));
-      const EMPTY = C.ph || '백지';
+      const EMPTY = C.ph || '빈칸';
       const $in = $scr.find('.an-in').attr('placeholder', EMPTY).attr('aria-label', String(C.screen || '').replace(/\s+/g, ' '));
       if (R && R.draft && R.draft[key]) $in.val(R.draft[key]);
       const disarm = function () { if (armed) { armed = false; $in.attr('placeholder', EMPTY); $scr.removeClass('blank'); } };
@@ -8115,15 +8139,15 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         if (api.finished) return;
         if (R) { R.ans = R.ans || {}; R.ans[key] = val; }
         clack();
-        api.leave(val ? '▸ “' + val + '”' : '▸ (백지)');
+        api.leave(val ? '▸ “' + val + '”' : '▸ (빈칸)');
       };
       const submit = function () {
         const v = $in.val().replace(/\s+/g, ' ').trim();
         keyDown = 0.16;
         if (v) { go(v); return; }
-        /* 백지: 한 번은 묻고, 한 번 더 누르면 백지로 낸다 */
+        /* 빈칸: 한 번은 묻고, 한 번 더 누르면 빈칸으로 낸다 */
         if (armed) { go(''); return; }
-        armed = true; $in.val('').attr('placeholder', C.blank || '백지로 낸다'); $scr.addClass('blank'); clack();
+        armed = true; $in.val('').attr('placeholder', C.blank || '빈칸으로 낸다'); $scr.addClass('blank'); clack();
       };
       $in.on('keydown', function (e) {
         e.stopPropagation();      /* 글을 적는 동안에는 미로의 글쇠가 듣지 않게 */
@@ -8141,12 +8165,12 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         const LW = b.LW, LH = b.LH, tall = LH > LW;
         low = sheet(LW, LH); lc = low.getContext('2d', { willReadFrequently: true });
         let mw, mh, mx, my;
-        if (tall) { mw = Math.round(LW * 0.95); mh = Math.round(Math.min(LH * 0.7, mw * 1.2)); mx = Math.round((LW - mw) / 2); my = Math.round(LH * 0.075); }
+        if (tall) { mw = Math.round(LW * 0.95); mh = Math.round(Math.min(LH * 0.7, mw * 1.2)); mx = Math.round((LW - mw) / 2); my = Math.round(LH * 0.115); }
         else { mh = Math.round(LH * 0.9); mw = Math.round(Math.min(LW * 0.74, mh * 1.34)); mx = Math.round((LW - mw) / 2); my = Math.round(LH * 0.04); }
         const bz = Math.max(8, Math.round(mw * 0.055)), chin = Math.round(bz * 2.3);
         const sx = mx + bz, sy = my + bz, sw = mw - bz * 2, sh = mh - bz - chin, kh = Math.round(chin * 0.56), kw = Math.round(kh * 1.9);
         G = { LW: LW, LH: LH, m: [mx, my, mw, mh], s: [sx, sy, sw, sh], k: [mx + mw - bz - kw, my + mh - chin + Math.round((chin - kh) / 2) - 1, kw, kh], bz: bz, chin: chin,
-          x0: sx + Math.round(sw * 0.07), x1: sx + Math.round(sw * 0.93), y: sy + Math.round(sh * 0.86), u: Math.max(2, Math.round(sw / 150)) };
+          x0: sx + Math.round(sw * 0.07), x1: sx + Math.round(sw * 0.93), y: sy + Math.round(sh * (tall ? 0.86 : 0.9)), u: Math.max(2, Math.round(sw / 150)) };
         /* 바뀌지 않는 것은 한 번만: 모니터의 몸과 꺼진 듯 어두운 초록 화면 */
         back = sheet(LW, LH); const g = back.getContext('2d');
         g.fillStyle = '#050607'; g.fillRect(0, 0, LW, LH);
@@ -8169,14 +8193,14 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         const cy = my + mh - chin / 2;
         g.fillStyle = '#25231e'; g.fillRect(mx + bz + 1, Math.round(cy) - 2, 5, 4); g.fillStyle = '#4af08a'; g.fillRect(mx + bz + 2, Math.round(cy) - 1, 3, 2);
         g.fillStyle = '#8f8974'; for (let i = 0; i < 5; i++) g.fillRect(mx + bz + 14 + i * 4, Math.round(cy) - 3, 2, 6);      /* 통풍 홈 */
-        g.fillStyle = '#5c584c'; g.fillRect(G.k[0] - 2, G.k[1] - 2, G.k[2] + 4, G.k[3] + 5);
+        g.fillStyle = '#5c584c'; rr(G.k[0] - 2, G.k[1] - 2, G.k[2] + 4, G.k[3] + 5, Math.max(3, Math.round(G.k[3] * 0.34))); g.fill();
         place(); drawn = '';
       });
       /* 화면의 글자와 ⏎ 글쇠의 자리를 그림에 맞춘다 */
       function place() {
         if (!G) return;
         const r = cv.getBoundingClientRect(), kx = r.width / G.LW, ky = r.height / G.LH, s = G.s, pad = s[2] * 0.075;
-        $scr.css({ left: (r.left + (s[0] + pad) * kx) + 'px', top: (r.top + (s[1] + s[3] * (G.LH > G.LW ? 0.14 : 0.12)) * ky) + 'px', width: ((s[2] - pad * 2) * kx) + 'px', '--sw': (s[2] * kx) + 'px' });
+        $scr.css({ left: (r.left + (s[0] + pad) * kx) + 'px', top: (r.top + (s[1] + s[3] * (G.LH > G.LW ? 0.14 : 0.12)) * ky) + 'px', width: ((s[2] - pad * 2) * kx) + 'px', '--sw': (s[2] * kx) + 'px' }).toggleClass('tall', G.LH > G.LW);
         $key.css({ left: (r.left + G.k[0] * kx - 6) + 'px', top: (r.top + G.k[1] * ky - 6) + 'px', width: (G.k[2] * kx + 12) + 'px', height: (G.k[3] * ky + 12) + 'px' });
       }
       setTimeout(place, 0); setTimeout(place, 300);
@@ -8187,23 +8211,30 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
       /* 거미 로봇(옆모습, 오른쪽으로 걷는다): 네모난 쇠 몸통, 앞머리의 붉은 눈, 뒤의 더듬이. 다리는 한쪽에 넷, 무릎이 몸보다 높이 꺾여 있고 둘씩 번갈아 디딘다 */
       const robot = function (g, x, ground, u, t, alarm) {
         const bw = 12 * u, bh = 5 * u, bob = Math.round(Math.sin(t * Math.PI * 4) * 0.6 * u), by = ground - 9 * u + bob, steel = '#cfe0d6', dark = '#2a3a34', mid = '#8fa89c';
-        /* 다리: 뒤의 둘은 뒤로, 앞의 둘은 앞으로 벌어져 몸통을 가리지 않는다. 엉덩이 → 몸보다 높은 무릎 → 발 */
-        const HIP = [1, 3.5, 8.5, 11], OUT = [-4.6, -2.2, 2.2, 4.6], REACH = [-2.6, -1, 1, 2.6];
+        const pill = function (x0, y0, w, h, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath(); g.fill(); };
+        const dot = function (cx2, cy2, r, col) { g.fillStyle = col; g.beginPath(); g.arc(cx2, cy2, r, 0, Math.PI * 2); g.fill(); };
+        /* 다리: 뒤의 둘은 뒤로, 앞의 둘은 앞으로 벌어져 몸통을 가리지 않는다. 엉덩이 → 몸보다 높은 무릎 → 발. 무릎은 둥글게 굽고 마디는 동그랗다(7차: 너무 각지고 뾰족하지 않게) */
+        const HIP = [1.5, 3.8, 8.2, 10.5], OUT = [-4.2, -2, 2, 4.2], REACH = [-2.4, -0.9, 0.9, 2.4];
         const leg = function (i, far) {
           const hipx = x + HIP[i] * u, hipy = by + bh - u, ph = (t + (i % 2) * 0.5 + (far ? 0.25 : 0)) % 1, stride = 2.2 * u;
-          const kx2 = hipx + OUT[i] * u, ky2 = by - (far ? 3.6 : 2.6) * u;
+          const kx2 = hipx + OUT[i] * u, ky2 = by - (far ? 2.6 : 1.8) * u;
           const fx = kx2 + REACH[i] * u + (ph < 0.5 ? stride * (1 - ph * 4) : stride * ((ph - 0.5) * 4 - 1)), fy = ground - (ph >= 0.5 ? Math.sin((ph - 0.5) * 2 * Math.PI) * 2.4 * u : 0);
-          g.strokeStyle = far ? '#4a6258' : dark; g.lineWidth = u * (far ? 1 : 1.8); g.lineJoin = 'miter'; g.beginPath(); g.moveTo(hipx, hipy); g.lineTo(kx2, ky2); g.lineTo(fx, fy); g.stroke();
-          if (!far) { g.strokeStyle = steel; g.lineWidth = Math.max(1, u * 0.8); g.beginPath(); g.moveTo(hipx, hipy); g.lineTo(kx2, ky2); g.lineTo(fx, fy); g.stroke(); g.fillStyle = dark; g.fillRect(Math.round(kx2 - u * 0.9), Math.round(ky2 - u * 0.9), Math.round(u * 1.8), Math.round(u * 1.8)); g.fillStyle = steel; g.fillRect(Math.round(fx - u), Math.round(fy - u * 0.6), u * 2, Math.max(1, Math.round(u * 0.8))); }
+          const path = function () { g.beginPath(); g.moveTo(hipx, hipy); g.quadraticCurveTo(kx2, ky2 - 1.6 * u, (kx2 + fx) / 2, (ky2 + fy) / 2 - u * 0.4); g.lineTo(fx, fy - u * 0.5); };
+          g.lineCap = 'round'; g.lineJoin = 'round';
+          g.strokeStyle = far ? '#4a6258' : dark; g.lineWidth = u * (far ? 1.1 : 2); path(); g.stroke();
+          if (!far) { g.strokeStyle = steel; g.lineWidth = Math.max(1, u * 0.9); path(); g.stroke(); dot(fx, fy - u * 0.5, u * 0.9, dark); dot(fx, fy - u * 0.5, u * 0.5, steel); }
+          g.lineCap = 'butt'; g.lineJoin = 'miter';
         };
         for (let i = 0; i < 4; i++) leg(i, true);
         for (let i = 0; i < 4; i++) leg(i, false);
-        g.fillStyle = dark; g.fillRect(x - u, by - u, bw + 2 * u, bh + 2 * u);
-        g.fillStyle = steel; g.fillRect(x, by, bw, bh); g.fillStyle = mid; g.fillRect(x, by + bh - u, bw, u); g.fillStyle = '#f2fff7'; g.fillRect(x, by, bw, Math.max(1, Math.round(u * 0.6)));
-        g.fillStyle = dark; for (let i = 0; i < 3; i++) g.fillRect(x + (2 + i * 3.5) * u, by + 2 * u, u, u);      /* 못 */
-        g.fillStyle = dark; g.fillRect(x + bw, by - 2 * u, 5 * u, 6 * u); g.fillStyle = steel; g.fillRect(x + bw, by - u, 4 * u, 4 * u);      /* 머리 */
-        g.fillStyle = alarm ? '#ffe01a' : '#ff3b2a'; g.fillRect(x + bw + 2 * u, by, u * 1.6, u * 1.6);      /* 눈 */
-        g.fillStyle = dark; g.fillRect(x + u, by - 4 * u, u, 3 * u); g.fillStyle = '#ff3b2a'; g.fillRect(x + u, by - 5 * u, u, u);      /* 더듬이 */
+        pill(x - u, by - u, bw + 2 * u, bh + 2 * u, 3 * u, dark);
+        pill(x, by, bw, bh, 2.2 * u, steel); g.save(); g.beginPath(); g.rect(x, by + bh - u * 1.2, bw, u * 1.2); g.clip(); pill(x, by, bw, bh, 2.2 * u, mid); g.restore();
+        g.fillStyle = '#f2fff7'; g.fillRect(x + 2.2 * u, by + Math.max(1, Math.round(u * 0.4)), bw - 4.4 * u, Math.max(1, Math.round(u * 0.6)));
+        for (let i = 0; i < 3; i++) dot(x + (3 + i * 3) * u, by + 2.6 * u, u * 0.5, dark);      /* 못 */
+        dot(x + bw + 1.6 * u, by + 1.4 * u, 3.1 * u, dark); dot(x + bw + 1.6 * u, by + 1.4 * u, 2.3 * u, steel);      /* 머리 */
+        dot(x + bw + 2.5 * u, by + 1.2 * u, u * 0.95, alarm ? '#ffe01a' : '#ff3b2a');      /* 눈 */
+        g.strokeStyle = dark; g.lineWidth = Math.max(1, u * 0.9); g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 2 * u, by); g.quadraticCurveTo(x + 1.2 * u, by - 3 * u, x + 0.2 * u, by - 4.4 * u); g.stroke(); g.lineCap = 'butt';
+        dot(x + 0.2 * u, by - 4.6 * u, u * 0.8, '#ff3b2a');      /* 더듬이 */
       };
       function draw(a, d) {
         const LW = bleed.LW, LH = bleed.LH, g = lc, u = G.u, s = G.s;
@@ -8212,10 +8243,10 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         if (d >= 0) {
           /* 줄: 점선. 오른쪽 끝에 나, 왼쪽에서 거미 로봇이 걸어온다. 남은 거리 10칸이 줄의 길이 */
           const near = d <= 3, blink = near && Math.floor(a.clock * 5) % 2 === 0, col = near ? (blink ? '#ff5a4a' : '#7a1a14') : '#59d98a';
-          const pw = PERSON[0].length * u, rw = 24 * u, px = G.x1 - pw, t0 = G.x0 + 8 * u, t1 = px - u * 2 - rw + 8 * u;
+          const ru = LH > LW ? u : u * 0.82, pw = PERSON[0].length * u, rw = 24 * ru, px = G.x1 - pw, t0 = G.x0 + 8 * ru, t1 = px - u * 2 - rw + 8 * ru;      /* 거미의 점: 세로 화면은 그대로, 가로 화면은 조금 작게(7차) */
           g.fillStyle = col; for (let x = G.x0; x < G.x1; x += u * 3) g.fillRect(x, G.y + u, u * 2, u);
           sprite(g, PERSON, px, G.y - PERSON.length * u + u, u, near ? '#ffffff' : '#b9ffd2');
-          robot(g, Math.round(t1 - (sShown < 0 ? 1 : sShown) * (t1 - t0)), G.y + u, u, walk, near && blink);
+          robot(g, Math.round(t1 - (sShown < 0 ? 1 : sShown) * (t1 - t0)), G.y + u, ru, walk, near && blink);
         }
         /* 주사선과, 천천히 내려오는 밝은 띠, 아주 옅은 떨림 */
         g.fillStyle = 'rgba(0, 0, 0, 0.22)'; for (let y = s[1] + (Math.floor(a.clock * 14) % 3); y < s[1] + s[3]; y += 3) g.fillRect(s[0], y, s[2], 1);
@@ -8229,8 +8260,9 @@ body:has(.dp-maze) #dp-dev { left: calc(max(8px, env(safe-area-inset-left)) + 36
         g.globalCompositeOperation = 'source-over';
         /* ⏎ 글쇠: 누르면 들어간다 */
         const k = G.k, dn = keyDown > 0 ? 2 : 0;
-        g.fillStyle = '#3a372f'; g.fillRect(k[0], k[1] + 2, k[2], k[3]);
-        g.fillStyle = '#e4ddc8'; g.fillRect(k[0], k[1] + dn, k[2], k[3] - 1); g.fillStyle = '#f6f1e0'; g.fillRect(k[0], k[1] + dn, k[2], 1); g.fillStyle = '#b3ac96'; g.fillRect(k[0], k[1] + dn + k[3] - 2, k[2], 1);
+        const kr = Math.max(2, Math.round(k[3] * 0.28)), rk = function (x, y, w, h) { g.beginPath(); g.moveTo(x + kr, y); g.arcTo(x + w, y, x + w, y + h, kr); g.arcTo(x + w, y + h, x, y + h, kr); g.arcTo(x, y + h, x, y, kr); g.arcTo(x, y, x + w, y, kr); g.closePath(); g.fill(); };
+        g.fillStyle = '#3a372f'; rk(k[0], k[1] + 2, k[2], k[3]);
+        g.fillStyle = '#b3ac96'; rk(k[0], k[1] + dn, k[2], k[3] - 1); g.fillStyle = '#e4ddc8'; rk(k[0], k[1] + dn, k[2], k[3] - 3); g.fillStyle = '#f6f1e0'; g.fillRect(k[0] + kr, k[1] + dn, k[2] - kr * 2, 1);
         const ax = k[0] + Math.round(k[2] * 0.28), ay = k[1] + dn + Math.round(k[3] * 0.56), al = Math.round(k[2] * 0.42), av = Math.round(k[3] * 0.3);
         g.fillStyle = '#3a372f'; g.fillRect(ax, ay, al, 1); g.fillRect(ax + al - 1, ay - av, 1, av); g.fillRect(ax + 1, ay - 1, 1, 3); g.fillRect(ax + 2, ay - 2, 1, 5);      /* ⏎ */
         /* 색을 몇 단계로 줄여 점으로 섞는다 */
@@ -15619,9 +15651,9 @@ setup.DP.SPIDER = {
    q: 위의 큰 제목, ph: 빈칸의 안내 글, ok · blank: 단추 */
 setup.DP.ANSWER = {
   q: "*백 년* 동안 할 일을 적는다",
-  /* 화면에는 질문만 뜬다(2026-12-11 5차). head: 화면 맨 위의 작은 줄, screen: 질문, ph: 빈칸일 때 흐리게 적혀 있는 말, blank: 빈칸에서 Enter 를 한 번 누르면 뜨는 말(한 번 더 누르면 백지로 낸다) */
+  /* 화면에는 질문만 뜬다(2026-12-11 5차). head: 화면 맨 위의 작은 줄, screen: 질문, ph: 빈칸일 때 흐리게 적혀 있는 말, blank: 빈칸에서 Enter 를 한 번 누르면 뜨는 말(한 번 더 누르면 빈칸으로 낸다) */
   head: "마지막 질문", screen: "백 년을 더 산다면,\n무엇을 하겠습니까?",
-  ph: "백지", blank: "백지로 낸다"
+  ph: "빈칸", blank: "빈칸으로 낸다"
 };
 
 setup.DP.HALLWAY = {
