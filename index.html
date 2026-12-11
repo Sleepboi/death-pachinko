@@ -1970,7 +1970,32 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
   .pp.pz .pp-dev { left: 8px; right: auto; top: 44px; bottom: auto; flex-direction: column; align-items: flex-start; }
 }
 /* 일시정지의 소리 막대: 끌어서 맞춘다 */
-.pz-vol .pz-bar { cursor: ew-resize; touch-action: none; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
+.pz-vol .pz-bar { cursor: ew-resize; touch-action: none; }
+
+/* 7층(데스 홀): 체력·멘탈·구슬 표시를 숨긴다 (2026-12-11) */
+.dp-maze.last-floor .dp-hud { display: none; }
+
+/* 사원증의 내 사진 (2026-12-11, 59-idcard.js): 사진 아래에 사원증의 선과 색으로 만든 작은 단추 */
+.idcard .ic-photo { position: relative; width: 98px; margin: 17px auto 8px; }
+.idcard .ic-photo .ic-face { width: 100%; margin: 0; }
+.idcard .ic-face.mine { image-rendering: pixelated; filter: none; object-position: 50% 50%; }
+.idcard .ic-cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); background: #111; }
+.idcard .ic-cam[hidden] { display: none; }
+.idcard .ic-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 0 0 4px; }
+.office .idcard .ic-pick button { margin: 0; padding: 3px 7px; min-height: 0; font-family: inherit; font-weight: 600; font-size: 11px; line-height: 1.3; letter-spacing: 0; color: #15538b; background: transparent; border: 1px solid #8e9ca9; border-radius: 2px; box-shadow: none; text-shadow: none; cursor: pointer; transform: none; }
+.office .idcard .ic-pick button[hidden] { display: none; }
+.office .idcard .ic-pick button:hover, .office .idcard .ic-pick button:focus-visible, .office .idcard .ic-pick button.go { color: #fff; background: #15538b; border-color: #15538b; outline: none; }
+.idcard .ic-msg { min-height: 13px; margin: 0 0 8px; font-size: 9.5px; line-height: 1.3; color: #647583; }
+/* 엔딩의 제목 화면: 사원증과 공유 · 저장 */
+.e-id { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 1.3em; }
+.e-id-card { position: relative; overflow: hidden; height: min(38vh, 360px); aspect-ratio: 600 / 880; }
+.e-id-card canvas { position: absolute; left: -40%; top: -31.82%; width: 180%; max-width: none; height: auto; display: block; image-rendering: auto; }
+.e-id-btn { display: flex; gap: 12px; }
+.e-id-msg { min-height: 1.3em; margin: 0; font-size: 13px; color: #9aa0ac; }
+.e-id + .e-foot, .ef-end .e-id + .e-foot { margin-top: 0.8em; }
+.e-id-view { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, 0.94); }
+.e-id-view img { max-width: 88vw; max-height: 72vh; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.e-id-view p { margin: 0; color: #ffff55; font-size: 15px; }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* ───── engine/00-core.js ───── */
 /* ═══ 데스 파친코 엔진 00 · 공통 (난수, 소리, 타자 효과, 엔딩 기록) ═══ */
 (function () {
   'use strict';
@@ -4415,12 +4440,15 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
     if (v.mosaic > 1 || v.fade > 0) DP.mosaic(buf, w, h, v.mosaic || 1, v.fade || 0);
     this.clean.set(buf);
     this.glitch = v.dither || 0;
+    /* 이 캔버스의 주인은 마지막으로 그린 렌더러다. 창 크기가 바뀌면 같은 캔버스에 새 렌더러가 붙는데,
+       예전 렌더러의 타이머가 남아 있으면 옛 화면(다른 층의 벽)을 계속 덧그린다(2026-12-11 '크랙 오류') */
+    this.cv.__dpRay = this;
     this.vhsFrame();
     /* 가만히 서 있어도 신호는 계속 흔들린다 */
     if (!this.vhsTimer) {
       const self = this;
       this.vhsTimer = setInterval(function () {
-        if (!self.cv.isConnected || DP.look !== 'vhs') { clearInterval(self.vhsTimer); self.vhsTimer = 0; return; }
+        if (!self.cv.isConnected || DP.look !== 'vhs' || self.cv.__dpRay !== self) { clearInterval(self.vhsTimer); self.vhsTimer = 0; return; }
         if (!document.hidden && !DP.paused) self.vhsFrame();
       }, 90);
     }
@@ -4890,6 +4918,8 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
   M.fx = function (k, v) {
     let label = '', cls = v >= 0 ? 'up' : 'down';
     const sign = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n));
+    /* 7층(데스 홀)에서는 체력·멘탈·구슬이 더는 바뀌지 않는다(2026-12-11) */
+    if (lastFloor() && (k === 'hp' || k === 'mp' || k === 'balls')) return '';
     if (k === 'hp') {
       run.hp = Math.max(0, Math.min(M.MAX_HP, run.hp + v));
       label = '체력 ' + sign(v);
@@ -5131,7 +5161,8 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
     return out;
   }
   /* 멘탈이 3 이하로 떨어지면 화면이 두 가지 색의 점으로 무너진다 */
-  const ditherOf = () => Math.max(0, Math.min(1, (4 - run.mp) / 3));
+  const lastFloor = () => !!(run && run.floors && run.floor >= run.floors.length - 1);
+  const ditherOf = () => (lastFloor() ? 0 : Math.max(0, Math.min(1, (4 - run.mp) / 3)));
   function draw() {
     if (!ray) return;
     ray.render({ d: run.d, w: run.w, h: run.h, x: view.x, y: view.y, a: view.a, pal: run.floor, dark: M.DARK[run.floor] || 1, sprites: sprites(), hall: hallView() || corridorView(), ez: view.z || 0.5, dither: ditherOf(), mosaic: screenFx.mosaic, fade: screenFx.fade });
@@ -5212,6 +5243,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
     ui.mp.html(pips(run.mp, M.MAX_MP));
     ui.balls.text(DP.fmt(run.balls));
     ui.floor.text((run.floor + 1) + '층');
+    ui.root.toggleClass('last-floor', lastFloor());
     if (DP.bgm) DP.bgm.floor(run.floor);
     /* VHS 화면의 글자: 층은 카메라 번호, 걸음 수는 테이프의 시간 */
     const sec = run.tick * 7;
@@ -9376,6 +9408,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const sheet = function (w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   const NAMES = ['가위', '바위', '보'];
+  const ORDER = [1, 0, 2];      /* 단추가 놓이는 순서: 묵 · 찌 · 빠 (2026-12-10 4차) */
   /* 손의 모양(16칸). 기계의 창에는 테두리만 전구로, 단추에는 흰 그림으로 */
   const HAND = [
     ['..##......##....', '..###....###....', '...##....##.....', '...###..###.....', '....##..##......', '....###.##......', '....######......', '...#########....', '..###########...', '..###########...', '..###########...', '..###########...', '...#########....', '....#######.....', '....#######.....', '................'],
@@ -9439,9 +9472,9 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
 
       const api = DP.stage(this, {
         cfg: C, cls: 'rp bleed', label: '가위바위보 파친코', item: '항목 6 미련', W: 360, H: 360,
-        buttons: [0, 1, 2].map(function (h) { return { cls: 'rp-h rp-' + h, text: NAMES[h], on: function () { choose(h); } }; }),
+        buttons: ORDER.map(function (h) { return { cls: 'rp-h rp-' + h, text: NAMES[h], on: function () { choose(h); } }; }),
         keys: function (e, a) {
-          const k = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 }[e.key];
+          const k = { '1': ORDER[0], '2': ORDER[1], '3': ORDER[2], ArrowLeft: ORDER[0], ArrowDown: ORDER[1], ArrowUp: ORDER[1], ArrowRight: ORDER[2] }[e.key];
           if (k === undefined) return false;
           choose(k); return true;
         },
@@ -9480,7 +9513,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       const cv = api.cv, c = api.c;
       DP.qSet(api.$o.find('.pp-q')[0], C.q || '', { scale: window.innerWidth > window.innerHeight ? 0.7 : 1 });      /* 제목은 기계의 머리 안에 들어간다: 가로 화면에서는 조금 작게 */
       if (C.voice && DP.voice) DP.voice.play(C.voice, null, 'pa');
-      api.$o.find('.rp-h').each(function (i) { this.setAttribute('aria-label', NAMES[i]); });
+      api.$o.find('.rp-h').each(function (i) { this.setAttribute('aria-label', NAMES[ORDER[i]]); });
       sync();
 
       bleed = DP.stageBleed(api, 440, function (b) { low = sheet(b.LW, b.LH); lc = low.getContext('2d', { willReadFrequently: true }); G = null; gKey = ''; });
@@ -9649,7 +9682,6 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         g.fillStyle = '#0f0b26'; g.beginPath(); g.ellipse(cxm, Y, W / 2 - G.SH * 0.9, G.DH - G.SH * 1.9, 0, Math.PI, 0); g.closePath(); g.fill();      /* 간판 */
         bulbs().forEach(function (b, i) { disc(g, b[0], b[1] + 0.5, Math.max(1.6, G.SH * 0.38) + 1, '#14151c'); disc(g, b[0], b[1], Math.max(1.6, G.SH * 0.38), i === MAX - 1 ? '#6a5a1c' : '#3c2f5e'); });
         g.fillStyle = '#3d4050'; g.fillRect(X - G.SH, G.KY, W + G.SH * 2, 2);
-        g.fillStyle = '#14103a'; for (let x = X + 4; x < X + W - 4; x += 6) g.fillRect(x, G.KY + G.KH - 6, 3, 2);      /* 스피커 구멍 */
         /* 기계의 몸: 크롬 테 */
         g.fillStyle = '#14151c'; g.fillRect(X - 2, Y - 2, W + 4, H + 4);
         g.fillStyle = '#9ba2ae'; g.fillRect(X, Y, W, H); g.fillStyle = '#eef1f6'; g.fillRect(X, Y, W, 2); g.fillRect(X, Y, 2, H); g.fillStyle = '#5d6470'; g.fillRect(X + W - 2, Y, 2, H); g.fillRect(X, Y + H - 2, W, 2);
@@ -10458,7 +10490,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       /* 사원증 스캔 */
       const $scan = $w.find('.reg-scan'), $read = $w.find('.rs-read'), face = $scan.find('.rs-face')[0], line = $scan.find('.rs-line')[0];
       const photo = new Image();
-      photo.src = 'media/office-id.jpg';
+      photo.src = (DP.idPhoto && DP.idPhoto.get()) || 'media/office-id.jpg';      /* 사원증에 내 사진을 넣었으면 그 사진을 훑는다 */
       /* 얼굴을 작은 캔버스에 그리고 점묘(1비트 디더)로 바꾼다. 파일로 직접 연 화면처럼 픽셀을 읽을 수 없는 곳에서는 그린 그대로 두고 색만 CSS 로 입힌다 */
       const drawFace = function () {
         const g = face.getContext('2d'), W = face.width, H = face.height;
@@ -11390,6 +11422,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
         if (!alive) return;
         state = 'win';
         $s.addClass('win');
+        $('.dp-prize').prop('hidden', true);      /* 기계가 확대되는 동안 경품 단추가 혼자 떠 있지 않게 */
         DP.slotSfx.jackpot();
         const v = $s.find('.sl-bg')[0];
         if (!drawArt) { v.loop = false; v.src = 'media/machine-hit.mp4'; v.play().catch(function () {}); }
@@ -12147,6 +12180,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
             if (e.key === 'Enter' && !e.originalEvent?.isComposing) { e.preventDefault(); this.blur(); }
           });
         }
+        if (cls === 'idcard' && DP.idPhoto) DP.idPhoto.bind($card);      /* 내 사진 넣기 · 카메라(59-idcard.js) */
         const initialFocus = $name.length && matchMedia('(pointer: fine)').matches ? $name[0] : $card[0];
         initialFocus.focus({ preventScroll: true });
         DP.sfx.pick();
@@ -13336,7 +13370,8 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
       $c.html('<div class="e-title"><span>엔딩 ' + info.id + '</span><h2></h2></div><div class="e-foot"><p>발견한 엔딩 ' + info.found + ' / ' + info.total + '</p>' +
         '<button type="button" class="dp-btn">' + (info.replay ? '진열장으로' : '처음으로') + '</button></div>');
       $c.find('h2').text(info.title);
-      $c.find('button').on('click', function (e) { e.stopPropagation(); if (info.replay && DP.shelfBack) DP.shelfBack(); else Engine.restart(); });
+      if (DP.idShare) DP.idShare($c, info);      /* 사원증과 공유 · 저장(59-idcard.js) */
+      $c.find('.e-foot button').on('click', function (e) { e.stopPropagation(); if (info.replay && DP.shelfBack) DP.shelfBack(); else Engine.restart(); });
     };
     const beats = els.filter(function (el) { return el.nodeType === 1 && el.textContent.trim(); });
     /* 자동 검증이거나 보여 줄 줄이 없으면 제목만 */
@@ -14238,7 +14273,7 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
     const $t = $('<button type="button" class="dp-prize" aria-label="경품 진열장 ' + n + '개" hidden><span>경품</span><b>' + n + '/' + DP.endings.total + '</b></button>').appendTo(document.body);
     const place = function () {
       const st = document.querySelector('.mstage.slot'), mv = st && st.querySelector('.mview');
-      if (!mv || st.classList.contains('art-loading')) { $t.prop('hidden', true); return; }
+      if (!mv || st.classList.contains('art-loading') || st.classList.contains('win') || st.classList.contains('zoom')) { $t.prop('hidden', true); return; }
       const r = mv.getBoundingClientRect(), P = st.classList.contains('vert') ? SPOT.v : SPOT.h, d = Math.max(40, r.width * P[2]);
       const x = Math.max(4, Math.min(window.innerWidth - d - 4, r.left + r.width * P[0] - d / 2)), y = Math.max(4, Math.min(window.innerHeight - d - 4, r.top + r.height * P[1] - d / 2));
       $t.prop('hidden', false).css({ left: x + 'px', top: y + 'px', '--d': d + 'px' });
@@ -14251,6 +14286,252 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
     try { fresh = sessionStorage.getItem(NKEY); sessionStorage.removeItem(NKEY); back = sessionStorage.getItem(TKEY) === '1'; sessionStorage.removeItem(TKEY); } catch (e) { /* 무시 */ }
     if (back) setTimeout(function () { if ($t[0].isConnected) DP.shelf(true); }, 300);
     else if (fresh !== null) { $t.addClass('fresh'); const ring = function () { if (!$t[0].isConnected) return; DP.sfx.coin(); $(document).off('pointerdown.dptray keydown.dptray'); }; $(document).one('pointerdown.dptray keydown.dptray', ring); }
+  };
+})();
+
+/* ───── engine/59-idcard.js ───── */
+/* ═══ 데스 파친코 엔진 59 · 사원증의 내 사진 ═══
+   (2026-12-11) 서랍 속 사원증에 자기 사진을 넣을 수 있다. 사진 파일을 고르거나 카메라로 찍으면 64×80의 점으로 줄여(픽셀화) 사원증에 붙인다.
+     · 사진은 이 기기의 localStorage 에만 둔다. 어디로도 보내지 않는다.
+     · 인트라넷의 사원증 인식(40-scenes.js)은 이 사진을 읽어 점묘로 훑는다.
+     · 엔딩의 제목 화면(54-ending-film.js)에 사원증이 뜨고, 그 그림을 공유하거나 저장할 수 있다.
+   사원증에 적힌 글(기관, 직책, 입사일 …)은 twee `글 · 사무실`의 card 가 원본이다. 공유 그림도 거기서 읽어 그린다. */
+(function () {
+  'use strict';
+  const DP = setup.DP;
+  if (typeof document === 'undefined') return;
+  const $ = jQuery;
+  const PKEY = 'dp-id-photo-v1', NKEY = 'dp-id-name-v1', PW = 64, PH = 80, DEF = 'media/office-id.jpg', SITE = 'deathpachinko.com';
+  const mem = {};
+  const ls = {
+    get: function (k) { try { const v = localStorage.getItem(k); return v === null ? (mem[k] || '') : v; } catch (e) { return mem[k] || ''; } },
+    set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* 저장할 수 없으면 이번 화면에서만 쓴다 */ } },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* 무시 */ } }
+  };
+  const P = DP.idPhoto = {};
+  P.get = function () { const v = ls.get(PKEY); return v && v.indexOf('data:image/') === 0 ? v : ''; };
+  P.src = function () { return P.get() || DEF; };
+
+  /* 이름: 적어 둔 이름은 다음 판에도 남는다(사진과 함께). 엔딩을 다시 볼 때의 사원증에도 같은 이름이 적힌다 */
+  const baseName = DP.employeeName;
+  DP.employeeName = function () {
+    const now = String(State.variables.officeEmployeeName || '').trim();
+    return now || String(ls.get(NKEY) || '').trim() || (baseName ? baseName() : '');
+  };
+
+  /* ── 픽셀화 ── 가운데를 4:5로 잘라 절반씩 줄여 가며 64×80으로 만들고, 색을 몇 단계로만 남긴다 */
+  const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const pixelate = function (src, sw, sh, mirror) {
+    if (!sw || !sh) return '';
+    let cw = sw, ch = sw * PH / PW;
+    if (ch > sh) { ch = sh; cw = sh * PW / PH; }
+    const sx = (sw - cw) / 2, sy = (sh - ch) * 0.38;
+    let w = Math.min(512, Math.max(PW, Math.round(cw))), h = Math.round(w * PH / PW);
+    let a = document.createElement('canvas'); a.width = w; a.height = h;
+    let g = a.getContext('2d');
+    if (mirror) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(src, sx, sy, cw, ch, 0, 0, w, h);
+    while (w > PW * 2) {
+      const nw = Math.max(PW, Math.round(w / 2)), nh = Math.round(nw * PH / PW), b = document.createElement('canvas');
+      b.width = nw; b.height = nh; b.getContext('2d').drawImage(a, 0, 0, w, h, 0, 0, nw, nh);
+      a = b; w = nw; h = nh;
+    }
+    const out = document.createElement('canvas'); out.width = PW; out.height = PH;
+    g = out.getContext('2d', { willReadFrequently: true });
+    g.drawImage(a, 0, 0, w, h, 0, 0, PW, PH);
+    const im = g.getImageData(0, 0, PW, PH), d = im.data, Q = 255 / 7;
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+      const i = (y * PW + x) * 4, lum = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, n = (B4[(y & 3) * 4 + (x & 3)] - 7.5) * 1.6;
+      for (let c = 0; c < 3; c++) {
+        let v = d[i + c] + (lum - d[i + c]) * 0.22;        /* 증명사진처럼 색을 조금 뺀다 */
+        v = (v - 128) * 1.06 + 128 + n;
+        d[i + c] = Math.max(0, Math.min(255, Math.round(Math.round(v / Q) * Q)));
+      }
+      d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    return out.toDataURL('image/png');
+  };
+  const fromFile = function (file, done) {
+    if (!file) { done(''); return; }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () { let out = ''; try { out = pixelate(im, im.naturalWidth, im.naturalHeight, false); } catch (e) { out = ''; } URL.revokeObjectURL(url); done(out); };
+    im.onerror = function () { URL.revokeObjectURL(url); done(''); };
+    im.src = url;
+  };
+  P.pixelate = pixelate; P.fromFile = fromFile;
+
+  /* ── 사원증 위의 단추 ── 47-office.js 가 사원증을 들여다볼 때 부른다 */
+  P.bind = function ($card) {
+    const $face = $card.find('.ic-face'); if (!$face.length || $card.find('.ic-photo').length) return;
+    $face.wrap('<div class="ic-photo"></div>');
+    const $box = $face.parent();
+    const $cam = $('<video class="ic-cam" playsinline muted hidden></video>').appendTo($box);
+    const $pick = $('<div class="ic-pick"><button type="button" class="ic-up">내 사진 넣기</button><button type="button" class="ic-shot">카메라로 찍기</button><button type="button" class="ic-undo" hidden>원래 사진</button></div>' +
+      '<p class="ic-msg" aria-live="polite"></p>').insertAfter($box);
+    const $file = $('<input type="file" accept="image/*" hidden>').appendTo($card), $take = $('<input type="file" accept="image/*" capture="user" hidden>').appendTo($card);
+    const $up = $pick.find('.ic-up'), $shot = $pick.find('.ic-shot'), $undo = $pick.find('.ic-undo'), $msg = $pick.filter('.ic-msg');
+    const KEEP = '사진은 이 기기에만 남습니다';
+    let stream = null, watch = 0;
+    const paint = function () {
+      const mine = P.get();
+      $face.attr('src', mine || DEF).toggleClass('mine', !!mine);
+      $undo.prop('hidden', !mine || !!stream);
+      $up.text(stream ? '찍기' : '내 사진 넣기'); $shot.text(stream ? '취소' : '카메라로 찍기');
+      $up.toggleClass('go', !!stream);
+    };
+    const apply = function (url) {
+      if (!url) { $msg.text('사진을 읽지 못했습니다'); return; }
+      ls.set(PKEY, url); $msg.text(KEEP); DP.sfx.pick(); paint();
+    };
+    const stop = function () {
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null; clearInterval(watch); watch = 0;
+      $cam.prop('hidden', true)[0].srcObject = null; paint();
+    };
+    $file.add($take).on('change', function () {
+      const f = this.files && this.files[0]; this.value = '';
+      if (f) fromFile(f, apply);
+    }).on('click', function (e) { e.stopPropagation(); });
+    $up.on('click', function () {
+      if (!stream) { $file[0].click(); return; }
+      /* 찍기: 거울처럼 보이던 그대로 붙인다 */
+      const v = $cam[0]; let url = '';
+      try { url = pixelate(v, v.videoWidth, v.videoHeight, true); } catch (e) { url = ''; }
+      stop(); apply(url);
+    });
+    $shot.on('click', function () {
+      if (stream) { stop(); return; }
+      const md = navigator.mediaDevices;
+      /* 전화기에서는 기기의 카메라 화면을 바로 연다(앱 안의 브라우저에서도 된다). 그 밖에는 사원증의 사진 칸에 카메라를 비춘다 */
+      if (!md || !md.getUserMedia || matchMedia('(pointer: coarse)').matches) { $take[0].click(); return; }
+      $msg.text('');
+      md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (s) {
+        if (!$card[0].isConnected) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; const v = $cam[0]; v.srcObject = s; $cam.prop('hidden', false); v.play().catch(function () {});
+        watch = setInterval(function () { if (!$card[0].isConnected) stop(); }, 400);      /* 사원증을 내려놓으면 카메라도 끈다 */
+        $msg.text(KEEP); paint();
+      }).catch(function () { $msg.text('카메라를 쓸 수 없습니다. 사진 파일을 넣어 주세요'); });
+    });
+    $undo.on('click', function () { ls.del(PKEY); $msg.text(''); DP.sfx.pick(); paint(); });
+    /* 이름: 지난번에 적은 이름이 있으면 적혀 있다 */
+    const $name = $card.find('.ic-name');
+    if ($name.length) {
+      if (!$name.val() && ls.get(NKEY)) { $name.val(ls.get(NKEY)); State.variables.officeEmployeeName = String(ls.get(NKEY)).trim(); }
+      $name.on('input', function () { const v = this.value.trim(); if (v) ls.set(NKEY, v); else ls.del(NKEY); });
+    }
+    if (P.get()) $msg.text(KEEP);
+    paint();
+  };
+
+  /* ── 공유 그림 ── 1080×1350. 검은 바탕에 엔딩의 제목, 사원증, 주소 */
+  const cardText = function () {
+    const $t = $('<div></div>').html(((DP.office && DP.office.card) || '').replace('{id}', DP.employeeId()));
+    const org = $t.find('.ic-org span').toArray().map(function (e) { return e.textContent; });
+    return { head: org[0] || '사원증', org: org[1] || '', role: $t.find('.ic-role').text(), rows: $t.find('dl > div').toArray().map(function (e) { return [$(e).find('dt').text(), $(e).find('dd').text(), !!$(e).find('.ic-number, .ic-count').length]; }) };
+  };
+  const rrect = function (g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const SANS = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif', PIX = 'Galmuri11, Galmuri14, "DungGeunMo", monospace';
+  P.render = function (info, done) {
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), T = cardText(), mine = P.get(), face = new Image();
+    const drawAll = function (ok) {
+      g.fillStyle = '#050506'; g.fillRect(0, 0, W, H);
+      /* 제목: 엔딩의 제목 화면과 같은 글씨 */
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#aaaaaa'; g.font = '32px ' + PIX; g.fillText('엔딩 ' + info.id, W / 2, 112);
+      let fs = 84; g.font = '700 ' + fs + 'px ' + PIX;
+      while (fs > 40 && g.measureText(info.title).width > W - 140) { fs -= 4; g.font = '700 ' + fs + 'px ' + PIX; }
+      g.fillStyle = '#aa0000'; g.fillText(info.title, W / 2 + 5, 212 + 5); g.fillStyle = '#ffff55'; g.fillText(info.title, W / 2, 212);
+      /* 사원증: 방에서 보던 것과 같은 모양, 조금 기울어 있다 */
+      const cw = 560, ch = 860, cx = W / 2, cy = 720;
+      g.save(); g.translate(cx, cy); g.rotate(2.4 * Math.PI / 180); g.translate(-cw / 2, -ch / 2);
+      g.fillStyle = 'rgba(0, 0, 0, 0.55)'; rrect(g, 14, 24, cw, ch, 26); g.fill();
+      g.fillStyle = '#89949d'; rrect(g, 2, 6, cw, ch, 26); g.fill();
+      const bg = g.createLinearGradient(0, 0, cw * 0.5, ch); bg.addColorStop(0, '#fcfdfc'); bg.addColorStop(0.7, '#edf0f1'); bg.addColorStop(1, '#e3e8ec');
+      g.save(); rrect(g, 0, 0, cw, ch, 26); g.clip(); g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+      /* 아래의 파란 띠 */
+      const by = ch - 48;
+      g.fillStyle = '#2477af'; g.beginPath(); g.moveTo(cw * 0.36, ch); g.lineTo(cw, by + 4); g.lineTo(cw, ch); g.closePath(); g.fill();
+      g.fillStyle = '#5196c8'; g.beginPath(); g.moveTo(cw * 0.3, ch); g.lineTo(cw * 0.52, by + 6); g.lineTo(cw * 0.72, by + 6); g.lineTo(cw * 0.5, ch); g.closePath(); g.fill();
+      g.fillStyle = '#104880'; g.beginPath(); g.moveTo(0, by); g.lineTo(cw * 0.2, by); g.lineTo(cw * 0.46, ch); g.lineTo(0, ch); g.closePath(); g.fill();
+      g.restore();
+      g.strokeStyle = '#bbc2c7'; g.lineWidth = 2; rrect(g, 0, 0, cw, ch, 26); g.stroke();
+      g.textAlign = 'center'; g.fillStyle = '#15538b';
+      g.font = '800 48px ' + SANS; g.fillText(T.head, cw / 2, 92);
+      g.font = '22px ' + SANS; g.fillText(T.org, cw / 2, 126);
+      const pw = 216, ph = 270, px = (cw - pw) / 2, py = 160;
+      g.fillStyle = '#d5dade'; g.fillRect(px, py, pw, ph);
+      if (ok) {
+        g.imageSmoothingEnabled = !mine;
+        const k = Math.max(pw / face.naturalWidth, ph / face.naturalHeight), fw = face.naturalWidth * k, fh = face.naturalHeight * k;
+        g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip(); g.drawImage(face, px + (pw - fw) / 2, py + (ph - fh) * 0.4, fw, fh); g.restore();
+        g.imageSmoothingEnabled = true;
+      }
+      g.strokeStyle = '#c7cdd0'; g.lineWidth = 2; g.strokeRect(px, py, pw, ph);
+      const name = DP.employeeName();
+      let ns = 42; g.font = '700 ' + ns + 'px ' + SANS;
+      while (ns > 22 && g.measureText(name).width > cw - 110) { ns -= 2; g.font = '700 ' + ns + 'px ' + SANS; }
+      g.fillStyle = '#263845'; g.fillText(name, cw / 2, py + ph + 74);
+      g.fillStyle = '#15538b'; g.fillRect(50, py + ph + 92, cw - 100, 2);
+      g.fillStyle = '#4d5963'; g.font = '24px ' + SANS; g.fillText(T.role, cw / 2, py + ph + 132);
+      g.fillStyle = '#afb6bf'; g.fillRect(50, py + ph + 166, cw - 100, 2);
+      T.rows.forEach(function (r, i) {
+        const y = py + ph + 222 + i * 54;
+        g.textAlign = 'left'; g.fillStyle = '#4d5963'; g.font = '22px ' + SANS; g.fillText(r[0], 50, y);
+        g.textAlign = 'right'; g.fillStyle = r[2] ? '#20456c' : '#272e34'; g.font = (r[2] ? '700 32px ' : '600 25px ') + SANS; g.fillText(r[1], cw - 50, y);
+      });
+      g.restore();
+      g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '700 40px ' + PIX; g.fillText('데스 파친코', W / 2, H - 108);
+      g.fillStyle = '#55ffff'; g.font = '30px ' + PIX; g.fillText(SITE, W / 2, H - 58);
+      done(cv);
+    };
+    const go = function () { face.onload = function () { drawAll(true); }; face.onerror = function () { drawAll(false); }; face.src = mine || DEF; };
+    const fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 84px Galmuri11', info.title + '엔딩데스파친코'), document.fonts.load('32px Galmuri11', '엔딩0123456789')]) : Promise.resolve();
+    let started = false; const start = function () { if (!started) { started = true; go(); } };
+    fonts.then(start, start); setTimeout(start, 1500);
+  };
+
+  /* ── 엔딩의 제목 화면 ── 제목과 '처음으로' 사이에 사원증과 단추 둘 */
+  DP.idShare = function ($c, info) {
+    const $foot = $c.find('.e-foot'); if (!$foot.length) return;
+    const $w = $('<div class="e-id"><div class="e-id-card"></div><div class="e-id-btn"><button type="button" class="dp-btn e-share">공유</button><button type="button" class="dp-btn e-save">저장</button></div><p class="e-id-msg" aria-live="polite"></p></div>').insertBefore($foot);
+    const $msg = $w.find('.e-id-msg'), text = '데스 파친코 · 엔딩 ' + info.id + ' ' + info.title, link = 'https://' + SITE;
+    let file = null, data = '';
+    $w.find('button').prop('disabled', true);
+    $w.on('click', function (e) { e.stopPropagation(); });
+    P.render(info, function (cv) {
+      if (!$w[0].isConnected) return;
+      $w.find('.e-id-card').append(cv);
+      try { data = cv.toDataURL('image/png'); } catch (e) { data = ''; }
+      if (!data) return;
+      $w.find('button').prop('disabled', false);
+      /* 공유는 누른 그 순간에 불러야 하므로 파일을 미리 만들어 둔다 */
+      try { cv.toBlob(function (b) { if (b && typeof File === 'function') file = new File([b], 'death-pachinko-id.png', { type: 'image/png' }); }, 'image/png'); } catch (e) { /* 파일을 만들 수 없으면 저장으로 대신한다 */ }
+    });
+    /* 저장: 전화기에서는 그림을 크게 띄워 길게 눌러 저장하게 한다(앱 안의 브라우저는 내려받기를 막는 일이 많다) */
+    const hold = function () {
+      const $v = $('<div class="e-id-view" role="dialog" aria-label="사원증 그림"><img alt="사원증"><p>그림을 길게 눌러 저장</p><button type="button" class="dp-btn">닫기</button></div>').appendTo(document.body);
+      $v.find('img').attr('src', data);
+      const close = function () { $v.remove(); $(document).off('keydown.dpidview'); };
+      $v.on('click', function (e) { e.stopPropagation(); if (e.target.tagName !== 'IMG') close(); });
+      $(document).on('keydown.dpidview', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }).one(':passageinit', close);
+    };
+    const save = function () {
+      if (matchMedia('(pointer: coarse)').matches) { hold(); return; }
+      const a = document.createElement('a'); a.href = data; a.download = 'death-pachinko-id.png'; document.body.appendChild(a); a.click(); a.remove();
+      $msg.text('그림을 저장했습니다');
+    };
+    $w.find('.e-save').on('click', function () { DP.sfx.pick(); save(); });
+    $w.find('.e-share').on('click', function () {
+      DP.sfx.pick();
+      const nav = navigator;
+      if (file && nav.canShare && nav.canShare({ files: [file] })) { nav.share({ files: [file], title: '데스 파친코', text: text + '\n' + link }).catch(function (e) { if (!e || e.name !== 'AbortError') save(); }); return; }
+      if (nav.share) { nav.share({ title: '데스 파친코', text: text, url: link }).catch(function () {}); return; }
+      /* 공유 창이 없는 브라우저: 주소를 복사하고 그림을 저장하게 한다 */
+      if (nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text + '\n' + link).then(function () { $msg.text('주소를 복사했습니다. 그림은 저장해서 함께 올려 주세요'); }, function () { save(); });
+      else save();
+    });
   };
 })();
 
