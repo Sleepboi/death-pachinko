@@ -109,6 +109,51 @@
 <script>
 (function () {
   'use strict';
+  /* 영어판: 게임과 같은 셈으로 고른다(주소의 ?lang > 게임이 저장해 둔 dp-lang > 브라우저의 언어). 화면에 들어오는 글을 그때그때 바꿔 끼운다.
+     댓글의 내용은 건드리지 않는다(사전에 있는 글과 꼭 같을 때만 바뀐다). 댓글은 한국어판과 같은 곳에 쌓인다 */
+  var LANG = (function () {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ko') return q; var v = localStorage.getItem('dp-lang'); if (v === 'en' || v === 'ko') return v; } catch (e) { /* 무시 */ }
+    return /^ko\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'en') ? 'ko' : 'en';
+  })();
+  if (LANG === 'en') (function () {
+    var D = {
+      '피드백 게시판 · 데스 파친코': 'Feedback Board · Death Pachinko', '피드백 게시판': 'Feedback Board', '나가기': 'Exit', '게임으로': 'To the game', '종료': 'Close',
+      '댓글 수': 'Number of comments', '등록된 댓글': 'Comments', '더 보기': 'More', '다시 불러오기': 'Reload',
+      '플레이 해주셔서 감사합니다 피드백 부탁드립니다': 'Thank you for playing. Please leave feedback.',
+      '플레이': 'Thank you', '해주셔서': 'for playing.', '감사합니다': 'Please', '피드백': 'leave', '부탁드립니다': 'feedback.',
+      '보낼 수 없는 내용이에요.': 'This can\'t be sent.', '비밀번호가 맞지 않아요.': 'Wrong password.', '잠시 뒤에 다시 해 주세요(틀린 횟수가 많아요).': 'Too many wrong tries. Please try again later.',
+      '없는 댓글이에요.': 'That comment no longer exists.', '잠시 후 다시 해 주세요.': 'Please try again in a moment.',
+      '수정': 'Edit', '삭제': 'Delete', '삭제된 댓글입니다.': 'This comment was deleted.', '답글': 'Reply', '취소': 'Cancel', '등록': 'Post', '확인': 'OK', '저장': 'Save',
+      '닉네임': 'Nickname', '비밀번호 4자리': '4-digit password', '비밀번호': 'Password',
+      '닉네임을 넣어 주세요.': 'Please enter a nickname.', '비밀번호는 숫자 4자리예요.': 'The password must be 4 digits.', '내용을 입력해 주세요.': 'Please write something.',
+      '등록 중…': 'Posting…', '등록하지 못했어요. 다시 해 주세요.': 'Couldn\'t post. Please try again.', '아직 등록된 댓글이 없어요.': 'No comments yet.',
+      '비밀번호를 넣고 삭제를 누르면 지워져요.': 'Enter the password and press Delete to remove it.', '숫자 4자리를 넣어 주세요.': 'Please enter 4 digits.',
+      '지우는 중…': 'Deleting…', '확인 중…': 'Checking…', '지우지 못했어요. 다시 해 주세요.': 'Couldn\'t delete. Please try again.', '확인하지 못했어요. 다시 해 주세요.': 'Couldn\'t check. Please try again.',
+      '저장 중…': 'Saving…', '저장하지 못했어요. 다시 해 주세요.': 'Couldn\'t save. Please try again.', '끝났습니다. 이 창은 닫아도 됩니다.': 'Done. You can close this window.',
+      '댓글을 불러오는 중…': 'Loading comments…', '댓글을 불러오지 못했어요.': 'Couldn\'t load comments.'
+    };
+    var R = [[/^좋아요 (\d+)$/, 'Likes $1'], [/^답글 (\d+)개 열기$/, 'Show $1 replies'], [/^답글 (\d+)개 접기$/, 'Hide $1 replies'], [/^(.*) · 수정됨$/, '$1 · edited']];
+    var HAN = /[가-힣]/, ATTRS = ['placeholder', 'aria-label', 'title'];
+    var T = function (v) {
+      if (!v || !HAN.test(v)) return v;
+      var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(v), k = m[2];
+      if (Object.prototype.hasOwnProperty.call(D, k)) return m[1] + D[k] + m[3];
+      for (var i = 0; i < R.length; i++) if (R[i][0].test(k)) return m[1] + k.replace(R[i][0], R[i][1]) + m[3];
+      return v;
+    };
+    var one = function (n) {
+      if (n.nodeType === 3) { var t = T(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+      if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE' || n.nodeName === 'TEXTAREA') return;
+      ATTRS.forEach(function (a) { var v = n.getAttribute(a); if (v && HAN.test(v)) { var t = T(v); if (t !== v) n.setAttribute(a, t); } });
+    };
+    var walk = function (root) { one(root); if (root.nodeType !== 1) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n, todo = []; while ((n = w.nextNode())) todo.push(n); todo.forEach(one); };
+    document.documentElement.lang = 'en';
+    document.title = T(document.title);
+    var st = document.createElement('style'); st.textContent = '.count::before { content: "Comments "; }'; document.head.appendChild(st);
+    walk(document.body);
+    new MutationObserver(function (list) { list.forEach(function (m) { if (m.type === 'characterData') one(m.target); else if (m.type === 'attributes') one(m.target); else Array.prototype.forEach.call(m.addedNodes, walk); }); })
+      .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  })();
   /* 게임 안의 피드백(engine/56-feedback.js)과 같은 서버 */
   var endpoint = 'https://script.google.com/macros/s/AKfycbwX2WjDJqeCRESv4pu6LL3hbmhf_1M7eyYi43KTSv0iE3y_aJmkxMC_QJBRFy8Z8uqJag/exec';
   var list = document.querySelector('ul'), status = document.querySelector('.status'), more = document.querySelector('.more');
