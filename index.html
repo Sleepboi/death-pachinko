@@ -1198,11 +1198,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ef-skip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 7; margin: 0; padding: 6px 10px; background: none; border: 0; color: #00e5ff; font: inherit; font-size: clamp(16px, 2vw, 22px); cursor: pointer; text-shadow: 2px 2px 0 #000; }
 .ef-skip:hover, .ef-skip:focus-visible { color: #fff; background: none; outline: none; }
 .ef [hidden] { display: none; }
-.ef-end { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6%; text-align: center; cursor: default; animation: ef-in 0.8s ease-out; }
+/* 창이 낮을 때(오픈게임의 틀, 전체 화면이 아닐 때)도 제목부터 '처음으로'까지 한 화면에 들어오게 크기를 창의 높이에도 맞춘다. 그래도 넘치면 위가 잘리지 않고 굴려 볼 수 있다 */
+.ef-end { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 1.5vh 6%; text-align: center; cursor: default; animation: ef-in 0.8s ease-out; overflow-y: auto; }
 .ef-end .e-title { margin: 0; padding: 0; border: 0; }
 .ef-end .e-title span { font-size: clamp(13px, 1.6vw, 18px); }
-.ef-end .e-title h2 { font-size: clamp(34px, 7vw, 76px); }
-.ef-end .e-foot { margin-top: 2.2em; color: #9aa0ac; font-size: clamp(13px, 1.5vw, 17px); }
+.ef-end .e-title h2 { font-size: clamp(24px, min(7vw, 9.5vh), 76px); line-height: 1.15; }
+.ef-end .e-foot { margin-top: min(2.2em, 3vh); color: #9aa0ac; font-size: clamp(13px, 1.5vw, 17px); }
+.ef-end .e-foot p { margin: 0 0 min(0.9em, 1.6vh); }
 /* 세로 화면: 영상은 가운데 띠로 나오고, 자막은 그 띠 바로 아래에 둔다 */
 @media (orientation: portrait) {
   .ef-v { object-fit: contain; }
@@ -1958,12 +1960,13 @@ body.to-shelf .mstage.slot { transform: translateY(-100%); }
 .office .idcard .ic-pick button:hover, .office .idcard .ic-pick button:focus-visible, .office .idcard .ic-pick button.go { color: #fff; background: #15538b; border-color: #15538b; outline: none; }
 .idcard .ic-msg { min-height: 13px; margin: 0 0 8px; font-size: 9.5px; line-height: 1.3; color: #647583; }
 /* 엔딩의 제목 화면: 사원증과 공유 · 저장 */
-.e-id { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 1.3em; }
-.e-id-card { position: relative; overflow: hidden; height: min(38vh, 360px); aspect-ratio: 600 / 880; }
+.e-id { display: flex; flex-direction: column; align-items: center; gap: min(10px, 1.4vh); margin-top: min(1.3em, 2.2vh); }
+.e-id-card { position: relative; overflow: hidden; height: min(34vh, 360px); aspect-ratio: 600 / 880; flex: none; }
 .e-id-card canvas { position: absolute; left: -40%; top: -31.82%; width: 180%; max-width: none; height: auto; display: block; image-rendering: auto; }
 .e-id-btn { display: flex; gap: 12px; }
 .e-id-msg { min-height: 1.3em; margin: 0; font-size: 13px; color: #9aa0ac; }
-.e-id + .e-foot, .ef-end .e-id + .e-foot { margin-top: 0.8em; }
+.e-id + .e-foot, .ef-end .e-id + .e-foot { margin-top: min(0.8em, 1.4vh); }
+@media (max-height: 560px) { .ef-end .e-id-card { height: 30vh; } .ef-end .e-id-btn .dp-btn, .ef-end .e-foot .dp-btn { padding-top: 4px; padding-bottom: 4px; } .ef-end .e-id-msg { min-height: 1.1em; font-size: 12px; } }
 .e-id-view { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, 0.94); }
 .e-id-view img { max-width: 88vw; max-height: 72vh; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 .e-id-view p { margin: 0; color: #ffff55; font-size: 15px; }
